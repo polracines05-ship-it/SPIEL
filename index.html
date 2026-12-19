@@ -328,7 +328,7 @@
     <div class="top-left-group">
       <div class="left-clock-box"><div class="top-clock-time" id="clockTime">--:--:--</div></div>
       <button type="button" class="alarm-trigger-btn" id="alarmTriggerBtn" onclick="openAlarmModal()" title="Manage PH Time Schedule Alarms"><span>⏰</span><span id="alarmBadgeText">Alarms (0)</span></button>
-      <button type="button" class="sfx-toggle-btn active" id="sfxToggleBtn" onclick="toggleCopySfx()" title="Toggle Cyber-Samurai UI Sound Effects (Hover, Cursor Wave, Clicks)"><span>🗡️</span><span id="sfxToggleText">SFX: ON</span></button>
+      <button type="button" class="sfx-toggle-btn active" id="sfxToggleBtn" onclick="toggleCopySfx()" title="Toggle Tactical Proctor Console Click SFX"><span>🗡️</span><span id="sfxToggleText">SFX: ON</span></button>
     </div>
     <div class="right-date-box"><div class="top-clock-date" id="clockDate">Loading PST Manila Time&hellip;</div></div>
   </div>
@@ -412,9 +412,10 @@
   window.closeTickerModal = function() { document.getElementById("tickerModal").style.display = "none"; };
   window.saveTickerUpdate = function() { var text = document.getElementById("tickerInput").value.trim(); if (text) { document.getElementById("tickerDisplay").textContent = text; localStorage.setItem(STORAGE_KEY_TICKER, text); closeTickerModal(); } };
 
+  /* TACTICAL PROCTOR DOJO CLICK SFX ENGINE (Zero Hover / Zero Cursor Wave) */
   var savedSfxPref = null; try { savedSfxPref = localStorage.getItem(STORAGE_KEY_SFX); } catch (e) {}
   var sfxEnabled = savedSfxPref === null ? true : (savedSfxPref === "true");
-  var sfxNoiseBuffer = null, lastHoverEl = null, lastHoverAt = 0, lastPointerX = null, lastPointerY = null, lastPointerAt = 0, lastWaveAt = 0;
+  var sfxNoiseBuffer = null;
 
   function getReadySfxCtx() {
     if (!sfxEnabled) return null;
@@ -423,70 +424,82 @@
       if (!alarmAudioCtx) { alarmAudioCtx = new Ctx(); alarmAudioCtx.addEventListener("statechange", function() { updateAudioStatusUI(); if (isAlarmRinging && alarmAudioCtx.state !== "running") alarmAudioCtx.resume().catch(function(){}); }); }
       if (alarmAudioCtx.state === "suspended") alarmAudioCtx.resume().catch(function(){});
       if (alarmAudioCtx.state !== "running") return null;
-      if (!sfxNoiseBuffer) { var len = Math.floor(alarmAudioCtx.sampleRate * 0.16); sfxNoiseBuffer = alarmAudioCtx.createBuffer(1, len, alarmAudioCtx.sampleRate); var d = sfxNoiseBuffer.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
+      if (!sfxNoiseBuffer) { var len = Math.floor(alarmAudioCtx.sampleRate * 0.08); sfxNoiseBuffer = alarmAudioCtx.createBuffer(1, len, alarmAudioCtx.sampleRate); var d = sfxNoiseBuffer.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; }
       return alarmAudioCtx;
     } catch (e) { return null; }
   }
   function updateSfxBtn() { var b = document.getElementById("sfxToggleBtn"), t = document.getElementById("sfxToggleText"); if (b && t) { b.classList.toggle("active", sfxEnabled); t.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF"; } }
-  window.toggleCopySfx = function() { sfxEnabled = !sfxEnabled; try { localStorage.setItem(STORAGE_KEY_SFX, String(sfxEnabled)); } catch (e) {} updateSfxBtn(); if (sfxEnabled) playCyberChime(); };
-  function playCyberChime() {
+  window.toggleCopySfx = function() { sfxEnabled = !sfxEnabled; try { localStorage.setItem(STORAGE_KEY_SFX, String(sfxEnabled)); } catch (e) {} updateSfxBtn(); if (sfxEnabled) playWoodTap(420, 0.05); };
+
+  function playWoodTap(freq, vol) {
     var ctx = getReadySfxCtx(); if (!ctx) return;
     try {
-      var now = ctx.currentTime, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-      o1.type = "triangle"; o1.frequency.setValueAtTime(980, now); o1.frequency.exponentialRampToValueAtTime(1568, now + 0.08);
-      o2.type = "sine"; o2.frequency.setValueAtTime(1960, now + 0.03); o2.frequency.exponentialRampToValueAtTime(2637, now + 0.12);
-      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      o1.connect(g); o2.connect(g); g.connect(ctx.destination); o1.start(now); o1.stop(now + 0.15); o2.start(now + 0.03); o2.stop(now + 0.16);
+      var now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(freq, now); o.frequency.exponentialRampToValueAtTime(freq * 0.48, now + 0.028);
+      g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.032);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.035);
+      if (sfxNoiseBuffer) {
+        var src = ctx.createBufferSource(); src.buffer = sfxNoiseBuffer;
+        var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1100, now); bp.Q.setValueAtTime(2.5, now);
+        var ng = ctx.createGain(); ng.gain.setValueAtTime(vol * 0.35, now); ng.gain.exponentialRampToValueAtTime(0.0008, now + 0.016);
+        src.connect(bp); bp.connect(ng); ng.connect(ctx.destination); src.start(now); src.stop(now + 0.02);
+      }
     } catch (e) {}
   }
-  function playHoverTick() {
+
+  /* Copy Scroll: Tactile Seal Stamp + Warm Temple-Bell Confirm */
+  function playCopyConfirmSfx() {
     var ctx = getReadySfxCtx(); if (!ctx) return;
-    try { var now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.setValueAtTime(1180, now); o.frequency.exponentialRampToValueAtTime(1620, now + 0.025); g.gain.setValueAtTime(0.024, now); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.032); o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.034); } catch (e) {}
-  }
-  function playCursorWaveSwoosh(speed) {
-    var ctx = getReadySfxCtx(); if (!ctx || !sfxNoiseBuffer) return;
     try {
-      var now = ctx.currentTime, src = ctx.createBufferSource(); src.buffer = sfxNoiseBuffer;
-      var f = ctx.createBiquadFilter(); f.type = "bandpass"; f.Q.setValueAtTime(3.2, now);
-      var sf = Math.min(1800, 650 + speed * 140); f.frequency.setValueAtTime(sf, now); f.frequency.exponentialRampToValueAtTime(sf * 2.4, now + 0.12);
-      var g = ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.036, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
-      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(now); src.stop(now + 0.15);
+      playWoodTap(260, 0.065);
+      var now = ctx.currentTime + 0.028, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+      o1.type = "sine"; o1.frequency.setValueAtTime(528, now);
+      o2.type = "sine"; o2.frequency.setValueAtTime(792, now);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.052, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination); o1.start(now); o1.stop(now + 0.17); o2.start(now); o2.stop(now + 0.17);
     } catch (e) {}
   }
+
   function playGlobalClickSfx(targetEl) {
     var ctx = getReadySfxCtx(); if (!ctx || !targetEl) return;
     try {
       var now = ctx.currentTime;
+      /* Delete / Reset: Muted Low Console Thud */
       if (targetEl.matches(".alarm-del-btn") || /Reset Progress/i.test(targetEl.textContent || "")) {
-        var ow = ctx.createOscillator(), gw = ctx.createGain(); ow.type = "sawtooth"; ow.frequency.setValueAtTime(420, now); ow.frequency.exponentialRampToValueAtTime(190, now + 0.11); gw.gain.setValueAtTime(0.055, now); gw.gain.exponentialRampToValueAtTime(0.001, now + 0.12); ow.connect(gw); gw.connect(ctx.destination); ow.start(now); ow.stop(now + 0.13); return;
+        var od = ctx.createOscillator(), gd = ctx.createGain();
+        od.type = "triangle"; od.frequency.setValueAtTime(210, now); od.frequency.exponentialRampToValueAtTime(115, now + 0.075);
+        gd.gain.setValueAtTime(0.06, now); gd.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
+        od.connect(gd); gd.connect(ctx.destination); od.start(now); od.stop(now + 0.09); return;
       }
+      /* Accordions: Soft Shoji Air-Slide */
       if (targetEl.tagName === "SUMMARY" || targetEl.closest("summary")) {
-        var det = targetEl.closest("details"), willOpen = det ? !det.open : true, oa = ctx.createOscillator(), ga = ctx.createGain();
-        oa.type = "triangle"; oa.frequency.setValueAtTime(willOpen ? 340 : 620, now); oa.frequency.exponentialRampToValueAtTime(willOpen ? 760 : 280, now + 0.09); ga.gain.setValueAtTime(0.05, now); ga.gain.exponentialRampToValueAtTime(0.001, now + 0.11); oa.connect(ga); ga.connect(ctx.destination); oa.start(now); oa.stop(now + 0.12); return;
+        var det = targetEl.closest("details"), willOpen = det ? !det.open : true;
+        if (sfxNoiseBuffer) {
+          var src = ctx.createBufferSource(); src.buffer = sfxNoiseBuffer;
+          var flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.Q.setValueAtTime(2.2, now);
+          flt.frequency.setValueAtTime(willOpen ? 380 : 680, now); flt.frequency.exponentialRampToValueAtTime(willOpen ? 760 : 320, now + 0.065);
+          var ga = ctx.createGain(); ga.gain.setValueAtTime(0.032, now); ga.gain.exponentialRampToValueAtTime(0.0008, now + 0.07);
+          src.connect(flt); flt.connect(ga); ga.connect(ctx.destination); src.start(now); src.stop(now + 0.075);
+        }
+        playWoodTap(willOpen ? 340 : 260, 0.045);
+        return;
       }
+      /* Sidebar Navigation & Topic Links: Tactical Feed Latch */
       if (targetEl.matches(".view-btn, .nav-links button, .quick-btn")) {
-        var on1 = ctx.createOscillator(), on2 = ctx.createOscillator(), gn = ctx.createGain();
-        on1.type = "triangle"; on1.frequency.setValueAtTime(220, now); on1.frequency.exponentialRampToValueAtTime(95, now + 0.06);
-        on2.type = "sine"; on2.frequency.setValueAtTime(880, now + 0.015); on2.frequency.exponentialRampToValueAtTime(1320, now + 0.07);
-        gn.gain.setValueAtTime(0.055, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.09); on1.connect(gn); on2.connect(gn); gn.connect(ctx.destination); on1.start(now); on1.stop(now + 0.08); on2.start(now + 0.015); on2.stop(now + 0.095); return;
+        var os = ctx.createOscillator(), gs = ctx.createGain();
+        os.type = "sine"; os.frequency.setValueAtTime(170, now); os.frequency.exponentialRampToValueAtTime(78, now + 0.045);
+        gs.gain.setValueAtTime(0.065, now); gs.gain.exponentialRampToValueAtTime(0.0008, now + 0.052);
+        os.connect(gs); gs.connect(ctx.destination); os.start(now); os.stop(now + 0.055);
+        playWoodTap(490, 0.035);
+        return;
       }
-      var oc = ctx.createOscillator(), gc = ctx.createGain(); oc.type = "triangle"; oc.frequency.setValueAtTime(640, now); oc.frequency.exponentialRampToValueAtTime(960, now + 0.045); gc.gain.setValueAtTime(0.045, now); gc.gain.exponentialRampToValueAtTime(0.001, now + 0.055); oc.connect(gc); gc.connect(ctx.destination); oc.start(now); oc.stop(now + 0.06);
+      /* Standard Tactile Proctor Switch Click */
+      playWoodTap(390, 0.048);
     } catch (e) {}
   }
-  var INTERACTIVE_SELECTOR = "button, summary, .infr-card, .org-member-item, .org-name, .suggestion-item, select, input[type='checkbox'], .alarm-status-pill.warn, .search-clear-btn, tbody tr";
+
+  var INTERACTIVE_SELECTOR = "button, summary, .infr-card, .org-member-item, .org-name, .suggestion-item, select, input[type='checkbox'], .alarm-status-pill.warn, .search-clear-btn";
   function initGlobalUiSfx() {
-    document.addEventListener("pointerover", function(e) {
-      if (!sfxEnabled) return;
-      var el = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SELECTOR) : null;
-      if (!el) { lastHoverEl = null; return; } if (el === lastHoverEl) return; lastHoverEl = el;
-      var now = performance.now(); if (now - lastHoverAt < 42) return; lastHoverAt = now; playHoverTick();
-    }, { passive: true });
-    document.addEventListener("pointermove", function(e) {
-      if (!sfxEnabled) return;
-      var now = performance.now();
-      if (lastPointerX !== null && lastPointerY !== null) { var dt = now - lastPointerAt; if (dt > 4 && dt < 90) { var dx = e.clientX - lastPointerX, dy = e.clientY - lastPointerY, speed = Math.sqrt(dx * dx + dy * dy) / dt; if (speed > 2.4 && now - lastWaveAt > 340) { lastWaveAt = now; playCursorWaveSwoosh(speed); } } }
-      lastPointerX = e.clientX; lastPointerY = e.clientY; lastPointerAt = now;
-    }, { passive: true });
     document.addEventListener("click", function(e) {
       if (!sfxEnabled) return;
       var el = e.target && e.target.closest ? e.target.closest(INTERACTIVE_SELECTOR) : null;
@@ -762,7 +775,7 @@
     function showCopied() {
       if (btn._copyTimer) { clearTimeout(btn._copyTimer); btn._copyTimer = null; }
       btn.textContent = "⚡ Copied!"; btn.classList.add("copied");
-      playCyberChime(); showDojoToast("⚔️ SCROLL COPIED TO CYBERDECK");
+      playCopyConfirmSfx(); showDojoToast("⚔️ SCROLL COPIED TO CYBERDECK");
       btn._copyTimer = setTimeout(function() { btn.textContent = restoreLabel; btn.classList.remove("copied"); btn._copyTimer = null; }, 1500);
     }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(showCopied, function() { fallbackCopy(text, showCopied); });
@@ -1264,7 +1277,7 @@
       var cnt = 12 + Math.floor(Math.random() * 10), pal = ["#ffffff", "#fcee0a", "#ff8800", "#00f0ff"];
       for (var s = 0; s < cnt; s++) {
         var ang = Math.random() * Math.PI * 1.4 - Math.PI * 0.2, spd = 2.2 + Math.random() * 5.2;
-        sparks.push({ x: o.x + (Math.random()*6-3), y: o.y + (Math.random()*6-3), px: o.x, py: o.y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 1.4, life: 22 + Math.floor(Math.random()*22), maxLife: 44, color: pal[s % pal.length] });
+        sparks.push({ x: o.x + (Math.random()*6-3), y: o.y + (Math.random()*6-3), px: o.x, py: o.y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 1.4, life: 22 + Math.floor(Math.random()*22), color: pal[s % pal.length] });
       }
     }
     function loop() {
