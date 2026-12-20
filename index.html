@@ -10,7 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root{
-    --night-deep:#0c1118;--night-card:rgba(15,22,30,.72);--night-card-hover:rgba(22,32,42,.86);
+    --night-card:rgba(15,22,30,.72);
     --text-main:#ede6da;--text-dim:#c4ccd4;--text-muted:#8a96a3;
     --clan-red:#b83832;--clan-red-deep:#5e1815;--pine-green:#3f9c8c;--imperial-gold:#d99a4e;--brass-bright:#f0bd75;--frost-ice:#6ea8b8;
     --border-line:rgba(217,154,78,.32);--border-steel:rgba(150,170,185,.24);--border-soft:rgba(110,168,184,.2);
@@ -32,14 +32,13 @@
   ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4a5f6e,#9c302a);border:1px solid rgba(217,154,78,.35);border-radius:2px}
   ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d99a4e,#8f5c24)}
 
-  body{font-family:var(--font-body);color:var(--text-main);background:#0b0f14;display:flex;min-height:100vh;position:relative;overflow-x:hidden}
+  body{font-family:var(--font-body);color:var(--text-main);background:#06090e;display:flex;min-height:100vh;position:relative;overflow-x:hidden}
 
-  .scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#0b0f14 0%,#121a22 55%,#14161a 100%)}
+  .scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;overflow:hidden;pointer-events:none;background:#06090e}
   #webgl-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
-  .cyber-scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px);opacity:.38}
+  .cyber-scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px);opacity:.35}
   .vice-top-rail{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;pointer-events:none;background:linear-gradient(90deg,#471411,var(--imperial-gold),#3f636e,var(--clan-red),var(--imperial-gold));box-shadow:0 1px 10px rgba(0,0,0,.85)}
-  .scene-vignette{position:fixed;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 130px 28px rgba(6,10,14,.62)}
-  .beacon-blink{animation:beaconPulse 2.4s ease-in-out infinite}
+  .scene-vignette{position:fixed;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 140px 32px rgba(4,7,11,.68)}
   @keyframes beaconPulse{0%,100%{opacity:.28}50%{opacity:1}}
 
   .card,.trouble-card,.gen-panel,.org-chart-container,.accordion{
@@ -736,7 +735,7 @@
 
   var TAG_LABELS = {win:"Windows", mac:"MAC", linux:"Linux", critical:"Termination risk"};
   function renderTags(tags){ if (!tags || !tags.length) return ""; var out = ""; for (var i=0;i<tags.length;i++){ var t = tags[i]; out += '<span class="card-tag ' + t + '">' + (TAG_LABELS[t] || t.toUpperCase()) + '</span>'; } return '<div class="card-tags">' + out + '</div>'; }
-  function renderMessageCard(msg, opts){ opts = opts || {}; var pb = opts.progress ? '<input type="checkbox" class="progress-check" title="Mark reviewed" ' + (isIn("ph_progress", msg.id) ? "checked" : "") + ' onchange="toggleProgress(\'' + msg.id + '\')">' : ""; return '<div class="card" data-id="' + msg.id + '" data-cat="' + msg.cat + '">' + (pb ? '<div>' + pb + '</div>' : '') + '<div class="card-body">' + renderTags(msg.tags) + '<p class="message-text">' + escapeHtml(msg.text) + '</p></div><div class="card-actions"><button type="button" class="seal-btn" data-original-text="⚔️ Copy Scroll" onclick="copyMessage(this,\'' + msg.id + '\')">⚔️ Copy Scroll</button></div></div>'; }
+  function renderMessageCard(msg, opts){ opts = opts || {}; var pb = opts.progress ? '<input type="checkbox" class="progress-check" title="Mark reviewed" ' + (isIn("ph_progress", msg.id) ? "checked" : "") + ' onchange="toggleProgress(\'' + msg.id + '\')">' : ""; var hiddenAttr = opts.hidden ? ' style="display:none;"' : ''; return '<div class="card" data-id="' + msg.id + '" data-cat="' + msg.cat + '"' + hiddenAttr + '>' + (pb ? '<div>' + pb + '</div>' : '') + '<div class="card-body">' + renderTags(msg.tags) + '<p class="message-text">' + escapeHtml(msg.text) + '</p></div><div class="card-actions"><button type="button" class="seal-btn" data-original-text="⚔️ Copy Scroll" onclick="copyMessage(this,\'' + msg.id + '\')">⚔️ Copy Scroll</button></div></div>'; }
   var activeOsFilter = "all", activeExamMode = "nonseb";
   function isCatVisibleInMode(cat) { if (activeExamMode === "seb") return cat.id !== "4" && cat.id !== "11"; if (activeExamMode === "nonseb") return cat.id !== "13"; return true; }
   window.setExamMode = function(mode) { activeExamMode = mode; document.getElementById("btn-mode-nonseb").classList.toggle("active", mode === "nonseb"); document.getElementById("btn-mode-seb").classList.toggle("active", mode === "seb"); renderCheckin(); };
@@ -745,15 +744,30 @@
     for (var i=0;i<dc.length;i++){
       var cat = dc[i], msgs = MESSAGES.filter(function(m){ return m.cat === cat.id; });
       html += '<details class="accordion" id="accordion-' + cat.id + '"><summary onclick="handleAccordionToggle(\'' + cat.id + '\')"><span class="cat-left"><span class="cat-num">' + cat.id + '</span>' + cat.icon + '&nbsp; ' + cat.label + '</span><span class="cat-progress" id="progress-' + cat.id + '"></span><span class="chevron">&#10148;</span></summary><div class="accordion-body" id="body-' + cat.id + '">';
-      if (cat.id === "4") html += '<div class="os-subfilter-row"><button class="os-subchip' + (activeOsFilter==="all" ? " active" : "") + '" onclick="setOsSubFilter(\'all\')">All Platforms</button><button class="os-subchip' + (activeOsFilter==="win" ? " active" : "") + '" onclick="setOsSubFilter(\'win\')">Windows</button><button class="os-subchip' + (activeOsFilter==="mac" ? " active" : "") + '" onclick="setOsSubFilter(\'mac\')">macOS</button><button class="os-subchip' + (activeOsFilter==="linux" ? " active" : "") + '" onclick="setOsSubFilter(\'linux\')">Linux</button></div>';
+      if (cat.id === "4") html += '<div class="os-subfilter-row"><button class="os-subchip' + (activeOsFilter==="all" ? " active" : "") + '" data-os="all" onclick="setOsSubFilter(\'all\')">All Platforms</button><button class="os-subchip' + (activeOsFilter==="win" ? " active" : "") + '" data-os="win" onclick="setOsSubFilter(\'win\')">Windows</button><button class="os-subchip' + (activeOsFilter==="mac" ? " active" : "") + '" data-os="mac" onclick="setOsSubFilter(\'mac\')">macOS</button><button class="os-subchip' + (activeOsFilter==="linux" ? " active" : "") + '" data-os="linux" onclick="setOsSubFilter(\'linux\')">Linux</button></div>';
       if (msgs.length === 0) html += '<div class="empty-state">No scripted messages on file for this category yet.</div>';
-      else { for (var j=0;j<msgs.length;j++){ var m = msgs[j]; if (cat.id === "4" && activeOsFilter !== "all" && m.tags.length > 0 && m.tags.indexOf(activeOsFilter) === -1) continue; html += renderMessageCard(m, {progress:true}); } }
+      else { for (var j=0;j<msgs.length;j++){ var m = msgs[j]; var hide = (cat.id === "4" && activeOsFilter !== "all" && m.tags.length > 0 && m.tags.indexOf(activeOsFilter) === -1); html += renderMessageCard(m, {progress:true, hidden:hide}); } }
       html += '</div></details>';
     }
     wrap.innerHTML = html; updateProgressLabels();
     if (document.getElementById("view-checkin").classList.contains("active")) updateSidebarLinks("view-checkin");
   }
-  window.setOsSubFilter = function(osKey) { activeOsFilter = osKey; renderCheckin(); var acc4 = document.getElementById("accordion-4"); if (acc4) acc4.open = true; };
+  window.setOsSubFilter = function(osKey) {
+    activeOsFilter = osKey;
+    var body4 = document.getElementById("body-4");
+    if (body4) {
+      var chips = body4.querySelectorAll(".os-subchip");
+      for (var c = 0; c < chips.length; c++) chips[c].classList.toggle("active", chips[c].dataset.os === osKey);
+      var cards = body4.querySelectorAll(".card");
+      for (var i = 0; i < cards.length; i++) {
+        var msg = findMessageById(cards[i].getAttribute("data-id"));
+        if (!msg) continue;
+        cards[i].style.display = (osKey === "all" || msg.tags.length === 0 || msg.tags.indexOf(osKey) !== -1) ? "" : "none";
+      }
+    }
+    var acc4 = document.getElementById("accordion-4");
+    if (acc4) acc4.open = true;
+  };
   window.handleAccordionToggle = function(currentId) { document.querySelectorAll("#checkinAccordions .accordion").forEach(function(acc) { if (acc.id !== "accordion-" + currentId) acc.removeAttribute("open"); }); var t = document.getElementById("accordion-" + currentId); if (t) setTimeout(function() { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); };
   function updateProgressLabels(){
     var pa = loadSet("ph_progress");
@@ -803,6 +817,7 @@
 
   var STORAGE_KEY_ALARMS = "dojo_ph_alarms", STORAGE_KEY_KEEP_AWAKE = "dojo_ph_alarm_wake", CATCHUP_WINDOW_MS = 3600000;
   var originalPageTitle = document.title, manilaPartsFmt = null, manilaDateFmt = null, alarmsCache = null;
+  var lastDateKey = "", cachedDateStr = "", cachedNextAlarmText = "Alarms (0)", cachedHasActiveAlarm = false;
   var alarmWavUrl = null, alarmAudioEl = null, alarmAudioUnlocked = false, alarmAudioCtx = null;
   var isAlarmRinging = false, isTestingAudio = false, activeRingingAlarm = null;
   var alarmWatchdogInterval = null, webAudioLoopInterval = null, titleFlashInterval = null, vibrateInterval = null, notifRefreshInterval = null, activeNotification = null;
@@ -892,9 +907,52 @@
   }
   function stopAttentionAlerts() { if (titleFlashInterval) { clearInterval(titleFlashInterval); titleFlashInterval = null; } if (vibrateInterval) { clearInterval(vibrateInterval); vibrateInterval = null; } if (notifRefreshInterval) { clearInterval(notifRefreshInterval); notifRefreshInterval = null; } if ("vibrate" in navigator) { try { navigator.vibrate(0); } catch (e) {} } if (activeNotification) { try { activeNotification.close(); } catch (e) {} activeNotification = null; } document.title = originalPageTitle; restoreFavicon(); }
   function updateAudioStatusUI() { var p = document.getElementById("audioStatusPill"); if (!p) return; var ok = alarmAudioCtx && alarmAudioCtx.state === "running"; p.className = (alarmAudioUnlocked || ok) ? "alarm-status-pill ok" : "alarm-status-pill warn"; p.textContent = (alarmAudioUnlocked || ok) ? "🔊 Audio: Armed (Max Vol)" : "🔊 Audio: Click to Arm"; }
-  function loadAlarms() { if (alarmsCache !== null) return alarmsCache; var raw = loadSet(STORAGE_KEY_ALARMS), ch = false; for (var i = 0; i < raw.length; i++) { var a = raw[i]; if (!a.nextTriggerAtMs && a.enabled) { var p = getManilaParts(), tk = p.year + "-" + p.month + "-" + p.day + "_" + a.time; a.nextTriggerAtMs = computeNextManilaTimestamp(a.time, a.lastTriggeredKey !== tk); ch = true; } } if (ch) saveSet(STORAGE_KEY_ALARMS, raw); alarmsCache = raw; return alarmsCache; }
-  function saveAlarms(arr, bc) { arr.sort(function(a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); }); alarmsCache = arr; saveSet(STORAGE_KEY_ALARMS, arr); updateAlarmBadge(); syncWakeLock(); updateFloatingMonitorUI(); if (bc !== false && alarmChannel) { try { alarmChannel.postMessage({ type: "alarms-updated" }); } catch (e) {} } }
-  function updateAlarmBadge() { var btn = document.getElementById("alarmTriggerBtn"), txt = document.getElementById("alarmBadgeText"); if (!btn || !txt) return; btn.classList.toggle("ringing", isAlarmRinging); var al = loadAlarms().filter(function(a) { return a.enabled; }); if (al.length === 0) { btn.classList.remove("has-alarm"); txt.textContent = isAlarmRinging ? "RINGING!" : "Alarms (0)"; return; } btn.classList.add("has-alarm"); if (isAlarmRinging) { txt.textContent = "RINGING!"; return; } al.sort(function(a, b) { return (a.nextTriggerAtMs || 0) - (b.nextTriggerAtMs || 0); }); txt.textContent = "Next: " + al[0].time + " (" + al.length + ")"; }
+  function recomputeAlarmSummary(arr) {
+    var activeCount = 0, nextTime = "", minTs = Infinity;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].enabled) {
+        activeCount++;
+        var ts = arr[i].nextTriggerAtMs || 0;
+        if (ts < minTs) { minTs = ts; nextTime = arr[i].time; }
+      }
+    }
+    cachedHasActiveAlarm = activeCount > 0;
+    cachedNextAlarmText = activeCount === 0 ? "Alarms (0)" : ("Next: " + nextTime + " (" + activeCount + ")");
+  }
+  function loadAlarms() {
+    if (alarmsCache !== null) return alarmsCache;
+    var raw = loadSet(STORAGE_KEY_ALARMS), ch = false;
+    for (var i = 0; i < raw.length; i++) {
+      var a = raw[i];
+      if (!a.nextTriggerAtMs && a.enabled) {
+        var p = getManilaParts(), tk = p.year + "-" + p.month + "-" + p.day + "_" + a.time;
+        a.nextTriggerAtMs = computeNextManilaTimestamp(a.time, a.lastTriggeredKey !== tk);
+        ch = true;
+      }
+    }
+    if (ch) saveSet(STORAGE_KEY_ALARMS, raw);
+    alarmsCache = raw;
+    recomputeAlarmSummary(alarmsCache);
+    return alarmsCache;
+  }
+  function saveAlarms(arr, bc) {
+    arr.sort(function(a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
+    alarmsCache = arr;
+    recomputeAlarmSummary(arr);
+    saveSet(STORAGE_KEY_ALARMS, arr);
+    updateAlarmBadge();
+    syncWakeLock();
+    updateFloatingMonitorUI();
+    if (bc !== false && alarmChannel) { try { alarmChannel.postMessage({ type: "alarms-updated" }); } catch (e) {} }
+  }
+  function updateAlarmBadge() {
+    var btn = document.getElementById("alarmTriggerBtn"), txt = document.getElementById("alarmBadgeText");
+    if (!btn || !txt) return;
+    btn.classList.toggle("ringing", isAlarmRinging);
+    btn.classList.toggle("has-alarm", cachedHasActiveAlarm);
+    var nextLabel = isAlarmRinging ? "RINGING!" : cachedNextAlarmText;
+    if (txt.textContent !== nextLabel) txt.textContent = nextLabel;
+  }
   function renderAlarmList() { var el = document.getElementById("alarmList"); if (!el) return; var al = loadAlarms(); if (al.length === 0) { el.innerHTML = '<div class="empty-state" style="padding:18px;">No PH Time schedule alarms yet. Add one above!</div>'; return; } var html = ""; for (var i = 0; i < al.length; i++) { var a = al[i]; html += '<div class="alarm-item' + (a.enabled ? "" : " off") + '"><div class="alarm-item-info"><input type="checkbox" class="progress-check" ' + (a.enabled ? "checked" : "") + ' onchange="toggleAlarm(\'' + a.id + '\')" title="Enable/Disable alarm"><span class="alarm-item-time">' + escapeHtml(a.time) + ' PST</span><span class="alarm-item-label">' + escapeHtml(a.label || "Scheduled Reminder") + (a.oneShot ? " (Snooze)" : "") + '</span></div><div class="alarm-item-actions"><button type="button" class="alarm-del-btn" onclick="deleteAlarm(\'' + a.id + '\')" title="Delete alarm">✕</button></div></div>'; } el.innerHTML = html; }
   function updateFloatingMonitorUI() {
     if (!floatingWin || floatingWin.closed) { floatingWin = null; return; }
@@ -934,20 +992,44 @@
   window.dismissRingingAlarm = function(fb) { stopRingingAll(); if (!fb && alarmChannel) { try { alarmChannel.postMessage({ type: "alarm-dismissed" }); } catch (e) {} } };
   window.snoozeRingingAlarm = function() { var bl = activeRingingAlarm ? (activeRingingAlarm.label || "Scheduled Reminder") : "Scheduled Reminder"; dismissRingingAlarm(); var tm = Date.now() + 300000, p = getManilaParts(new Date(tm)), nt = p.hour + ":" + p.minute, al = loadAlarms().slice(); al.push({ id: "al_" + Date.now() + "_" + Math.floor(Math.random() * 1000), time: nt, label: bl.replace(/\s*Snooze$/, ""), enabled: true, oneShot: true, lastTriggeredKey: "", nextTriggerAtMs: tm }); saveAlarms(al); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); };
   function checkAlarms() { var al = loadAlarms(); if (al.length === 0) return; var nowMs = Date.now(), p = getManilaParts(new Date(nowMs)), tk = p.year + "-" + p.month + "-" + p.day + "_" + p.hour + ":" + p.minute, ch = false, tf = null, rem = []; for (var i = 0; i < al.length; i++) { var a = al[i]; if (!a.enabled || !a.nextTriggerAtMs) { rem.push(a); continue; } if (nowMs >= a.nextTriggerAtMs) { var lag = nowMs - a.nextTriggerAtMs; ch = true; if (lag <= CATCHUP_WINDOW_MS && a.lastTriggeredKey !== tk) tf = { id: a.id, time: a.time, label: a.label }; if (a.oneShot) continue; a.lastTriggeredKey = tk; while (a.nextTriggerAtMs <= nowMs) a.nextTriggerAtMs += 86400000; } rem.push(a); } if (ch) { saveAlarms(rem); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); } if (tf) fireAlarm(tf); }
-  function tickClock() { var now = new Date(); if (!manilaDateFmt) manilaDateFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "long", year: "numeric", month: "long", day: "numeric" }); var parts = getManilaParts(now), ts = parts.hour + ":" + parts.minute + ":" + parts.second + " PST"; var te = document.getElementById("clockTime"), de = document.getElementById("clockDate"), mc = document.getElementById("alarmModalClock"); if (te) te.textContent = ts; if (de) de.textContent = manilaDateFmt.format(now); if (mc) mc.textContent = ts; updateAlarmBadge(); checkAlarms(); updateFloatingMonitorUI(); }
-  function startBackgroundWorker() { if (typeof Worker === "undefined" || typeof Blob === "undefined") return; try { alarmWorker = new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage('tick')},1000);"], { type: "application/javascript" }))); alarmWorker.onmessage = function() { checkAlarms(); if (isAlarmRinging) ensureAlarmAudioPlaying(); }; alarmWorker.onerror = function() { alarmWorker = null; }; } catch (e) { alarmWorker = null; } }
+  function tickClock() {
+    var now = new Date();
+    if (!manilaDateFmt) manilaDateFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    var parts = getManilaParts(now), ts = parts.hour + ":" + parts.minute + ":" + parts.second + " PST";
+    var dateKey = parts.year + "-" + parts.month + "-" + parts.day;
+    var te = document.getElementById("clockTime"), de = document.getElementById("clockDate"), mc = document.getElementById("alarmModalClock");
+    if (te) te.textContent = ts;
+    if (dateKey !== lastDateKey) { lastDateKey = dateKey; cachedDateStr = manilaDateFmt.format(now); if (de) de.textContent = cachedDateStr; }
+    if (mc && document.getElementById("alarmModal").style.display === "flex") mc.textContent = ts;
+    updateAlarmBadge();
+    checkAlarms();
+    if (floatingWin && !floatingWin.closed) updateFloatingMonitorUI();
+  }
+  function startBackgroundWorker() {
+    if (typeof Worker === "undefined" || typeof Blob === "undefined") return;
+    try {
+      var workerUrl = URL.createObjectURL(new Blob(["setInterval(function(){postMessage('tick')},1000);"], { type: "application/javascript" }));
+      alarmWorker = new Worker(workerUrl);
+      URL.revokeObjectURL(workerUrl);
+      alarmWorker.onmessage = function() {
+        if (document.hidden) checkAlarms();
+        if (isAlarmRinging) ensureAlarmAudioPlaying();
+      };
+      alarmWorker.onerror = function() { alarmWorker = null; };
+    } catch (e) { alarmWorker = null; }
+  }
   function setupLifecycleListeners() {
     document.addEventListener("visibilitychange", function() { tickClock(); syncWakeLock(); if (isAlarmRinging) { ensureAlarmAudioPlaying(); if (document.hidden && activeRingingAlarm) showAlarmNotification(activeRingingAlarm); } });
     window.addEventListener("focus", function() { tickClock(); syncWakeLock(); if (isAlarmRinging) ensureAlarmAudioPlaying(); });
     window.addEventListener("pageshow", function() { tickClock(); syncWakeLock(); if (isAlarmRinging) ensureAlarmAudioPlaying(); });
-    window.addEventListener("storage", function(e) { if (e && e.key === STORAGE_KEY_ALARMS) { alarmsCache = null; updateAlarmBadge(); syncWakeLock(); updateFloatingMonitorUI(); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); } });
-    if ("BroadcastChannel" in window) { try { alarmChannel = new BroadcastChannel("dojo_ph_alarm_sync"); alarmChannel.onmessage = function(ev) { if (!ev || !ev.data) return; if (ev.data.type === "alarms-updated") { alarmsCache = null; updateAlarmBadge(); syncWakeLock(); updateFloatingMonitorUI(); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); } else if (ev.data.type === "alarm-dismissed") dismissRingingAlarm(true); }; } catch (e) { alarmChannel = null; } }
+    window.addEventListener("storage", function(e) { if (e && e.key === STORAGE_KEY_ALARMS) { alarmsCache = null; loadAlarms(); updateAlarmBadge(); syncWakeLock(); updateFloatingMonitorUI(); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); } });
+    if ("BroadcastChannel" in window) { try { alarmChannel = new BroadcastChannel("dojo_ph_alarm_sync"); alarmChannel.onmessage = function(ev) { if (!ev || !ev.data) return; if (ev.data.type === "alarms-updated") { alarmsCache = null; loadAlarms(); updateAlarmBadge(); syncWakeLock(); updateFloatingMonitorUI(); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); } else if (ev.data.type === "alarm-dismissed") dismissRingingAlarm(true); }; } catch (e) { alarmChannel = null; } }
   }
-  function initAlarmSubsystem() { ensureAudioElements(); setupLifecycleListeners(); startBackgroundWorker(); tickClock(); setInterval(tickClock, 1000); syncWakeLock(); updateAudioStatusUI(); updateNotificationStatusUI(); updateWakeLockStatusUI(); }
+  function initAlarmSubsystem() { ensureAudioElements(); loadAlarms(); setupLifecycleListeners(); startBackgroundWorker(); tickClock(); setInterval(tickClock, 1000); syncWakeLock(); updateAudioStatusUI(); updateNotificationStatusUI(); updateWakeLockStatusUI(); }
 
   function renderQuickActions(){ var h = ""; for (var i=0;i<QUICK_ACTIONS.length;i++){ var q = QUICK_ACTIONS[i]; h += '<button class="quick-btn" onclick="runQuickAction(\'' + q.query.replace(/'/g,"\\'") + '\')"><span class="qi">' + q.icon + '</span>' + q.label + '</button>'; } document.getElementById("quickGrid").innerHTML = h; }
   window.runQuickAction = function(q){ switchView("view-library", document.querySelector('.view-btn[data-view="view-library"]')); var s = document.getElementById("globalSearch"); if (s) { s.value = q; handleLibrarySearch(); s.scrollIntoView({ behavior: "smooth", block: "center" }); } };
-  window.switchView = function(viewId, btn) { document.querySelectorAll(".dashboard-view").forEach(function(v) { v.classList.remove("active"); }); var tv = document.getElementById(viewId); if (tv) tv.classList.add("active"); document.querySelectorAll(".view-btn").forEach(function(b) { b.classList.remove("active"); }); if (btn) btn.classList.add("active"); else { var ab = document.querySelector('.view-btn[data-view="' + viewId + '"]'); if (ab) ab.classList.add("active"); } updateSidebarLinks(viewId); if (viewId === "view-checkin") renderCheckin(); else if (viewId === "view-library") { renderLibraryFilters(); renderLibraryList(); filterLibraryOnly(); } else if (viewId === "view-threshold") { renderThresholdFilters(); renderThresholdGrid(); } else if (viewId === "view-policies") { renderPolicyDropdown(); renderGenerator(); renderPoliciesTable(); } window.scrollTo({ top: 0, behavior: "smooth" }); };
+  window.switchView = function(viewId, btn) { document.querySelectorAll(".dashboard-view").forEach(function(v) { v.classList.remove("active"); }); var tv = document.getElementById(viewId); if (tv) tv.classList.add("active"); document.querySelectorAll(".view-btn").forEach(function(b) { b.classList.remove("active"); }); if (btn) btn.classList.add("active"); else { var ab = document.querySelector('.view-btn[data-view="' + viewId + '"]'); if (ab) ab.classList.add("active"); } updateSidebarLinks(viewId); window.scrollTo({ top: 0, behavior: "smooth" }); };
   var thresholdActiveFilter = "all";
   function renderThresholdFilters() { var w = document.getElementById("thresholdFilters"); if (w) w.innerHTML = '<button class="filter-chip' + (thresholdActiveFilter === "all" ? " active" : "") + '" onclick="setThresholdFilter(\'all\')">All (' + INFRACTIONS.length + ')</button><button class="filter-chip' + (thresholdActiveFilter === "Minor" ? " active" : "") + '" onclick="setThresholdFilter(\'Minor\')">Minor Violations</button><button class="filter-chip' + (thresholdActiveFilter === "Major" ? " active" : "") + '" onclick="setThresholdFilter(\'Major\')">Major Violations</button>'; }
   window.setThresholdFilter = function(f) { thresholdActiveFilter = f; renderThresholdFilters(); renderThresholdGrid(); };
@@ -970,134 +1052,113 @@
   window.clearPoliciesSearch = function() { var i = document.getElementById("policiesSearch"); if (i) { i.value = ""; i.focus(); } toggleClearBtn("policiesSearch"); renderPoliciesTable(); };
   function renderPoliciesTable() { var tb = document.getElementById("policiesBody"), ce = document.getElementById("policiesCount"), ee = document.getElementById("policiesEmpty"), se = document.getElementById("policiesSearch"), sc = document.getElementById("policiesSearchCount"); if (!tb) return; var q = se ? se.value.trim().toLowerCase() : "", flt = POLICIES.filter(function(r) { return !q || r.join(" ").toLowerCase().indexOf(q) !== -1; }); if (ce) ce.textContent = q ? ("(" + flt.length + " of " + POLICIES.length + " Sponsors)") : ("(" + POLICIES.length + " Sponsors)"); if (sc) sc.textContent = q ? ("Showing " + flt.length + " of " + POLICIES.length + " matching sponsors") : ""; if (ee) ee.style.display = flt.length === 0 ? "block" : "none"; var h = ""; for (var i = 0; i < flt.length; i++) { var r = flt[i]; h += '<tr><td><strong>' + escapeHtml(r[0]) + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td><td>' + escapeHtml(r[3]) + '</td><td>' + escapeHtml(r[4]) + '</td><td>' + escapeHtml(r[5]) + '</td></tr>'; } tb.innerHTML = h; }
 
-  /* GRITTY CYBER-EDO / DARK ALLEY & CRACKED HIGHWAY 3D SCENE */
+  /* CINEMATIC READY PLAYER ONE x ARCANE CYBER-EDO 3D SCENE (OPTIMIZED WITH INSTANCEDMESH + 30FPS CAP + AUTO-PAUSE) */
   function initCyberEdoStacks3D() {
     var canvas = document.getElementById("webgl-bg");
     if (!canvas || typeof THREE === "undefined") return;
 
     var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0f14);
-    scene.fog = new THREE.FogExp2(0x10161d, 0.0095);
+    scene.background = new THREE.Color(0x06090e);
+    scene.fog = new THREE.FogExp2(0x080d14, 0.0082);
 
-    var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
-    camera.position.set(0, 10, 44);
+    var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 360);
+    camera.position.set(0, 7.5, 42);
 
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    if (THREE.ACESFilmicToneMapping) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+    }
 
-    // Clean, moody overcast lighting (NO weird red/blue blobs on the floor)
-    scene.add(new THREE.AmbientLight(0x4b5763, 1.35));
-    var moonLight = new THREE.DirectionalLight(0xa0b4c4, 1.25);
-    moonLight.position.set(18, 55, 22);
+    // Arcane Split Lighting: Deep darks + Piltover Gold + Zaun Cyan + Shimmer Magenta
+    scene.add(new THREE.AmbientLight(0x1b2634, 0.42));
+    scene.add(new THREE.HemisphereLight(0x2a485e, 0x1a0b12, 0.55));
+
+    var moonLight = new THREE.DirectionalLight(0xffb86b, 0.92);
+    moonLight.position.set(25, 72, 18);
     scene.add(moonLight);
 
-    var alleyLampLight = new THREE.PointLight(0xd99a4e, 1.6, 85);
-    alleyLampLight.position.set(0, 18, -10);
-    scene.add(alleyLampLight);
+    var zaunLight = new THREE.PointLight(0x00e5cc, 2.3, 95);
+    zaunLight.position.set(-14, 13, -18);
+    scene.add(zaunLight);
 
-    // Procedural Cracked Asphalt / Dark Alley Highway Texture
-    function createAsphaltTexture() {
+    var shimmerLight = new THREE.PointLight(0xd93870, 2.1, 90);
+    shimmerLight.position.set(14, 11, -34);
+    scene.add(shimmerLight);
+
+    var citadelLight = new THREE.PointLight(0xf0bd75, 2.5, 115);
+    citadelLight.position.set(0, 26, -72);
+    scene.add(citadelLight);
+
+    // Rain-slicked wet asphalt texture
+    function createWetRoadTexture() {
       var c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 512;
+      c.width = 512; c.height = 512;
       var cx = c.getContext("2d");
-
-      cx.fillStyle = "#16191d";
+      cx.fillStyle = "#101419";
       cx.fillRect(0, 0, 512, 512);
-
-      for (var n = 0; n < 4500; n++) {
-        var g = 18 + Math.floor(Math.random() * 24);
-        cx.fillStyle = "rgb(" + g + "," + (g + 2) + "," + (g + 4) + ")";
-        cx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      for (var n = 0; n < 3000; n++) {
+        var g = 14 + Math.floor(Math.random() * 20);
+        cx.fillStyle = "rgb(" + g + "," + (g + 3) + "," + (g + 6) + ")";
+        cx.fillRect(Math.random() * 512, Math.random() * 512, 2, 3);
       }
-
-      for (var p = 0; p < 16; p++) {
-        cx.fillStyle = "rgba(8,10,12,0.45)";
-        cx.beginPath();
-        cx.ellipse(Math.random() * 512, Math.random() * 512, 20 + Math.random() * 45, 10 + Math.random() * 30, Math.random() * 3, 0, Math.PI * 2);
-        cx.fill();
+      for (var p = 0; p < 18; p++) {
+        var grad = cx.createRadialGradient(Math.random() * 512, Math.random() * 512, 4, Math.random() * 512, Math.random() * 512, 35 + Math.random() * 45);
+        grad.addColorStop(0, "rgba(0, 210, 195, 0.08)");
+        grad.addColorStop(0.5, "rgba(217, 56, 112, 0.05)");
+        grad.addColorStop(1, "rgba(8, 10, 14, 0)");
+        cx.fillStyle = grad;
+        cx.fillRect(0, 0, 512, 512);
       }
-
-      cx.fillStyle = "rgba(180,185,180,0.22)";
-      cx.fillRect(42, 0, 10, 512);
-      cx.fillRect(460, 0, 10, 512);
-
-      cx.fillStyle = "rgba(217,154,78,0.34)";
-      for (var d = 0; d < 512; d += 96) {
-        cx.fillRect(250, d, 12, 54);
-      }
-
-      cx.strokeStyle = "rgba(5,6,8,0.85)";
-      cx.lineWidth = 2;
-      for (var cr = 0; cr < 24; cr++) {
-        var sx = Math.random() * 512;
-        var sy = Math.random() * 512;
-        cx.beginPath();
-        cx.moveTo(sx, sy);
-        for (var seg = 0; seg < 4; seg++) {
-          sx += (Math.random() - 0.5) * 42;
-          sy += (Math.random() - 0.5) * 42;
-          cx.lineTo(sx, sy);
-        }
-        cx.stroke();
-      }
-
+      cx.fillStyle = "rgba(110, 168, 184, 0.25)";
+      cx.fillRect(42, 0, 6, 512);
+      cx.fillRect(464, 0, 6, 512);
+      cx.fillStyle = "rgba(240, 189, 117, 0.42)";
+      for (var d = 0; d < 512; d += 96) cx.fillRect(252, d, 8, 52);
       var tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(1, 10);
       return tex;
     }
 
-    var roadTex = createAsphaltTexture();
     var road = new THREE.Mesh(
-      new THREE.PlaneGeometry(34, 320),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadTex, roughness: 0.92, metalness: 0.08 })
+      new THREE.PlaneGeometry(34, 340),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, map: createWetRoadTexture(), roughness: 0.24, metalness: 0.55 })
     );
     road.rotation.x = -Math.PI / 2;
     scene.add(road);
 
-    var alleyMat = new THREE.MeshStandardMaterial({ color: 0x111519, roughness: 0.96, metalness: 0.05 });
-    var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), alleyMat);
+    var groundSides = new THREE.Mesh(
+      new THREE.PlaneGeometry(360, 360),
+      new THREE.MeshStandardMaterial({ color: 0x0a0e13, roughness: 0.85, metalness: 0.15 })
+    );
     groundSides.rotation.x = -Math.PI / 2;
     groundSides.position.y = -0.1;
     scene.add(groundSides);
 
-    var curbMat = new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.9, metalness: 0.1 });
-    var curbGeo = new THREE.BoxGeometry(1.4, 0.85, 320);
-    var leftCurb = new THREE.Mesh(curbGeo, curbMat);
-    leftCurb.position.set(-17.5, 0.4, 0);
-    scene.add(leftCurb);
-    var rightCurb = new THREE.Mesh(curbGeo, curbMat);
-    rightCurb.position.set(17.5, 0.4, 0);
-    scene.add(rightCurb);
+    var curbMat = new THREE.MeshStandardMaterial({ color: 0x1c232b, roughness: 0.72, metalness: 0.3 });
+    var curbGeo = new THREE.BoxGeometry(1.6, 0.9, 340);
+    var leftCurb = new THREE.Mesh(curbGeo, curbMat); leftCurb.position.set(-17.6, 0.45, 0); scene.add(leftCurb);
+    var rightCurb = new THREE.Mesh(curbGeo, curbMat); rightCurb.position.set(17.6, 0.45, 0); scene.add(rightCurb);
 
-    var boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    for (var db = 0; db < 18; db++) {
-      var sideD = db % 2 === 0 ? -1 : 1;
-      var blockD = new THREE.Mesh(boxGeo, curbMat);
-      blockD.scale.set(2.2 + Math.random() * 1.4, 1.1 + Math.random() * 0.8, 3.5 + Math.random() * 2);
-      blockD.position.set(sideD * (13.5 + Math.random() * 2.5), 0.55, 22 - db * 11);
-      blockD.rotation.y = (Math.random() - 0.5) * 0.35;
-      scene.add(blockD);
-    }
-
-    function createGrittyBuildingTex() {
+    // Building Facade Textures (Gold & Teal Windows + Brushed Steel Panels)
+    function createStacksTexture(accentA, accentB) {
       var c = document.createElement("canvas"); c.width = 128; c.height = 256;
       var cx = c.getContext("2d");
-      cx.fillStyle = "#191e24"; cx.fillRect(0, 0, 128, 256);
-      for (var s = 0; s < 18; s++) {
-        cx.fillStyle = "rgba(42, 30, 24, 0.35)";
-        cx.fillRect(Math.random() * 128, 0, 4 + Math.random() * 12, 256);
+      cx.fillStyle = "#12171e"; cx.fillRect(0, 0, 128, 256);
+      for (var g = 0; g < 256; g += 32) {
+        cx.fillStyle = "rgba(0,0,0,0.45)";
+        cx.fillRect(0, g, 128, 3);
       }
-      for (var y = 10; y < 246; y += 14) {
-        for (var x = 8; x < 120; x += 14) {
+      for (var y = 8; y < 248; y += 12) {
+        for (var x = 8; x < 120; x += 12) {
           var r = Math.random();
-          if (r > 0.64) {
-            cx.fillStyle = r > 0.88 ? "#d99a4e" : (r > 0.76 ? "#5d828a" : "#bdb2a0");
-            cx.globalAlpha = 0.42 + Math.random() * 0.45;
-            cx.fillRect(x, y, 8, 6);
+          if (r > 0.62) {
+            cx.fillStyle = r > 0.88 ? accentA : (r > 0.74 ? accentB : "#92a4b0");
+            cx.globalAlpha = 0.5 + Math.random() * 0.5;
+            cx.fillRect(x, y, 7, 5);
           }
         }
       }
@@ -1107,94 +1168,227 @@
       return tex;
     }
 
-    var texA = createGrittyBuildingTex();
-    var texB = createGrittyBuildingTex();
-    var matWallA = new THREE.MeshStandardMaterial({ color: 0x262e36, map: texA, emissiveMap: texA, emissive: 0x8f6b43, emissiveIntensity: 0.42, roughness: 0.82, metalness: 0.28 });
-    var matWallB = new THREE.MeshStandardMaterial({ color: 0x1e252b, map: texB, emissiveMap: texB, emissive: 0x3b636b, emissiveIntensity: 0.38, roughness: 0.85, metalness: 0.32 });
-    var matRust = new THREE.MeshStandardMaterial({ color: 0x38261e, roughness: 0.88, metalness: 0.45 });
-    var matRoof = new THREE.MeshStandardMaterial({ color: 0x14191e, roughness: 0.65, metalness: 0.55 });
-    var roofGeo = new THREE.ConeGeometry(0.84, 0.28, 4);
+    var texGold = createStacksTexture("#f0bd75", "#ff7b47");
+    var texTeal = createStacksTexture("#00e5cc", "#d93870");
+    var matTowerGold = new THREE.MeshStandardMaterial({ color: 0x1e252e, map: texGold, emissiveMap: texGold, emissive: 0xc98842, emissiveIntensity: 0.75, roughness: 0.6, metalness: 0.45 });
+    var matTowerTeal = new THREE.MeshStandardMaterial({ color: 0x171f26, map: texTeal, emissiveMap: texTeal, emissive: 0x1ca3a3, emissiveIntensity: 0.7, roughness: 0.65, metalness: 0.48 });
+    var matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.58, metalness: 0.68 });
+    var matPipeCyan = new THREE.MeshStandardMaterial({ color: 0x0f3b3b, emissive: 0x00d9c0, emissiveIntensity: 0.9, roughness: 0.35, metalness: 0.6 });
+    var matPipeMag = new THREE.MeshStandardMaterial({ color: 0x3b1224, emissive: 0xd93870, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.6 });
 
-    for (var i = 0; i < 42; i++) {
+    var boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    var roofGeo = new THREE.ConeGeometry(0.82, 0.32, 4);
+    var cylGeo = new THREE.CylinderGeometry(0.32, 0.32, 1, 8);
+
+    // Precompute instanced transforms for The Stacks + Bridges + Pipes + Horizon Monoliths
+    var goldMatrices = [], tealMatrices = [], steelMatrices = [], roofMatrices = [], cyanPipeMatrices = [], magPipeMatrices = [];
+    var dummy = new THREE.Object3D();
+    function pushMatrix(arr, px, py, pz, sx, sy, sz, rx, ry, rz) {
+      dummy.position.set(px, py, pz);
+      dummy.rotation.set(rx || 0, ry || 0, rz || 0);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      arr.push(dummy.matrix.clone());
+    }
+
+    // 44 Asymmetrical Ready Player One "The Stacks" Clusters
+    for (var i = 0; i < 44; i++) {
       var side = i % 2 === 0 ? -1 : 1;
-      var baseX = side * (22 + Math.random() * 62);
-      var baseZ = 12 - Math.random() * 118;
+      var baseX = side * (22 + Math.random() * 58);
+      var baseZ = 18 - (i / 44) * 145 + (Math.random() - 0.5) * 10;
       var curY = 0;
-      var tiers = 2 + Math.floor(Math.random() * 3);
+      var tiers = 3 + Math.floor(Math.random() * 3);
 
       for (var t = 0; t < tiers; t++) {
-        var w = (8 + Math.random() * 8) * (1 - t * 0.14);
-        var d = (8 + Math.random() * 8) * (1 - t * 0.14);
-        var h = 10 + Math.random() * 16;
-        var block = new THREE.Mesh(boxGeo, (i + t) % 2 === 0 ? matWallA : matWallB);
-        block.scale.set(w, h, d);
-        block.position.set(baseX + (Math.random() - 0.5) * 2.2, curY + h / 2, baseZ + (Math.random() - 0.5) * 2.2);
-        block.rotation.y = (Math.random() - 0.5) * 0.12;
-        block.rotation.z = (Math.random() - 0.5) * 0.04;
-        scene.add(block);
+        var w = (8.5 + Math.random() * 8.5) * (1 - t * 0.12);
+        var d = (8.5 + Math.random() * 8.5) * (1 - t * 0.12);
+        var h = 11 + Math.random() * 17;
+        var ox = baseX + (Math.random() - 0.5) * 2.8;
+        var oz = baseZ + (Math.random() - 0.5) * 2.8;
+        var ry = (Math.random() - 0.5) * 0.14;
+        var rz = (Math.random() - 0.5) * 0.03;
+        pushMatrix((i + t) % 2 === 0 ? goldMatrices : tealMatrices, ox, curY + h / 2, oz, w, h, d, 0, ry, rz);
 
-        if (Math.random() > 0.45) {
-          var beam = new THREE.Mesh(boxGeo, matRust);
-          beam.scale.set(w * 1.18, 0.65, d * 1.18);
-          beam.position.set(block.position.x, curY + h - 0.3, block.position.z);
-          beam.rotation.copy(block.rotation);
-          scene.add(beam);
+        // Steel structural girder / container collar
+        if (Math.random() > 0.35) {
+          pushMatrix(steelMatrices, ox, curY + h - 0.35, oz, w * 1.15, 0.75, d * 1.15, 0, ry, rz);
+        }
+        // Vertical glowing Zaun chemtech pipes along inner street facades
+        if (t === 0 && Math.abs(baseX) < 38 && Math.random() > 0.35) {
+          var pipeX = ox - side * (w * 0.52);
+          pushMatrix(i % 3 === 0 ? magPipeMatrices : cyanPipeMatrices, pipeX, h * 0.85, oz, 1, h * 1.7, 1, 0, 0, 0);
         }
         curY += h;
       }
 
+      // Cyber-Edo Sloped Roofs or Rooftop Antennas
       if (i % 3 === 0) {
-        var rf = new THREE.Mesh(roofGeo, matRoof);
-        rf.scale.set(10, 6.5, 10);
-        rf.rotation.y = Math.PI / 4;
-        rf.position.set(baseX, curY + 1.8, baseZ);
-        scene.add(rf);
+        pushMatrix(roofMatrices, baseX, curY + 2.1, baseZ, 10.5, 7, 10.5, 0, Math.PI / 4, 0);
+      } else if (Math.random() > 0.4) {
+        pushMatrix(steelMatrices, baseX + 1.5, curY + 5, baseZ, 0.35, 10, 0.35, 0, 0, 0);
       }
     }
 
+    // 14 Distant Megacity Horizon Monoliths (Depth & Scale)
+    for (var m = 0; m < 14; m++) {
+      var mx = (m - 6.5) * 24 + (Math.random() - 0.5) * 10;
+      var mz = -145 - Math.random() * 85;
+      var mh = 95 + Math.random() * 90;
+      var mw = 16 + Math.random() * 14;
+      pushMatrix(m % 2 === 0 ? tealMatrices : goldMatrices, mx, mh / 2, mz, mw, mh, mw, 0, (Math.random() - 0.5) * 0.2, 0);
+    }
+
+    // Overhead Steel Skybridges & Catwalks Crossing the Alley
+    var bridgeZs = [-18, -44, -68, -98];
+    for (var b = 0; b < bridgeZs.length; b++) {
+      var by = 23 + b * 5.5;
+      var bz = bridgeZs[b];
+      pushMatrix(steelMatrices, 0, by, bz, 48, 1.8, 3.8, 0, 0, 0);
+      pushMatrix(b % 2 === 0 ? cyanPipeMatrices : magPipeMatrices, 0, by - 1.2, bz + 1.4, 1, 46, 1, 0, 0, Math.PI / 2);
+    }
+
+    // Roadway Side Debris / Barriers
+    for (var db = 0; db < 16; db++) {
+      var sideD = db % 2 === 0 ? -1 : 1;
+      pushMatrix(steelMatrices, sideD * (14 + Math.random() * 2.2), 0.55, 22 - db * 11, 2.0 + Math.random(), 1.1, 3.4 + Math.random(), 0, (Math.random() - 0.5) * 0.3, 0);
+    }
+
+    function createInstancedBatch(geo, mat, matrices) {
+      if (!matrices.length) return null;
+      var im = new THREE.InstancedMesh(geo, mat, matrices.length);
+      for (var k = 0; k < matrices.length; k++) im.setMatrixAt(k, matrices[k]);
+      im.instanceMatrix.needsUpdate = true;
+      im.frustumCulled = false;
+      scene.add(im);
+      return im;
+    }
+
+    createInstancedBatch(boxGeo, matTowerGold, goldMatrices);
+    createInstancedBatch(boxGeo, matTowerTeal, tealMatrices);
+    createInstancedBatch(boxGeo, matDarkSteel, steelMatrices);
+    createInstancedBatch(roofGeo, matDarkSteel, roofMatrices);
+    createInstancedBatch(cylGeo, matPipeCyan, cyanPipeMatrices);
+    createInstancedBatch(cylGeo, matPipeMag, magPipeMatrices);
+
+    // Sagging Catenary Power Cables Across the Alley
+    var cableMat = new THREE.LineBasicMaterial({ color: 0x2c3c4a, transparent: true, opacity: 0.72 });
+    var cableAnchors = [[-20, 17, -10, 20, 19, -14], [-21, 26, -30, 21, 24, -27], [-19, 20, -52, 19, 22, -55], [-22, 31, -76, 22, 29, -74]];
+    for (var cb = 0; cb < cableAnchors.length; cb++) {
+      var a = cableAnchors[cb];
+      var curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(a[0], a[1], a[2]),
+        new THREE.Vector3((a[0] + a[3]) / 2, Math.min(a[1], a[4]) - 4.2, (a[2] + a[5]) / 2),
+        new THREE.Vector3(a[3], a[4], a[5])
+      );
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(14)), cableMat));
+    }
+
+    // Holographic Cyber-Edo Neon Billboards
+    var billboards = [];
+    function createHoloBillboard(title, sub, borderCol, bgCol, textCol, w, h, x, y, z, ry) {
+      var cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
+      var cx = cv.getContext("2d");
+      cx.fillStyle = bgCol; cx.fillRect(4, 4, 248, 120);
+      cx.strokeStyle = borderCol; cx.lineWidth = 5; cx.strokeRect(6, 6, 244, 116);
+      cx.fillStyle = textCol; cx.font = "900 44px sans-serif"; cx.textAlign = "center";
+      cx.fillText(title, 128, 66);
+      cx.fillStyle = "#ffffff"; cx.font = "bold 20px monospace";
+      cx.fillText(sub, 128, 102);
+      var tex = new THREE.CanvasTexture(cv);
+      var mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })
+      );
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = ry;
+      scene.add(mesh);
+      billboards.push({ mesh: mesh, phase: Math.random() * 10 });
+    }
+    createHoloBillboard("五幕監察", "SECTOR // 09", "#f0bd75", "rgba(38,14,14,0.75)", "#f0bd75", 10, 5, -16.5, 16, -15, Math.PI / 3);
+    createHoloBillboard("電脳江戸", "CYBER-EDO", "#00e5cc", "rgba(8,28,32,0.75)", "#00e5cc", 11, 5.5, 16.5, 20, -28, -Math.PI / 3);
+    createHoloBillboard("DOJO-09", "PROCTOR HUD", "#d93870", "rgba(34,10,24,0.75)", "#ff6b9e", 9.5, 4.8, -16.5, 24, -48, Math.PI / 2.8);
+    createHoloBillboard("CERTIVERSE", "LIVE LINK", "#f0bd75", "rgba(18,24,32,0.75)", "#6ea8b8", 12, 5.5, 17, 17, -62, -Math.PI / 2.8);
+
+    // Upgraded Neo-Torii Gate
+    var torii = new THREE.Group();
+    var tRed = new THREE.MeshStandardMaterial({ color: 0x781818, emissive: 0x520b0b, emissiveIntensity: 0.65, roughness: 0.45, metalness: 0.4 });
+    var tNeon = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
+    var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 17, 10), tRed); lP.position.set(-14, 8.5, 0);
+    var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 17, 10), tRed); rP.position.set(14, 8.5, 0);
+    var topB = new THREE.Mesh(new THREE.BoxGeometry(36, 1.6, 2.0), tRed); topB.position.set(0, 16.4, 0);
+    var trimB = new THREE.Mesh(new THREE.BoxGeometry(34, 0.25, 2.1), tNeon); trimB.position.set(0, 15.6, 0);
+    var midB = new THREE.Mesh(new THREE.BoxGeometry(29, 0.95, 1.3), matDarkSteel); midB.position.set(0, 12.6, 0);
+    torii.add(lP, rP, topB, trimB, midB);
+    torii.position.set(0, 0, -24);
+    scene.add(torii);
+
+    // Towering 5-Tier Cyber-Edo Citadel Pagoda
     var pagoda = new THREE.Group();
-    pagoda.position.set(0, 0, -86);
+    pagoda.position.set(0, 0, -94);
     for (var p = 0; p < 5; p++) {
-      var pw = 24 - p * 3.4, ph = 8;
-      var tier = new THREE.Mesh(boxGeo, p % 2 === 0 ? matWallA : matWallB);
+      var pw = 25 - p * 3.5, ph = 8.4;
+      var tier = new THREE.Mesh(boxGeo, p % 2 === 0 ? matTowerGold : matTowerTeal);
       tier.scale.set(pw, ph, pw);
-      tier.position.y = p * 8.2 + ph / 2;
+      tier.position.y = p * 8.6 + ph / 2;
       pagoda.add(tier);
-      var eave = new THREE.Mesh(roofGeo, matRoof);
-      eave.scale.set(pw * 1.32, 9.5, pw * 1.32);
+      var eave = new THREE.Mesh(roofGeo, matDarkSteel);
+      eave.scale.set(pw * 1.35, 9.5, pw * 1.35);
       eave.rotation.y = Math.PI / 4;
-      eave.position.y = p * 8.2 + ph + 0.6;
+      eave.position.y = p * 8.6 + ph + 0.6;
       pagoda.add(eave);
     }
     scene.add(pagoda);
 
-    var torii = new THREE.Group();
-    var tRed = new THREE.MeshStandardMaterial({ color: 0x731d1b, emissive: 0x2b0807, emissiveIntensity: 0.35, roughness: 0.68 });
-    var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 16, 10), tRed); lP.position.set(-14, 8, 0);
-    var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 16, 10), tRed); rP.position.set(14, 8, 0);
-    var topB = new THREE.Mesh(new THREE.BoxGeometry(34, 1.5, 1.8), tRed); topB.position.set(0, 15.6, 0);
-    var midB = new THREE.Mesh(new THREE.BoxGeometry(29, 0.9, 1.2), matRust); midB.position.set(0, 12.2, 0);
-    torii.add(lP, rP, topB, midB);
-    torii.position.set(0, 0, -24);
-    scene.add(torii);
+    // Flying Spinner / Drone Traffic Lanes (Ready Player One kinetic skyline)
+    var droneCount = 44;
+    var droneGeo = new THREE.BoxGeometry(0.45, 0.25, 2.8);
+    var droneGoldMat = new THREE.MeshBasicMaterial({ color: 0x00e5cc });
+    var droneMagMat = new THREE.MeshBasicMaterial({ color: 0xff3366 });
+    var droneHeadMesh = new THREE.InstancedMesh(droneGeo, droneGoldMat, droneCount / 2);
+    var droneTailMesh = new THREE.InstancedMesh(droneGeo, droneMagMat, droneCount / 2);
+    droneHeadMesh.frustumCulled = false;
+    droneTailMesh.frustumCulled = false;
+    scene.add(droneHeadMesh, droneTailMesh);
 
-    var moteCount = 400;
+    var drones = [];
+    for (var dr = 0; dr < droneCount; dr++) {
+      drones.push({
+        x: (Math.random() - 0.5) * 38,
+        y: 12 + Math.random() * 42,
+        z: -160 + Math.random() * 200,
+        speed: (0.45 + Math.random() * 0.85) * (dr % 2 === 0 ? -1 : 1),
+        idx: Math.floor(dr / 2),
+        isHead: dr % 2 === 0
+      });
+    }
+
+    // Cyber-Rain Streaks + Drifting Zaun Smog Motes
+    var rainCount = 480;
+    var rainGeo = new THREE.BufferGeometry();
+    var rainPos = new Float32Array(rainCount * 3);
+    for (var rk = 0; rk < rainCount; rk++) {
+      rainPos[rk * 3] = (Math.random() - 0.5) * 90;
+      rainPos[rk * 3 + 1] = Math.random() * 65;
+      rainPos[rk * 3 + 2] = -90 + Math.random() * 130;
+    }
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    scene.add(new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x7fd4e6, size: 0.22, transparent: true, opacity: 0.42 })));
+    var moteCount = 180;
     var moteGeo = new THREE.BufferGeometry();
     var motePos = new Float32Array(moteCount * 3);
     for (var k = 0; k < moteCount; k++) {
-      motePos[k * 3] = (Math.random() - 0.5) * 140;
+      motePos[k * 3] = (Math.random() - 0.5) * 120;
       motePos[k * 3 + 1] = Math.random() * 65;
-      motePos[k * 3 + 2] = (Math.random() - 0.5) * 120;
+      motePos[k * 3 + 2] = -100 + Math.random() * 140;
     }
     moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
-    var motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xb8a389, size: 0.32, transparent: true, opacity: 0.45 }));
-    scene.add(motes);
+    scene.add(new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xf0bd75, size: 0.34, transparent: true, opacity: 0.48 })));
 
-    var targetX = 0, targetY = 10;
+    var targetX = 0, targetY = 7.5;
     window.addEventListener("mousemove", function(ev) {
-      targetX = ((ev.clientX / window.innerWidth) * 2 - 1) * 6.5;
-      targetY = 10 - ((ev.clientY / window.innerHeight) * 2 - 1) * 2.5;
-    });
+      targetX = ((ev.clientX / window.innerWidth) * 2 - 1) * 5.5;
+      targetY = 7.5 - ((ev.clientY / window.innerHeight) * 2 - 1) * 2.2;
+    }, { passive: true });
 
     window.addEventListener("resize", function() {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -1203,24 +1397,73 @@
     });
 
     var clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      var t = clock.getElapsedTime();
-      camera.position.x += (targetX - camera.position.x) * 0.03;
-      camera.position.y += (targetY - camera.position.y) * 0.03;
-      camera.lookAt(0, 10 + Math.sin(t * 0.25) * 0.4, -45);
+    var animFrameId = null, lastRenderTime = 0, FRAME_INTERVAL = 1000 / 30;
 
+    function animate(now) {
+      if (document.hidden) { animFrameId = null; return; }
+      animFrameId = requestAnimationFrame(animate);
+      if (now - lastRenderTime < FRAME_INTERVAL) return;
+      lastRenderTime = now - ((now - lastRenderTime) % FRAME_INTERVAL);
+
+      var t = clock.getElapsedTime();
+      camera.position.x += (targetX - camera.position.x) * 0.04;
+      camera.position.y += (targetY - camera.position.y) * 0.04;
+      camera.lookAt(0, 12.5 + Math.sin(t * 0.3) * 0.35, -55);
+
+      // Kinetic flying spinner/drone traffic
+      for (var dr = 0; dr < drones.length; dr++) {
+        var d = drones[dr];
+        d.z += d.speed;
+        if (d.z < -165) d.z = 42;
+        else if (d.z > 42) d.z = -165;
+        dummy.position.set(d.x, d.y, d.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        if (d.isHead) droneHeadMesh.setMatrixAt(d.idx, dummy.matrix);
+        else droneTailMesh.setMatrixAt(d.idx, dummy.matrix);
+      }
+      droneHeadMesh.instanceMatrix.needsUpdate = true;
+      droneTailMesh.instanceMatrix.needsUpdate = true;
+
+      // Falling cyber-rain streaks
+      var rp = rainGeo.attributes.position.array;
+      for (var r = 0; r < rainCount; r++) {
+        rp[r * 3 + 1] -= 0.95;
+        rp[r * 3] -= 0.08;
+        if (rp[r * 3 + 1] < 0) rp[r * 3 + 1] = 65;
+        if (rp[r * 3] < -45) rp[r * 3] = 45;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+
+      // Floating chem-motes
       var mp = moteGeo.attributes.position.array;
       for (var i = 0; i < moteCount; i++) {
-        mp[i * 3 + 1] += 0.035;
-        mp[i * 3] += Math.sin(t * 0.6 + i) * 0.02;
+        mp[i * 3 + 1] += 0.04;
+        mp[i * 3] += Math.sin(t * 0.7 + i) * 0.025;
         if (mp[i * 3 + 1] > 65) mp[i * 3 + 1] = 0;
       }
       moteGeo.attributes.position.needsUpdate = true;
 
+      // Subtle holographic neon flicker & Arcane alley light pulse
+      for (var b = 0; b < billboards.length; b++) {
+        var bb = billboards[b];
+        bb.mesh.material.opacity = 0.78 + Math.sin(t * 4.5 + bb.phase) * 0.12;
+      }
+      zaunLight.intensity = 2.3 + Math.sin(t * 1.4) * 0.25;
+      shimmerLight.intensity = 2.1 + Math.cos(t * 1.7) * 0.25;
+
       renderer.render(scene, camera);
     }
-    animate();
+
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden && !animFrameId) {
+        lastRenderTime = performance.now();
+        animFrameId = requestAnimationFrame(animate);
+      }
+    });
+
+    animFrameId = requestAnimationFrame(animate);
   }
 
   window.addEventListener("DOMContentLoaded", function() {
