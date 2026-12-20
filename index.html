@@ -32,31 +32,17 @@
   ::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-track{background:#0b1015;border-left:1px solid rgba(255,255,255,.06)}
   ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4a5f6e,#9c302a);border:1px solid rgba(217,154,78,.35);border-radius:2px}
   ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d99a4e,#8f5c24)}
-
   body{font-family:var(--font-body);color:var(--text-main);background:#05080d;display:flex;min-height:100vh;position:relative;overflow-x:hidden}
-
   .scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;overflow:hidden;pointer-events:none;background:#05080d}
   #webgl-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
   .cyber-scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px);opacity:.35}
   .vice-top-rail{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;pointer-events:none;background:linear-gradient(90deg,#471411,var(--imperial-gold),#3f636e,var(--clan-red),var(--imperial-gold));box-shadow:0 1px 10px rgba(0,0,0,.85)}
   .scene-vignette{position:fixed;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 140px 32px rgba(4,7,11,.68)}
   @keyframes beaconPulse{0%,100%{opacity:.28}50%{opacity:1}}
-
-  .card,.trouble-card,.gen-panel,.org-chart-container,.accordion{
-    background:var(--brushed-steel),var(--seigaiha),linear-gradient(168deg,rgba(22,30,38,.70) 0%,rgba(14,19,26,.78) 58%,rgba(10,14,20,.84) 100%)!important;
-    box-shadow:0 14px 34px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.82)!important;
-    border:1px solid var(--border-steel)!important;border-top-color:rgba(217,154,78,.42)!important;
-    backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;
-    position:relative;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
-  }
+  .card,.trouble-card,.gen-panel,.org-chart-container,.accordion{background:var(--brushed-steel),var(--seigaiha),linear-gradient(168deg,rgba(22,30,38,.70) 0%,rgba(14,19,26,.78) 58%,rgba(10,14,20,.84) 100%)!important;box-shadow:0 14px 34px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.82)!important;border:1px solid var(--border-steel)!important;border-top-color:rgba(217,154,78,.42)!important;backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;position:relative;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
   .trouble-card::before,.gen-panel::before,.org-chart-container::before{content:"新京都市・第九区 // ALLEY_3D";position:absolute;top:8px;right:14px;font-family:var(--font-mono);font-size:.6rem;letter-spacing:.14em;color:rgba(217,154,78,.58);pointer-events:none}
   .trouble-card::after,.gen-panel::after,.org-chart-container::after{content:"";position:absolute;bottom:6px;right:6px;width:9px;height:9px;border-right:2px solid rgba(217,154,78,.48);border-bottom:2px solid rgba(217,154,78,.48);pointer-events:none}
-  .card:hover,.trouble-card:hover,.accordion:hover{
-    background:var(--brushed-steel),var(--seigaiha),linear-gradient(168deg,rgba(30,40,52,.82) 0%,rgba(18,25,34,.86) 58%,rgba(13,18,25,.90) 100%)!important;
-    box-shadow:0 16px 38px rgba(0,0,0,.78),0 0 20px rgba(217,154,78,.14),inset 0 1px 0 rgba(240,189,117,.26)!important;
-    border-color:rgba(217,154,78,.58)!important;transform:translateY(-2px)
-  }
-
+  .card:hover,.trouble-card:hover,.accordion:hover{background:var(--brushed-steel),var(--seigaiha),linear-gradient(168deg,rgba(30,40,52,.82) 0%,rgba(18,25,34,.86) 58%,rgba(13,18,25,.90) 100%)!important;box-shadow:0 16px 38px rgba(0,0,0,.78),0 0 20px rgba(217,154,78,.14),inset 0 1px 0 rgba(240,189,117,.26)!important;border-color:rgba(217,154,78,.58)!important;transform:translateY(-2px)}
   .sidebar{z-index:10;width:308px;flex-shrink:0;height:100vh;position:sticky;top:0;overflow-y:auto;background:var(--brushed-steel),var(--seigaiha),linear-gradient(180deg,rgba(18,25,34,.82) 0%,rgba(12,17,23,.88) 52%,rgba(8,12,17,.92) 100%);border-right:1px solid rgba(217,154,78,.32);box-shadow:10px 0 38px rgba(0,0,0,.72),inset -1px 0 0 rgba(255,255,255,.06);backdrop-filter:blur(12px);display:flex;flex-direction:column;padding:0}
   .sidebar::before{content:"";display:block;height:4px;width:100%;flex-shrink:0;background:linear-gradient(90deg,var(--clan-red-deep),var(--imperial-gold),#4a6b78,var(--clan-red))}
   .sidebar-header{padding:22px 14px 18px;text-align:center;border-bottom:1px solid rgba(217,154,78,.24);position:relative;background:radial-gradient(circle at 50% 0%,rgba(184,56,50,.18),transparent 72%)}
@@ -81,7 +67,6 @@
   .nav-links button:hover{background:linear-gradient(180deg,rgba(45,58,72,.82),rgba(23,31,40,.90));color:var(--brass-bright);border-color:rgba(217,154,78,.48);padding-left:14px}
   .nav-links .cnt{font-family:var(--font-mono);color:var(--brass-bright);font-size:.7rem;background:linear-gradient(180deg,#241213,#10090a);padding:2px 7px;border-radius:2px;border:1px solid rgba(184,56,50,.55);font-weight:700}
   .sidebar-footer{padding:13px 18px;border-top:1px solid rgba(217,154,78,.22);font-family:var(--font-mono);font-size:.66rem;color:var(--text-muted);text-align:center;letter-spacing:.1em;font-weight:700;background:rgba(8,12,17,.75)}
-
   .main-content{position:relative;z-index:10;flex-grow:1;padding:24px 36px 60px;min-width:0}
   .top-banner-row{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:22px;gap:12px;flex-wrap:wrap}
   .top-left-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -94,7 +79,6 @@
   .sfx-toggle-btn.active{border-color:rgba(63,156,140,.75);color:#8ad4c7;background:linear-gradient(180deg,#18302c,#0f1e1c)}
   .alarm-trigger-btn.ringing{border-color:var(--clan-red);background:var(--metal-active);color:#fff;animation:alarmBtnPulse .7s ease-in-out infinite alternate}
   @keyframes alarmBtnPulse{0%{box-shadow:0 0 10px rgba(184,56,50,.7);transform:scale(1)}100%{box-shadow:0 0 22px rgba(217,154,78,.85);transform:scale(1.03)}}
-
   .main-hero-stage{display:flex;align-items:center;justify-content:center;gap:26px;margin:12px 0 30px;position:relative}
   .hero-totem{width:62px;height:62px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.85))}
   .vice-frame-container{position:relative;padding:18px 48px;background:var(--brushed-steel),var(--seigaiha),linear-gradient(155deg,rgba(36,46,58,.78) 0%,rgba(20,27,36,.84) 48%,rgba(38,20,20,.84) 100%);border:2px solid var(--imperial-gold);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);box-shadow:0 16px 40px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 28px rgba(184,56,50,.22);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transform:scale(1.06)}
@@ -109,7 +93,6 @@
   .fiveacts-vice-sub{position:relative;z-index:2;margin-top:7px;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--imperial-gold);text-shadow:0 2px 4px rgba(0,0,0,.95)}
   .jp-nobori{writing-mode:vertical-rl;font-family:var(--font-jp);font-size:.76rem;font-weight:900;letter-spacing:.26em;color:var(--brass-bright);background:linear-gradient(180deg,rgba(142,42,36,.88),rgba(32,14,16,.92));border:1px solid var(--imperial-gold);padding:10px 6px;box-shadow:0 6px 18px rgba(0,0,0,.85);text-shadow:0 0 8px rgba(217,154,78,.55);clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),50% 100%,0 calc(100% - 10px));user-select:none}
   .jp-hero-banner{position:relative;z-index:2;margin-top:9px;padding:4px 16px;background:linear-gradient(90deg,rgba(142,42,36,.15),rgba(142,42,36,.78),rgba(142,42,36,.15));border-top:1px solid rgba(217,154,78,.55);border-bottom:1px solid rgba(217,154,78,.55);font-family:var(--font-jp);font-size:.78rem;font-weight:700;letter-spacing:.18em;color:#fff4dc;text-shadow:0 0 8px rgba(184,56,50,.9)}
-
   .news-ticker-bar{display:flex;align-items:center;gap:12px;background:var(--metal-recessed);border:1px solid var(--border-steel);border-left:5px solid var(--clan-red);clip-path:var(--cut-sm);padding:8px 14px;margin-bottom:24px;box-shadow:0 6px 20px rgba(0,0,0,.72),inset 0 2px 6px rgba(0,0,0,.78);backdrop-filter:blur(8px);overflow:hidden;position:relative}
   .news-ticker-bar::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--clan-red),var(--imperial-gold),var(--frost-ice),var(--clan-red));background-size:300% 100%;animation:ribbonStream 12s linear infinite;opacity:.75}
   @keyframes ribbonStream{0%{background-position:0 0}100%{background-position:100% 0}}
@@ -118,7 +101,6 @@
   .news-ticker-text{display:inline-block;padding-left:100%;animation:tickerMove 30s linear infinite;font-size:.94rem;color:var(--text-main);font-weight:600;letter-spacing:.02em}
   .news-ticker-text:hover{animation-play-state:paused}
   @keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
-
   .dashboard-view{display:none} .dashboard-view.active{display:block;animation:viewFadeIn .22s ease}
   @keyframes viewFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
   .page-title{font-family:var(--font-vice);font-size:1.72rem;margin-bottom:4px;text-transform:uppercase;font-weight:900;letter-spacing:.09em;background:linear-gradient(180deg,#fff7e2 0%,#d99a4e 58%,#96652a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 5px rgba(0,0,0,.95))}
@@ -145,7 +127,6 @@
   .org-member-list.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
   .org-member-item{background:var(--metal-plate);border:1px solid var(--border-steel);border-left:3px solid var(--frost-ice);border-radius:2px;padding:8px 12px;font-size:.92rem;color:var(--text-main);font-weight:700;text-align:left;box-shadow:var(--metal-bevel);transition:all .18s ease;position:relative;cursor:pointer}
   .org-member-item:hover{background:var(--metal-plate-hover);border-color:var(--imperial-gold);border-left-color:var(--clan-red);transform:translateX(3px);color:#fff}
-
   .section-container{margin-bottom:30px;scroll-margin-top:90px}
   .section-title{font-family:var(--font-vice);font-size:1.12rem;font-weight:800;letter-spacing:.08em;color:var(--brass-bright);border-bottom:1px solid var(--border-line);padding-bottom:10px;margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;text-shadow:0 2px 4px rgba(0,0,0,.9);text-transform:uppercase}
   .section-count{font-family:var(--font-mono);font-size:.74rem;font-weight:700;color:var(--brass-bright);background:var(--metal-recessed);border:1px solid rgba(217,154,78,.42);padding:2px 10px;border-radius:2px}
@@ -258,8 +239,6 @@
   .alarm-status-pill.warn{border-color:rgba(217,154,78,.65);color:var(--brass-bright);background:rgba(217,154,78,.14);cursor:pointer}
   .alarm-status-pill.err{border-color:rgba(184,56,50,.65);color:#f2a8a2;background:rgba(184,56,50,.18)}
   .alarm-pref-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:12px;border-radius:2px;background:var(--metal-recessed);border:1px solid var(--border-soft);font-size:.85rem;color:var(--text-dim);font-weight:600}
-
-  /* Dedicated 3D Cyber-Edo View Mode (No Overlays) */
   body.world-mode .sidebar,body.world-mode .main-content,body.world-mode .cyber-scanlines,body.world-mode .vice-top-rail{display:none!important}
   body.world-mode .scene-vignette{box-shadow:inset 0 0 90px 10px rgba(4,7,11,.32)}
   body.world-mode #webgl-bg{pointer-events:auto;cursor:grab}
@@ -267,7 +246,6 @@
   .world-hud{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:1300;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(10,15,22,.82);border:1px solid rgba(217,154,78,.58);clip-path:var(--cut-sm);padding:9px 16px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.85)}
   body.world-mode .world-hud{display:flex}
   .world-hud-hint{font-family:var(--font-mono);font-size:.72rem;color:var(--text-dim);margin-right:6px}
-
   @media (max-width:960px){.sidebar{width:260px}.org-teams-branch{flex-direction:column;align-items:center;gap:16px}.org-teams-branch::before,.org-team-column::before,.hero-totem,.jp-nobori{display:none}}
   @media (max-width:640px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.nav-links{display:none}.card{flex-direction:column;align-items:stretch}.card-actions{flex-direction:row;justify-content:flex-end}.seal-btn{width:100%}.vice-frame-container{transform:scale(1);padding:16px 24px}.top-banner-row{flex-direction:column;gap:10px;align-items:flex-start}.hero-totem,.jp-nobori{display:none}}
 </style>
@@ -275,10 +253,7 @@
 <body>
 <div class="vice-top-rail" aria-hidden="true"></div>
 <div class="cyber-scanlines" aria-hidden="true"></div>
-<div class="scene" aria-hidden="true">
-  <canvas id="webgl-bg"></canvas>
-  <div class="scene-vignette"></div>
-</div>
+<div class="scene" aria-hidden="true"><canvas id="webgl-bg"></canvas><div class="scene-vignette"></div></div>
 
 <div class="sidebar">
   <div class="sidebar-header"><div class="brand-mon">五</div><h1>Proctor Dojo</h1><div class="subtitle">⚔️ CYBER-EDO // SECTOR-09 ⛩️</div><div class="hud-status-strip"><span><span class="hud-dot"></span>3D:LOCKED</span><span>ALLEY-09</span></div></div>
@@ -397,9 +372,7 @@
   window.saveTickerUpdate = function() { var text = document.getElementById("tickerInput").value.trim(); if (text) { document.getElementById("tickerDisplay").textContent = text; localStorage.setItem(STORAGE_KEY_TICKER, text); closeTickerModal(); } };
 
   var savedSfxPref = null; try { savedSfxPref = localStorage.getItem(STORAGE_KEY_SFX); } catch (e) {}
-  var sfxEnabled = savedSfxPref === null ? true : (savedSfxPref === "true");
-  var sfxNoiseBuffer = null;
-
+  var sfxEnabled = savedSfxPref === null ? true : (savedSfxPref === "true"), sfxNoiseBuffer = null;
   function getReadySfxCtx() {
     if (!sfxEnabled) return null;
     try {
@@ -769,7 +742,7 @@
       html += '<details class="accordion" id="accordion-' + cat.id + '"><summary onclick="handleAccordionToggle(\'' + cat.id + '\')"><span class="cat-left"><span class="cat-num">' + cat.id + '</span>' + cat.icon + '&nbsp; ' + cat.label + '</span><span class="cat-progress" id="progress-' + cat.id + '"></span><span class="chevron">&#10148;</span></summary><div class="accordion-body" id="body-' + cat.id + '">';
       if (cat.id === "4") html += '<div class="os-subfilter-row"><button class="os-subchip' + (activeOsFilter==="all" ? " active" : "") + '" data-os="all" onclick="setOsSubFilter(\'all\')">All Platforms</button><button class="os-subchip' + (activeOsFilter==="win" ? " active" : "") + '" data-os="win" onclick="setOsSubFilter(\'win\')">Windows</button><button class="os-subchip' + (activeOsFilter==="mac" ? " active" : "") + '" data-os="mac" onclick="setOsSubFilter(\'mac\')">macOS</button><button class="os-subchip' + (activeOsFilter==="linux" ? " active" : "") + '" data-os="linux" onclick="setOsSubFilter(\'linux\')">Linux</button></div>';
       if (msgs.length === 0) html += '<div class="empty-state">No scripted messages on file for this category yet.</div>';
-      else { for (var j=0;j<msgs.length;j++){ var m = msgs[j]; var hide = (cat.id === "4" && activeOsFilter !== "all" && m.tags.length > 0 && m.tags.indexOf(activeOsFilter) === -1); html += renderMessageCard(m, {progress:true, hidden:hide}); } }
+      else { for (var j=0;j<msgs.length;j++){ var m = msgs[j], hide = (cat.id === "4" && activeOsFilter !== "all" && m.tags.length > 0 && m.tags.indexOf(activeOsFilter) === -1); html += renderMessageCard(m, {progress:true, hidden:hide}); } }
       html += '</div></details>';
     }
     wrap.innerHTML = html; updateProgressLabels();
@@ -779,17 +752,11 @@
     activeOsFilter = osKey;
     var body4 = document.getElementById("body-4");
     if (body4) {
-      var chips = body4.querySelectorAll(".os-subchip");
-      for (var c = 0; c < chips.length; c++) chips[c].classList.toggle("active", chips[c].dataset.os === osKey);
+      var chips = body4.querySelectorAll(".os-subchip"); for (var c = 0; c < chips.length; c++) chips[c].classList.toggle("active", chips[c].dataset.os === osKey);
       var cards = body4.querySelectorAll(".card");
-      for (var i = 0; i < cards.length; i++) {
-        var msg = findMessageById(cards[i].getAttribute("data-id"));
-        if (!msg) continue;
-        cards[i].style.display = (osKey === "all" || msg.tags.length === 0 || msg.tags.indexOf(osKey) !== -1) ? "" : "none";
-      }
+      for (var i = 0; i < cards.length; i++) { var msg = findMessageById(cards[i].getAttribute("data-id")); if (msg) cards[i].style.display = (osKey === "all" || msg.tags.length === 0 || msg.tags.indexOf(osKey) !== -1) ? "" : "none"; }
     }
-    var acc4 = document.getElementById("accordion-4");
-    if (acc4) acc4.open = true;
+    var acc4 = document.getElementById("accordion-4"); if (acc4) acc4.open = true;
   };
   window.handleAccordionToggle = function(currentId) { document.querySelectorAll("#checkinAccordions .accordion").forEach(function(acc) { if (acc.id !== "accordion-" + currentId) acc.removeAttribute("open"); }); var t = document.getElementById("accordion-" + currentId); if (t) setTimeout(function() { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50); };
   function updateProgressLabels(){
@@ -931,51 +898,14 @@
   function stopAttentionAlerts() { if (titleFlashInterval) { clearInterval(titleFlashInterval); titleFlashInterval = null; } if (vibrateInterval) { clearInterval(vibrateInterval); vibrateInterval = null; } if (notifRefreshInterval) { clearInterval(notifRefreshInterval); notifRefreshInterval = null; } if ("vibrate" in navigator) { try { navigator.vibrate(0); } catch (e) {} } if (activeNotification) { try { activeNotification.close(); } catch (e) {} activeNotification = null; } document.title = originalPageTitle; restoreFavicon(); }
   function updateAudioStatusUI() { var p = document.getElementById("audioStatusPill"); if (!p) return; var ok = alarmAudioCtx && alarmAudioCtx.state === "running"; p.className = (alarmAudioUnlocked || ok) ? "alarm-status-pill ok" : "alarm-status-pill warn"; p.textContent = (alarmAudioUnlocked || ok) ? "🔊 Audio: Armed (Max Vol)" : "🔊 Audio: Click to Arm"; }
   function recomputeAlarmSummary(arr) {
-    var activeCount = 0, nextTime = "", minTs = Infinity;
-    for (var i = 0; i < arr.length; i++) {
-      if (arr[i].enabled) {
-        activeCount++;
-        var ts = arr[i].nextTriggerAtMs || 0;
-        if (ts < minTs) { minTs = ts; nextTime = arr[i].time; }
-      }
-    }
-    cachedHasActiveAlarm = activeCount > 0;
-    cachedNextAlarmText = activeCount === 0 ? "Alarms (0)" : ("Next: " + nextTime + " (" + activeCount + ")");
+    var ac = 0, nt = "", mt = Infinity;
+    for (var i = 0; i < arr.length; i++) { if (arr[i].enabled) { ac++; var ts = arr[i].nextTriggerAtMs || 0; if (ts < mt) { mt = ts; nt = arr[i].time; } } }
+    cachedHasActiveAlarm = ac > 0;
+    cachedNextAlarmText = ac === 0 ? "Alarms (0)" : ("Next: " + nt + " (" + ac + ")");
   }
-  function loadAlarms() {
-    if (alarmsCache !== null) return alarmsCache;
-    var raw = loadSet(STORAGE_KEY_ALARMS), ch = false;
-    for (var i = 0; i < raw.length; i++) {
-      var a = raw[i];
-      if (!a.nextTriggerAtMs && a.enabled) {
-        var p = getManilaParts(), tk = p.year + "-" + p.month + "-" + p.day + "_" + a.time;
-        a.nextTriggerAtMs = computeNextManilaTimestamp(a.time, a.lastTriggeredKey !== tk);
-        ch = true;
-      }
-    }
-    if (ch) saveSet(STORAGE_KEY_ALARMS, raw);
-    alarmsCache = raw;
-    recomputeAlarmSummary(alarmsCache);
-    return alarmsCache;
-  }
-  function saveAlarms(arr, bc) {
-    arr.sort(function(a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); });
-    alarmsCache = arr;
-    recomputeAlarmSummary(arr);
-    saveSet(STORAGE_KEY_ALARMS, arr);
-    updateAlarmBadge();
-    syncWakeLock();
-    updateFloatingMonitorUI();
-    if (bc !== false && alarmChannel) { try { alarmChannel.postMessage({ type: "alarms-updated" }); } catch (e) {} }
-  }
-  function updateAlarmBadge() {
-    var btn = document.getElementById("alarmTriggerBtn"), txt = document.getElementById("alarmBadgeText");
-    if (!btn || !txt) return;
-    btn.classList.toggle("ringing", isAlarmRinging);
-    btn.classList.toggle("has-alarm", cachedHasActiveAlarm);
-    var nextLabel = isAlarmRinging ? "RINGING!" : cachedNextAlarmText;
-    if (txt.textContent !== nextLabel) txt.textContent = nextLabel;
-  }
+  function loadAlarms() { if (alarmsCache !== null) return alarmsCache; var raw = loadSet(STORAGE_KEY_ALARMS), ch = false; for (var i = 0; i < raw.length; i++) { var a = raw[i]; if (!a.nextTriggerAtMs && a.enabled) { var p = getManilaParts(), tk = p.year + "-" + p.month + "-" + p.day + "_" + a.time; a.nextTriggerAtMs = computeNextManilaTimestamp(a.time, a.lastTriggeredKey !== tk); ch = true; } } if (ch) saveSet(STORAGE_KEY_ALARMS, raw); alarmsCache = raw; recomputeAlarmSummary(alarmsCache); return alarmsCache; }
+  function saveAlarms(arr, bc) { arr.sort(function(a, b) { return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0); }); alarmsCache = arr; recomputeAlarmSummary(arr); saveSet(STORAGE_KEY_ALARMS, arr); updateAlarmBadge(); syncWakeLock(); updateFloatingMonitorUI(); if (bc !== false && alarmChannel) { try { alarmChannel.postMessage({ type: "alarms-updated" }); } catch (e) {} } }
+  function updateAlarmBadge() { var btn = document.getElementById("alarmTriggerBtn"), txt = document.getElementById("alarmBadgeText"); if (!btn || !txt) return; btn.classList.toggle("ringing", isAlarmRinging); btn.classList.toggle("has-alarm", cachedHasActiveAlarm); var nl = isAlarmRinging ? "RINGING!" : cachedNextAlarmText; if (txt.textContent !== nl) txt.textContent = nl; }
   function renderAlarmList() { var el = document.getElementById("alarmList"); if (!el) return; var al = loadAlarms(); if (al.length === 0) { el.innerHTML = '<div class="empty-state" style="padding:18px;">No PH Time schedule alarms yet. Add one above!</div>'; return; } var html = ""; for (var i = 0; i < al.length; i++) { var a = al[i]; html += '<div class="alarm-item' + (a.enabled ? "" : " off") + '"><div class="alarm-item-info"><input type="checkbox" class="progress-check" ' + (a.enabled ? "checked" : "") + ' onchange="toggleAlarm(\'' + a.id + '\')" title="Enable/Disable alarm"><span class="alarm-item-time">' + escapeHtml(a.time) + ' PST</span><span class="alarm-item-label">' + escapeHtml(a.label || "Scheduled Reminder") + (a.oneShot ? " (Snooze)" : "") + '</span></div><div class="alarm-item-actions"><button type="button" class="alarm-del-btn" onclick="deleteAlarm(\'' + a.id + '\')" title="Delete alarm">✕</button></div></div>'; } el.innerHTML = html; }
   function updateFloatingMonitorUI() {
     if (!floatingWin || floatingWin.closed) { floatingWin = null; return; }
@@ -1000,9 +930,8 @@
       win.addEventListener("beforeunload", function() { if (floatingWin === win) floatingWin = null; });
       updateFloatingMonitorUI();
     }
-    if ("documentPictureInPicture" in window) {
-      window.documentPictureInPicture.requestWindow({ width: 320, height: 185 }).then(buildDoc).catch(function() { var pop = window.open("", "dojo_floating_alarm", "width=340,height=200,menubar=no,toolbar=no,location=no,status=no"); if (pop) buildDoc(pop); else alert("Allow pop-ups or serve over https:// or http://localhost."); });
-    } else { var pop = window.open("", "dojo_floating_alarm", "width=340,height=200,menubar=no,toolbar=no,location=no,status=no"); if (pop) buildDoc(pop); else alert("Floating overlay was blocked by the browser."); }
+    if ("documentPictureInPicture" in window) window.documentPictureInPicture.requestWindow({ width: 320, height: 185 }).then(buildDoc).catch(function() { var pop = window.open("", "dojo_floating_alarm", "width=340,height=200,menubar=no,toolbar=no,location=no,status=no"); if (pop) buildDoc(pop); else alert("Allow pop-ups or serve over https:// or http://localhost."); });
+    else { var pop = window.open("", "dojo_floating_alarm", "width=340,height=200,menubar=no,toolbar=no,location=no,status=no"); if (pop) buildDoc(pop); else alert("Floating overlay was blocked by the browser."); }
   };
   window.openAlarmModal = function() { handleUserActivationForAudio(); var p = getManilaParts(), ti = document.getElementById("alarmTimeInput"), mc = document.getElementById("alarmModalClock"); if (ti && !ti.value) ti.value = p.hour + ":" + p.minute; if (mc) mc.textContent = p.hour + ":" + p.minute + ":" + p.second + " PST"; var wt = document.getElementById("keepAwakeToggle"); if (wt) wt.checked = getKeepAwakePref(); updateAudioStatusUI(); updateNotificationStatusUI(); updateWakeLockStatusUI(); renderAlarmList(); document.getElementById("alarmModal").style.display = "flex"; };
   window.closeAlarmModal = function() { document.getElementById("alarmModal").style.display = "none"; };
@@ -1015,32 +944,8 @@
   window.dismissRingingAlarm = function(fb) { stopRingingAll(); if (!fb && alarmChannel) { try { alarmChannel.postMessage({ type: "alarm-dismissed" }); } catch (e) {} } };
   window.snoozeRingingAlarm = function() { var bl = activeRingingAlarm ? (activeRingingAlarm.label || "Scheduled Reminder") : "Scheduled Reminder"; dismissRingingAlarm(); var tm = Date.now() + 300000, p = getManilaParts(new Date(tm)), nt = p.hour + ":" + p.minute, al = loadAlarms().slice(); al.push({ id: "al_" + Date.now() + "_" + Math.floor(Math.random() * 1000), time: nt, label: bl.replace(/\s*Snooze$/, ""), enabled: true, oneShot: true, lastTriggeredKey: "", nextTriggerAtMs: tm }); saveAlarms(al); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); };
   function checkAlarms() { var al = loadAlarms(); if (al.length === 0) return; var nowMs = Date.now(), p = getManilaParts(new Date(nowMs)), tk = p.year + "-" + p.month + "-" + p.day + "_" + p.hour + ":" + p.minute, ch = false, tf = null, rem = []; for (var i = 0; i < al.length; i++) { var a = al[i]; if (!a.enabled || !a.nextTriggerAtMs) { rem.push(a); continue; } if (nowMs >= a.nextTriggerAtMs) { var lag = nowMs - a.nextTriggerAtMs; ch = true; if (lag <= CATCHUP_WINDOW_MS && a.lastTriggeredKey !== tk) tf = { id: a.id, time: a.time, label: a.label }; if (a.oneShot) continue; a.lastTriggeredKey = tk; while (a.nextTriggerAtMs <= nowMs) a.nextTriggerAtMs += 86400000; } rem.push(a); } if (ch) { saveAlarms(rem); if (document.getElementById("alarmModal").style.display === "flex") renderAlarmList(); } if (tf) fireAlarm(tf); }
-  function tickClock() {
-    var now = new Date();
-    if (!manilaDateFmt) manilaDateFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "long", year: "numeric", month: "long", day: "numeric" });
-    var parts = getManilaParts(now), ts = parts.hour + ":" + parts.minute + ":" + parts.second + " PST";
-    var dateKey = parts.year + "-" + parts.month + "-" + parts.day;
-    var te = document.getElementById("clockTime"), de = document.getElementById("clockDate"), mc = document.getElementById("alarmModalClock");
-    if (te) te.textContent = ts;
-    if (dateKey !== lastDateKey) { lastDateKey = dateKey; cachedDateStr = manilaDateFmt.format(now); if (de) de.textContent = cachedDateStr; }
-    if (mc && document.getElementById("alarmModal").style.display === "flex") mc.textContent = ts;
-    updateAlarmBadge();
-    checkAlarms();
-    if (floatingWin && !floatingWin.closed) updateFloatingMonitorUI();
-  }
-  function startBackgroundWorker() {
-    if (typeof Worker === "undefined" || typeof Blob === "undefined") return;
-    try {
-      var workerUrl = URL.createObjectURL(new Blob(["setInterval(function(){postMessage('tick')},1000);"], { type: "application/javascript" }));
-      alarmWorker = new Worker(workerUrl);
-      URL.revokeObjectURL(workerUrl);
-      alarmWorker.onmessage = function() {
-        if (document.hidden) checkAlarms();
-        if (isAlarmRinging) ensureAlarmAudioPlaying();
-      };
-      alarmWorker.onerror = function() { alarmWorker = null; };
-    } catch (e) { alarmWorker = null; }
-  }
+  function tickClock() { var now = new Date(); if (!manilaDateFmt) manilaDateFmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "long", year: "numeric", month: "long", day: "numeric" }); var parts = getManilaParts(now), ts = parts.hour + ":" + parts.minute + ":" + parts.second + " PST", dk = parts.year + "-" + parts.month + "-" + parts.day, te = document.getElementById("clockTime"), de = document.getElementById("clockDate"), mc = document.getElementById("alarmModalClock"); if (te) te.textContent = ts; if (dk !== lastDateKey) { lastDateKey = dk; cachedDateStr = manilaDateFmt.format(now); if (de) de.textContent = cachedDateStr; } if (mc && document.getElementById("alarmModal").style.display === "flex") mc.textContent = ts; updateAlarmBadge(); checkAlarms(); if (floatingWin && !floatingWin.closed) updateFloatingMonitorUI(); }
+  function startBackgroundWorker() { if (typeof Worker === "undefined" || typeof Blob === "undefined") return; try { var u = URL.createObjectURL(new Blob(["setInterval(function(){postMessage('tick')},1000);"], { type: "application/javascript" })); alarmWorker = new Worker(u); URL.revokeObjectURL(u); alarmWorker.onmessage = function() { if (document.hidden) checkAlarms(); if (isAlarmRinging) ensureAlarmAudioPlaying(); }; alarmWorker.onerror = function() { alarmWorker = null; }; } catch (e) { alarmWorker = null; } }
   function setupLifecycleListeners() {
     document.addEventListener("visibilitychange", function() { tickClock(); syncWakeLock(); if (isAlarmRinging) { ensureAlarmAudioPlaying(); if (document.hidden && activeRingingAlarm) showAlarmNotification(activeRingingAlarm); } });
     window.addEventListener("focus", function() { tickClock(); syncWakeLock(); if (isAlarmRinging) ensureAlarmAudioPlaying(); });
@@ -1074,600 +979,225 @@
   window.handlePoliciesSearch = function() { toggleClearBtn("policiesSearch"); renderPoliciesTable(); };
   window.clearPoliciesSearch = function() { var i = document.getElementById("policiesSearch"); if (i) { i.value = ""; i.focus(); } toggleClearBtn("policiesSearch"); renderPoliciesTable(); };
   function renderPoliciesTable() { var tb = document.getElementById("policiesBody"), ce = document.getElementById("policiesCount"), ee = document.getElementById("policiesEmpty"), se = document.getElementById("policiesSearch"), sc = document.getElementById("policiesSearchCount"); if (!tb) return; var q = se ? se.value.trim().toLowerCase() : "", flt = POLICIES.filter(function(r) { return !q || r.join(" ").toLowerCase().indexOf(q) !== -1; }); if (ce) ce.textContent = q ? ("(" + flt.length + " of " + POLICIES.length + " Sponsors)") : ("(" + POLICIES.length + " Sponsors)"); if (sc) sc.textContent = q ? ("Showing " + flt.length + " of " + POLICIES.length + " matching sponsors") : ""; if (ee) ee.style.display = flt.length === 0 ? "block" : "none"; var h = ""; for (var i = 0; i < flt.length; i++) { var r = flt[i]; h += '<tr><td><strong>' + escapeHtml(r[0]) + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td><td>' + escapeHtml(r[3]) + '</td><td>' + escapeHtml(r[4]) + '</td><td>' + escapeHtml(r[5]) + '</td></tr>'; } tb.innerHTML = h; }
-```
-/* CINEMATIC CYBERPUNK x KYOTO-EDO SAMURAI 3D WORLD (INSTANCED, NO FLOOR GLOW, DEDICATED VIEW) */
+
+  /* CYBERPUNK x KYOTO-EDO SAMURAI 3D WORLD (INSTANCED, NO FLOOR GLOW, DEDICATED VIEW) */
   var worldCamControl = null;
-  window.enterWorldView = function() {
-    document.body.classList.add("world-mode");
-    if (worldCamControl) worldCamControl.enter();
-  };
-  window.exitWorldView = function() {
-    document.body.classList.remove("world-mode");
-    if (worldCamControl) worldCamControl.exit();
-  };
-  window.setWorldCameraPreset = function(preset) {
-    if (worldCamControl) worldCamControl.preset(preset);
-  };
+  window.enterWorldView = function() { document.body.classList.add("world-mode"); if (worldCamControl) worldCamControl.enter(); };
+  window.exitWorldView = function() { document.body.classList.remove("world-mode"); if (worldCamControl) worldCamControl.exit(); };
+  window.setWorldCameraPreset = function(p) { if (worldCamControl) worldCamControl.preset(p); };
 
   function initCyberEdoStacks3D() {
-    var canvas = document.getElementById("webgl-bg");
-    if (!canvas || typeof THREE === "undefined") return;
-
-    var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x05080d);
-    scene.fog = new THREE.FogExp2(0x070b12, 0.0078);
-
-    var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 380);
-    camera.position.set(0, 7.8, 42);
-
+    var canvas = document.getElementById("webgl-bg"); if (!canvas || typeof THREE === "undefined") return;
+    var scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080d); scene.fog = new THREE.FogExp2(0x070b12, 0.0078);
+    var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 380); camera.position.set(0, 7.8, 42);
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    if (THREE.ACESFilmicToneMapping) {
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    if (THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; }
+
+    scene.add(new THREE.AmbientLight(0x202c3a, 0.48)); scene.add(new THREE.HemisphereLight(0x355069, 0x160c10, 0.52));
+    var moonLight = new THREE.DirectionalLight(0xffbe76, 0.95); moonLight.position.set(28, 82, 20); scene.add(moonLight);
+    var zaunSky = new THREE.PointLight(0x00d9c0, 1.9, 85); zaunSky.position.set(-18, 34, -26); scene.add(zaunSky);
+    var shimSky = new THREE.PointLight(0xd93870, 1.8, 85); shimSky.position.set(18, 32, -44); scene.add(shimSky);
+    var citGlow = new THREE.PointLight(0xf0bd75, 2.4, 120); citGlow.position.set(0, 38, -86); scene.add(citGlow);
+
+    function mkRoadTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 512; var cx = c.getContext("2d");
+      cx.fillStyle = "#101317"; cx.fillRect(0, 0, 512, 512);
+      for (var n = 0; n < 3000; n++) { var g = 13 + Math.floor(Math.random() * 18); cx.fillStyle = "rgb(" + g + "," + (g + 1) + "," + (g + 3) + ")"; cx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
+      cx.strokeStyle = "rgba(5,7,10,0.7)"; cx.lineWidth = 2; for (var y = 0; y < 512; y += 64) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(512, y); cx.stroke(); }
+      cx.fillStyle = "rgba(180,185,190,0.16)"; cx.fillRect(42, 0, 6, 512); cx.fillRect(464, 0, 6, 512);
+      cx.fillStyle = "rgba(217,154,78,0.34)"; for (var d = 0; d < 512; d += 96) cx.fillRect(252, d, 8, 50);
+      var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 10); return t;
     }
+    var road = new THREE.Mesh(new THREE.PlaneGeometry(34, 340), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadTex(), roughness: 0.90, metalness: 0.08 })); road.rotation.x = -Math.PI / 2; scene.add(road);
+    var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(380, 380), new THREE.MeshStandardMaterial({ color: 0x090c10, roughness: 0.95, metalness: 0.04 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.y = -0.1; scene.add(groundSides);
+    var curbMat = new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.88, metalness: 0.18 }), curbGeo = new THREE.BoxGeometry(1.6, 0.9, 340);
+    var lC = new THREE.Mesh(curbGeo, curbMat); lC.position.set(-17.6, 0.45, 0); var rC = new THREE.Mesh(curbGeo, curbMat); rC.position.set(17.6, 0.45, 0); scene.add(lC, rC);
 
-    // Arcane/Edo Lighting (Elevated lights ONLY so zero weird colored blobs on the floor)
-    scene.add(new THREE.AmbientLight(0x202c3a, 0.48));
-    scene.add(new THREE.HemisphereLight(0x355069, 0x160c10, 0.52));
-
-    var moonLight = new THREE.DirectionalLight(0xffbe76, 0.95);
-    moonLight.position.set(28, 82, 20);
-    scene.add(moonLight);
-
-    var zaunSkyLight = new THREE.PointLight(0x00d9c0, 1.9, 85);
-    zaunSkyLight.position.set(-18, 34, -26);
-    scene.add(zaunSkyLight);
-
-    var shimmerSkyLight = new THREE.PointLight(0xd93870, 1.8, 85);
-    shimmerSkyLight.position.set(18, 32, -44);
-    scene.add(shimmerSkyLight);
-
-    var citadelGlow = new THREE.PointLight(0xf0bd75, 2.4, 120);
-    citadelGlow.position.set(0, 38, -86);
-    scene.add(citadelGlow);
-
-    // Matte Dark Kyoto Stone-Asphalt Road (NO floor glow/blobs)
-    function createEdoRoadTexture() {
-      var c = document.createElement("canvas");
-      c.width = 512; c.height = 512;
-      var cx = c.getContext("2d");
-      cx.fillStyle = "#101317";
-      cx.fillRect(0, 0, 512, 512);
-      for (var n = 0; n < 3200; n++) {
-        var g = 13 + Math.floor(Math.random() * 18);
-        cx.fillStyle = "rgb(" + g + "," + (g + 1) + "," + (g + 3) + ")";
-        cx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
-      }
-      cx.strokeStyle = "rgba(5, 7, 10, 0.7)";
-      cx.lineWidth = 2;
-      for (var y = 0; y < 512; y += 64) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(512, y); cx.stroke(); }
-      cx.fillStyle = "rgba(180, 185, 190, 0.16)";
-      cx.fillRect(42, 0, 6, 512);
-      cx.fillRect(464, 0, 6, 512);
-      cx.fillStyle = "rgba(217, 154, 78, 0.34)";
-      for (var d = 0; d < 512; d += 96) cx.fillRect(252, d, 8, 50);
-      var tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(1, 10);
-      return tex;
+    function mkWinTex(a1, a2) {
+      var c = document.createElement("canvas"); c.width = 128; c.height = 256; var cx = c.getContext("2d"); cx.fillStyle = "#11161d"; cx.fillRect(0, 0, 128, 256);
+      for (var g = 0; g < 256; g += 32) { cx.fillStyle = "rgba(0,0,0,0.48)"; cx.fillRect(0, g, 128, 3); }
+      for (var y = 8; y < 248; y += 12) for (var x = 8; x < 120; x += 12) { var r = Math.random(); if (r > 0.62) { cx.fillStyle = r > 0.88 ? a1 : (r > 0.74 ? a2 : "#8e9fa8"); cx.globalAlpha = 0.5 + Math.random() * 0.5; cx.fillRect(x, y, 7, 5); } }
+      cx.globalAlpha = 1; var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; return t;
     }
+    var tG = mkWinTex("#f0bd75", "#e06d44"), tT = mkWinTex("#00e5cc", "#d93870");
+    var mGold = new THREE.MeshStandardMaterial({ color: 0x1e252e, map: tG, emissiveMap: tG, emissive: 0xc98842, emissiveIntensity: 0.75, roughness: 0.68, metalness: 0.38 });
+    var mTeal = new THREE.MeshStandardMaterial({ color: 0x171f26, map: tT, emissiveMap: tT, emissive: 0x1ca3a3, emissiveIntensity: 0.68, roughness: 0.70, metalness: 0.40 });
+    var mSteel = new THREE.MeshStandardMaterial({ color: 0x151a21, roughness: 0.65, metalness: 0.60 });
+    var mTimber = new THREE.MeshStandardMaterial({ color: 0x3b1815, roughness: 0.78, metalness: 0.18 });
+    var mStone = new THREE.MeshStandardMaterial({ color: 0x2f363e, roughness: 0.92, metalness: 0.08 });
+    var mPipeC = new THREE.MeshStandardMaterial({ color: 0x0f3b3b, emissive: 0x00d9c0, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.6 });
+    var mPipeM = new THREE.MeshStandardMaterial({ color: 0x3b1224, emissive: 0xd93870, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.6 });
+    var mWarm = new THREE.MeshBasicMaterial({ color: 0xffaa44 }), mRedCh = new THREE.MeshBasicMaterial({ color: 0xe63b2e });
+    var boxGeo = new THREE.BoxGeometry(1, 1, 1), roofGeo = new THREE.ConeGeometry(0.84, 0.34, 4), cylGeo = new THREE.CylinderGeometry(0.32, 0.32, 1, 8), chGeo = new THREE.SphereGeometry(0.65, 10, 8);
+    var gM = [], tM = [], sM = [], wM = [], rM = [], cPM = [], mPM = [], stM = [], lcM = [], chM = [], dummy = new THREE.Object3D();
+    function pushM(arr, px, py, pz, sx, sy, sz, rx, ry, rz) { dummy.position.set(px, py, pz); dummy.rotation.set(rx || 0, ry || 0, rz || 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); arr.push(dummy.matrix.clone()); }
 
-    var road = new THREE.Mesh(
-      new THREE.PlaneGeometry(34, 340),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, map: createEdoRoadTexture(), roughness: 0.90, metalness: 0.08 })
-    );
-    road.rotation.x = -Math.PI / 2;
-    scene.add(road);
-
-    var groundSides = new THREE.Mesh(
-      new THREE.PlaneGeometry(380, 380),
-      new THREE.MeshStandardMaterial({ color: 0x090c10, roughness: 0.95, metalness: 0.04 })
-    );
-    groundSides.rotation.x = -Math.PI / 2;
-    groundSides.position.y = -0.1;
-    scene.add(groundSides);
-
-    var curbMat = new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.88, metalness: 0.18 });
-    var curbGeo = new THREE.BoxGeometry(1.6, 0.9, 340);
-    var leftCurb = new THREE.Mesh(curbGeo, curbMat); leftCurb.position.set(-17.6, 0.45, 0); scene.add(leftCurb);
-    var rightCurb = new THREE.Mesh(curbGeo, curbMat); rightCurb.position.set(17.6, 0.45, 0); scene.add(rightCurb);
-
-    // Building Facade Textures (Gold & Teal Windows + Edo Lattice Vibe)
-    function createStacksTexture(accentA, accentB) {
-      var c = document.createElement("canvas"); c.width = 128; c.height = 256;
-      var cx = c.getContext("2d");
-      cx.fillStyle = "#11161d"; cx.fillRect(0, 0, 128, 256);
-      for (var g = 0; g < 256; g += 32) {
-        cx.fillStyle = "rgba(0,0,0,0.48)";
-        cx.fillRect(0, g, 128, 3);
-      }
-      for (var y = 8; y < 248; y += 12) {
-        for (var x = 8; x < 120; x += 12) {
-          var r = Math.random();
-          if (r > 0.62) {
-            cx.fillStyle = r > 0.88 ? accentA : (r > 0.74 ? accentB : "#8e9fa8");
-            cx.globalAlpha = 0.5 + Math.random() * 0.5;
-            cx.fillRect(x, y, 7, 5);
-          }
-        }
-      }
-      cx.globalAlpha = 1;
-      var tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    }
-
-    var texGold = createStacksTexture("#f0bd75", "#e06d44");
-    var texTeal = createStacksTexture("#00e5cc", "#d93870");
-    var matTowerGold = new THREE.MeshStandardMaterial({ color: 0x1e252e, map: texGold, emissiveMap: texGold, emissive: 0xc98842, emissiveIntensity: 0.75, roughness: 0.68, metalness: 0.38 });
-    var matTowerTeal = new THREE.MeshStandardMaterial({ color: 0x171f26, map: texTeal, emissiveMap: texTeal, emissive: 0x1ca3a3, emissiveIntensity: 0.68, roughness: 0.70, metalness: 0.40 });
-    var matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x151a21, roughness: 0.65, metalness: 0.60 });
-    var matEdoTimber = new THREE.MeshStandardMaterial({ color: 0x3b1815, roughness: 0.78, metalness: 0.18 });
-    var matStone = new THREE.MeshStandardMaterial({ color: 0x2f363e, roughness: 0.92, metalness: 0.08 });
-    var matPipeCyan = new THREE.MeshStandardMaterial({ color: 0x0f3b3b, emissive: 0x00d9c0, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.6 });
-    var matPipeMag = new THREE.MeshStandardMaterial({ color: 0x3b1224, emissive: 0xd93870, emissiveIntensity: 0.85, roughness: 0.35, metalness: 0.6 });
-    var matLanternWarm = new THREE.MeshBasicMaterial({ color: 0xffaa44 });
-    var matChochinRed = new THREE.MeshBasicMaterial({ color: 0xe63b2e });
-
-    var boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    var roofGeo = new THREE.ConeGeometry(0.84, 0.34, 4);
-    var cylGeo = new THREE.CylinderGeometry(0.32, 0.32, 1, 8);
-    var chochinGeo = new THREE.SphereGeometry(0.65, 10, 8);
-
-    var goldMatrices = [], tealMatrices = [], steelMatrices = [], timberMatrices = [], roofMatrices = [];
-    var cyanPipeMatrices = [], magPipeMatrices = [], stoneMatrices = [], lanternCoreMatrices = [], chochinMatrices = [];
-    var dummy = new THREE.Object3D();
-
-    function pushMatrix(arr, px, py, pz, sx, sy, sz, rx, ry, rz) {
-      dummy.position.set(px, py, pz);
-      dummy.rotation.set(rx || 0, ry || 0, rz || 0);
-      dummy.scale.set(sx, sy, sz);
-      dummy.updateMatrix();
-      arr.push(dummy.matrix.clone());
-    }
-
-    // 46 Ready Player One "The Stacks" + Kyoto Machiya/Castle Hybrid Towers
     for (var i = 0; i < 46; i++) {
-      var side = i % 2 === 0 ? -1 : 1;
-      var baseX = side * (22 + Math.random() * 58);
-      var baseZ = 18 - (i / 46) * 145 + (Math.random() - 0.5) * 10;
-      var curY = 0;
-      var tiers = 3 + Math.floor(Math.random() * 3);
-
+      var side = i % 2 === 0 ? -1 : 1, bx = side * (22 + Math.random() * 58), bz = 18 - (i / 46) * 145 + (Math.random() - 0.5) * 10, cy = 0, tiers = 3 + Math.floor(Math.random() * 3);
       for (var t = 0; t < tiers; t++) {
-        var w = (8.5 + Math.random() * 8.5) * (1 - t * 0.12);
-        var d = (8.5 + Math.random() * 8.5) * (1 - t * 0.12);
-        var h = 11 + Math.random() * 17;
-        var ox = baseX + (Math.random() - 0.5) * 2.6;
-        var oz = baseZ + (Math.random() - 0.5) * 2.6;
-        var ry = (Math.random() - 0.5) * 0.12;
-        var rz = (Math.random() - 0.5) * 0.03;
-        pushMatrix((i + t) % 2 === 0 ? goldMatrices : tealMatrices, ox, curY + h / 2, oz, w, h, d, 0, ry, rz);
-
-        if (t % 2 === 0) {
-          pushMatrix(roofMatrices, ox, curY + h + 0.9, oz, w * 1.24, 3.6, d * 1.24, 0, Math.PI / 4 + ry, 0);
-          pushMatrix(timberMatrices, ox, curY + h - 0.35, oz, w * 1.12, 0.7, d * 1.12, 0, ry, rz);
-        } else {
-          pushMatrix(steelMatrices, ox, curY + h - 0.35, oz, w * 1.14, 0.75, d * 1.14, 0, ry, rz);
-        }
-
-        if (t >= 1 && Math.abs(baseX) < 38 && Math.random() > 0.35) {
-          var pipeX = ox - side * (w * 0.52);
-          pushMatrix(i % 3 === 0 ? magPipeMatrices : cyanPipeMatrices, pipeX, curY + h * 0.5, oz, 1, h * 1.2, 1, 0, 0, 0);
-        }
-        curY += h;
+        var w = (8.5 + Math.random() * 8.5) * (1 - t * 0.12), d = (8.5 + Math.random() * 8.5) * (1 - t * 0.12), h = 11 + Math.random() * 17;
+        var ox = bx + (Math.random() - 0.5) * 2.6, oz = bz + (Math.random() - 0.5) * 2.6, ry = (Math.random() - 0.5) * 0.12, rz = (Math.random() - 0.5) * 0.03;
+        pushM((i + t) % 2 === 0 ? gM : tM, ox, cy + h / 2, oz, w, h, d, 0, ry, rz);
+        if (t % 2 === 0) { pushM(rM, ox, cy + h + 0.9, oz, w * 1.24, 3.6, d * 1.24, 0, Math.PI / 4 + ry, 0); pushM(wM, ox, cy + h - 0.35, oz, w * 1.12, 0.7, d * 1.12, 0, ry, rz); }
+        else pushM(sM, ox, cy + h - 0.35, oz, w * 1.14, 0.75, d * 1.14, 0, ry, rz);
+        if (t >= 1 && Math.abs(bx) < 38 && Math.random() > 0.35) pushM(i % 3 === 0 ? mPM : cPM, ox - side * (w * 0.52), cy + h * 0.5, oz, 1, h * 1.2, 1, 0, 0, 0);
+        cy += h;
       }
-
-      if (i % 2 === 0) {
-        pushMatrix(roofMatrices, baseX, curY + 2.2, baseZ, 11, 7.5, 11, 0, Math.PI / 4, 0);
-        pushMatrix(steelMatrices, baseX, curY + 6.5, baseZ, 0.45, 5, 0.45, 0, 0, 0);
-      } else {
-        pushMatrix(steelMatrices, baseX + 1.4, curY + 5.5, baseZ, 0.35, 11, 0.35, 0, 0, 0);
-      }
+      if (i % 2 === 0) { pushM(rM, bx, cy + 2.2, bz, 11, 7.5, 11, 0, Math.PI / 4, 0); pushM(sM, bx, cy + 6.5, bz, 0.45, 5, 0.45, 0, 0, 0); }
+      else pushM(sM, bx + 1.4, cy + 5.5, bz, 0.35, 11, 0.35, 0, 0, 0);
     }
+    for (var m = 0; m < 14; m++) { var mh = 95 + Math.random() * 95, mw = 16 + Math.random() * 14; pushM(m % 2 === 0 ? tM : gM, (m - 6.5) * 24 + (Math.random() - 0.5) * 10, mh / 2, -148 - Math.random() * 88, mw, mh, mw, 0, (Math.random() - 0.5) * 0.2, 0); }
+    [-18, -44, -68, -98].forEach(function(bz, b) {
+      var by = 23 + b * 5.2; pushM(sM, 0, by, bz, 48, 1.8, 3.8, 0, 0, 0); pushM(b % 2 === 0 ? cPM : mPM, 0, by - 1.2, bz + 1.4, 1, 46, 1, 0, 0, Math.PI / 2);
+      for (var lx = -12; lx <= 12; lx += 6) pushM(chM, lx, by - 1.8, bz - 1.6, 0.85, 1.35, 0.85, 0, 0, 0);
+    });
+    for (var lt = 0; lt < 12; lt++) { var lz = 16 - lt * 9.5; for (var ls = -1; ls <= 1; ls += 2) { var lxP = ls * 15.6; pushM(stM, lxP, 1.4, lz, 0.85, 2.8, 0.85); pushM(lcM, lxP, 3.25, lz, 0.72, 0.9, 0.72); pushM(rM, lxP, 4.15, lz, 2.1, 2.6, 2.1, 0, Math.PI / 4, 0); } }
+    for (var db = 0; db < 14; db++) pushM(stM, (db % 2 === 0 ? -1 : 1) * (13.6 + Math.random() * 1.4), 0.55, 20 - db * 11, 1.8, 1.1, 3.2, 0, (Math.random() - 0.5) * 0.25, 0);
 
-    // 14 Distant Megacity Arcology Silhouettes
-    for (var m = 0; m < 14; m++) {
-      var mx = (m - 6.5) * 24 + (Math.random() - 0.5) * 10;
-      var mz = -148 - Math.random() * 88;
-      var mh = 95 + Math.random() * 95;
-      var mw = 16 + Math.random() * 14;
-      pushMatrix(m % 2 === 0 ? tealMatrices : goldMatrices, mx, mh / 2, mz, mw, mh, mw, 0, (Math.random() - 0.5) * 0.2, 0);
-    }
+    function addInst(geo, mat, arr) { if (!arr.length) return; var im = new THREE.InstancedMesh(geo, mat, arr.length); for (var k = 0; k < arr.length; k++) im.setMatrixAt(k, arr[k]); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; scene.add(im); }
+    addInst(boxGeo, mGold, gM); addInst(boxGeo, mTeal, tM); addInst(boxGeo, mSteel, sM); addInst(boxGeo, mTimber, wM); addInst(roofGeo, mSteel, rM);
+    addInst(cylGeo, mPipeC, cPM); addInst(cylGeo, mPipeM, mPM); addInst(boxGeo, mStone, stM); addInst(boxGeo, mWarm, lcM); addInst(chGeo, mRedCh, chM);
 
-    // Overhead Steel Skybridges + Hanging Chochin Lanterns
-    var bridgeZs = [-18, -44, -68, -98];
-    for (var b = 0; b < bridgeZs.length; b++) {
-      var by = 23 + b * 5.2;
-      var bz = bridgeZs[b];
-      pushMatrix(steelMatrices, 0, by, bz, 48, 1.8, 3.8, 0, 0, 0);
-      pushMatrix(b % 2 === 0 ? cyanPipeMatrices : magPipeMatrices, 0, by - 1.2, bz + 1.4, 1, 46, 1, 0, 0, Math.PI / 2);
-      for (var lx = -12; lx <= 12; lx += 6) {
-        pushMatrix(chochinMatrices, lx, by - 1.8, bz - 1.6, 0.85, 1.35, 0.85, 0, 0, 0);
-      }
-    }
-
-    // Kyoto Traditional Stone Toro Lanterns Lining Both Sides of the Road
-    for (var lt = 0; lt < 12; lt++) {
-      var lz = 16 - lt * 9.5;
-      for (var ls = -1; ls <= 1; ls += 2) {
-        var lxPos = ls * 15.6;
-        pushMatrix(stoneMatrices, lxPos, 1.4, lz, 0.85, 2.8, 0.85, 0, 0, 0);
-        pushMatrix(lanternCoreMatrices, lxPos, 3.25, lz, 0.72, 0.9, 0.72, 0, 0, 0);
-        pushMatrix(roofMatrices, lxPos, 4.15, lz, 2.1, 2.6, 2.1, 0, Math.PI / 4, 0);
-      }
-    }
-
-    // Roadway Side Concrete Barriers
-    for (var db = 0; db < 14; db++) {
-      var sideD = db % 2 === 0 ? -1 : 1;
-      pushMatrix(stoneMatrices, sideD * (13.6 + Math.random() * 1.4), 0.55, 20 - db * 11, 1.8, 1.1, 3.2, 0, (Math.random() - 0.5) * 0.25, 0);
-    }
-
-    function createInstancedBatch(geo, mat, matrices) {
-      if (!matrices.length) return null;
-      var im = new THREE.InstancedMesh(geo, mat, matrices.length);
-      for (var k = 0; k < matrices.length; k++) im.setMatrixAt(k, matrices[k]);
-      im.instanceMatrix.needsUpdate = true;
-      im.frustumCulled = false;
-      scene.add(im);
-      return im;
-    }
-
-    createInstancedBatch(boxGeo, matTowerGold, goldMatrices);
-    createInstancedBatch(boxGeo, matTowerTeal, tealMatrices);
-    createInstancedBatch(boxGeo, matDarkSteel, steelMatrices);
-    createInstancedBatch(boxGeo, matEdoTimber, timberMatrices);
-    createInstancedBatch(roofGeo, matDarkSteel, roofMatrices);
-    createInstancedBatch(cylGeo, matPipeCyan, cyanPipeMatrices);
-    createInstancedBatch(cylGeo, matPipeMag, magPipeMatrices);
-    createInstancedBatch(boxGeo, matStone, stoneMatrices);
-    createInstancedBatch(boxGeo, matLanternWarm, lanternCoreMatrices);
-    createInstancedBatch(chochinGeo, matChochinRed, chochinMatrices);
-
-    // Sagging Power Cables
     var cableMat = new THREE.LineBasicMaterial({ color: 0x2a3947, transparent: true, opacity: 0.72 });
-    var cableAnchors = [[-20, 18, -10, 20, 20, -14], [-21, 27, -30, 21, 25, -27], [-19, 21, -52, 19, 23, -55], [-22, 32, -76, 22, 30, -74]];
-    for (var cb = 0; cb < cableAnchors.length; cb++) {
-      var a = cableAnchors[cb];
-      var curve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(a[0], a[1], a[2]),
-        new THREE.Vector3((a[0] + a[3]) / 2, Math.min(a[1], a[4]) - 4.2, (a[2] + a[5]) / 2),
-        new THREE.Vector3(a[3], a[4], a[5])
-      );
-      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(14)), cableMat));
-    }
+    [[-20, 18, -10, 20, 20, -14], [-21, 27, -30, 21, 25, -27], [-19, 21, -52, 19, 23, -55], [-22, 32, -76, 22, 30, -74]].forEach(function(a) {
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0], a[1], a[2]), new THREE.Vector3((a[0] + a[3]) / 2, Math.min(a[1], a[4]) - 4.2, (a[2] + a[5]) / 2), new THREE.Vector3(a[3], a[4], a[5])).getPoints(14)), cableMat));
+    });
 
-    // 6 Holographic Cyber-Edo & Samurai Billboards
     var billboards = [];
-    function createHoloBillboard(title, sub, borderCol, bgCol, textCol, w, h, x, y, z, ry) {
-      var cv = document.createElement("canvas"); cv.width = 256; cv.height = 128;
-      var cx = cv.getContext("2d");
-      cx.fillStyle = bgCol; cx.fillRect(4, 4, 248, 120);
-      cx.strokeStyle = borderCol; cx.lineWidth = 5; cx.strokeRect(6, 6, 244, 116);
-      cx.fillStyle = textCol; cx.font = "900 42px sans-serif"; cx.textAlign = "center";
-      cx.fillText(title, 128, 64);
-      cx.fillStyle = "#ffffff"; cx.font = "bold 19px monospace";
-      cx.fillText(sub, 128, 102);
-      var tex = new THREE.CanvasTexture(cv);
-      var mesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h),
-        new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })
-      );
-      mesh.position.set(x, y, z);
-      mesh.rotation.y = ry;
-      scene.add(mesh);
-      billboards.push({ mesh: mesh, phase: Math.random() * 10 });
+    function mkSign(title, sub, bc, bg, tc, w, h, x, y, z, ry) {
+      var cv = document.createElement("canvas"); cv.width = 256; cv.height = 128; var cx = cv.getContext("2d");
+      cx.fillStyle = bg; cx.fillRect(4, 4, 248, 120); cx.strokeStyle = bc; cx.lineWidth = 5; cx.strokeRect(6, 6, 244, 116);
+      cx.fillStyle = tc; cx.font = "900 42px sans-serif"; cx.textAlign = "center"; cx.fillText(title, 128, 64);
+      cx.fillStyle = "#ffffff"; cx.font = "bold 19px monospace"; cx.fillText(sub, 128, 102);
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+      m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); billboards.push({ mesh: m, phase: Math.random() * 10 });
     }
-    createHoloBillboard("五幕監察", "SECTOR // 09", "#f0bd75", "rgba(38,14,14,0.8)", "#f0bd75", 10, 5, -18.5, 16, -15, Math.PI / 3);
-    createHoloBillboard("電脳江戸", "CYBER-EDO", "#00e5cc", "rgba(8,28,32,0.8)", "#00e5cc", 11, 5.5, 18.5, 20, -28, -Math.PI / 3);
-    createHoloBillboard("侍魂・武士道", "SAMURAI CODE", "#d93870", "rgba(34,10,24,0.8)", "#ff75a6", 10, 5, -18.5, 25, -48, Math.PI / 2.8);
-    createHoloBillboard("京都九区", "KYOTO // 09", "#f0bd75", "rgba(22,20,14,0.8)", "#f0bd75", 11, 5, 18.5, 17, -62, -Math.PI / 2.8);
-    createHoloBillboard("鬼神防壁", "SHOGUN NET", "#00e5cc", "rgba(10,24,34,0.8)", "#7ce8ff", 12, 5.5, -19.5, 31, -78, Math.PI / 3.2);
-    createHoloBillboard("CERTIVERSE", "DOJO LIVE", "#f0bd75", "rgba(24,18,28,0.8)", "#f0bd75", 12, 5.5, 19.5, 29, -86, -Math.PI / 3.2);
+    mkSign("五幕監察", "SECTOR // 09", "#f0bd75", "rgba(38,14,14,0.8)", "#f0bd75", 10, 5, -18.5, 16, -15, Math.PI / 3);
+    mkSign("電脳江戸", "CYBER-EDO", "#00e5cc", "rgba(8,28,32,0.8)", "#00e5cc", 11, 5.5, 18.5, 20, -28, -Math.PI / 3);
+    mkSign("侍魂・武士道", "SAMURAI CODE", "#d93870", "rgba(34,10,24,0.8)", "#ff75a6", 10, 5, -18.5, 25, -48, Math.PI / 2.8);
+    mkSign("京都九区", "KYOTO // 09", "#f0bd75", "rgba(22,20,14,0.8)", "#f0bd75", 11, 5, 18.5, 17, -62, -Math.PI / 2.8);
+    mkSign("鬼神防壁", "SHOGUN NET", "#00e5cc", "rgba(10,24,34,0.8)", "#7ce8ff", 12, 5.5, -19.5, 31, -78, Math.PI / 3.2);
+    mkSign("CERTIVERSE", "DOJO LIVE", "#f0bd75", "rgba(24,18,28,0.8)", "#f0bd75", 12, 5.5, 19.5, 29, -86, -Math.PI / 3.2);
 
-    // Upgraded Cyber-Edo Torii Gate + Hanging Chochin Lanterns
-    var torii = new THREE.Group();
-    var tRed = new THREE.MeshStandardMaterial({ color: 0x7a1616, emissive: 0x450909, emissiveIntensity: 0.45, roughness: 0.55, metalness: 0.35 });
-    var tNeon = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
+    var torii = new THREE.Group(), tRed = new THREE.MeshStandardMaterial({ color: 0x7a1616, emissive: 0x450909, emissiveIntensity: 0.45, roughness: 0.55, metalness: 0.35 }), tNeon = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
     var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 17.5, 10), tRed); lP.position.set(-14, 8.75, 0);
     var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 17.5, 10), tRed); rP.position.set(14, 8.75, 0);
     var topB = new THREE.Mesh(new THREE.BoxGeometry(36, 1.6, 2.0), tRed); topB.position.set(0, 16.8, 0);
     var trimB = new THREE.Mesh(new THREE.BoxGeometry(34, 0.26, 2.1), tNeon); trimB.position.set(0, 16.0, 0);
-    var midB = new THREE.Mesh(new THREE.BoxGeometry(29, 0.95, 1.3), matDarkSteel); midB.position.set(0, 12.8, 0);
+    var midB = new THREE.Mesh(new THREE.BoxGeometry(29, 0.95, 1.3), mSteel); midB.position.set(0, 12.8, 0);
     torii.add(lP, rP, topB, trimB, midB);
-    for (var tc = -9; tc <= 9; tc += 4.5) {
-      var ch = new THREE.Mesh(chochinGeo, matChochinRed);
-      ch.scale.set(0.75, 1.15, 0.75);
-      ch.position.set(tc, 11.4, 0);
-      torii.add(ch);
-    }
-    torii.position.set(0, 0, -24);
-    scene.add(torii);
+    for (var tc = -9; tc <= 9; tc += 4.5) { var ch = new THREE.Mesh(chGeo, mRedCh); ch.scale.set(0.75, 1.15, 0.75); ch.position.set(tc, 11.4, 0); torii.add(ch); }
+    torii.position.set(0, 0, -24); scene.add(torii);
 
-    // Giant Crossed Cyber-Katana Samurai Monument (Before the Citadel)
-    var katanaMonument = new THREE.Group();
-    katanaMonument.position.set(0, 2, -72);
-    var bladeMat = new THREE.MeshStandardMaterial({ color: 0xb8c7d4, emissive: 0x3b6e80, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.9 });
-    var edgeGlowMat = new THREE.MeshBasicMaterial({ color: 0xd93870 });
+    var katanaMon = new THREE.Group(); katanaMon.position.set(0, 2, -72);
+    var bMat = new THREE.MeshStandardMaterial({ color: 0xb8c7d4, emissive: 0x3b6e80, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.9 }), eMat = new THREE.MeshBasicMaterial({ color: 0xd93870 });
     for (var ks = -1; ks <= 1; ks += 2) {
-      var kGroup = new THREE.Group();
-      var blade = new THREE.Mesh(new THREE.BoxGeometry(0.45, 28, 1.1), bladeMat); blade.position.y = 14;
-      var edge = new THREE.Mesh(new THREE.BoxGeometry(0.5, 27.5, 0.18), edgeGlowMat); edge.position.set(0, 14, 0.56);
-      var guard = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.4, 12), tNeon); guard.position.y = 4.5;
-      var hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 6, 8), matEdoTimber); hilt.position.y = 1.5;
-      kGroup.add(blade, edge, guard, hilt);
-      kGroup.position.x = ks * 11;
-      kGroup.rotation.z = ks * 0.36;
-      katanaMonument.add(kGroup);
+      var kG = new THREE.Group(), bl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 28, 1.1), bMat); bl.position.y = 14;
+      var ed = new THREE.Mesh(new THREE.BoxGeometry(0.5, 27.5, 0.18), eMat); ed.position.set(0, 14, 0.56);
+      var gd = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.4, 12), tNeon); gd.position.y = 4.5;
+      var hl = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 6, 8), mTimber); hl.position.y = 1.5;
+      kG.add(bl, ed, gd, hl); kG.position.x = ks * 11; kG.rotation.z = ks * 0.36; katanaMon.add(kG);
     }
-    scene.add(katanaMonument);
+    scene.add(katanaMon);
 
-    // Towering 5-Tier Kyoto Shogunate Citadel Pagoda + Holographic Clan Mon Halo
-    var pagoda = new THREE.Group();
-    pagoda.position.set(0, 0, -96);
+    var pagoda = new THREE.Group(); pagoda.position.set(0, 0, -96);
     for (var p = 0; p < 5; p++) {
-      var pw = 26 - p * 3.5, ph = 8.8;
-      var tier = new THREE.Mesh(boxGeo, p % 2 === 0 ? matTowerGold : matTowerTeal);
-      tier.scale.set(pw, ph, pw);
-      tier.position.y = p * 9.0 + ph / 2;
-      pagoda.add(tier);
-      var eave = new THREE.Mesh(roofGeo, matDarkSteel);
-      eave.scale.set(pw * 1.38, 9.8, pw * 1.38);
-      eave.rotation.y = Math.PI / 4;
-      eave.position.y = p * 9.0 + ph + 0.6;
-      pagoda.add(eave);
+      var pw = 26 - p * 3.5, ph = 8.8, tr = new THREE.Mesh(boxGeo, p % 2 === 0 ? mGold : mTeal); tr.scale.set(pw, ph, pw); tr.position.y = p * 9.0 + ph / 2;
+      var ev = new THREE.Mesh(roofGeo, mSteel); ev.scale.set(pw * 1.38, 9.8, pw * 1.38); ev.rotation.y = Math.PI / 4; ev.position.y = p * 9.0 + ph + 0.6;
+      pagoda.add(tr, ev);
     }
-    var spire = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.8, 12, 8), tNeon);
-    spire.position.y = 50;
-    pagoda.add(spire);
-    scene.add(pagoda);
+    var spire = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.8, 12, 8), tNeon); spire.position.y = 50; pagoda.add(spire); scene.add(pagoda);
 
-    var haloRing = new THREE.Mesh(
-      new THREE.TorusGeometry(19, 0.32, 8, 48),
-      new THREE.MeshBasicMaterial({ color: 0xf0bd75, transparent: true, opacity: 0.72 })
-    );
-    haloRing.position.set(0, 40, -96);
-    scene.add(haloRing);
+    var haloRing = new THREE.Mesh(new THREE.TorusGeometry(19, 0.32, 8, 48), new THREE.MeshBasicMaterial({ color: 0xf0bd75, transparent: true, opacity: 0.72 })); haloRing.position.set(0, 40, -96);
+    var innerRing = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0x00e5cc, transparent: true, opacity: 0.65 })); innerRing.position.set(0, 40, -96);
+    scene.add(haloRing, innerRing);
 
-    var innerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(13.5, 0.22, 8, 6),
-      new THREE.MeshBasicMaterial({ color: 0x00e5cc, transparent: true, opacity: 0.65 })
-    );
-    innerRing.position.set(0, 40, -96);
-    scene.add(innerRing);
+    var beamMat = new THREE.MeshBasicMaterial({ color: 0x6ea8b8, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+    var beamGeo = new THREE.ConeGeometry(8, 110, 16, 1, true); beamGeo.translate(0, 55, 0);
+    var beamL = new THREE.Mesh(beamGeo, beamMat); beamL.position.set(-28, 35, -108); beamL.rotation.z = -0.22;
+    var beamR = new THREE.Mesh(beamGeo, beamMat); beamR.position.set(28, 35, -116); beamR.rotation.z = 0.25;
+    scene.add(beamL, beamR);
 
-    // Skyward Searchlights (Pointing UP into sky clouds, NOT onto the floor)
-    var searchBeamMat = new THREE.MeshBasicMaterial({ color: 0x6ea8b8, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-    var beamGeo = new THREE.ConeGeometry(8, 110, 16, 1, true);
-    beamGeo.translate(0, 55, 0);
-    var beamLeft = new THREE.Mesh(beamGeo, searchBeamMat); beamLeft.position.set(-28, 35, -108); beamLeft.rotation.z = -0.22;
-    var beamRight = new THREE.Mesh(beamGeo, searchBeamMat); beamRight.position.set(28, 35, -116); beamRight.rotation.z = 0.25;
-    scene.add(beamLeft, beamRight);
+    var carCount = 32, cBody = new THREE.BoxGeometry(1.75, 0.52, 4.3);
+    var cCab = new THREE.BoxGeometry(1.18, 0.38, 1.95); cCab.translate(0, 0.38, -0.15);
+    var cWing = new THREE.BoxGeometry(2.85, 0.2, 1.55); cWing.translate(0, -0.05, 0.55);
+    var cHead = new THREE.BoxGeometry(1.38, 0.14, 0.22); cHead.translate(0, -0.02, -2.18);
+    var cTail = new THREE.BoxGeometry(1.48, 0.17, 0.24); cTail.translate(0, 0.02, 2.18);
+    var carBodyM = new THREE.InstancedMesh(cBody, new THREE.MeshStandardMaterial({ color: 0x202933, roughness: 0.42, metalness: 0.78 }), carCount);
+    var carCabM = new THREE.InstancedMesh(cCab, new THREE.MeshStandardMaterial({ color: 0x0b161e, emissive: 0x164a59, emissiveIntensity: 0.5, roughness: 0.18, metalness: 0.9 }), carCount);
+    var carWingM = new THREE.InstancedMesh(cWing, mSteel, carCount);
+    var carHeadM = new THREE.InstancedMesh(cHead, new THREE.MeshBasicMaterial({ color: 0x9ef7ff }), carCount);
+    var carTailM = new THREE.InstancedMesh(cTail, new THREE.MeshBasicMaterial({ color: 0xff3b5c }), carCount);
+    var carMeshes = [carBodyM, carCabM, carWingM, carHeadM, carTailM]; carMeshes.forEach(function(cm) { cm.frustumCulled = false; scene.add(cm); });
+    var cars = []; for (var cr = 0; cr < carCount; cr++) cars.push({ x: (cr % 2 === 0 ? -1 : 1) * (4 + Math.random() * 14), y: 12 + Math.random() * 34, z: -165 + Math.random() * 205, speed: (0.42 + Math.random() * 0.78) * (cr % 2 === 0 ? -1 : 1), phase: Math.random() * 10 });
 
-    // MULTI-PART 3D FLYING CYBERPUNK CARS / SPINNERS (InstancedMesh - 5 Draw Calls Total)
-    var carCount = 32;
-    var carBodyGeo = new THREE.BoxGeometry(1.75, 0.52, 4.3);
-    var carCabinGeo = new THREE.BoxGeometry(1.18, 0.38, 1.95); carCabinGeo.translate(0, 0.38, -0.15);
-    var carWingGeo = new THREE.BoxGeometry(2.85, 0.2, 1.55); carWingGeo.translate(0, -0.05, 0.55);
-    var carHeadGeo = new THREE.BoxGeometry(1.38, 0.14, 0.22); carHeadGeo.translate(0, -0.02, -2.18);
-    var carTailGeo = new THREE.BoxGeometry(1.48, 0.17, 0.24); carTailGeo.translate(0, 0.02, 2.18);
+    var trainG = new THREE.Group(); trainG.position.set(-70, 33.8, -54);
+    var trBody = new THREE.MeshStandardMaterial({ color: 0x1b222a, roughness: 0.45, metalness: 0.75 }), trStrip = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
+    for (var tc2 = 0; tc2 < 4; tc2++) { var cb2 = new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 2.3), trBody); cb2.position.x = tc2 * 10.8; var st2 = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.35, 2.4), trStrip); st2.position.set(tc2 * 10.8, 0.25, 0); trainG.add(cb2, st2); }
+    scene.add(trainG);
 
-    var carBodyMesh = new THREE.InstancedMesh(carBodyGeo, new THREE.MeshStandardMaterial({ color: 0x202933, roughness: 0.42, metalness: 0.78 }), carCount);
-    var carCabinMesh = new THREE.InstancedMesh(carCabinGeo, new THREE.MeshStandardMaterial({ color: 0x0b161e, emissive: 0x164a59, emissiveIntensity: 0.5, roughness: 0.18, metalness: 0.9 }), carCount);
-    var carWingMesh = new THREE.InstancedMesh(carWingGeo, matDarkSteel, carCount);
-    var carHeadMesh = new THREE.InstancedMesh(carHeadGeo, new THREE.MeshBasicMaterial({ color: 0x9ef7ff }), carCount);
-    var carTailMesh = new THREE.InstancedMesh(carTailGeo, new THREE.MeshBasicMaterial({ color: 0xff3b5c }), carCount);
+    var rainCount = 360, rainGeo = new THREE.BufferGeometry(), rainPos = new Float32Array(rainCount * 3);
+    for (var rk = 0; rk < rainCount; rk++) { rainPos[rk * 3] = (Math.random() - 0.5) * 90; rainPos[rk * 3 + 1] = Math.random() * 68; rainPos[rk * 3 + 2] = -95 + Math.random() * 135; }
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3)); scene.add(new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x7fd4e6, size: 0.20, transparent: true, opacity: 0.38 })));
 
-    var carMeshes = [carBodyMesh, carCabinMesh, carWingMesh, carHeadMesh, carTailMesh];
-    for (var cm = 0; cm < carMeshes.length; cm++) { carMeshes[cm].frustumCulled = false; scene.add(carMeshes[cm]); }
+    var sakuraCount = 240, sakuraGeo = new THREE.BufferGeometry(), sakuraPos = new Float32Array(sakuraCount * 3);
+    for (var sk = 0; sk < sakuraCount; sk++) { sakuraPos[sk * 3] = (Math.random() - 0.5) * 85; sakuraPos[sk * 3 + 1] = Math.random() * 60; sakuraPos[sk * 3 + 2] = -95 + Math.random() * 135; }
+    sakuraGeo.setAttribute("position", new THREE.BufferAttribute(sakuraPos, 3)); scene.add(new THREE.Points(sakuraGeo, new THREE.PointsMaterial({ color: 0xff7ca8, size: 0.42, transparent: true, opacity: 0.72 })));
 
-    var cars = [];
-    for (var cr = 0; cr < carCount; cr++) {
-      var laneSide = cr % 2 === 0 ? -1 : 1;
-      cars.push({
-        x: laneSide * (4 + Math.random() * 14),
-        y: 12 + Math.random() * 34,
-        z: -165 + Math.random() * 205,
-        speed: (0.42 + Math.random() * 0.78) * (cr % 2 === 0 ? -1 : 1),
-        phase: Math.random() * 10
-      });
-    }
-
-    // Elevated Cyber-Maglev Train Gliding Across High Overpass (y = 33.8, z = -54)
-    var trainGroup = new THREE.Group();
-    trainGroup.position.set(-70, 33.8, -54);
-    var trainBodyMat = new THREE.MeshStandardMaterial({ color: 0x1b222a, roughness: 0.45, metalness: 0.75 });
-    var trainStripMat = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
-    for (var tc2 = 0; tc2 < 4; tc2++) {
-      var carBox = new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 2.3), trainBodyMat);
-      carBox.position.x = tc2 * 10.8;
-      var strip = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.35, 2.4), trainStripMat);
-      strip.position.set(tc2 * 10.8, 0.25, 0);
-      trainGroup.add(carBox, strip);
-    }
-    scene.add(trainGroup);
-
-    // Light Cyber-Rain + Drifting Kyoto Sakura Petals
-    var rainCount = 360;
-    var rainGeo = new THREE.BufferGeometry();
-    var rainPos = new Float32Array(rainCount * 3);
-    for (var rk = 0; rk < rainCount; rk++) {
-      rainPos[rk * 3] = (Math.random() - 0.5) * 90;
-      rainPos[rk * 3 + 1] = Math.random() * 68;
-      rainPos[rk * 3 + 2] = -95 + Math.random() * 135;
-    }
-    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
-    scene.add(new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x7fd4e6, size: 0.20, transparent: true, opacity: 0.38 })));
-
-    var sakuraCount = 240;
-    var sakuraGeo = new THREE.BufferGeometry();
-    var sakuraPos = new Float32Array(sakuraCount * 3);
-    for (var sk = 0; sk < sakuraCount; sk++) {
-      sakuraPos[sk * 3] = (Math.random() - 0.5) * 85;
-      sakuraPos[sk * 3 + 1] = Math.random() * 60;
-      sakuraPos[sk * 3 + 2] = -95 + Math.random() * 135;
-    }
-    sakuraGeo.setAttribute("position", new THREE.BufferAttribute(sakuraPos, 3));
-    scene.add(new THREE.Points(sakuraGeo, new THREE.PointsMaterial({ color: 0xff7ca8, size: 0.42, transparent: true, opacity: 0.72 })));
-
-    // Camera Controls (Dojo Parallax vs. Dedicated 3D World Drag/Zoom Mode)
-    var isWorldMode = false;
-    var targetX = 0, targetY = 7.8;
-    var wYaw = 0, wPitch = 0.06, wPos = new THREE.Vector3(0, 8.5, 42);
-    var isDragging = false, lastMouseX = 0, lastMouseY = 0;
-
+    var isWorldMode = false, targetX = 0, targetY = 7.8, wYaw = 0, wPitch = 0.06, wPos = new THREE.Vector3(0, 8.5, 42), isDrag = false, lmx = 0, lmy = 0;
     worldCamControl = {
-      enter: function() {
-        isWorldMode = true;
-        wYaw = 0; wPitch = 0.06;
-        wPos.set(0, 8.5, 42);
-      },
-      exit: function() {
-        isWorldMode = false;
-        isDragging = false;
-      },
-      preset: function(name) {
-        if (name === "street") { wPos.set(0, 6.5, 36); wYaw = 0; wPitch = 0.08; }
-        else if (name === "skyway") { wPos.set(-8, 28, 18); wYaw = -0.14; wPitch = -0.05; }
-        else if (name === "citadel") { wPos.set(0, 18, -38); wYaw = 0; wPitch = 0.14; }
-      }
+      enter: function() { isWorldMode = true; wYaw = 0; wPitch = 0.06; wPos.set(0, 8.5, 42); },
+      exit: function() { isWorldMode = false; isDrag = false; },
+      preset: function(n) { if (n === "street") { wPos.set(0, 6.5, 36); wYaw = 0; wPitch = 0.08; } else if (n === "skyway") { wPos.set(-8, 28, 18); wYaw = -0.14; wPitch = -0.05; } else if (n === "citadel") { wPos.set(0, 18, -38); wYaw = 0; wPitch = 0.14; } }
     };
-
     window.addEventListener("mousemove", function(ev) {
-      if (!isWorldMode) {
-        targetX = ((ev.clientX / window.innerWidth) * 2 - 1) * 5.5;
-        targetY = 7.8 - ((ev.clientY / window.innerHeight) * 2 - 1) * 2.2;
-      } else if (isDragging) {
-        var dx = ev.clientX - lastMouseX, dy = ev.clientY - lastMouseY;
-        lastMouseX = ev.clientX; lastMouseY = ev.clientY;
-        wYaw -= dx * 0.0045;
-        wPitch = Math.max(-0.45, Math.min(0.65, wPitch - dy * 0.0045));
-      }
+      if (!isWorldMode) { targetX = ((ev.clientX / window.innerWidth) * 2 - 1) * 5.5; targetY = 7.8 - ((ev.clientY / window.innerHeight) * 2 - 1) * 2.2; }
+      else if (isDrag) { wYaw -= (ev.clientX - lmx) * 0.0045; wPitch = Math.max(-0.45, Math.min(0.65, wPitch - (ev.clientY - lmy) * 0.0045)); lmx = ev.clientX; lmy = ev.clientY; }
     }, { passive: true });
+    canvas.addEventListener("mousedown", function(ev) { if (isWorldMode) { isDrag = true; lmx = ev.clientX; lmy = ev.clientY; } });
+    window.addEventListener("mouseup", function() { isDrag = false; });
+    canvas.addEventListener("wheel", function(ev) { if (!isWorldMode) return; ev.preventDefault(); var step = ev.deltaY * 0.04; wPos.z = Math.max(-72, Math.min(56, wPos.z + step)); wPos.y = Math.max(4, Math.min(48, wPos.y - step * Math.sin(wPitch) * 0.6)); }, { passive: false });
+    document.addEventListener("keydown", function(ev) { if (!isWorldMode) return; if (ev.key === "Escape") window.exitWorldView(); else if (ev.key === "r" || ev.key === "R") worldCamControl.preset("street"); });
+    window.addEventListener("resize", function() { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-    canvas.addEventListener("mousedown", function(ev) {
-      if (!isWorldMode) return;
-      isDragging = true; lastMouseX = ev.clientX; lastMouseY = ev.clientY;
-    });
-    window.addEventListener("mouseup", function() { isDragging = false; });
-
-    canvas.addEventListener("wheel", function(ev) {
-      if (!isWorldMode) return;
-      ev.preventDefault();
-      var step = ev.deltaY * 0.04;
-      wPos.z = Math.max(-72, Math.min(56, wPos.z + step));
-      wPos.y = Math.max(4, Math.min(48, wPos.y - step * Math.sin(wPitch) * 0.6));
-    }, { passive: false });
-
-    document.addEventListener("keydown", function(ev) {
-      if (!isWorldMode) return;
-      if (ev.key === "Escape") window.exitWorldView();
-      else if (ev.key === "r" || ev.key === "R") worldCamControl.preset("street");
-    });
-
-    window.addEventListener("resize", function() {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    var clock = new THREE.Clock();
-    var animFrameId = null, lastRenderTime = 0, FRAME_INTERVAL = 1000 / 30;
-
+    var clock = new THREE.Clock(), animId = null, lastRT = 0, FI = 1000 / 30;
     function animate(now) {
-      if (document.hidden) { animFrameId = null; return; }
-      animFrameId = requestAnimationFrame(animate);
-      if (now - lastRenderTime < FRAME_INTERVAL) return;
-      lastRenderTime = now - ((now - lastRenderTime) % FRAME_INTERVAL);
-
+      if (document.hidden) { animId = null; return; }
+      animId = requestAnimationFrame(animate);
+      if (now - lastRT < FI) return;
+      lastRT = now - ((now - lastRT) % FI);
       var t = clock.getElapsedTime();
 
-      if (isWorldMode) {
-        camera.position.lerp(wPos, 0.1);
-        var lookDist = 45;
-        camera.lookAt(
-          camera.position.x + Math.sin(wYaw) * lookDist,
-          camera.position.y + Math.sin(wPitch) * lookDist,
-          camera.position.z - Math.cos(wYaw) * lookDist
-        );
-      } else {
-        camera.position.x += (targetX - camera.position.x) * 0.04;
-        camera.position.y += (targetY - camera.position.y) * 0.04;
-        camera.position.z += (42 - camera.position.z) * 0.05;
-        camera.lookAt(0, 13 + Math.sin(t * 0.3) * 0.35, -55);
-      }
+      if (isWorldMode) { camera.position.lerp(wPos, 0.1); camera.lookAt(camera.position.x + Math.sin(wYaw) * 45, camera.position.y + Math.sin(wPitch) * 45, camera.position.z - Math.cos(wYaw) * 45); }
+      else { camera.position.x += (targetX - camera.position.x) * 0.04; camera.position.y += (targetY - camera.position.y) * 0.04; camera.position.z += (42 - camera.position.z) * 0.05; camera.lookAt(0, 13 + Math.sin(t * 0.3) * 0.35, -55); }
 
-      // 3D Flying Cyberpunk Cars
       for (var c = 0; c < cars.length; c++) {
-        var car = cars[c];
-        car.z += car.speed;
-        if (car.z < -165) car.z = 44;
-        else if (car.z > 44) car.z = -165;
-        var bob = Math.sin(t * 2.2 + car.phase) * 0.25;
-        var bank = Math.sin(t * 1.4 + car.phase) * 0.05;
-        dummy.position.set(car.x, car.y + bob, car.z);
-        dummy.rotation.set(0, car.speed < 0 ? 0 : Math.PI, bank);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        carBodyMesh.setMatrixAt(c, dummy.matrix);
-        carCabinMesh.setMatrixAt(c, dummy.matrix);
-        carWingMesh.setMatrixAt(c, dummy.matrix);
-        carHeadMesh.setMatrixAt(c, dummy.matrix);
-        carTailMesh.setMatrixAt(c, dummy.matrix);
+        var car = cars[c]; car.z += car.speed; if (car.z < -165) car.z = 44; else if (car.z > 44) car.z = -165;
+        dummy.position.set(car.x, car.y + Math.sin(t * 2.2 + car.phase) * 0.25, car.z);
+        dummy.rotation.set(0, car.speed < 0 ? 0 : Math.PI, Math.sin(t * 1.4 + car.phase) * 0.05); dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+        carBodyM.setMatrixAt(c, dummy.matrix); carCabM.setMatrixAt(c, dummy.matrix); carWingM.setMatrixAt(c, dummy.matrix); carHeadM.setMatrixAt(c, dummy.matrix); carTailM.setMatrixAt(c, dummy.matrix);
       }
-      for (var mIdx = 0; mIdx < carMeshes.length; mIdx++) carMeshes[mIdx].instanceMatrix.needsUpdate = true;
+      for (var mi = 0; mi < carMeshes.length; mi++) carMeshes[mi].instanceMatrix.needsUpdate = true;
 
-      // Elevated Maglev Train
-      trainGroup.position.x += 0.55;
-      if (trainGroup.position.x > 85) trainGroup.position.x = -115;
+      trainG.position.x += 0.55; if (trainG.position.x > 85) trainG.position.x = -115;
+      haloRing.rotation.z = t * 0.22; innerRing.rotation.z = -t * 0.35;
+      beamL.rotation.z = -0.22 + Math.sin(t * 0.4) * 0.14; beamR.rotation.z = 0.25 + Math.cos(t * 0.35) * 0.14;
 
-      // Rotating Holographic Clan Mon Halo & Searchlights
-      haloRing.rotation.z = t * 0.22;
-      innerRing.rotation.z = -t * 0.35;
-      beamLeft.rotation.z = -0.22 + Math.sin(t * 0.4) * 0.14;
-      beamRight.rotation.z = 0.25 + Math.cos(t * 0.35) * 0.14;
-
-      // Falling Cyber-Rain
       var rp = rainGeo.attributes.position.array;
-      for (var r = 0; r < rainCount; r++) {
-        rp[r * 3 + 1] -= 0.95;
-        rp[r * 3] -= 0.08;
-        if (rp[r * 3 + 1] < 0) rp[r * 3 + 1] = 68;
-        if (rp[r * 3] < -45) rp[r * 3] = 45;
-      }
+      for (var r = 0; r < rainCount; r++) { rp[r * 3 + 1] -= 0.95; rp[r * 3] -= 0.08; if (rp[r * 3 + 1] < 0) rp[r * 3 + 1] = 68; if (rp[r * 3] < -45) rp[r * 3] = 45; }
       rainGeo.attributes.position.needsUpdate = true;
 
-      // Drifting Kyoto Sakura Petals
       var sp = sakuraGeo.attributes.position.array;
-      for (var s = 0; s < sakuraCount; s++) {
-        sp[s * 3 + 1] -= 0.07;
-        sp[s * 3] += Math.sin(t * 1.1 + s) * 0.06 + 0.03;
-        if (sp[s * 3 + 1] < 0) { sp[s * 3 + 1] = 60; sp[s * 3] = (Math.random() - 0.5) * 85; }
-      }
+      for (var s = 0; s < sakuraCount; s++) { sp[s * 3 + 1] -= 0.07; sp[s * 3] += Math.sin(t * 1.1 + s) * 0.06 + 0.03; if (sp[s * 3 + 1] < 0) { sp[s * 3 + 1] = 60; sp[s * 3] = (Math.random() - 0.5) * 85; } }
       sakuraGeo.attributes.position.needsUpdate = true;
 
-      // Holographic Billboards Flicker & Sky Lights
-      for (var b = 0; b < billboards.length; b++) {
-        var bb = billboards[b];
-        bb.mesh.material.opacity = 0.78 + Math.sin(t * 4.5 + bb.phase) * 0.12;
-      }
-      zaunSkyLight.intensity = 1.9 + Math.sin(t * 1.4) * 0.2;
-      shimmerSkyLight.intensity = 1.8 + Math.cos(t * 1.7) * 0.2;
-
+      for (var b = 0; b < billboards.length; b++) billboards[b].mesh.material.opacity = 0.78 + Math.sin(t * 4.5 + billboards[b].phase) * 0.12;
+      zaunSky.intensity = 1.9 + Math.sin(t * 1.4) * 0.2; shimSky.intensity = 1.8 + Math.cos(t * 1.7) * 0.2;
       renderer.render(scene, camera);
     }
-
-    document.addEventListener("visibilitychange", function() {
-      if (!document.hidden && !animFrameId) {
-        lastRenderTime = performance.now();
-        animFrameId = requestAnimationFrame(animate);
-      }
-    });
-
-    animFrameId = requestAnimationFrame(animate);
+    document.addEventListener("visibilitychange", function() { if (!document.hidden && !animId) { lastRT = performance.now(); animId = requestAnimationFrame(animate); } });
+    animId = requestAnimationFrame(animate);
   }
 
   window.addEventListener("DOMContentLoaded", function() {
