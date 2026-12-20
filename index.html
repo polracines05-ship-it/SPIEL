@@ -73,15 +73,16 @@
   .left-clock-box,.right-date-box{background:var(--metal-plate);border:1px solid rgba(217,154,78,.36);border-top-color:rgba(255,255,255,.16);clip-path:var(--cut-sm);padding:7px 18px;box-shadow:0 6px 18px rgba(0,0,0,.68),var(--metal-bevel);backdrop-filter:blur(8px)}
   .top-clock-time{font-family:var(--font-mono);font-size:1.18rem;color:var(--brass-bright);letter-spacing:.08em;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.9)}
   .top-clock-date{font-family:var(--font-mono);font-size:.82rem;color:var(--frost-ice);font-weight:700;letter-spacing:.04em}
-  .alarm-trigger-btn,.sfx-toggle-btn{display:inline-flex;align-items:center;gap:8px;background:var(--metal-plate);border:1px solid rgba(150,170,185,.28);border-top-color:rgba(255,255,255,.16);clip-path:var(--cut-sm);padding:8px 15px;color:var(--text-main);font-family:var(--font-mono);font-size:.77rem;font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.62),var(--metal-bevel);backdrop-filter:blur(8px);transition:all .18s ease}
-  .alarm-trigger-btn:hover,.sfx-toggle-btn:hover{background:var(--metal-plate-hover);border-color:var(--imperial-gold);color:#fff;transform:translateY(-1px)}
+  .alarm-trigger-btn,.sfx-toggle-btn,.world-top-btn{display:inline-flex;align-items:center;gap:8px;background:var(--metal-plate);border:1px solid rgba(150,170,185,.28);border-top-color:rgba(255,255,255,.16);clip-path:var(--cut-sm);padding:8px 15px;color:var(--text-main);font-family:var(--font-mono);font-size:.77rem;font-weight:700;cursor:pointer;box-shadow:0 5px 14px rgba(0,0,0,.62),var(--metal-bevel);backdrop-filter:blur(8px);transition:all .18s ease}
+  .alarm-trigger-btn:hover,.sfx-toggle-btn:hover,.world-top-btn:hover{background:var(--metal-plate-hover);border-color:var(--imperial-gold);color:#fff;transform:translateY(-1px)}
   .alarm-trigger-btn.has-alarm{border-color:rgba(217,154,78,.78);color:var(--brass-bright);background:linear-gradient(180deg,#332718,#1b150e)}
   .sfx-toggle-btn.active{border-color:rgba(63,156,140,.75);color:#8ad4c7;background:linear-gradient(180deg,#18302c,#0f1e1c)}
+  .world-top-btn{border-color:rgba(217,154,78,.68);color:var(--brass-bright);background:linear-gradient(180deg,#2c2015,#16110c)}
   .alarm-trigger-btn.ringing{border-color:var(--clan-red);background:var(--metal-active);color:#fff;animation:alarmBtnPulse .7s ease-in-out infinite alternate}
   @keyframes alarmBtnPulse{0%{box-shadow:0 0 10px rgba(184,56,50,.7);transform:scale(1)}100%{box-shadow:0 0 22px rgba(217,154,78,.85);transform:scale(1.03)}}
-  .main-hero-stage{display:flex;align-items:center;justify-content:center;gap:26px;margin:12px 0 30px;position:relative}
+  .main-hero-stage{display:flex;align-items:center;justify-content:center;gap:34px;margin:12px 0 30px;position:relative}
   .hero-totem{width:62px;height:62px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.85))}
-  .vice-frame-container{position:relative;padding:18px 48px;background:var(--brushed-steel),var(--seigaiha),linear-gradient(155deg,rgba(36,46,58,.78) 0%,rgba(20,27,36,.84) 48%,rgba(38,20,20,.84) 100%);border:2px solid var(--imperial-gold);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);box-shadow:0 16px 40px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 28px rgba(184,56,50,.22);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transform:scale(1.06)}
+  .vice-frame-container{position:relative;padding:18px 52px;background:var(--brushed-steel),var(--seigaiha),linear-gradient(155deg,rgba(36,46,58,.78) 0%,rgba(20,27,36,.84) 48%,rgba(38,20,20,.84) 100%);border:2px solid var(--imperial-gold);clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px);box-shadow:0 16px 40px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 28px rgba(184,56,50,.22);backdrop-filter:blur(12px);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transform:scale(1.06)}
   .vice-frame-container::before,.vice-frame-container::after{content:"";position:absolute;width:20px;height:20px;border:2px solid var(--brass-bright);z-index:3}
   .vice-frame-container::before{top:6px;left:6px;border-right:none;border-bottom:none}
   .vice-frame-container::after{bottom:6px;right:6px;border-left:none;border-top:none}
@@ -91,8 +92,7 @@
   .fiveacts-logo-slant span{display:inline-block;text-shadow:0 2px 5px rgba(0,0,0,.9)}
   .fiveacts-logo-text{font-family:var(--font-vice);font-weight:900;font-size:1.88rem;letter-spacing:.18em;margin-left:14px;text-transform:uppercase;background:linear-gradient(180deg,#ffffff 0%,#d7e0e8 48%,#8698a6 54%,#b8c7d4 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 6px rgba(0,0,0,.95))}
   .fiveacts-vice-sub{position:relative;z-index:2;margin-top:7px;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;font-weight:700;color:var(--imperial-gold);text-shadow:0 2px 4px rgba(0,0,0,.95)}
-  .jp-nobori{writing-mode:vertical-rl;font-family:var(--font-jp);font-size:.76rem;font-weight:900;letter-spacing:.26em;color:var(--brass-bright);background:linear-gradient(180deg,rgba(142,42,36,.88),rgba(32,14,16,.92));border:1px solid var(--imperial-gold);padding:10px 6px;box-shadow:0 6px 18px rgba(0,0,0,.85);text-shadow:0 0 8px rgba(217,154,78,.55);clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),50% 100%,0 calc(100% - 10px));user-select:none}
-  .jp-hero-banner{position:relative;z-index:2;margin-top:9px;padding:4px 16px;background:linear-gradient(90deg,rgba(142,42,36,.15),rgba(142,42,36,.78),rgba(142,42,36,.15));border-top:1px solid rgba(217,154,78,.55);border-bottom:1px solid rgba(217,154,78,.55);font-family:var(--font-jp);font-size:.78rem;font-weight:700;letter-spacing:.18em;color:#fff4dc;text-shadow:0 0 8px rgba(184,56,50,.9)}
+  .jp-hero-banner{position:relative;z-index:2;margin-top:8px;padding:3px 16px;background:linear-gradient(90deg,rgba(142,42,36,.12),rgba(142,42,36,.72),rgba(142,42,36,.12));border-top:1px solid rgba(217,154,78,.5);border-bottom:1px solid rgba(217,154,78,.5);font-family:var(--font-jp);font-size:.76rem;font-weight:700;letter-spacing:.18em;color:#fff4dc;text-shadow:0 0 8px rgba(184,56,50,.9)}
   .news-ticker-bar{display:flex;align-items:center;gap:12px;background:var(--metal-recessed);border:1px solid var(--border-steel);border-left:5px solid var(--clan-red);clip-path:var(--cut-sm);padding:8px 14px;margin-bottom:24px;box-shadow:0 6px 20px rgba(0,0,0,.72),inset 0 2px 6px rgba(0,0,0,.78);backdrop-filter:blur(8px);overflow:hidden;position:relative}
   .news-ticker-bar::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--clan-red),var(--imperial-gold),var(--frost-ice),var(--clan-red));background-size:300% 100%;animation:ribbonStream 12s linear infinite;opacity:.75}
   @keyframes ribbonStream{0%{background-position:0 0}100%{background-position:100% 0}}
@@ -240,14 +240,15 @@
   .alarm-status-pill.err{border-color:rgba(184,56,50,.65);color:#f2a8a2;background:rgba(184,56,50,.18)}
   .alarm-pref-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin-bottom:12px;border-radius:2px;background:var(--metal-recessed);border:1px solid var(--border-soft);font-size:.85rem;color:var(--text-dim);font-weight:600}
   body.world-mode .sidebar,body.world-mode .main-content,body.world-mode .cyber-scanlines,body.world-mode .vice-top-rail{display:none!important}
-  body.world-mode .scene-vignette{box-shadow:inset 0 0 90px 10px rgba(4,7,11,.32)}
+  body.world-mode .scene-vignette{box-shadow:inset 0 0 80px 8px rgba(4,7,11,.25)}
   body.world-mode #webgl-bg{pointer-events:auto;cursor:grab}
   body.world-mode #webgl-bg:active{cursor:grabbing}
   .world-hud{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:1300;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:rgba(10,15,22,.82);border:1px solid rgba(217,154,78,.58);clip-path:var(--cut-sm);padding:9px 16px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.85)}
   body.world-mode .world-hud{display:flex}
-  .world-hud-hint{font-family:var(--font-mono);font-size:.72rem;color:var(--text-dim);margin-right:6px}
-  @media (max-width:960px){.sidebar{width:260px}.org-teams-branch{flex-direction:column;align-items:center;gap:16px}.org-teams-branch::before,.org-team-column::before,.hero-totem,.jp-nobori{display:none}}
-  @media (max-width:640px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.nav-links{display:none}.card{flex-direction:column;align-items:stretch}.card-actions{flex-direction:row;justify-content:flex-end}.seal-btn{width:100%}.vice-frame-container{transform:scale(1);padding:16px 24px}.top-banner-row{flex-direction:column;gap:10px;align-items:flex-start}.hero-totem,.jp-nobori{display:none}}
+  body.world-mode.world-hud-hidden .world-hud{display:none!important}
+  .world-hud-hint{font-family:var(--font-mono);font-size:.72rem;color:var(--text-dim);margin-right:4px}
+  @media (max-width:960px){.sidebar{width:260px}.org-teams-branch{flex-direction:column;align-items:center;gap:16px}.org-teams-branch::before,.org-team-column::before,.hero-totem{display:none}}
+  @media (max-width:640px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.nav-links{display:none}.card{flex-direction:column;align-items:stretch}.card-actions{flex-direction:row;justify-content:flex-end}.seal-btn{width:100%}.vice-frame-container{transform:scale(1);padding:16px 24px}.top-banner-row{flex-direction:column;gap:10px;align-items:flex-start}.hero-totem{display:none}}
 </style>
 </head>
 <body>
@@ -259,13 +260,13 @@
   <div class="sidebar-header"><div class="brand-mon">五</div><h1>Proctor Dojo</h1><div class="subtitle">⚔️ CYBER-EDO // SECTOR-09 ⛩️</div><div class="hud-status-strip"><span><span class="hud-dot"></span>3D:LOCKED</span><span>ALLEY-09</span></div></div>
   <div class="view-selectors">
     <button class="view-btn active" data-view="view-home" onclick="switchView('view-home', this)"><span class="vi">🏯</span> Home</button>
+    <button class="view-btn" style="border-color:rgba(217,154,78,.72);color:var(--brass-bright);" onclick="enterWorldView()"><span class="vi">🌌</span> 3D City View (Full)</button>
     <button class="view-btn" data-view="view-checkin" onclick="switchView('view-checkin', this)"><span class="vi">📜</span> Check-In Steps</button>
     <button class="view-btn" data-view="view-troubleshooting" onclick="switchView('view-troubleshooting', this)"><span class="vi">🛠️</span> Troubleshooting</button>
     <button class="view-btn" data-view="view-library" onclick="switchView('view-library', this)"><span class="vi">📜</span> Canned Messages</button>
     <button class="view-btn" data-view="view-threshold" onclick="switchView('view-threshold', this)"><span class="vi">⚠️</span> Threshold Center</button>
     <button class="view-btn" data-view="view-policies" onclick="switchView('view-policies', this)"><span class="vi">⛩️</span> Client Policies</button>
     <button class="view-btn" data-view="view-faq" onclick="switchView('view-faq', this)"><span class="vi">🎋</span> FAQ Archive</button>
-    <button class="view-btn" style="border-color:rgba(63,156,140,.78);" onclick="enterWorldView()"><span class="vi">🌌</span> 3D Cyber-Edo View</button>
     <button class="view-btn" style="border-color:rgba(184,56,50,.65);" onclick="openTickerAdmin()"><span class="vi">⚡</span> Update Ticker</button>
   </div>
   <div class="nav-label" id="sidebarSublabel">Navigation Details</div>
@@ -279,15 +280,14 @@
       <div class="left-clock-box"><div class="top-clock-time" id="clockTime">--:--:--</div></div>
       <button type="button" class="alarm-trigger-btn" id="alarmTriggerBtn" onclick="openAlarmModal()" title="Manage PH Time Schedule Alarms"><span>⏰</span><span id="alarmBadgeText">Alarms (0)</span></button>
       <button type="button" class="sfx-toggle-btn active" id="sfxToggleBtn" onclick="toggleCopySfx()" title="Toggle Tactical Proctor Console Click SFX"><span>🗡️</span><span id="sfxToggleText">SFX: ON</span></button>
+      <button type="button" class="world-top-btn" onclick="enterWorldView()" title="Open Full-Screen 3D Cyber-Edo City (No Overlays)"><span>🌌</span><span>3D City View</span></button>
     </div>
     <div class="right-date-box"><div class="top-clock-date" id="clockDate">Loading PST Manila Time&hellip;</div></div>
   </div>
   <div class="main-hero-stage">
-    <div class="jp-nobori" aria-hidden="true">五幕監察局</div>
     <svg class="hero-totem" viewBox="0 0 100 100" fill="none"><polygon points="50,6 94,28 94,72 50,94 6,72 6,28" stroke="#d99a4e" stroke-width="2" stroke-dasharray="10 5" opacity="0.85"/><line x1="22" y1="78" x2="78" y2="22" stroke="#b83832" stroke-width="4.5" stroke-linecap="square"/><line x1="78" y1="78" x2="22" y2="22" stroke="#6ea8b8" stroke-width="4.5" stroke-linecap="square"/><line x1="26" y1="60" x2="40" y2="74" stroke="#d99a4e" stroke-width="4"/><line x1="74" y1="60" x2="60" y2="74" stroke="#d99a4e" stroke-width="4"/></svg>
     <div class="vice-frame-container" title="FiveActs Cyber-Edo Proctor Dojo"><div class="vice-neon-glow"></div><div class="fiveacts-logo-badge"><div class="fiveacts-logo-slant"><span>FIVE</span></div><div class="fiveacts-logo-text">ACTS</div></div><div class="fiveacts-vice-sub">CYBER-EDO &middot; TAMAHAGANE DOJO 09</div><div class="jp-hero-banner">五幕監察道場・電脳江戸侍プロトコル // 第九区</div></div>
     <div style="transform: scaleX(-1);"><svg class="hero-totem" viewBox="0 0 100 100" fill="none"><polygon points="50,6 94,28 94,72 50,94 6,72 6,28" stroke="#d99a4e" stroke-width="2" stroke-dasharray="10 5" opacity="0.85"/><line x1="22" y1="78" x2="78" y2="22" stroke="#b83832" stroke-width="4.5" stroke-linecap="square"/><line x1="78" y1="78" x2="22" y2="22" stroke="#6ea8b8" stroke-width="4.5" stroke-linecap="square"/><line x1="26" y1="60" x2="40" y2="74" stroke="#d99a4e" stroke-width="4"/><line x1="74" y1="60" x2="60" y2="74" stroke="#d99a4e" stroke-width="4"/></svg></div>
-    <div class="jp-nobori" aria-hidden="true">電脳江戸九区</div>
   </div>
   <div class="news-ticker-bar">
     <div class="news-ticker-badge">⛩️ DOJO WIRE</div>
@@ -348,10 +348,11 @@
 
 <div class="dojo-toast" id="dojoToast" role="status" aria-live="polite">⚔️ SCROLL SEALED TO CLIPBOARD</div>
 <div class="world-hud" id="worldViewHud">
-  <span class="world-hud-hint">🖱️ Drag: Look · Scroll: Fly Z · Esc: Exit</span>
+  <span class="world-hud-hint">🖱️ Drag: Look · Scroll: Fly Z · H: Hide Bar · Esc: Exit</span>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('street')">⛩️ Street</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('skyway')">🚗 Skyway</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('citadel')">🏯 Citadel</button>
+  <button type="button" class="path-btn" onclick="toggleWorldHudBar()">👁️ Hide Bar</button>
   <button type="button" class="seal-btn" style="min-width:auto;padding:7px 14px;" onclick="exitWorldView()">✕ Exit to Dojo</button>
 </div>
 <div class="dojo-modal-overlay" id="tickerModal"><div class="dojo-modal"><h3>⚡ Update Flash Announcement</h3><p style="font-size:0.84rem;color:var(--text-dim);margin-bottom:12px;font-weight:600;">Type the new update message below. It will immediately stream across the dojo wire on top.</p><textarea id="tickerInput" placeholder="Type news/update message here..."></textarea><div class="dojo-modal-actions"><button class="path-btn" onclick="closeTickerModal()">Cancel</button><button class="seal-btn" style="min-width:auto;padding:8px 16px;" onclick="saveTickerUpdate()">Publish Update</button></div></div></div>
@@ -980,15 +981,16 @@
   window.clearPoliciesSearch = function() { var i = document.getElementById("policiesSearch"); if (i) { i.value = ""; i.focus(); } toggleClearBtn("policiesSearch"); renderPoliciesTable(); };
   function renderPoliciesTable() { var tb = document.getElementById("policiesBody"), ce = document.getElementById("policiesCount"), ee = document.getElementById("policiesEmpty"), se = document.getElementById("policiesSearch"), sc = document.getElementById("policiesSearchCount"); if (!tb) return; var q = se ? se.value.trim().toLowerCase() : "", flt = POLICIES.filter(function(r) { return !q || r.join(" ").toLowerCase().indexOf(q) !== -1; }); if (ce) ce.textContent = q ? ("(" + flt.length + " of " + POLICIES.length + " Sponsors)") : ("(" + POLICIES.length + " Sponsors)"); if (sc) sc.textContent = q ? ("Showing " + flt.length + " of " + POLICIES.length + " matching sponsors") : ""; if (ee) ee.style.display = flt.length === 0 ? "block" : "none"; var h = ""; for (var i = 0; i < flt.length; i++) { var r = flt[i]; h += '<tr><td><strong>' + escapeHtml(r[0]) + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td><td>' + escapeHtml(r[3]) + '</td><td>' + escapeHtml(r[4]) + '</td><td>' + escapeHtml(r[5]) + '</td></tr>'; } tb.innerHTML = h; }
 
-  /* CYBERPUNK x KYOTO-EDO SAMURAI 3D WORLD (INSTANCED, NO FLOOR GLOW, DEDICATED VIEW) */
+  /* TIMES SQUARE CYBER-EDO x KYOTO SAMURAI 3D WORLD */
   var worldCamControl = null;
-  window.enterWorldView = function() { document.body.classList.add("world-mode"); if (worldCamControl) worldCamControl.enter(); };
-  window.exitWorldView = function() { document.body.classList.remove("world-mode"); if (worldCamControl) worldCamControl.exit(); };
+  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden"); if (worldCamControl) worldCamControl.enter(); };
+  window.exitWorldView = function() { document.body.classList.remove("world-mode"); document.body.classList.remove("world-hud-hidden"); if (worldCamControl) worldCamControl.exit(); };
+  window.toggleWorldHudBar = function() { document.body.classList.toggle("world-hud-hidden"); };
   window.setWorldCameraPreset = function(p) { if (worldCamControl) worldCamControl.preset(p); };
 
   function initCyberEdoStacks3D() {
     var canvas = document.getElementById("webgl-bg"); if (!canvas || typeof THREE === "undefined") return;
-    var scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080d); scene.fog = new THREE.FogExp2(0x070b12, 0.0078);
+    var scene = new THREE.Scene(); scene.background = new THREE.Color(0x05080d); scene.fog = new THREE.FogExp2(0x070b12, 0.0074);
     var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 380); camera.position.set(0, 7.8, 42);
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
@@ -1064,21 +1066,45 @@
       scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0], a[1], a[2]), new THREE.Vector3((a[0] + a[3]) / 2, Math.min(a[1], a[4]) - 4.2, (a[2] + a[5]) / 2), new THREE.Vector3(a[3], a[4], a[5])).getPoints(14)), cableMat));
     });
 
+    // TIMES SQUARE STYLE CERTIVERSE x KYOTO-EDO LED BILLBOARDS
     var billboards = [];
-    function mkSign(title, sub, bc, bg, tc, w, h, x, y, z, ry) {
-      var cv = document.createElement("canvas"); cv.width = 256; cv.height = 128; var cx = cv.getContext("2d");
-      cx.fillStyle = bg; cx.fillRect(4, 4, 248, 120); cx.strokeStyle = bc; cx.lineWidth = 5; cx.strokeRect(6, 6, 244, 116);
-      cx.fillStyle = tc; cx.font = "900 42px sans-serif"; cx.textAlign = "center"; cx.fillText(title, 128, 64);
-      cx.fillStyle = "#ffffff"; cx.font = "bold 19px monospace"; cx.fillText(sub, 128, 102);
-      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    function mkTsBillboard(brand, jpLore, sub, acCol, bgCol, isVert, w, h, x, y, z, ry) {
+      var cw = isVert ? 192 : 320, ch2 = isVert ? 384 : 160;
+      var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch2; var cx = cv.getContext("2d");
+      cx.fillStyle = bgCol; cx.fillRect(0, 0, cw, ch2);
+      cx.fillStyle = "rgba(255,255,255,0.04)"; for (var sl = 0; sl < ch2; sl += 6) cx.fillRect(0, sl, cw, 2);
+      cx.strokeStyle = acCol; cx.lineWidth = 6; cx.strokeRect(5, 5, cw - 10, ch2 - 10);
+      cx.fillStyle = acCol; cx.fillRect(10, 10, cw - 20, isVert ? 14 : 10); cx.fillRect(10, ch2 - (isVert ? 24 : 20), cw - 20, isVert ? 14 : 10);
+      cx.textAlign = "center";
+      if (isVert) {
+        cx.fillStyle = "#ffffff"; cx.font = "900 28px sans-serif"; cx.fillText(brand, cw / 2, 72);
+        cx.fillStyle = acCol; cx.font = "900 42px serif";
+        for (var j = 0; j < jpLore.length && j < 4; j++) cx.fillText(jpLore[j], cw / 2, 138 + j * 48);
+        cx.fillStyle = "#d9e4ec"; cx.font = "bold 17px monospace"; cx.fillText(sub, cw / 2, ch2 - 34);
+      } else {
+        cx.fillStyle = acCol; cx.font = "900 32px serif"; cx.fillText(jpLore, cw / 2, 54);
+        cx.fillStyle = "#ffffff"; cx.font = "900 36px sans-serif"; cx.fillText(brand, cw / 2, 100);
+        cx.fillStyle = acCol; cx.font = "bold 17px monospace"; cx.fillText(sub, cw / 2, 132);
+      }
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0.94, side: THREE.DoubleSide, depthWrite: false }));
       m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); billboards.push({ mesh: m, phase: Math.random() * 10 });
     }
-    mkSign("五幕監察", "SECTOR // 09", "#f0bd75", "rgba(38,14,14,0.8)", "#f0bd75", 10, 5, -18.5, 16, -15, Math.PI / 3);
-    mkSign("電脳江戸", "CYBER-EDO", "#00e5cc", "rgba(8,28,32,0.8)", "#00e5cc", 11, 5.5, 18.5, 20, -28, -Math.PI / 3);
-    mkSign("侍魂・武士道", "SAMURAI CODE", "#d93870", "rgba(34,10,24,0.8)", "#ff75a6", 10, 5, -18.5, 25, -48, Math.PI / 2.8);
-    mkSign("京都九区", "KYOTO // 09", "#f0bd75", "rgba(22,20,14,0.8)", "#f0bd75", 11, 5, 18.5, 17, -62, -Math.PI / 2.8);
-    mkSign("鬼神防壁", "SHOGUN NET", "#00e5cc", "rgba(10,24,34,0.8)", "#7ce8ff", 12, 5.5, -19.5, 31, -78, Math.PI / 3.2);
-    mkSign("CERTIVERSE", "DOJO LIVE", "#f0bd75", "rgba(24,18,28,0.8)", "#f0bd75", 12, 5.5, 19.5, 29, -86, -Math.PI / 3.2);
+    // Wide & Vertical Times Square LED Wraps across the City (Real Certiverse Sponsors + Edo Lore)
+    mkTsBillboard("NVIDIA", "緑龍演算", "AI SHOGUN // CUDA", "#76b900", "rgba(10,24,12,0.88)", false, 15, 7.5, -21, 18, -6, Math.PI / 4.2);
+    mkTsBillboard("DOCUSIGN", "電子印鑑", "DIGITAL HANKO", "#f0bd75", "rgba(34,20,10,0.90)", true, 7.5, 16, 20, 22, -10, -Math.PI / 4.5);
+    mkTsBillboard("HASHICORP", "鉄壁金庫", "IRON VAULT SEAL", "#00e5cc", "rgba(10,22,28,0.88)", false, 15, 7.5, 22, 14, -22, -Math.PI / 3.2);
+    mkTsBillboard("ATLASSIAN", "侍協働", "CLAN JIRA // OPS", "#38a3ff", "rgba(8,20,38,0.88)", true, 8, 17, -21, 25, -26, Math.PI / 3.6);
+    mkTsBillboard("BLUE PRISM", "蒼玉自動", "GOLEM AUTOMATION", "#4dc3ff", "rgba(10,24,36,0.88)", false, 14, 7, -20, 14, -36, Math.PI / 3.0);
+    mkTsBillboard("SIDEFX", "幻術造形", "HOUDINI FORGE", "#ff6b3d", "rgba(36,14,10,0.88)", true, 8, 16, 22, 26, -38, -Math.PI / 3.5);
+    mkTsBillboard("CAMUNDA", "龍脈機構", "DRAGON WORKFLOW", "#fc5d35", "rgba(34,12,14,0.88)", false, 14, 7, -22, 33, -46, Math.PI / 4.5);
+    mkTsBillboard("VAST DATA", "無限蔵", "INFINITE ARCHIVE", "#00e5cc", "rgba(8,26,30,0.90)", true, 8.5, 18, 24, 19, -52, -Math.PI / 3.0);
+    mkTsBillboard("AKYLADE", "守護盾", "CYBER GUARDIAN", "#d93870", "rgba(34,10,22,0.88)", false, 14, 7, -21, 21, -58, Math.PI / 3.2);
+    mkTsBillboard("OPENTEXT", "巻物庫", "SCROLL CLOUD", "#6ea8b8", "rgba(14,22,32,0.88)", false, 15, 7.5, 22, 34, -64, -Math.PI / 4.0);
+    mkTsBillboard("WELLSKY", "天空癒", "HEALER NETWORK", "#3f9c8c", "rgba(10,28,24,0.88)", true, 8, 16, -24, 28, -72, Math.PI / 5.0);
+    mkTsBillboard("BMC", "機巧城", "CITADEL CONTROL", "#ff914d", "rgba(32,18,12,0.88)", false, 14, 7, 23, 21, -76, -Math.PI / 3.4);
+    mkTsBillboard("INTERSYSTEMS", "結界網", "IRIS DATA MATRIX", "#00e5cc", "rgba(10,24,34,0.88)", false, 16, 7.5, -24, 38, -84, Math.PI / 6.0);
+    mkTsBillboard("NRPP · CASBO", "結界財庫", "PSI // SECTOR-09", "#f0bd75", "rgba(28,18,14,0.88)", false, 15, 7, 24, 36, -88, -Math.PI / 6.0);
+    mkTsBillboard("CERTIVERSE", "五幕監察道場", "LIVE PROCTOR NET", "#f0bd75", "rgba(38,12,14,0.90)", false, 22, 8.5, 0, 31, -68, 0);
 
     var torii = new THREE.Group(), tRed = new THREE.MeshStandardMaterial({ color: 0x7a1616, emissive: 0x450909, emissiveIntensity: 0.45, roughness: 0.55, metalness: 0.35 }), tNeon = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
     var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.9, 17.5, 10), tRed); lP.position.set(-14, 8.75, 0);
@@ -1158,7 +1184,7 @@
     canvas.addEventListener("mousedown", function(ev) { if (isWorldMode) { isDrag = true; lmx = ev.clientX; lmy = ev.clientY; } });
     window.addEventListener("mouseup", function() { isDrag = false; });
     canvas.addEventListener("wheel", function(ev) { if (!isWorldMode) return; ev.preventDefault(); var step = ev.deltaY * 0.04; wPos.z = Math.max(-72, Math.min(56, wPos.z + step)); wPos.y = Math.max(4, Math.min(48, wPos.y - step * Math.sin(wPitch) * 0.6)); }, { passive: false });
-    document.addEventListener("keydown", function(ev) { if (!isWorldMode) return; if (ev.key === "Escape") window.exitWorldView(); else if (ev.key === "r" || ev.key === "R") worldCamControl.preset("street"); });
+    document.addEventListener("keydown", function(ev) { if (!isWorldMode) return; if (ev.key === "Escape") window.exitWorldView(); else if (ev.key === "r" || ev.key === "R") worldCamControl.preset("street"); else if (ev.key === "h" || ev.key === "H") window.toggleWorldHudBar(); });
     window.addEventListener("resize", function() { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
     var clock = new THREE.Clock(), animId = null, lastRT = 0, FI = 1000 / 30;
@@ -1192,7 +1218,7 @@
       for (var s = 0; s < sakuraCount; s++) { sp[s * 3 + 1] -= 0.07; sp[s * 3] += Math.sin(t * 1.1 + s) * 0.06 + 0.03; if (sp[s * 3 + 1] < 0) { sp[s * 3 + 1] = 60; sp[s * 3] = (Math.random() - 0.5) * 85; } }
       sakuraGeo.attributes.position.needsUpdate = true;
 
-      for (var b = 0; b < billboards.length; b++) billboards[b].mesh.material.opacity = 0.78 + Math.sin(t * 4.5 + billboards[b].phase) * 0.12;
+      for (var b = 0; b < billboards.length; b++) billboards[b].mesh.material.opacity = 0.84 + Math.sin(t * 4.5 + billboards[b].phase) * 0.10;
       zaunSky.intensity = 1.9 + Math.sin(t * 1.4) * 0.2; shimSky.intensity = 1.8 + Math.cos(t * 1.7) * 0.2;
       renderer.render(scene, camera);
     }
