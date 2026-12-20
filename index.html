@@ -32,11 +32,9 @@
   ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4a5f6e,#9c302a);border:1px solid rgba(217,154,78,.35);border-radius:2px}
   ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d99a4e,#8f5c24)}
 
-  /* FIX: No perspective on body so position:fixed 3D backdrop stays locked during scroll */
-  body{font-family:var(--font-body);color:var(--text-main);background:#0c1118;display:flex;min-height:100vh;position:relative;overflow-x:hidden}
+  body{font-family:var(--font-body);color:var(--text-main);background:#0b0f14;display:flex;min-height:100vh;position:relative;overflow-x:hidden}
 
-  /* LOCKED FULL-VIEWPORT 3D SCENE */
-  .scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#0c141d 0%,#15222e 55%,#1a1621 100%)}
+  .scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#0b0f14 0%,#121a22 55%,#14161a 100%)}
   #webgl-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
   .cyber-scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px);opacity:.38}
   .vice-top-rail{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;pointer-events:none;background:linear-gradient(90deg,#471411,var(--imperial-gold),#3f636e,var(--clan-red),var(--imperial-gold));box-shadow:0 1px 10px rgba(0,0,0,.85)}
@@ -44,7 +42,6 @@
   .beacon-blink{animation:beaconPulse 2.4s ease-in-out infinite}
   @keyframes beaconPulse{0%,100%{opacity:.28}50%{opacity:1}}
 
-  /* GRITTY INDUSTRIAL GLASS PANELS */
   .card,.trouble-card,.gen-panel,.org-chart-container,.accordion{
     background:var(--brushed-steel),var(--seigaiha),linear-gradient(168deg,rgba(22,30,38,.70) 0%,rgba(14,19,26,.78) 58%,rgba(10,14,20,.84) 100%)!important;
     box-shadow:0 14px 34px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.82)!important;
@@ -52,7 +49,7 @@
     backdrop-filter:blur(9px)!important;-webkit-backdrop-filter:blur(9px)!important;
     position:relative;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
   }
-  .trouble-card::before,.gen-panel::before,.org-chart-container::before{content:"新京都市・第九区 // STACKS_3D";position:absolute;top:8px;right:14px;font-family:var(--font-mono);font-size:.6rem;letter-spacing:.14em;color:rgba(217,154,78,.58);pointer-events:none}
+  .trouble-card::before,.gen-panel::before,.org-chart-container::before{content:"新京都市・第九区 // ALLEY_3D";position:absolute;top:8px;right:14px;font-family:var(--font-mono);font-size:.6rem;letter-spacing:.14em;color:rgba(217,154,78,.58);pointer-events:none}
   .trouble-card::after,.gen-panel::after,.org-chart-container::after{content:"";position:absolute;bottom:6px;right:6px;width:9px;height:9px;border-right:2px solid rgba(217,154,78,.48);border-bottom:2px solid rgba(217,154,78,.48);pointer-events:none}
   .card:hover,.trouble-card:hover,.accordion:hover{
     background:var(--brushed-steel),var(--seigaiha),linear-gradient(168deg,rgba(30,40,52,.82) 0%,rgba(18,25,34,.86) 58%,rgba(13,18,25,.90) 100%)!important;
@@ -272,7 +269,7 @@
 </div>
 
 <div class="sidebar">
-  <div class="sidebar-header"><div class="brand-mon">五</div><h1>Proctor Dojo</h1><div class="subtitle">⚔️ CYBER-EDO // SECTOR-09 ⛩️</div><div class="hud-status-strip"><span><span class="hud-dot"></span>3D:LOCKED</span><span>STACKS-09</span></div></div>
+  <div class="sidebar-header"><div class="brand-mon">五</div><h1>Proctor Dojo</h1><div class="subtitle">⚔️ CYBER-EDO // SECTOR-09 ⛩️</div><div class="hud-status-strip"><span><span class="hud-dot"></span>3D:LOCKED</span><span>ALLEY-09</span></div></div>
   <div class="view-selectors">
     <button class="view-btn active" data-view="view-home" onclick="switchView('view-home', this)"><span class="vi">🏯</span> Home</button>
     <button class="view-btn" data-view="view-checkin" onclick="switchView('view-checkin', this)"><span class="vi">📜</span> Check-In Steps</button>
@@ -973,60 +970,133 @@
   window.clearPoliciesSearch = function() { var i = document.getElementById("policiesSearch"); if (i) { i.value = ""; i.focus(); } toggleClearBtn("policiesSearch"); renderPoliciesTable(); };
   function renderPoliciesTable() { var tb = document.getElementById("policiesBody"), ce = document.getElementById("policiesCount"), ee = document.getElementById("policiesEmpty"), se = document.getElementById("policiesSearch"), sc = document.getElementById("policiesSearchCount"); if (!tb) return; var q = se ? se.value.trim().toLowerCase() : "", flt = POLICIES.filter(function(r) { return !q || r.join(" ").toLowerCase().indexOf(q) !== -1; }); if (ce) ce.textContent = q ? ("(" + flt.length + " of " + POLICIES.length + " Sponsors)") : ("(" + POLICIES.length + " Sponsors)"); if (sc) sc.textContent = q ? ("Showing " + flt.length + " of " + POLICIES.length + " matching sponsors") : ""; if (ee) ee.style.display = flt.length === 0 ? "block" : "none"; var h = ""; for (var i = 0; i < flt.length; i++) { var r = flt[i]; h += '<tr><td><strong>' + escapeHtml(r[0]) + '</strong></td><td>' + escapeHtml(r[1]) + '</td><td>' + escapeHtml(r[2]) + '</td><td>' + escapeHtml(r[3]) + '</td><td>' + escapeHtml(r[4]) + '</td><td>' + escapeHtml(r[5]) + '</td></tr>'; } tb.innerHTML = h; }
 
-  /* GRITTY CYBER-EDO / ZAUN "THE STACKS" 3D SCENE */
+  /* GRITTY CYBER-EDO / DARK ALLEY & CRACKED HIGHWAY 3D SCENE */
   function initCyberEdoStacks3D() {
     var canvas = document.getElementById("webgl-bg");
     if (!canvas || typeof THREE === "undefined") return;
 
     var scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f1923);
-    scene.fog = new THREE.FogExp2(0x16222c, 0.0085);
+    scene.background = new THREE.Color(0x0b0f14);
+    scene.fog = new THREE.FogExp2(0x10161d, 0.0095);
 
     var camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
-    camera.position.set(0, 14, 46);
+    camera.position.set(0, 10, 44);
 
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-    scene.add(new THREE.AmbientLight(0x3a4f5e, 1.35));
-    var moonLight = new THREE.DirectionalLight(0x88b0c4, 1.15);
-    moonLight.position.set(24, 52, 20);
+    // Clean, moody overcast lighting (NO weird red/blue blobs on the floor)
+    scene.add(new THREE.AmbientLight(0x4b5763, 1.35));
+    var moonLight = new THREE.DirectionalLight(0xa0b4c4, 1.25);
+    moonLight.position.set(18, 55, 22);
     scene.add(moonLight);
 
-    var amberGlow = new THREE.PointLight(0xd9822b, 3.2, 120);
-    amberGlow.position.set(-20, 18, 12);
-    scene.add(amberGlow);
+    var alleyLampLight = new THREE.PointLight(0xd99a4e, 1.6, 85);
+    alleyLampLight.position.set(0, 18, -10);
+    scene.add(alleyLampLight);
 
-    var tealGlow = new THREE.PointLight(0x2a9d8f, 2.8, 120);
-    tealGlow.position.set(22, 22, -14);
-    scene.add(tealGlow);
+    // Procedural Cracked Asphalt / Dark Alley Highway Texture
+    function createAsphaltTexture() {
+      var c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      var cx = c.getContext("2d");
 
-    var redAccent = new THREE.PointLight(0x9e2a2b, 2.2, 95);
-    redAccent.position.set(0, 12, -25);
-    scene.add(redAccent);
+      cx.fillStyle = "#16191d";
+      cx.fillRect(0, 0, 512, 512);
 
-    var ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(320, 320),
-      new THREE.MeshStandardMaterial({ color: 0x0b1015, roughness: 0.35, metalness: 0.78 })
+      for (var n = 0; n < 4500; n++) {
+        var g = 18 + Math.floor(Math.random() * 24);
+        cx.fillStyle = "rgb(" + g + "," + (g + 2) + "," + (g + 4) + ")";
+        cx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+
+      for (var p = 0; p < 16; p++) {
+        cx.fillStyle = "rgba(8,10,12,0.45)";
+        cx.beginPath();
+        cx.ellipse(Math.random() * 512, Math.random() * 512, 20 + Math.random() * 45, 10 + Math.random() * 30, Math.random() * 3, 0, Math.PI * 2);
+        cx.fill();
+      }
+
+      cx.fillStyle = "rgba(180,185,180,0.22)";
+      cx.fillRect(42, 0, 10, 512);
+      cx.fillRect(460, 0, 10, 512);
+
+      cx.fillStyle = "rgba(217,154,78,0.34)";
+      for (var d = 0; d < 512; d += 96) {
+        cx.fillRect(250, d, 12, 54);
+      }
+
+      cx.strokeStyle = "rgba(5,6,8,0.85)";
+      cx.lineWidth = 2;
+      for (var cr = 0; cr < 24; cr++) {
+        var sx = Math.random() * 512;
+        var sy = Math.random() * 512;
+        cx.beginPath();
+        cx.moveTo(sx, sy);
+        for (var seg = 0; seg < 4; seg++) {
+          sx += (Math.random() - 0.5) * 42;
+          sy += (Math.random() - 0.5) * 42;
+          cx.lineTo(sx, sy);
+        }
+        cx.stroke();
+      }
+
+      var tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 10);
+      return tex;
+    }
+
+    var roadTex = createAsphaltTexture();
+    var road = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 320),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadTex, roughness: 0.92, metalness: 0.08 })
     );
-    ground.rotation.x = -Math.PI / 2;
-    scene.add(ground);
+    road.rotation.x = -Math.PI / 2;
+    scene.add(road);
+
+    var alleyMat = new THREE.MeshStandardMaterial({ color: 0x111519, roughness: 0.96, metalness: 0.05 });
+    var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), alleyMat);
+    groundSides.rotation.x = -Math.PI / 2;
+    groundSides.position.y = -0.1;
+    scene.add(groundSides);
+
+    var curbMat = new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.9, metalness: 0.1 });
+    var curbGeo = new THREE.BoxGeometry(1.4, 0.85, 320);
+    var leftCurb = new THREE.Mesh(curbGeo, curbMat);
+    leftCurb.position.set(-17.5, 0.4, 0);
+    scene.add(leftCurb);
+    var rightCurb = new THREE.Mesh(curbGeo, curbMat);
+    rightCurb.position.set(17.5, 0.4, 0);
+    scene.add(rightCurb);
+
+    var boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    for (var db = 0; db < 18; db++) {
+      var sideD = db % 2 === 0 ? -1 : 1;
+      var blockD = new THREE.Mesh(boxGeo, curbMat);
+      blockD.scale.set(2.2 + Math.random() * 1.4, 1.1 + Math.random() * 0.8, 3.5 + Math.random() * 2);
+      blockD.position.set(sideD * (13.5 + Math.random() * 2.5), 0.55, 22 - db * 11);
+      blockD.rotation.y = (Math.random() - 0.5) * 0.35;
+      scene.add(blockD);
+    }
 
     function createGrittyBuildingTex() {
       var c = document.createElement("canvas"); c.width = 128; c.height = 256;
       var cx = c.getContext("2d");
-      cx.fillStyle = "#1a2026"; cx.fillRect(0, 0, 128, 256);
+      cx.fillStyle = "#191e24"; cx.fillRect(0, 0, 128, 256);
       for (var s = 0; s < 18; s++) {
-        cx.fillStyle = "rgba(48, 32, 24, 0.32)";
+        cx.fillStyle = "rgba(42, 30, 24, 0.35)";
         cx.fillRect(Math.random() * 128, 0, 4 + Math.random() * 12, 256);
       }
       for (var y = 10; y < 246; y += 14) {
         for (var x = 8; x < 120; x += 14) {
           var r = Math.random();
-          if (r > 0.62) {
-            cx.fillStyle = r > 0.88 ? "#d9822b" : (r > 0.75 ? "#4a8a91" : "#c7b299");
-            cx.globalAlpha = 0.45 + Math.random() * 0.45;
+          if (r > 0.64) {
+            cx.fillStyle = r > 0.88 ? "#d99a4e" : (r > 0.76 ? "#5d828a" : "#bdb2a0");
+            cx.globalAlpha = 0.42 + Math.random() * 0.45;
             cx.fillRect(x, y, 8, 6);
           }
         }
@@ -1039,18 +1109,16 @@
 
     var texA = createGrittyBuildingTex();
     var texB = createGrittyBuildingTex();
-    var matWallA = new THREE.MeshStandardMaterial({ color: 0x263038, map: texA, emissiveMap: texA, emissive: 0x9c6e44, emissiveIntensity: 0.45, roughness: 0.75, metalness: 0.35 });
-    var matWallB = new THREE.MeshStandardMaterial({ color: 0x1e262c, map: texB, emissiveMap: texB, emissive: 0x3b6e75, emissiveIntensity: 0.4, roughness: 0.8, metalness: 0.4 });
-    var matRust = new THREE.MeshStandardMaterial({ color: 0x3b261e, roughness: 0.85, metalness: 0.5 });
-    var matRoof = new THREE.MeshStandardMaterial({ color: 0x141a1f, roughness: 0.55, metalness: 0.65 });
-
-    var boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    var matWallA = new THREE.MeshStandardMaterial({ color: 0x262e36, map: texA, emissiveMap: texA, emissive: 0x8f6b43, emissiveIntensity: 0.42, roughness: 0.82, metalness: 0.28 });
+    var matWallB = new THREE.MeshStandardMaterial({ color: 0x1e252b, map: texB, emissiveMap: texB, emissive: 0x3b636b, emissiveIntensity: 0.38, roughness: 0.85, metalness: 0.32 });
+    var matRust = new THREE.MeshStandardMaterial({ color: 0x38261e, roughness: 0.88, metalness: 0.45 });
+    var matRoof = new THREE.MeshStandardMaterial({ color: 0x14191e, roughness: 0.65, metalness: 0.55 });
     var roofGeo = new THREE.ConeGeometry(0.84, 0.28, 4);
 
     for (var i = 0; i < 42; i++) {
       var side = i % 2 === 0 ? -1 : 1;
-      var baseX = side * (16 + Math.random() * 68);
-      var baseZ = 10 - Math.random() * 115;
+      var baseX = side * (22 + Math.random() * 62);
+      var baseZ = 12 - Math.random() * 118;
       var curY = 0;
       var tiers = 2 + Math.floor(Math.random() * 3);
 
@@ -1060,7 +1128,7 @@
         var h = 10 + Math.random() * 16;
         var block = new THREE.Mesh(boxGeo, (i + t) % 2 === 0 ? matWallA : matWallB);
         block.scale.set(w, h, d);
-        block.position.set(baseX + (Math.random() - 0.5) * 2.4, curY + h / 2, baseZ + (Math.random() - 0.5) * 2.2);
+        block.position.set(baseX + (Math.random() - 0.5) * 2.2, curY + h / 2, baseZ + (Math.random() - 0.5) * 2.2);
         block.rotation.y = (Math.random() - 0.5) * 0.12;
         block.rotation.z = (Math.random() - 0.5) * 0.04;
         scene.add(block);
@@ -1085,7 +1153,7 @@
     }
 
     var pagoda = new THREE.Group();
-    pagoda.position.set(0, 0, -82);
+    pagoda.position.set(0, 0, -86);
     for (var p = 0; p < 5; p++) {
       var pw = 24 - p * 3.4, ph = 8;
       var tier = new THREE.Mesh(boxGeo, p % 2 === 0 ? matWallA : matWallB);
@@ -1101,16 +1169,16 @@
     scene.add(pagoda);
 
     var torii = new THREE.Group();
-    var tRed = new THREE.MeshStandardMaterial({ color: 0x7a1e1c, emissive: 0x3b0b0a, emissiveIntensity: 0.4, roughness: 0.6 });
-    var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 16, 10), tRed); lP.position.set(-10, 8, 0);
-    var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 16, 10), tRed); rP.position.set(10, 8, 0);
-    var topB = new THREE.Mesh(new THREE.BoxGeometry(27, 1.5, 1.8), tRed); topB.position.set(0, 15.6, 0);
-    var midB = new THREE.Mesh(new THREE.BoxGeometry(22, 0.9, 1.2), matRust); midB.position.set(0, 12.2, 0);
+    var tRed = new THREE.MeshStandardMaterial({ color: 0x731d1b, emissive: 0x2b0807, emissiveIntensity: 0.35, roughness: 0.68 });
+    var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 16, 10), tRed); lP.position.set(-14, 8, 0);
+    var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 16, 10), tRed); rP.position.set(14, 8, 0);
+    var topB = new THREE.Mesh(new THREE.BoxGeometry(34, 1.5, 1.8), tRed); topB.position.set(0, 15.6, 0);
+    var midB = new THREE.Mesh(new THREE.BoxGeometry(29, 0.9, 1.2), matRust); midB.position.set(0, 12.2, 0);
     torii.add(lP, rP, topB, midB);
     torii.position.set(0, 0, -24);
     scene.add(torii);
 
-    var moteCount = 450;
+    var moteCount = 400;
     var moteGeo = new THREE.BufferGeometry();
     var motePos = new Float32Array(moteCount * 3);
     for (var k = 0; k < moteCount; k++) {
@@ -1119,13 +1187,13 @@
       motePos[k * 3 + 2] = (Math.random() - 0.5) * 120;
     }
     moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
-    var motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xd9a066, size: 0.36, transparent: true, opacity: 0.55 }));
+    var motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xb8a389, size: 0.32, transparent: true, opacity: 0.45 }));
     scene.add(motes);
 
-    var targetX = 0, targetY = 14;
+    var targetX = 0, targetY = 10;
     window.addEventListener("mousemove", function(ev) {
-      targetX = ((ev.clientX / window.innerWidth) * 2 - 1) * 8;
-      targetY = 14 - ((ev.clientY / window.innerHeight) * 2 - 1) * 3;
+      targetX = ((ev.clientX / window.innerWidth) * 2 - 1) * 6.5;
+      targetY = 10 - ((ev.clientY / window.innerHeight) * 2 - 1) * 2.5;
     });
 
     window.addEventListener("resize", function() {
@@ -1140,11 +1208,11 @@
       var t = clock.getElapsedTime();
       camera.position.x += (targetX - camera.position.x) * 0.03;
       camera.position.y += (targetY - camera.position.y) * 0.03;
-      camera.lookAt(0, 14 + Math.sin(t * 0.25) * 0.5, -45);
+      camera.lookAt(0, 10 + Math.sin(t * 0.25) * 0.4, -45);
 
       var mp = moteGeo.attributes.position.array;
       for (var i = 0; i < moteCount; i++) {
-        mp[i * 3 + 1] += 0.04;
+        mp[i * 3 + 1] += 0.035;
         mp[i * 3] += Math.sin(t * 0.6 + i) * 0.02;
         if (mp[i * 3 + 1] > 65) mp[i * 3 + 1] = 0;
       }
