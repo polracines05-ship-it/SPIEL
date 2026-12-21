@@ -254,7 +254,8 @@
   .world-npc-prompt{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1330;display:none;align-items:center;gap:9px;background:rgba(10,16,24,.94);border:1px solid rgba(0,229,204,.72);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:8px 18px;font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#f5f0e6;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
   body.world-mode .world-npc-prompt.visible{display:inline-flex}
   body.world-mode.world-hud-hidden .world-npc-prompt{bottom:20px}
-  body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill,body.world-mode.world-paused .world-flight-bar{display:none!important}
+  body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill,body.world-mode.world-paused .world-flight-bar,body.world-mode.world-paused .shop-dialog-panel{display:none!important}
+  body.world-mode.in-shop-talk .world-npc-prompt,body.world-mode.in-shop-talk .world-flight-bar{display:none!important}
   .world-flight-bar{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1328;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.92);border:1px solid rgba(0,229,204,.68);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:6px 12px;backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
   body.world-mode.is-flying .world-flight-bar{display:inline-flex}
   body.world-mode.world-hud-hidden .world-flight-bar{display:none!important}
@@ -265,7 +266,8 @@
   .wnp-key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;background:linear-gradient(180deg,#d99a4e,#9e6526);color:#0b1016;font-weight:900;font-size:.76rem;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
   .world-pause-overlay{position:fixed;inset:0;z-index:1450;background:rgba(5,9,14,.74);display:none;align-items:center;justify-content:center;padding:20px}
   body.world-mode .world-pause-overlay.open{display:flex;animation:viewFadeIn .16s ease}
-  .world-pause-card{background:var(--brushed-steel),var(--seigaiha),linear-gradient(170deg,rgba(22,31,42,.97),rgba(10,15,21,.99));border:2px solid var(--imperial-gold);border-left:5px solid var(--clan-red);clip-path:var(--cut-md);padding:22px 24px;width:420px;max-width:94vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 54px rgba(0,0,0,.95);display:flex;flex-direction:column;gap:12px}
+  .world-pause-card{background:var(--brushed-steel),var(--seigaiha),linear-gradient(170deg,rgba(22,31,42,.97),rgba(10,15,21,.99));border:2px solid var(--imperial-gold);border-left:5px solid var(--clan-red);clip-path:var(--cut-md);padding:22px 24px;width:430px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 54px rgba(0,0,0,.95);display:flex;flex-direction:column;gap:12px;transition:width .18s ease}
+  .world-pause-card.hero-open{width:580px}
   .wp-sub{font-family:var(--font-mono);font-size:.66rem;color:var(--frost-ice);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
   .wp-title{font-family:var(--font-vice);font-size:1.25rem;color:var(--brass-bright);font-weight:900;letter-spacing:.08em}
   .wp-btn-stack{display:flex;flex-direction:column;gap:9px}
@@ -281,9 +283,50 @@
   .wp-chip.active{background:rgba(142,42,36,.85);border-color:var(--brass-bright);color:#fff}
   .wp-text-in{width:100%;background:rgba(8,12,18,.92);border:1px solid rgba(217,154,78,.48);color:var(--text-main);font-family:var(--font-mono);font-size:.78rem;font-weight:700;padding:6px 9px;border-radius:2px;outline:none}
   .wp-text-in:focus{border-color:#00e5cc}
-  .wp-color-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
-  .wp-color-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(18,26,35,.8);border:1px solid rgba(150,170,185,.2);padding:4px 7px;border-radius:2px;font-family:var(--font-mono);font-size:.66rem;color:var(--text-dim)}
-  .wp-color-item input[type="color"]{width:28px;height:20px;border:none;background:transparent;padding:0;cursor:pointer}
+  .hero-cust-layout{display:grid;grid-template-columns:172px 1fr;gap:14px;align-items:start}
+  @media (max-width:560px){.hero-cust-layout{grid-template-columns:1fr}}
+  .hero-preview-box{background:radial-gradient(circle at 50% 34%,rgba(44,62,84,.68),rgba(8,12,18,.96) 76%);border:1px solid rgba(217,154,78,.44);border-radius:4px;padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .hero-preview-box canvas{width:156px;height:208px;display:block;border-radius:2px}
+  .hero-preview-meta{font-family:var(--font-mono);font-size:.62rem;color:var(--frost-ice);text-align:center;letter-spacing:.04em}
+  .hero-gender-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .hero-armor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .hero-armor-card{background:rgba(20,28,38,.94);border:1px solid rgba(150,170,185,.28);border-radius:3px;padding:7px 8px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;transition:border-color .14s,background .14s}
+  .hero-armor-card:hover{border-color:var(--imperial-gold);background:rgba(32,44,58,.96)}
+  .hero-armor-card.active{border-color:var(--brass-bright);background:rgba(130,38,34,.36);box-shadow:inset 0 0 0 1px rgba(240,189,117,.45)}
+  .hac-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .hac-name{font-family:var(--font-head);font-size:.82rem;font-weight:700;color:#f5f0e6;line-height:1.1}
+  .hac-swatches{display:flex;gap:3px;flex-shrink:0}
+  .hac-sw{width:9px;height:9px;border-radius:2px;border:1px solid rgba(255,255,255,.32)}
+  .hac-desc{font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);line-height:1.28}
+  .hero-cust-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1)}
+  .hero-cust-actions .seal-btn,.hero-cust-actions .path-btn{padding:8px 10px;font-size:.72rem}
+  .shop-dialog-panel{position:fixed;bottom:22px;right:24px;z-index:1390;width:430px;max-width:calc(100vw - 28px);max-height:calc(100vh - 48px);overflow-y:auto;display:none;flex-direction:column;gap:10px;background:linear-gradient(168deg,rgba(15,23,34,.96),rgba(8,13,20,.98));border:2px solid var(--imperial-gold);border-left:5px solid var(--clan-red);clip-path:var(--cut-md);padding:15px 17px;box-shadow:0 20px 50px rgba(0,0,0,.92),0 0 22px rgba(217,154,78,.14);backdrop-filter:blur(12px)}
+  body.world-mode .shop-dialog-panel.open{display:flex;animation:viewFadeIn .18s ease}
+  body.world-mode.world-hud-hidden .shop-dialog-panel{bottom:20px}
+  .sdp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid rgba(217,154,78,.32);padding-bottom:8px}
+  .sdp-role{font-family:var(--font-mono);font-size:.63rem;color:#00e5cc;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  .sdp-name{font-family:var(--font-vice);font-size:1.08rem;color:var(--brass-bright);font-weight:900;letter-spacing:.05em;margin-top:1px}
+  .sdp-close{background:rgba(28,39,52,.95);border:1px solid rgba(150,170,185,.38);color:#fff;width:26px;height:26px;border-radius:3px;cursor:pointer;font-weight:900;flex-shrink:0}
+  .sdp-close:hover{background:#8f1f1b;border-color:#f0bd75}
+  .sdp-topic-tag{font-family:var(--font-mono);font-size:.66rem;color:var(--imperial-gold);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .sdp-body{font-size:.92rem;color:#ede6da;line-height:1.48;font-weight:500}
+  .sdp-bullets{margin:6px 0 0;padding-left:17px;display:flex;flex-direction:column;gap:5px;font-size:.86rem;color:#e6dfd2;line-height:1.42}
+  .sdp-bullets li strong{color:var(--brass-bright)}
+  .sdp-quote-box{margin:8px 0 4px;padding:12px 14px;background:linear-gradient(145deg,rgba(24,34,46,.92),rgba(14,20,28,.96));border:1px solid rgba(217,154,78,.48);border-left:4px solid var(--imperial-gold);border-radius:3px;font-family:var(--font-vice),Georgia,serif;font-size:.96rem;color:#fff4db;line-height:1.58;font-style:italic;letter-spacing:.01em}
+  .sdp-quote-attr{margin-top:7px;font-family:var(--font-mono);font-size:.66rem;color:#7efae9;font-style:normal;letter-spacing:.08em;text-transform:uppercase;text-align:right;font-weight:700}
+  .sdp-reminder{margin-top:8px;padding:7px 10px;background:rgba(217,154,78,.12);border:1px solid rgba(217,154,78,.42);border-left:3px solid var(--imperial-gold);border-radius:2px;font-family:var(--font-mono);font-size:.7rem;color:#f5deb3;line-height:1.38}
+  .sdp-choices{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+  .sdp-choice-btn{text-align:left;background:rgba(22,32,44,.94);border:1px solid rgba(217,154,78,.36);border-left:3px solid var(--imperial-gold);color:#f3ede2;font-family:var(--font-body);font-size:.88rem;font-weight:700;padding:8px 11px;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .14s,border-color .14s,transform .12s}
+  .sdp-choice-btn:hover{background:rgba(142,42,36,.42);border-color:var(--brass-bright);transform:translateX(2px)}
+  .sdp-choice-btn.end-btn{border-left-color:var(--frost-ice);border-color:rgba(110,168,184,.36);color:#c4ccd4}
+  .sdp-choice-btn.end-btn:hover{background:rgba(34,48,64,.95);border-color:#7efae9;color:#fff}
+  .sdp-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+  .sdp-page-btns{display:flex;align-items:center;gap:6px}
+  .sdp-page-ind{font-family:var(--font-mono);font-size:.66rem;color:var(--frost-ice);font-weight:700;min-width:44px;text-align:center}
+  .sdp-nav-btn{background:rgba(28,39,52,.92);border:1px solid rgba(150,170,185,.32);color:var(--brass-bright);font-family:var(--font-mono);font-size:.68rem;font-weight:700;padding:5px 9px;border-radius:2px;cursor:pointer}
+  .sdp-nav-btn:hover:not(:disabled){border-color:var(--brass-bright);background:rgba(46,62,80,.96);color:#fff}
+  .sdp-nav-btn:disabled{opacity:.38;cursor:default}
+  @media (max-width:640px){.shop-dialog-panel{right:14px;left:14px;width:auto;bottom:14px}}
   .wp-keys-note{font-family:var(--font-mono);font-size:.66rem;color:var(--text-muted);text-align:center;line-height:1.5;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
   .world-hud-hint{font-family:var(--font-mono);font-size:.69rem;color:var(--text-dim);margin-right:2px}
   .world-fly-select{background:var(--metal-recessed);border:1px solid rgba(217,154,78,.58);color:var(--brass-bright);font-family:var(--font-mono);font-size:.74rem;font-weight:700;padding:6px 10px;border-radius:2px;cursor:pointer;outline:none}
@@ -481,6 +524,8 @@
 <div class="world-hud" id="worldViewHud">
   <span class="world-hud-hint">🚶 WASD/Arrows · E: Interact · F: Hoverbike (Space↑ / C·Q·Ctrl↓) · V: Top View · F1: Menu</span>
   <select id="worldFlySelect" class="world-fly-select" onchange="flyToClientInWorld(this.value)" aria-label="Walk to Client Billboard"></select>
+  <button type="button" class="path-btn" id="worldHeroCustBtn" style="border-color:rgba(240,189,117,.75);color:var(--brass-bright);" onclick="openHeroCustomization()" title="Customize Character Name, Gender &amp; Armor Set">🥷 Customize</button>
+  <button type="button" class="path-btn" id="worldTodHudBtn" style="border-color:rgba(110,168,184,.68);color:#b9e8ff;" onclick="cycleWorldTimeOfDay()" title="Time of Day (defaults to Philippine Time · Click to preview presets)">🇵🇭 PH Time</button>
   <button type="button" class="path-btn" id="worldFlightBtn" onclick="toggleWorldFlight()">🛸 Hoverbike (F)</button>
   <button type="button" class="path-btn" id="worldTopViewBtn" onclick="toggleWorldTopView()" title="Switch between Default and Top-Down Camera (V)">🗺️ Top View (V)</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('crossing')">🚸 Scramble</button>
@@ -539,40 +584,81 @@
           <button type="button" class="path-btn" id="wpSfxBtn" style="width:auto;padding:6px 12px;" onclick="toggleCopySfx();syncPauseMenuUI();">SFX: ON</button>
         </div>
       </div>
-      <button type="button" class="path-btn" id="wpHeroToggleBtn" style="border-color:rgba(240,189,117,.58);color:var(--brass-bright);" onclick="togglePauseHeroPanel()">🥷 Customize Samurai</button>
+      <button type="button" class="path-btn" id="wpHeroToggleBtn" style="border-color:rgba(240,189,117,.58);color:var(--brass-bright);" onclick="togglePauseHeroPanel()">🥷 Character Customization</button>
       <div class="wp-settings-panel" id="wpHeroPanel">
-        <div class="wp-setting-row">
-          <div class="wp-setting-inline">
-            <label for="heroNameInput">Character Name</label>
-            <button type="button" class="wp-chip" style="padding:2px 8px;" onclick="resetHeroCustomization()">Reset</button>
+        <div class="hero-cust-layout">
+          <div class="hero-preview-box">
+            <canvas id="heroPreviewCanvas" width="156" height="208" aria-label="Character Preview"></canvas>
+            <div class="hero-preview-meta" id="heroPreviewMeta">Male · Crimson Samurai</div>
           </div>
-          <input type="text" id="heroNameInput" class="wp-text-in" maxlength="18" placeholder="Kage" oninput="setHeroName(this.value)">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="wp-setting-row">
+              <div class="wp-setting-inline">
+                <label for="heroNameInput">Character Name</label>
+                <span style="font-size:.6rem;color:var(--text-muted);">Max 18 chars</span>
+              </div>
+              <input type="text" id="heroNameInput" class="wp-text-in" maxlength="18" placeholder="Kage" oninput="setHeroDraftName(this.value)">
+            </div>
+            <div class="wp-setting-row">
+              <span>Character Model</span>
+              <div class="hero-gender-row" id="wpGenderBtns">
+                <button type="button" class="wp-chip" data-gender="male" onclick="setHeroDraftGender('male')">♂ Male</button>
+                <button type="button" class="wp-chip" data-gender="female" onclick="setHeroDraftGender('female')">♀ Female</button>
+              </div>
+            </div>
+            <div class="wp-setting-row">
+              <span>Armor Set (4 Complete Sets)</span>
+              <div class="hero-armor-grid" id="wpArmorPresets">
+                <button type="button" class="hero-armor-card" data-preset="shadow_ronin" onclick="setHeroDraftPreset('shadow_ronin')">
+                  <div class="hac-top"><span class="hac-name">Shadow Ronin</span><span class="hac-swatches"><span class="hac-sw" style="background:#1e222a"></span><span class="hac-sw" style="background:#7a1c1c"></span></span></div>
+                  <div class="hac-desc">Black &amp; dark-gray stealth armor, red trim.</div>
+                </button>
+                <button type="button" class="hero-armor-card" data-preset="crimson_samurai" onclick="setHeroDraftPreset('crimson_samurai')">
+                  <div class="hac-top"><span class="hac-name">Crimson Samurai</span><span class="hac-swatches"><span class="hac-sw" style="background:#9e1f1f"></span><span class="hac-sw" style="background:#1d1d24"></span></span></div>
+                  <div class="hac-desc">Red &amp; black traditional warrior armor.</div>
+                </button>
+                <button type="button" class="hero-armor-card" data-preset="azure_guardian" onclick="setHeroDraftPreset('azure_guardian')">
+                  <div class="hac-top"><span class="hac-name">Azure Guardian</span><span class="hac-swatches"><span class="hac-sw" style="background:#214b80"></span><span class="hac-sw" style="background:#cbd5e1"></span></span></div>
+                  <div class="hac-desc">Blue &amp; silver modern samurai armor.</div>
+                </button>
+                <button type="button" class="hero-armor-card" data-preset="moonlight_shinobi" onclick="setHeroDraftPreset('moonlight_shinobi')">
+                  <div class="hac-top"><span class="hac-name">Moonlight Shinobi</span><span class="hac-swatches"><span class="hac-sw" style="background:#ebeef5"></span><span class="hac-sw" style="background:#3b2059"></span></span></div>
+                  <div class="hac-desc">White &amp; dark-purple mystical ninja.</div>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="wp-setting-row">
-          <span>Armor Set Presets</span>
-          <div class="wp-chip-grid" id="wpArmorPresets">
-            <button type="button" class="wp-chip" data-preset="crimson" onclick="applyHeroPreset('crimson')">Crimson</button>
-            <button type="button" class="wp-chip" data-preset="jade" onclick="applyHeroPreset('jade')">Jade</button>
-            <button type="button" class="wp-chip" data-preset="violet" onclick="applyHeroPreset('violet')">Violet</button>
-            <button type="button" class="wp-chip" data-preset="imperial" onclick="applyHeroPreset('imperial')">Imperial</button>
-            <button type="button" class="wp-chip" data-preset="frost" onclick="applyHeroPreset('frost')">Frost</button>
-            <button type="button" class="wp-chip" data-preset="obsidian" onclick="applyHeroPreset('obsidian')">Obsidian</button>
-          </div>
-        </div>
-        <div class="wp-setting-row">
-          <span>Custom Armor Colors</span>
-          <div class="wp-color-grid">
-            <label class="wp-color-item"><span>Armor</span><input type="color" id="heroColArmor" oninput="setHeroColor('armor',this.value)"></label>
-            <label class="wp-color-item"><span>Scarf/Coat</span><input type="color" id="heroColAccent" oninput="setHeroColor('accent',this.value)"></label>
-            <label class="wp-color-item"><span>Gold Trim</span><input type="color" id="heroColTrim" oninput="setHeroColor('trim',this.value)"></label>
-            <label class="wp-color-item"><span>Visor Glow</span><input type="color" id="heroColGlow" oninput="setHeroColor('glow',this.value)"></label>
-          </div>
+        <div class="hero-cust-actions">
+          <button type="button" class="path-btn" onclick="cancelHeroCustomization()">Cancel</button>
+          <button type="button" class="seal-btn" onclick="applyHeroCustomizationDraft()">Apply Changes</button>
         </div>
       </div>
       <button type="button" class="path-btn" style="border-color:rgba(0,229,204,.62);color:#7efae9;" onclick="closeWorldPauseMenu();openMiniGamesHub();">🎮 City Mini-Games (5)</button>
       <button type="button" class="path-btn" style="border-color:rgba(184,56,50,.68);color:#f2a8a2;" onclick="exitWorldView()">⛩️ Return to Main Menu (ESC)</button>
     </div>
     <div class="wp-keys-note">E: Interact &middot; F: Hoverbike &middot; Space: Up &middot; C/X/Q/Ctrl: Down &middot; V: Top View &middot; H: Hide/Show Bar &middot; ESC: Main Menu</div>
+  </div>
+</div>
+<div class="shop-dialog-panel" id="shopDialogPanel" role="dialog" aria-label="Shop Conversation" data-no-preview>
+  <div class="sdp-head">
+    <div>
+      <div class="sdp-role" id="sdpRole">SHOP OWNER</div>
+      <div class="sdp-name" id="sdpName">Shop Owner</div>
+    </div>
+    <button type="button" class="sdp-close" aria-label="End Conversation" onclick="closeActiveShopDialog()">✕</button>
+  </div>
+  <div class="sdp-topic-tag" id="sdpTopicTag" style="display:none;"></div>
+  <div id="sdpContent"></div>
+  <div class="sdp-choices" id="sdpChoices"></div>
+  <div class="sdp-nav" id="sdpNav" style="display:none;">
+    <button type="button" class="sdp-nav-btn" id="sdpBackBtn" onclick="shopDialogBack()">← Back</button>
+    <div class="sdp-page-btns" id="sdpPageControls" style="display:none;">
+      <button type="button" class="sdp-nav-btn" id="sdpPrevBtn" onclick="shopDialogPage(-1)">← Prev</button>
+      <span class="sdp-page-ind" id="sdpPageInd">1 / 1</span>
+      <button type="button" class="sdp-nav-btn" id="sdpNextBtn" onclick="shopDialogPage(1)">Next →</button>
+    </div>
+    <button type="button" class="sdp-nav-btn" onclick="closeActiveShopDialog()">End</button>
   </div>
 </div>
 <div class="mg-hud" id="mgHud" role="status" aria-live="polite">
@@ -1349,39 +1435,247 @@
   var STORAGE_KEY_CAM_SENS = "dojo_world_cam_sens";
   var STORAGE_KEY_TOD = "dojo_world_tod_v1";
   var STORAGE_KEY_HERO = "dojo_hero_custom_v1";
-  var HERO_PRESETS = {
-    crimson:  { armor: "#1e2733", accent: "#8f1f1b", trim: "#f0bd75", glow: "#00e5cc" },
-    jade:     { armor: "#172321", accent: "#1d7a5e", trim: "#e8d49c", glow: "#52ffcf" },
-    violet:   { armor: "#1d182b", accent: "#6d28d9", trim: "#cbd5e1", glow: "#f472b6" },
-    imperial: { armor: "#2c2a29", accent: "#c88a24", trim: "#fff3d1", glow: "#ff5e3a" },
-    frost:    { armor: "#b9c9da", accent: "#2563eb", trim: "#f8fafc", glow: "#38bdf8" },
-    obsidian: { armor: "#111317", accent: "#2e3440", trim: "#d97706", glow: "#ff6b2b" }
+  var HERO_ARMOR_SETS = {
+    shadow_ronin: {
+      id: "shadow_ronin",
+      label: "Shadow Ronin",
+      undersuit: "#111318",
+      armor: "#1e222a",
+      accent: "#7a1c1c",
+      coat: "#1a1d24",
+      trim: "#9ea6b2",
+      glow: "#d94136",
+      hair: "#15171c",
+      hornStyle: "sleek"
+    },
+    crimson_samurai: {
+      id: "crimson_samurai",
+      label: "Crimson Samurai",
+      undersuit: "#141418",
+      armor: "#1d1d24",
+      accent: "#9e1f1f",
+      coat: "#7d1818",
+      trim: "#e8b35e",
+      glow: "#ff6b4a",
+      hair: "#1c1412",
+      hornStyle: "crescent"
+    },
+    azure_guardian: {
+      id: "azure_guardian",
+      label: "Azure Guardian",
+      undersuit: "#101826",
+      armor: "#214b80",
+      accent: "#16355e",
+      coat: "#1d4ed8",
+      trim: "#cbd5e1",
+      glow: "#38bdf8",
+      hair: "#1e293b",
+      hornStyle: "modern"
+    },
+    moonlight_shinobi: {
+      id: "moonlight_shinobi",
+      label: "Moonlight Shinobi",
+      undersuit: "#231932",
+      armor: "#ebeef5",
+      accent: "#3b2059",
+      coat: "#2c1745",
+      trim: "#a78bfa",
+      glow: "#c4b5fd",
+      hair: "#dce3f0",
+      hornStyle: "mystic"
+    }
+  };
+  var HERO_LEGACY_MAP = {
+    crimson: "crimson_samurai",
+    imperial: "crimson_samurai",
+    jade: "azure_guardian",
+    frost: "azure_guardian",
+    violet: "moonlight_shinobi",
+    obsidian: "shadow_ronin"
   };
   var worldCamSens = 1.0; try { var scs = parseFloat(localStorage.getItem(STORAGE_KEY_CAM_SENS)); if (!isNaN(scs) && scs >= 0.4 && scs <= 2.2) worldCamSens = scs; } catch (e) {}
   var worldTodMode = "auto"; try { var st = localStorage.getItem(STORAGE_KEY_TOD); if (st && /^(auto|dawn|morning|noon|afternoon|night)$/.test(st)) worldTodMode = st; } catch (e) {}
-  var heroCustom = { name: "Kage", preset: "crimson", armor: "#1e2733", accent: "#8f1f1b", trim: "#f0bd75", glow: "#00e5cc" };
+  var heroCustom = { name: "Kage", gender: "male", preset: "crimson_samurai" };
   try {
     var sh = JSON.parse(localStorage.getItem(STORAGE_KEY_HERO) || "null");
     if (sh && typeof sh === "object") {
       if (typeof sh.name === "string" && sh.name.trim()) heroCustom.name = sh.name.trim().slice(0, 18);
-      if (typeof sh.preset === "string") heroCustom.preset = sh.preset;
-      ["armor","accent","trim","glow"].forEach(function(k) { if (typeof sh[k] === "string" && /^#[0-9a-f]{6}$/i.test(sh[k])) heroCustom[k] = sh[k]; });
+      if (sh.gender === "female" || sh.gender === "male") heroCustom.gender = sh.gender;
+      var lp = HERO_LEGACY_MAP[sh.preset] || sh.preset;
+      if (HERO_ARMOR_SETS[lp]) heroCustom.preset = lp;
     }
   } catch (e) {}
-  var worldSceneHooks = { applyTod: null, applyHero: null };
-  function saveHeroCustom() { try { localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroCustom)); } catch (e) {} }
-  function getPhTodKey() {
-    try {
-      var hrStr = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", hour12: false }).format(new Date());
-      var h = parseInt(hrStr, 10) % 24;
-      if (h >= 4 && h < 6) return "dawn";
-      if (h >= 6 && h < 11) return "morning";
-      if (h >= 11 && h < 15) return "noon";
-      if (h >= 15 && h < 18) return "afternoon";
-      return "night";
-    } catch (e) { return "night"; }
+  var heroDraft = { name: heroCustom.name, gender: heroCustom.gender, preset: heroCustom.preset };
+  var worldSceneHooks = { applyTod: null, applyHero: null, closeShop: null };
+  function getActiveArmorSet(key) { return HERO_ARMOR_SETS[key] || HERO_ARMOR_SETS.crimson_samurai; }
+  function sanitizeHeroName(val) {
+    return String(val || "").replace(/[^\w\s\-'".]/g, "").slice(0, 18);
   }
+  function saveHeroCustom() { try { localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroCustom)); } catch (e) {} }
+  function drawHeroPreviewCanvas(draft) {
+    var cv = document.getElementById("heroPreviewCanvas"); if (!cv) return;
+    var cx = cv.getContext("2d"); if (!cx) return;
+    var W = cv.width, H = cv.height, mid = W / 2;
+    var set = getActiveArmorSet(draft.preset);
+    var isFem = draft.gender === "female";
+    cx.clearRect(0, 0, W, H);
+    // Floor shadow
+    cx.fillStyle = "rgba(0,0,0,0.45)";
+    cx.beginPath(); cx.ellipse(mid, 190, isFem ? 30 : 35, 7, 0, 0, Math.PI * 2); cx.fill();
+    // Subtle rim halo behind silhouette
+    var halo = cx.createRadialGradient(mid, 96, 8, mid, 96, 68);
+    halo.addColorStop(0, set.glow + "30"); halo.addColorStop(1, "rgba(0,0,0,0)");
+    cx.fillStyle = halo; cx.fillRect(0, 0, W, H);
+    // Back katanas
+    cx.save(); cx.translate(mid, 98);
+    [-0.56, 0.56].forEach(function(ang, idx) {
+      cx.save(); cx.rotate(ang);
+      cx.fillStyle = set.undersuit; cx.fillRect(-3, -46, 6, 86);
+      cx.fillStyle = idx === 1 ? set.glow : set.accent; cx.fillRect(-1, -40, 2, 70);
+      cx.fillStyle = set.trim; cx.fillRect(-7, -48, 14, 4);
+      cx.fillStyle = "#2c1f19"; cx.fillRect(-3, -64, 6, 16);
+      cx.restore();
+    });
+    cx.restore();
+    // Flowing scarf / female ponytail
+    cx.fillStyle = set.accent;
+    cx.beginPath(); cx.moveTo(mid - 8, 72); cx.lineTo(mid - 26, 134); cx.lineTo(mid - 16, 136); cx.lineTo(mid - 2, 78); cx.closePath(); cx.fill();
+    cx.beginPath(); cx.moveTo(mid + 6, 72); cx.lineTo(mid + 24, 128); cx.lineTo(mid + 14, 130); cx.lineTo(mid + 2, 78); cx.closePath(); cx.fill();
+    if (isFem) {
+      cx.fillStyle = set.hair;
+      cx.beginPath(); cx.moveTo(mid + 12, 46); cx.quadraticCurveTo(mid + 34, 58, mid + 28, 108); cx.quadraticCurveTo(mid + 18, 92, mid + 10, 58); cx.closePath(); cx.fill();
+      cx.fillStyle = set.trim; cx.fillRect(mid + 10, 42, 6, 4);
+    }
+    // Legs
+    var legW = isFem ? 10 : 13, legGap = isFem ? 4 : 6;
+    [-1, 1].forEach(function(side) {
+      var lx = mid + side * (legGap + legW / 2) - legW / 2;
+      cx.fillStyle = set.undersuit; cx.fillRect(lx, 132, legW, 24);
+      cx.fillStyle = set.armor; cx.fillRect(lx - 1, 152, legW + 2, 26);
+      cx.fillStyle = set.accent; cx.fillRect(lx, 146, legW, 9);
+      cx.fillStyle = set.trim; cx.fillRect(lx - 1, 174, legW + 2, 4);
+      cx.fillStyle = "#2c1f19"; cx.fillRect(lx - 1, 178, legW + 2, 11);
+    });
+    // Tassets / skirt plates
+    cx.fillStyle = set.armor;
+    if (isFem) {
+      cx.beginPath(); cx.moveTo(mid - 19, 118); cx.lineTo(mid + 19, 118); cx.lineTo(mid + 27, 146); cx.lineTo(mid - 27, 146); cx.closePath(); cx.fill();
+      cx.strokeStyle = set.trim; cx.lineWidth = 2; cx.stroke();
+      cx.fillStyle = set.accent; cx.fillRect(mid - 22, 128, 44, 7);
+    } else {
+      cx.fillRect(mid - 22, 116, 44, 24);
+      cx.fillStyle = set.accent; cx.fillRect(mid - 23, 128, 46, 6);
+      cx.fillStyle = set.trim; cx.fillRect(mid - 23, 138, 46, 3);
+    }
+    // Torso & cuirass
+    var shW = isFem ? 21 : 27, wW = isFem ? 14 : 21;
+    cx.fillStyle = set.accent;
+    cx.beginPath(); cx.moveTo(mid - shW, 74); cx.lineTo(mid + shW, 74); cx.lineTo(mid + wW, 112); cx.lineTo(mid - wW, 112); cx.closePath(); cx.fill();
+    cx.fillStyle = set.armor;
+    cx.fillRect(mid - wW - 2, 86, (wW + 2) * 2, 8);
+    cx.fillRect(mid - wW - 1, 98, (wW + 1) * 2, 7);
+    cx.fillStyle = set.trim;
+    cx.fillRect(mid - wW - 2, 93, (wW + 2) * 2, 2);
+    cx.fillRect(mid - wW - 1, 104, (wW + 1) * 2, 2);
+    // Chest mon emblem
+    cx.fillStyle = set.trim; cx.beginPath(); cx.arc(mid, 82, 6, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = set.glow; cx.beginPath(); cx.arc(mid, 82, 2.5, 0, Math.PI * 2); cx.fill();
+    // Obi sash + female bow
+    cx.fillStyle = set.coat; cx.fillRect(mid - wW - 2, 108, (wW + 2) * 2, 10);
+    cx.fillStyle = set.trim; cx.fillRect(mid - 6, 109, 12, 8);
+    // Arms & sode pauldrons
+    [-1, 1].forEach(function(side) {
+      var ax = mid + side * (shW + 3);
+      cx.fillStyle = set.undersuit; cx.fillRect(ax - (isFem ? 4 : 5), 82, isFem ? 8 : 10, 20);
+      cx.fillStyle = set.armor; cx.fillRect(ax - (isFem ? 5 : 6), 100, isFem ? 10 : 12, 20);
+      cx.fillStyle = set.glow; cx.fillRect(ax + side * 3 - 1, 104, 2, 12);
+      cx.fillStyle = "#2c1f19"; cx.fillRect(ax - 4, 120, 8, 9);
+      // Cascading sode
+      for (var s = 0; s < 3; s++) {
+        cx.fillStyle = s === 1 ? set.accent : set.armor;
+        cx.fillRect(ax - (isFem ? 8 : 10) + side * s * 2, 70 + s * 6, isFem ? 16 : 20, 5);
+        cx.fillStyle = set.trim;
+        cx.fillRect(ax - (isFem ? 8 : 10) + side * s * 2, 74 + s * 6, isFem ? 16 : 20, 1.5);
+      }
+    });
+    // Head + Kabuto + Visor
+    cx.fillStyle = set.armor; cx.fillRect(mid - 16, 48, 32, 22); // shikoro
+    cx.fillStyle = set.undersuit; cx.fillRect(mid - 12, 46, 24, 24);
+    cx.fillStyle = set.armor; cx.fillRect(mid - 11, 59, 22, 10); // menpo
+    cx.fillStyle = set.accent; cx.fillRect(mid - 3, 60, 6, 5);
+    cx.fillStyle = set.glow; cx.fillRect(mid - 9, 54, 18, 4); // visor
+    // Kabuto dome
+    cx.fillStyle = set.armor;
+    cx.beginPath(); cx.arc(mid, 47, 15, Math.PI, 0); cx.closePath(); cx.fill();
+    cx.fillStyle = set.accent; cx.fillRect(mid - 15, 45, 30, 4);
+    cx.fillStyle = set.trim; cx.fillRect(mid - 16, 48, 32, 2);
+    // Maedate horns by armor style
+    cx.fillStyle = set.trim;
+    var hSpread = set.hornStyle === "modern" ? 22 : (set.hornStyle === "mystic" ? 18 : 20);
+    var hTall = set.hornStyle === "sleek" ? 16 : (set.hornStyle === "mystic" ? 24 : 21);
+    [-1, 1].forEach(function(side) {
+      cx.beginPath(); cx.moveTo(mid, 41); cx.lineTo(mid + side * hSpread, 41 - hTall); cx.lineTo(mid + side * (hSpread - 6), 41 - hTall + 3); cx.closePath(); cx.fill();
+    });
+    cx.fillStyle = set.glow; cx.beginPath(); cx.arc(mid, 41, 3, 0, Math.PI * 2); cx.fill();
+    // Subtle proportional nameplate above head preview
+    var nm = (draft.name || "").trim() || "Kage";
+    cx.fillStyle = "rgba(10,16,24,0.86)"; cx.strokeStyle = set.trim; cx.lineWidth = 1.5;
+    cx.font = "700 10px sans-serif";
+    var tw = Math.min(126, Math.max(48, cx.measureText(nm).width + 16));
+    cx.beginPath(); cx.roundRect(mid - tw / 2, 6, tw, 17, 5); cx.fill(); cx.stroke();
+    cx.fillStyle = "#ffffff"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.fillText(nm, mid, 14.5, tw - 10);
+    var meta = document.getElementById("heroPreviewMeta");
+    if (meta) meta.textContent = (isFem ? "Female" : "Male") + " · " + set.label;
+  }
+  function syncHeroCustUI() {
+    var ni = document.getElementById("heroNameInput");
+    if (ni && document.activeElement !== ni) ni.value = heroDraft.name;
+    document.querySelectorAll("#wpGenderBtns .wp-chip").forEach(function(b) { b.classList.toggle("active", b.dataset.gender === heroDraft.gender); });
+    document.querySelectorAll("#wpArmorPresets .hero-armor-card").forEach(function(b) { b.classList.toggle("active", b.dataset.preset === heroDraft.preset); });
+    drawHeroPreviewCanvas(heroDraft);
+  }
+  function getPhTimeInfo() {
+    try {
+      var now = new Date();
+      var parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
+      var hh = "00", mm = "00";
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === "hour") hh = parts[i].value;
+        else if (parts[i].type === "minute") mm = parts[i].value;
+      }
+      var h = parseInt(hh, 10) % 24;
+      hh = String(h).padStart(2, "0");
+      var key = "night";
+      if (h >= 4 && h < 6) key = "dawn";
+      else if (h >= 6 && h < 11) key = "morning";
+      else if (h >= 11 && h < 15) key = "noon";
+      else if (h >= 15 && h < 18) key = "afternoon";
+      return { key: key, hhmm: hh + ":" + mm, hour: h };
+    } catch (e) { return { key: "night", hhmm: "--:--", hour: 20 }; }
+  }
+  function getPhTodKey() { return getPhTimeInfo().key; }
   var TOD_LABELS = { dawn: "Madaling Araw", morning: "Umaga", noon: "Tanghali", afternoon: "Hapon", night: "Gabi" };
+  var TOD_ICONS = { dawn: "🌅", morning: "🌤️", noon: "☀️", afternoon: "🌇", night: "🌙" };
+  var TOD_CYCLE = ["auto", "dawn", "morning", "noon", "afternoon", "night"];
+  window.syncWorldTodHudBadge = function() {
+    var btn = document.getElementById("worldTodHudBtn"); if (!btn) return;
+    var info = getPhTimeInfo();
+    var eff = worldTodMode === "auto" ? info.key : worldTodMode;
+    var icon = TOD_ICONS[eff] || "🌙";
+    var lbl = TOD_LABELS[eff] || eff;
+    btn.textContent = worldTodMode === "auto" ? (icon + " PH " + info.hhmm + " · " + lbl) : (icon + " " + lbl + " (Manual)");
+  };
+  window.cycleWorldTimeOfDay = function() {
+    var idx = TOD_CYCLE.indexOf(worldTodMode);
+    var next = TOD_CYCLE[(idx + 1) % TOD_CYCLE.length];
+    window.setWorldTimeOfDay(next);
+    var eff = next === "auto" ? getPhTodKey() : next;
+    if (typeof showDojoToast === "function") {
+      showDojoToast((TOD_ICONS[eff] || "🌙") + " Sky: " + (next === "auto" ? ("Auto PH Time (" + TOD_LABELS[eff] + ")") : (TOD_LABELS[eff] + " Preset")));
+    }
+    if (sfxEnabled) playWoodTap(580, 0.04);
+  };
   window.syncPauseMenuUI = function() {
     var r = document.getElementById("worldCamSensRange"), v = document.getElementById("worldCamSensVal");
     if (r) r.value = String(worldCamSens);
@@ -1392,14 +1686,13 @@
     var isTop = !!(worldCamControl && worldCamControl.isTopView && worldCamControl.isTopView());
     if (tb) tb.textContent = isTop ? "Top View (ON)" : "Default View";
     if (ht) { ht.classList.toggle("active", isTop); ht.textContent = isTop ? "🎥 Default (V)" : "🗺️ Top View (V)"; }
-    var effTod = worldTodMode === "auto" ? getPhTodKey() : worldTodMode;
+    var info = getPhTimeInfo();
+    var effTod = worldTodMode === "auto" ? info.key : worldTodMode;
     var tl = document.getElementById("wpTodLabel");
-    if (tl) tl.textContent = worldTodMode === "auto" ? ("AUTO · " + (TOD_LABELS[effTod] || effTod)) : (TOD_LABELS[effTod] || effTod);
+    if (tl) tl.textContent = worldTodMode === "auto" ? ("AUTO · PH " + info.hhmm + " (" + (TOD_LABELS[effTod] || effTod) + ")") : (TOD_LABELS[effTod] || effTod);
     document.querySelectorAll("#wpTodChips .wp-chip").forEach(function(b) { b.classList.toggle("active", b.dataset.tod === worldTodMode); });
-    var ni = document.getElementById("heroNameInput"); if (ni && document.activeElement !== ni) ni.value = heroCustom.name;
-    var cA = document.getElementById("heroColArmor"), cAc = document.getElementById("heroColAccent"), cT = document.getElementById("heroColTrim"), cG = document.getElementById("heroColGlow");
-    if (cA) cA.value = heroCustom.armor; if (cAc) cAc.value = heroCustom.accent; if (cT) cT.value = heroCustom.trim; if (cG) cG.value = heroCustom.glow;
-    document.querySelectorAll("#wpArmorPresets .wp-chip").forEach(function(b) { b.classList.toggle("active", b.dataset.preset === heroCustom.preset); });
+    window.syncWorldTodHudBadge();
+    syncHeroCustUI();
   };
   window.setWorldTimeOfDay = function(mode) {
     if (!/^(auto|dawn|morning|noon|afternoon|night)$/.test(mode)) return;
@@ -1408,35 +1701,51 @@
     if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true);
     window.syncPauseMenuUI();
   };
-  window.setHeroName = function(val) {
-    var clean = String(val || "").replace(/[^\w\s\-'".]/g, "").slice(0, 18);
-    heroCustom.name = clean.trim() || "Kage";
-    saveHeroCustom();
-    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
+  window.setHeroDraftName = function(val) {
+    heroDraft.name = sanitizeHeroName(val);
+    drawHeroPreviewCanvas(heroDraft);
   };
-  window.applyHeroPreset = function(key) {
-    var p = HERO_PRESETS[key]; if (!p) return;
-    heroCustom.preset = key;
-    heroCustom.armor = p.armor; heroCustom.accent = p.accent; heroCustom.trim = p.trim; heroCustom.glow = p.glow;
-    saveHeroCustom();
-    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
-    window.syncPauseMenuUI();
+  window.setHeroDraftGender = function(g) {
+    if (g !== "male" && g !== "female") return;
+    heroDraft.gender = g;
+    syncHeroCustUI();
+    if (sfxEnabled) playWoodTap(560, 0.04);
   };
-  window.setHeroColor = function(slot, hex) {
-    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
-    heroCustom[slot] = hex; heroCustom.preset = "custom";
-    saveHeroCustom();
-    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
-    window.syncPauseMenuUI();
+  window.setHeroDraftPreset = function(key) {
+    if (!HERO_ARMOR_SETS[key]) return;
+    heroDraft.preset = key;
+    syncHeroCustUI();
+    if (sfxEnabled) playWoodTap(620, 0.04);
   };
-  window.resetHeroCustomization = function() {
-    heroCustom = { name: "Kage", preset: "crimson", armor: "#1e2733", accent: "#8f1f1b", trim: "#f0bd75", glow: "#00e5cc" };
+  window.applyHeroCustomizationDraft = function() {
+    var cleanName = sanitizeHeroName(heroDraft.name).trim() || "Kage";
+    heroCustom.name = cleanName;
+    heroCustom.gender = heroDraft.gender === "female" ? "female" : "male";
+    heroCustom.preset = HERO_ARMOR_SETS[heroDraft.preset] ? heroDraft.preset : "crimson_samurai";
+    heroDraft = { name: heroCustom.name, gender: heroCustom.gender, preset: heroCustom.preset };
     saveHeroCustom();
     if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
-    window.syncPauseMenuUI();
+    var hp = document.getElementById("wpHeroPanel"), card = document.querySelector(".world-pause-card");
+    if (hp) hp.classList.remove("open");
+    if (card) card.classList.remove("hero-open");
+    syncHeroCustUI();
+    if (typeof showDojoToast === "function") {
+      showDojoToast("🥷 Applied: " + heroCustom.name + " (" + (heroCustom.gender === "female" ? "Female" : "Male") + " · " + getActiveArmorSet(heroCustom.preset).label + ")");
+    }
+    if (sfxEnabled) playWoodTap(720, 0.055);
+  };
+  window.cancelHeroCustomization = function() {
+    heroDraft = { name: heroCustom.name, gender: heroCustom.gender, preset: heroCustom.preset };
+    var hp = document.getElementById("wpHeroPanel"), card = document.querySelector(".world-pause-card");
+    if (hp) hp.classList.remove("open");
+    if (card) card.classList.remove("hero-open");
+    syncHeroCustUI();
+    if (sfxEnabled) playWoodTap(420, 0.04);
   };
   window.openWorldPauseMenu = function() {
     if (!document.body.classList.contains("world-mode")) return;
+    if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(false);
+    heroDraft = { name: heroCustom.name, gender: heroCustom.gender, preset: heroCustom.preset };
     if (worldCamControl && worldCamControl.setPaused) worldCamControl.setPaused(true);
     document.body.classList.add("world-paused");
     var pm = document.getElementById("worldPauseModal"); if (pm) pm.classList.add("open");
@@ -1445,11 +1754,13 @@
   };
   window.closeWorldPauseMenu = function() {
     var wasPaused = document.body.classList.contains("world-paused");
+    heroDraft = { name: heroCustom.name, gender: heroCustom.gender, preset: heroCustom.preset };
     if (worldCamControl && worldCamControl.setPaused) worldCamControl.setPaused(false);
     document.body.classList.remove("world-paused");
     var pm = document.getElementById("worldPauseModal"); if (pm) pm.classList.remove("open");
     var sp = document.getElementById("wpSettingsPanel"); if (sp) sp.classList.remove("open");
     var hp = document.getElementById("wpHeroPanel"); if (hp) hp.classList.remove("open");
+    var card = document.querySelector(".world-pause-card"); if (card) card.classList.remove("hero-open");
     if (wasPaused && sfxEnabled) playWoodTap(520, 0.045);
   };
   window.toggleWorldPauseMenu = function() {
@@ -1458,15 +1769,19 @@
     else window.openWorldPauseMenu();
   };
   window.togglePauseSettingsPanel = function() {
-    var sp = document.getElementById("wpSettingsPanel"), hp = document.getElementById("wpHeroPanel");
+    var sp = document.getElementById("wpSettingsPanel"), hp = document.getElementById("wpHeroPanel"), card = document.querySelector(".world-pause-card");
     if (hp) hp.classList.remove("open");
+    if (card) card.classList.remove("hero-open");
     if (sp) sp.classList.toggle("open");
     window.syncPauseMenuUI();
   };
   window.togglePauseHeroPanel = function() {
-    var hp = document.getElementById("wpHeroPanel"), sp = document.getElementById("wpSettingsPanel");
+    var hp = document.getElementById("wpHeroPanel"), sp = document.getElementById("wpSettingsPanel"), card = document.querySelector(".world-pause-card");
     if (sp) sp.classList.remove("open");
+    var willOpen = hp && !hp.classList.contains("open");
+    if (willOpen) { heroDraft = { name: heroCustom.name, gender: heroCustom.gender, preset: heroCustom.preset }; }
     if (hp) hp.classList.toggle("open");
+    if (card) card.classList.toggle("hero-open", !!willOpen);
     window.syncPauseMenuUI();
   };
   window.setWorldCameraSensitivity = function(val) {
@@ -1479,8 +1794,17 @@
     if (worldCamControl && worldCamControl.toggleTopView) worldCamControl.toggleTopView();
     window.syncPauseMenuUI();
   };
-  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); window.syncPauseMenuUI(); };
-  window.exitWorldView = function() { window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
+  window.openHeroCustomization = function() {
+    if (!document.body.classList.contains("world-mode")) return;
+    window.openWorldPauseMenu();
+    var sp = document.getElementById("wpSettingsPanel"), hp = document.getElementById("wpHeroPanel"), card = document.querySelector(".world-pause-card");
+    if (sp) sp.classList.remove("open");
+    if (hp) hp.classList.add("open");
+    if (card) card.classList.add("hero-open");
+    window.syncPauseMenuUI();
+  };
+  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); };
+  window.exitWorldView = function() { if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
   window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
   window.toggleWorldFlight = function() { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.toggleFlight(); };
@@ -1930,35 +2254,421 @@
       clickableMeshes.push(scr);
     });
 
-    // 6 GROUNDED FILIPINO FOOD STALLS & SARI-SARI KIOSKS (composite multi-part groups on open plaza edges, solid colliders!)
-    var stallBodyGeo = new THREE.BoxGeometry(4.4, 2.5, 2.8), stallCounterGeo = new THREE.BoxGeometry(4.8, 0.25, 3.2);
-    var stallRoofGeo = new THREE.BoxGeometry(5.2, 0.35, 3.8), stallLightGeo = new THREE.PlaneGeometry(3.8, 0.9);
-    var stallSignGeo = new THREE.PlaneGeometry(4.6, 1.35);
+    // 6 SPACIOUS OPEN-FRONT FILIPINO FOOD SHOPS (owners stand visibly INSIDE behind the service counter!)
+    var stallSignGeo = new THREE.PlaneGeometry(6.4, 1.58);
     var FOOD_STALLS = [
-      {n:"BidaBee Chicken",sub:"EXPRESS KIOSK",c:0xb71c1c,a:0xffd600,ic:"bee",x:-42.5,z:-24.5,ry:0},
-      {n:"Sago Republic",sub:"MILK TEA & SAGO",c:0x4a148c,a:0xea80fc,ic:"cup",x:42.5,z:-24.5,ry:0},
-      {n:"Pares ni Bossing",sub:"HOT STREET PARES",c:0x4e342e,a:0xffab40,ic:"bowl",x:-42.5,z:24.5,ry:Math.PI},
-      {n:"Siomai Tambayan",sub:"STEAMED SIOMAI CART",c:0x006064,a:0xffd740,ic:"dumpling",x:42.5,z:24.5,ry:Math.PI},
+      {n:"BidaBee Chicken",sub:"EXPRESS KIOSK",c:0xb71c1c,a:0xffd600,ic:"bee",x:-45.5,z:-24.5,ry:0},
+      {n:"Sago Republic",sub:"MILK TEA & SAGO",c:0x4a148c,a:0xea80fc,ic:"cup",x:45.5,z:-24.5,ry:0},
+      {n:"Pares ni Bossing",sub:"HOT STREET PARES",c:0x4e342e,a:0xffab40,ic:"bowl",x:-45.5,z:24.5,ry:Math.PI},
+      {n:"Siomai Tambayan",sub:"STEAMED SIOMAI CART",c:0x006064,a:0xffd740,ic:"dumpling",x:45.5,z:24.5,ry:Math.PI},
       {n:"Tita Julie's Bakery",sub:"PANDESAL & SARI-SARI",c:0x8c3b00,a:0xffe082,ic:"bread",x:-20.8,z:-69.0,ry:Math.PI/2},
       {n:"Lechon ni Mang Boy",sub:"CHARCOAL MANOK STAND",c:0x9a3412,a:0xffd54f,ic:"flame",x:20.8,z:69.0,ry:-Math.PI/2}
     ];
-    FOOD_STALLS.forEach(function(st) {
-      var sg = new THREE.Group(); sg.position.set(st.x, 0.45, st.z); sg.rotation.y = st.ry;
+    var shopOwners = [];
+    var SENSEI_LESSONS = {
+      intro: "Welcome, young proctor. A true guardian of examinations must master more than the blade. Knowledge, patience, and integrity are your greatest weapons. What would you like to learn today?",
+      topics: [
+        {
+          id: "checkin",
+          label: "Candidate Check-In Procedures",
+          pages: [
+            {
+              tag: "Check-In · Step 1 of 3",
+              title: "Greeting & Verification",
+              bullets: [
+                "<strong>Proper Candidate Greeting:</strong> Welcome the candidate warmly with a calm, respectful tone.",
+                "<strong>ID Verification:</strong> Confirm valid, unexpired government-issued ID matches the full reservation name (check provider rules for nickname exceptions).",
+                "<strong>Reservation Verification:</strong> Verify the scheduled exam, sponsor/client name, and launch mode (SEB vs Non-SEB) before proceeding."
+              ]
+            },
+            {
+              tag: "Check-In · Step 2 of 3",
+              title: "Room, Audio & Camera",
+              bullets: [
+                "<strong>Testing Environment Review:</strong> Complete a thorough 360° room scan — desk surface, underneath, walls, and all four corners.",
+                "<strong>Webcam & Microphone Checks:</strong> Confirm both live video and clear audio; verify no virtual camera software is active.",
+                "<strong>Proper Camera Framing:</strong> Position the camera so the candidate's full face, head, and shoulders stay centered and clearly visible."
+              ]
+            },
+            {
+              tag: "Check-In · Step 3 of 3",
+              title: "Sharing, Rules & Release",
+              bullets: [
+                "<strong>Screen-Sharing Verification:</strong> Confirm entire screen sharing is active and check running processes (Task Manager / Activity Monitor for Non-SEB).",
+                "<strong>Reviewing Exam Rules:</strong> Clearly explain breaks, drink rules, prohibited talking, and unauthorized materials.",
+                "<strong>Confirm Readiness:</strong> Confirm the candidate understands all rules and feels ready before releasing the exam."
+              ]
+            }
+          ]
+        },
+        {
+          id: "environment",
+          label: "Testing Environment Requirements",
+          pages: [
+            {
+              tag: "Environment · Step 1 of 3",
+              title: "Lighting & Visibility",
+              bullets: [
+                "<strong>Adequate Lighting:</strong> The room should be evenly lit without strong window backlighting obscuring the face or ID.",
+                "<strong>Clear Candidate Visibility:</strong> Face, head, and shoulders must remain clearly visible throughout the entire session.",
+                "<strong>Webcam Positioning:</strong> Place the webcam steadily at eye level, facing the candidate directly with minimal glare."
+              ]
+            },
+            {
+              tag: "Environment · Step 2 of 3",
+              title: "Privacy & Workspace",
+              bullets: [
+                "<strong>Quiet & Private Room:</strong> Only the candidate is permitted in the room; anyone entering risks exam disruption or termination.",
+                "<strong>Remove Unauthorized Materials:</strong> Clear notes, study guides, papers, books (unless exam policy allows them), snacks, and clutter.",
+                "<strong>Desk Requirements:</strong> Keep the desk clean and inspectable; only clear, label-free drink containers are permitted where allowed."
+              ]
+            },
+            {
+              tag: "Environment · Step 3 of 3",
+              title: "Devices & Provider Rules",
+              bullets: [
+                "<strong>Additional Monitors & Electronics:</strong> Only one active screen is allowed. Secondary monitors must be unplugged or covered away. Phones, smartwatches, earbuds, and smart glasses must be powered off and out of reach.",
+                "<strong>Follow Specific Exam Policies:</strong> Break rules, scratch paper, calculators, textbooks, and headwear exemptions vary by exam provider."
+              ],
+              reminder: "Always check the official exam policies for every candidate — never assume identical rules across providers."
+            }
+          ]
+        },
+        {
+          id: "reminders",
+          label: "Important Proctoring Reminders",
+          pages: [
+            {
+              tag: "Reminders · Step 1 of 3",
+              title: "Conduct & Communication",
+              bullets: [
+                "<strong>Maintain Professionalism:</strong> Stay calm, composed, polite, and neutral in every interaction.",
+                "<strong>Clear & Calm Instructions:</strong> Guide candidates step by step using simple, direct wording.",
+                "<strong>Patience During Tech Issues:</strong> Give anxious candidates reassurance and clear next steps while troubleshooting."
+              ]
+            },
+            {
+              tag: "Reminders · Step 2 of 3",
+              title: "Monitoring & Policy Accuracy",
+              bullets: [
+                "<strong>Monitor Consistently:</strong> Maintain steady visual and audio awareness throughout the exam session.",
+                "<strong>Document Irregularities Accurately:</strong> Record objective facts, timestamps, and actions taken without exaggeration.",
+                "<strong>Follow Exam-Specific Policies:</strong> e.g., WellSky permits unlimited 5-minute breaks, and exams 120 minutes or longer include a 5-minute courtesy break when applicable."
+              ],
+              reminder: "Always check the exam policies for every candidate before approving breaks, materials, or exceptions."
+            },
+            {
+              tag: "Reminders · Step 3 of 3",
+              title: "Integrity & Escalation",
+              bullets: [
+                "<strong>Avoid Assumptions:</strong> Verify identity, policy terms, and evidence directly before issuing warnings or terminations.",
+                "<strong>Protect Candidate Privacy:</strong> Never share personal details, IDs, or exam screenshots outside official channels.",
+                "<strong>Escalate Properly:</strong> Report complex incidents or unresolved issues through official support channels (support@certiverse.com)."
+              ]
+            }
+          ]
+        },
+        {
+          id: "troubleshooting",
+          label: "Technical Troubleshooting",
+          pages: [
+            {
+              tag: "Troubleshooting · Step 1 of 3",
+              title: "Webcam, Mic & Screen Share",
+              bullets: [
+                "<strong>Webcam / Microphone Issues:</strong> Confirm browser permissions, close competing apps (Zoom/Teams/virtual cameras), and verify the active input device.",
+                "<strong>Screen-Sharing Issues:</strong> Ensure the candidate selects 'Entire Screen' (not just a tab), grant OS permissions (macOS Privacy settings), and check VPN/corporate firewalls."
+              ]
+            },
+            {
+              tag: "Troubleshooting · Step 2 of 3",
+              title: "Connection & SEB Launches",
+              bullets: [
+                "<strong>Internet Interruptions:</strong> Advise switching closer to the router or using a stable personal network. Candidates have up to 30 minutes to rejoin after disconnect — always re-verify the room upon return.",
+                "<strong>Safe Exam Browser (SEB):</strong> If SEB freezes or fails to display properly, instruct the candidate to exit via the bottom-right power icon, fix the device issue, and relaunch."
+              ]
+            },
+            {
+              tag: "Troubleshooting · Step 3 of 3",
+              title: "Browsers & Escalation",
+              bullets: [
+                "<strong>Browser Compatibility:</strong> For Non-SEB exams, verify the latest Google Chrome or Microsoft Edge and try switching between the two if issues persist.",
+                "<strong>Escalate Unresolved Issues:</strong> Document steps already attempted and escalate promptly to official support (support@certiverse.com)."
+              ],
+              reminder: "When escalating, follow provider-specific incident procedures and include accurate timestamps."
+            }
+          ]
+        },
+        {
+          id: "mindset",
+          label: "The Proctor's Way (Virtue & Mindset)",
+          pages: [
+            {
+              tag: "Master's Scroll · 1 of 5 · Virtue & Integrity",
+              title: "The Unbroken Seal",
+              quote: "Integrity is the seal no storm can break. Guard the examination not merely because the scroll commands it, but because every honest candidate deserves a fair arena.",
+              attr: "— Principle I · Virtue"
+            },
+            {
+              tag: "Master's Scroll · 2 of 5 · Patience & Stillness",
+              title: "Water That Reflects Clearly",
+              quote: "A restless wind clouds the pond; a patient proctor calms the room. When a candidate trembles before a broken camera or a ticking clock, your stillness becomes their courage.",
+              attr: "— Principle II · Patience"
+            },
+            {
+              tag: "Master's Scroll · 3 of 5 · Assertiveness with Grace",
+              title: "Bamboo in the Gale",
+              quote: "Speak like bamboo — flexible in kindness, unbending in duty. Firmness without anger earns respect; rules spoken gently still carry the weight of iron.",
+              attr: "— Principle III · Assertiveness"
+            },
+            {
+              tag: "Master's Scroll · 4 of 5 · Sharp Observation",
+              title: "The Quiet Hawk",
+              quote: "The hawk notices a single falling leaf before the forest shifts. Be observant in sound, light, and posture — never to judge in haste, always to protect fairness with clear eyes.",
+              attr: "— Principle IV · Observance"
+            },
+            {
+              tag: "Master's Scroll · 5 of 5 · Humility & Duty",
+              title: "The Eternal Student",
+              quote: "Mastery does not end after check-in. Check every policy anew for every candidate, record only what is true, and leave each session wiser and fairer than you found it.",
+              attr: "— Principle V · Duty & Wisdom",
+              reminder: "Virtue guides your judgment; official policy guides your actions."
+            }
+          ]
+        }
+      ]
+    };
+
+    var SHOP_OWNER_SPECS = [
+      { stallIdx: 0, name: "Chef Bong", role: "BidaBee Chicken · Shop Owner", isSensei: false, bodyCol: 0xb71c1c, apronCol: 0xffffff, hatCol: 0xffd600, hairCol: 0x1c1412, skinCol: 0xdfb18b, isFemale: false,
+        pages: [
+          { tag: "BidaBee Chicken", text: "Welcome to BidaBee Chicken! Step right up to the counter — hot crispy boxes are fresh out of the fryer, 24/7 in Sector 09." },
+          { tag: "Chef Bong's Tip", text: "Long shift ahead? Stay hydrated, rest your eyes between exams, and keep your energy steady. A calm chef makes crisp food; a calm proctor runs smooth exams." }
+        ]
+      },
+      { stallIdx: 1, name: "The Proctoring Sensei", role: "Proctor Dojo Master · Sago Republic", isSensei: true, bodyCol: 0x264b47, apronCol: 0xf0bd75, hatCol: 0xc29350, hairCol: 0xd8dce3, skinCol: 0xe6c19f, isFemale: false, greet: SENSEI_LESSONS.intro },
+      { stallIdx: 2, name: "Bossing Jun", role: "Pares ni Bossing · Shop Owner", isSensei: false, bodyCol: 0x4e342e, apronCol: 0xffab40, hatCol: 0x2b1d17, hairCol: 0x1b1512, skinCol: 0xd4a37c, isFemale: false,
+        pages: [
+          { tag: "Pares ni Bossing", text: "Hot beef pares, garlic rice, and savory broth — freshly ladled right behind this counter! Pull up a chair anytime." },
+          { tag: "Bossing's Note", text: "Good broth takes patience to simmer, boss. Never rush important checks — steady hands always finish cleanly." }
+        ]
+      },
+      { stallIdx: 3, name: "Ate Lorna", role: "Siomai Tambayan · Shop Owner", isSensei: false, bodyCol: 0x00695c, apronCol: 0xffd740, hatCol: 0x004d40, hairCol: 0x241714, skinCol: 0xe5bc98, isFemale: true,
+        pages: [
+          { tag: "Siomai Tambayan", text: "Freshly steamed siomai with toasted chili garlic right here! Smells great inside the booth, doesn't it?" },
+          { tag: "Ate Lorna's Tip", text: "Looking to study proctoring procedures or read the Master's Scrolls? Visit The Proctoring Sensei over at Sago Republic across the road!" }
+        ]
+      },
+      { stallIdx: 4, name: "Tita Julie", role: "Tita Julie's Bakery · Shop Owner", isSensei: false, bodyCol: 0x8c3b00, apronCol: 0xfff3d1, hatCol: 0xffe082, hairCol: 0x3b2318, skinCol: 0xe2b793, isFemale: true,
+        pages: [
+          { tag: "Tita Julie's Bakery", text: "Warm pandesal just came out of the oven! Come peek inside the shop anytime the morning breeze hits North Avenue." },
+          { tag: "Tita's Reminder", text: "Be kind to tired people, anak. A warm greeting at the start of the day changes everything — whether at a bakery or an exam desk." }
+        ]
+      },
+      { stallIdx: 5, name: "Mang Boy", role: "Lechon ni Mang Boy · Shop Owner", isSensei: false, bodyCol: 0x9a3412, apronCol: 0x292524, hatCol: 0xd6a65d, hairCol: 0x333338, skinCol: 0xd29f77, isFemale: false,
+        pages: [
+          { tag: "Lechon ni Mang Boy", text: "Crispy charcoal manok, straight off the grill! You can see me tending the counter right inside here." },
+          { tag: "Mang Boy's Tip", text: "Eyes sharp on the coals, ears open to the street — ride that hoverbike safely around Sector 09!" }
+        ]
+      }
+    ];
+
+    function buildShopOwnerMesh(spec, st) {
+      var og = new THREE.Group();
+      // Stand visibly INSIDE the roomy open-front shop, right behind the waist-high counter (localZ = +0.20, raised on interior floor y = 0.32)
+      var insideZ = 0.22;
+      var wx = st.x + insideZ * Math.sin(st.ry);
+      var wz = st.z + insideZ * Math.cos(st.ry);
+      var floorY = 0.32;
+      og.position.set(wx, floorY, wz);
+      og.rotation.y = st.ry;
+
+      var bodyM = new THREE.MeshStandardMaterial({ color: spec.bodyCol, roughness: 0.72, metalness: 0.1 });
+      var apronM = new THREE.MeshStandardMaterial({ color: spec.apronCol, roughness: 0.62, metalness: spec.isSensei ? 0.35 : 0.08 });
+      var skinM = new THREE.MeshStandardMaterial({ color: spec.skinCol, roughness: 0.78 });
+      var hairM = new THREE.MeshStandardMaterial({ color: spec.hairCol, roughness: 0.8 });
+      var hatM = new THREE.MeshStandardMaterial({ color: spec.hatCol, roughness: 0.55, metalness: spec.isSensei ? 0.25 : 0.1 });
+      var darkM = new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.8 });
+
+      // Legs / Hakama
+      var lLeg = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.44 : 0.34, 1.05, 0.36), darkM);
+      lLeg.position.set(-0.22, 0.54, 0);
+      var rLeg = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.44 : 0.34, 1.05, 0.36), darkM);
+      rLeg.position.set(0.22, 0.54, 0);
+
+      // Torso & apron / haori sash
+      var torso = new THREE.Mesh(new THREE.BoxGeometry(spec.isFemale ? 0.86 : 1.02, 1.28, 0.56), bodyM);
+      torso.position.set(0, 1.70, 0);
+      var apron = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.96 : 0.66, spec.isSensei ? 0.26 : 0.94, spec.isSensei ? 0.64 : 0.08), apronM);
+      apron.position.set(0, spec.isSensei ? 1.24 : 1.56, spec.isSensei ? 0 : 0.29);
+      if (spec.isFemale) {
+        var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.58, 0.82, 8), darkM);
+        skirt.position.set(0, 0.92, 0);
+        og.add(skirt);
+      }
+      if (spec.isSensei) {
+        var haoriTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.22, 0.60), apronM);
+        haoriTrimL.position.set(-0.36, 1.70, 0.01);
+        var haoriTrimR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.22, 0.60), apronM);
+        haoriTrimR.position.set(0.36, 1.70, 0.01);
+        og.add(haoriTrimL, haoriTrimR);
+        var obi = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.18, 0.62), new THREE.MeshStandardMaterial({ color: 0x8f1f1b, roughness: 0.65 }));
+        obi.position.set(0, 1.18, 0);
+        og.add(obi);
+      }
+
+      // Arms (with gentle idle wave on right arm)
+      var armL = new THREE.Group(); armL.position.set(spec.isFemale ? -0.57 : -0.66, 2.20, 0);
+      var aLM = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.80, 0.26), bodyM); aLM.position.y = -0.34;
+      var hL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, 0.20), skinM); hL.position.y = -0.80;
+      armL.add(aLM, hL);
+
+      var armR = new THREE.Group(); armR.position.set(spec.isFemale ? 0.57 : 0.66, 2.20, 0);
+      var aRM = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.80, 0.26), bodyM); aRM.position.y = -0.34;
+      var hR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, 0.20), skinM); hR.position.y = -0.80;
+      armR.add(aRM, hR);
+      if (spec.isSensei) {
+        var scrollProp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.62, 8), new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.6 }));
+        scrollProp.rotation.z = Math.PI / 2; scrollProp.position.set(0, -0.80, 0.24);
+        var scCap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 8), apronM); scCap1.rotation.z = Math.PI / 2; scCap1.position.set(-0.31, -0.80, 0.24);
+        var scCap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 8), apronM); scCap2.rotation.z = Math.PI / 2; scCap2.position.set(0.31, -0.80, 0.24);
+        armR.add(scrollProp, scCap1, scCap2);
+      }
+
+      // Head + face + distinct hat/hair
+      var head = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.64, 0.62), skinM);
+      head.position.set(0, 2.70, 0);
+      var eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), npcEyeMat); eyeL.position.set(-0.14, 2.72, 0.31);
+      var eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), npcEyeMat); eyeR.position.set(0.14, 2.72, 0.31);
+      og.add(lLeg, rLeg, torso, apron, armL, armR, head, eyeL, eyeR);
+
+      if (spec.isSensei) {
+        var beard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.16), hairM);
+        beard.position.set(0, 2.38, 0.26);
+        var kasa = new THREE.Mesh(new THREE.ConeGeometry(0.98, 0.44, 10), hatM);
+        kasa.position.set(0, 3.16, 0);
+        var kasaRim = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 6, 16), apronM);
+        kasaRim.rotation.x = Math.PI / 2; kasaRim.position.set(0, 2.96, 0);
+        og.add(beard, kasa, kasaRim);
+        // Subtle floating dojo emblem marker above Sensei
+        var sCv = document.createElement("canvas"); sCv.width = 256; sCv.height = 56;
+        var sCx = sCv.getContext("2d");
+        sCx.fillStyle = "rgba(18,24,32,0.88)"; sCx.strokeStyle = "#f0bd75"; sCx.lineWidth = 3.5;
+        sCx.beginPath(); sCx.roundRect(10, 8, 236, 40, 10); sCx.fill(); sCx.stroke();
+        sCx.fillStyle = "#f0bd75"; sCx.font = "900 17px sans-serif"; sCx.textAlign = "center"; sCx.textBaseline = "middle";
+        sCx.fillText("THE PROCTORING SENSEI", 128, 29, 214);
+        var sTex = new THREE.CanvasTexture(sCv);
+        var sSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: sTex, transparent: true, depthTest: false }));
+        sSpr.position.set(0, 4.02, 0.2); sSpr.scale.set(2.75, 0.62, 1);
+        og.add(sSpr);
+      } else {
+        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.28, 0.68), hairM);
+        hair.position.set(0, 2.96, -0.02);
+        var hat = new THREE.Mesh(new THREE.CylinderGeometry(spec.isFemale ? 0.28 : 0.42, spec.isFemale ? 0.34 : 0.46, 0.20, 8), hatM);
+        hat.position.set(0, 3.14, 0);
+        og.add(hair, hat);
+        if (spec.isFemale) {
+          var bun = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), hairM);
+          bun.position.set(0, 3.02, -0.34); og.add(bun);
+        }
+        // Subtle compact owner nameplate
+        var oCv = document.createElement("canvas"); oCv.width = 192; oCv.height = 48;
+        var oCx = oCv.getContext("2d");
+        oCx.fillStyle = "rgba(12,18,26,0.82)"; oCx.strokeStyle = "rgba(217,154,78,0.68)"; oCx.lineWidth = 3;
+        oCx.beginPath(); oCx.roundRect(14, 9, 164, 30, 8); oCx.fill(); oCx.stroke();
+        oCx.fillStyle = "#ede6da"; oCx.font = "700 17px sans-serif"; oCx.textAlign = "center"; oCx.textBaseline = "middle";
+        oCx.fillText(spec.name, 96, 25, 146);
+        var oTex = new THREE.CanvasTexture(oCv);
+        var oSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: oTex, transparent: true, depthTest: false }));
+        oSpr.position.set(0, 3.88, 0.2); oSpr.scale.set(1.85, 0.46, 1);
+        og.add(oSpr);
+      }
+
+      // Generous invisible click hitbox spanning the open shop counter window
+      var hitBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.6, 3.8), new THREE.MeshBasicMaterial({ visible: false }));
+      hitBox.position.set(0, 1.9, 0.8);
+      og.add(hitBox);
+
+      scene.add(og);
+      var ownerObj = {
+        group: og,
+        armL: armL,
+        armR: armR,
+        baseRy: st.ry,
+        baseY: floorY,
+        name: spec.name,
+        role: spec.role,
+        isSensei: spec.isSensei,
+        isShopOwner: true,
+        pages: spec.pages || null,
+        greet: spec.greet || "",
+        shopName: st.n,
+        shopSub: st.sub,
+        phase: Math.random() * Math.PI * 2,
+        wx: wx,
+        wz: wz
+      };
+      hitBox.userData = { kind: "shopOwner", owner: ownerObj };
+      clickableMeshes.push(hitBox);
+      shopOwners.push(ownerObj);
+    }
+
+    FOOD_STALLS.forEach(function(st, sIdx) {
+      var sg = new THREE.Group(); sg.position.set(st.x, 0, st.z); sg.rotation.y = st.ry;
       var bodyM = new THREE.MeshStandardMaterial({ color: st.c, roughness: 0.65, metalness: 0.12 });
-      var accM = new THREE.MeshStandardMaterial({ color: st.a, roughness: 0.42, metalness: 0.25 });
-      var base = new THREE.Mesh(stallBodyGeo, bodyM); base.position.y = 1.25;
-      var counter = new THREE.Mesh(stallCounterGeo, mSteel); counter.position.y = 1.35;
-      var canopy = new THREE.Mesh(stallRoofGeo, accM); canopy.position.set(0, 3.05, 0.2); canopy.rotation.x = 0.08;
-      var win = new THREE.Mesh(stallLightGeo, new THREE.MeshBasicMaterial({ color: 0xfff3d1, side: THREE.DoubleSide })); win.position.set(0, 2.0, 1.43);
+      var accM = new THREE.MeshStandardMaterial({ color: st.a, roughness: 0.42, metalness: 0.22 });
+      var wallInM = new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.85, metalness: 0.05 });
+      var floorM = new THREE.MeshStandardMaterial({ color: 0x3b3532, roughness: 0.82 });
+      var glowCeilM = new THREE.MeshBasicMaterial({ color: 0xfff1c9 });
+
+      // Roomy raised floor deck (6.8m wide x 4.2m deep)
+      var deck = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.32, 4.2), floorM); deck.position.set(0, 0.16, 0);
+      // Solid back wall + inner menu glow board
+      var backWall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.85, 0.32), bodyM); backWall.position.set(0, 2.24, -1.94);
+      var innerBack = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 2.0), new THREE.MeshBasicMaterial({ color: sIdx === 1 ? 0x332b1c : 0x3d3228 })); innerBack.position.set(0, 2.75, -1.76);
+      var shelf = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 0.48), accM); shelf.position.set(0, 1.85, -1.55);
+      // Decorative cups/jars/scrolls on interior back shelf
+      for (var ji = -2; ji <= 2; ji++) {
+        var jar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.42, 8), ji % 2 === 0 ? accM : glowCeilM);
+        jar.position.set(ji * 0.95, 2.13, -1.55); sg.add(jar);
+      }
+      // Left & Right solid side walls
+      var wallL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.85, 3.92), bodyM); wallL.position.set(-3.24, 2.24, 0.02);
+      var wallR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.85, 3.92), bodyM); wallR.position.set( 3.24, 2.24, 0.02);
+      // Front corner pillars framing the wide open service window
+      var pilL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.85, 0.34), accM); pilL.position.set(-3.24, 2.24, 1.94);
+      var pilR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.85, 0.34), accM); pilR.position.set( 3.24, 2.24, 1.94);
+      // Waist-high front counter (leaves y=1.42..4.15 completely OPEN so owner is clearly visible inside!)
+      var counterWall = new THREE.Mesh(new THREE.BoxGeometry(6.18, 1.02, 0.40), bodyM); counterWall.position.set(0, 0.83, 1.76);
+      var counterTop = new THREE.Mesh(new THREE.BoxGeometry(6.86, 0.16, 0.98), mSteel); counterTop.position.set(0, 1.40, 1.78);
+      // Roof overhang + glowing warm interior ceiling panel
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.34, 5.2), accM); canopy.position.set(0, 4.24, 0.36); canopy.rotation.x = 0.05;
+      var ceilLight = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.6), glowCeilM); ceilLight.rotation.x = Math.PI / 2; ceilLight.position.set(0, 4.04, 0.05);
+      // Subtle top interior light strip along front lintel
+      var lintelTrim = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.14, 0.18), glowCeilM); lintelTrim.position.set(0, 3.96, 1.94);
+      // Big clear shop sign mounted high ABOVE the open window so nothing hides the owner
       var signTex = mkFoodSignTex({ n: st.n, sub: st.sub, ac: "#" + st.a.toString(16).padStart(6, "0"), bg: "#" + st.c.toString(16).padStart(6, "0"), ic: st.ic });
-      var sign = new THREE.Mesh(stallSignGeo, new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })); sign.position.set(0, 3.85, 1.6);
-      sg.add(base, counter, canopy, win, sign); scene.add(sg);
+      var sign = new THREE.Mesh(stallSignGeo, new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })); sign.position.set(0, 5.18, 2.48);
+
+      sg.add(deck, backWall, innerBack, shelf, wallL, wallR, pilL, pilR, counterWall, counterTop, canopy, ceilLight, lintelTrim, sign);
+      // Add subtle warm accent lanterns flanking Sago Republic (The Proctoring Sensei's shop)
+      if (sIdx === 1) {
+        [-3.55, 3.55].forEach(function(lx) {
+          var lCord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), wallInM); lCord.position.set(lx, 3.78, 2.25);
+          var lBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 })); lBody.scale.set(1, 1.25, 1); lBody.position.set(lx, 3.35, 2.25);
+          sg.add(lCord, lBody);
+        });
+      }
+      scene.add(sg);
+
       sign.userData = { kind: "food", brand: st.n, prod: st.sub, group: sg };
-      base.userData = { kind: "food", brand: st.n, prod: st.sub, group: sg };
-      clickableMeshes.push(sign, base);
-      var cw = Math.abs(Math.sin(st.ry)) > 0.5 ? 3.2 : 4.8;
-      var cd = Math.abs(Math.sin(st.ry)) > 0.5 ? 4.8 : 3.2;
-      addCollider(st.x, st.z, cw, cd, 0, 4.6);
+      counterWall.userData = { kind: "food", brand: st.n, prod: st.sub, group: sg };
+      clickableMeshes.push(sign, counterWall);
+      var cw = Math.abs(Math.sin(st.ry)) > 0.5 ? 4.4 : 7.0;
+      var cd = Math.abs(Math.sin(st.ry)) > 0.5 ? 7.0 : 4.4;
+      addCollider(st.x, st.z, cw, cd, 0, 5.8);
+      var oSpec = SHOP_OWNER_SPECS[sIdx];
+      if (oSpec) buildShopOwnerMesh(oSpec, st);
     });
 
     // =========================================================================
@@ -1994,6 +2704,7 @@
       if (dStr.length > 26) dStr = dStr.slice(0, 26);
       drawDigitalClockCanvas(digitalClockState.ctx, 384, 192, hhmm, dStr, blinkOn);
       digitalClockState.tex.needsUpdate = true;
+      if (typeof window.syncWorldTodHudBadge === "function") window.syncWorldTodHudBadge();
     }
 
     var DIGITAL_CITY_BOARDS = [
@@ -2549,6 +3260,29 @@
     var legL=buildSamuraiLeg(-1), legR=buildSamuraiLeg(1);
     bodyRig.add(armL,armR,legL,legR);
 
+    // Feminine Character Variant Parts (toggled cleanly by gender, zero clipping or broken animations)
+    var pHairMat = new THREE.MeshStandardMaterial({ color: 0x1c1412, roughness: 0.72, metalness: 0.12 });
+    var femGroupHead = new THREE.Group();
+    var femBangsL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.10), pHairMat); femBangsL.position.set(-0.30, -0.02, 0.28); femBangsL.rotation.z = 0.08;
+    var femBangsR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.10), pHairMat); femBangsR.position.set( 0.30, -0.02, 0.28); femBangsR.rotation.z = -0.08;
+    var femPonytail = new THREE.Group(); femPonytail.position.set(0, 0.28, -0.44);
+    var femTie = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 8), pLacquer); femTie.rotation.x = Math.PI/2;
+    var femPin = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.05), pGold); femPin.position.set(0, 0.04, 0.02); femPin.rotation.z = 0.24;
+    var femTailBody = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.20), pHairMat); femTailBody.position.set(0, -0.36, -0.10); femTailBody.rotation.x = 0.22;
+    var femTailTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 4), pHairMat); femTailTip.position.set(0, -0.82, -0.22); femTailTip.rotation.x = Math.PI + 0.22;
+    femPonytail.add(femTie, femPin, femTailBody, femTailTip);
+    femGroupHead.add(femBangsL, femBangsR, femPonytail);
+    headGrp.add(femGroupHead);
+
+    var femGroupBody = new THREE.Group();
+    var femObiBowL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.10), pLacquer); femObiBowL.position.set(-0.14, 1.62, -0.40); femObiBowL.rotation.z = 0.26;
+    var femObiBowR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.10), pLacquer); femObiBowR.position.set( 0.14, 1.62, -0.40); femObiBowR.rotation.z = -0.26;
+    var femSkirtL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.66), pCoat); femSkirtL.position.set(-0.56, 1.24, 0); femSkirtL.rotation.z = -0.28;
+    var femSkirtR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.66), pCoat); femSkirtR.position.set( 0.56, 1.24, 0); femSkirtR.rotation.z = 0.28;
+    var femSkirtTrim = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.72), pGold); femSkirtTrim.position.set(0, 1.00, 0);
+    femGroupBody.add(femObiBowL, femObiBowR, femSkirtL, femSkirtR, femSkirtTrim);
+    bodyRig.add(femGroupBody);
+
     var hoverBike=new THREE.Group(); hoverBike.visible=false;
     var hbHull=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.55,3.8),pArmor); hbHull.position.y=0.75;
     var hbWing=new THREE.Mesh(new THREE.BoxGeometry(2.6,0.16,1.4),pCoat); hbWing.position.set(0,0.68,-0.2);
@@ -2558,33 +3292,69 @@
     var groundRingMat = new THREE.MeshBasicMaterial({color:0x00e5cc,side:THREE.DoubleSide,transparent:true,opacity:0.65});
     var groundRing=new THREE.Mesh(new THREE.RingGeometry(0.95,1.15,24),groundRingMat); groundRing.rotation.x=-Math.PI/2; groundRing.position.y=0.06;
 
-    // Floating Customizable Hero Nameplate (visible in World Mode above the kabuto!)
-    var heroTagCanvas = document.createElement("canvas"); heroTagCanvas.width = 256; heroTagCanvas.height = 64;
+    // Small, Clean, Proportional Floating Hero Nameplate above the head
+    var heroTagCanvas = document.createElement("canvas"); heroTagCanvas.width = 256; heroTagCanvas.height = 56;
     var heroTagCtx = heroTagCanvas.getContext("2d");
     var heroTagTex = new THREE.CanvasTexture(heroTagCanvas);
     var heroTagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: heroTagTex, transparent: true, depthTest: false }));
-    heroTagSprite.position.set(0, 4.95, 0); heroTagSprite.scale.set(2.8, 0.70, 1); heroTagSprite.visible = false;
+    heroTagSprite.position.set(0, 4.44, 0); heroTagSprite.scale.set(2.05, 0.45, 1); heroTagSprite.visible = false;
     function refreshHeroNameplate() {
       var nm = (heroCustom.name || "Kage").trim() || "Kage";
-      heroTagCtx.clearRect(0, 0, 256, 64);
-      heroTagCtx.fillStyle = "rgba(10,16,24,0.86)";
-      heroTagCtx.strokeStyle = heroCustom.trim || "#f0bd75";
-      heroTagCtx.lineWidth = 4;
-      heroTagCtx.beginPath(); heroTagCtx.roundRect(14, 12, 228, 40, 10); heroTagCtx.fill(); heroTagCtx.stroke();
-      heroTagCtx.fillStyle = heroCustom.glow || "#00e5cc";
-      heroTagCtx.fillRect(26, 20, 6, 24);
-      heroTagCtx.fillStyle = "#ffffff";
+      var set = getActiveArmorSet(heroCustom.preset);
+      heroTagCtx.clearRect(0, 0, 256, 56);
+      heroTagCtx.font = "700 20px sans-serif";
+      var pillW = Math.min(238, Math.max(96, heroTagCtx.measureText(nm).width + 36));
+      var pillX = (256 - pillW) / 2;
+      heroTagCtx.fillStyle = "rgba(9,14,22,0.78)";
+      heroTagCtx.strokeStyle = set.trim;
+      heroTagCtx.lineWidth = 2.5;
+      heroTagCtx.beginPath(); heroTagCtx.roundRect(pillX, 11, pillW, 34, 9); heroTagCtx.fill(); heroTagCtx.stroke();
+      heroTagCtx.fillStyle = "#f8fafc";
       heroTagCtx.textAlign = "center"; heroTagCtx.textBaseline = "middle";
-      fitCanvasText(heroTagCtx, nm, 134, 33, 194, "900", 22, 12, "sans-serif");
+      fitCanvasText(heroTagCtx, nm, 128, 28.5, pillW - 20, "700", 20, 12, "sans-serif");
       heroTagTex.needsUpdate = true;
     }
     function applyHeroCustomization() {
-      pArmor.color.set(heroCustom.armor);
-      pLacquer.color.set(heroCustom.accent);
-      pCoat.color.set(heroCustom.accent);
-      pGold.color.set(heroCustom.trim);
-      pVisor.color.set(heroCustom.glow);
-      groundRingMat.color.set(heroCustom.glow);
+      var set = getActiveArmorSet(heroCustom.preset);
+      var isFem = heroCustom.gender === "female";
+      pUndersuit.color.set(set.undersuit);
+      pArmor.color.set(set.armor);
+      pLacquer.color.set(set.accent);
+      pCoat.color.set(set.coat);
+      pGold.color.set(set.trim);
+      pVisor.color.set(set.glow);
+      pHairMat.color.set(set.hair);
+      groundRingMat.color.set(set.glow);
+
+      // Male vs Female silhouette scaling (keeps identical controls, speed & animations!)
+      torso.scale.set(isFem ? 0.86 : 1.0, 1.0, isFem ? 0.90 : 1.0);
+      chest.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, isFem ? 0.94 : 1.0);
+      chestBack.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, 1.0);
+      sash.scale.set(isFem ? 0.86 : 1.0, 1.0, isFem ? 0.90 : 1.0);
+      armL.position.x = isFem ? -0.68 : -0.78;
+      armR.position.x = isFem ?  0.68 :  0.78;
+      armL.scale.set(isFem ? 0.84 : 1.0, isFem ? 0.98 : 1.0, isFem ? 0.86 : 1.0);
+      armR.scale.set(isFem ? 0.84 : 1.0, isFem ? 0.98 : 1.0, isFem ? 0.86 : 1.0);
+      legL.position.x = isFem ? -0.28 : -0.32;
+      legR.position.x = isFem ?  0.28 :  0.32;
+      legL.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
+      legR.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
+      femGroupHead.visible = isFem;
+      femGroupBody.visible = isFem;
+      scarfTailL.position.x = isFem ? -0.14 : -0.08;
+      scarfTailR.position.x = isFem ?  0.14 :  0.08;
+
+      // Distinctive crest / horn silhouettes across the 4 armor sets
+      var hs = set.hornStyle;
+      var hScaleY = hs === "sleek" ? 0.78 : (hs === "mystic" ? 1.22 : (hs === "modern" ? 0.96 : 1.05));
+      var hRotZ = hs === "modern" ? 0.78 : (hs === "sleek" ? 0.44 : (hs === "mystic" ? 0.36 : 0.58));
+      hornL.scale.set(1, hScaleY, 1); hornR.scale.set(1, hScaleY, 1);
+      hornL.rotation.z = hRotZ; hornR.rotation.z = -hRotZ;
+      hornTipL.position.set(hs === "modern" ? -0.66 : -0.56, 0.72 + 0.22 * hScaleY, 0.44);
+      hornTipR.position.set(hs === "modern" ?  0.66 :  0.56, 0.72 + 0.22 * hScaleY, 0.44);
+      hornTipL.rotation.z = hs === "mystic" ? 0.14 : 0.30;
+      hornTipR.rotation.z = hs === "mystic" ? -0.14 : -0.30;
+
       refreshHeroNameplate();
     }
     applyHeroCustomization();
@@ -3149,21 +3919,201 @@
     };
     function updateNpcPromptUI() {
       if (!npcPromptEl) return;
-      var show = isWorldMode && !isPaused && !isFlying && !!nearestNpc && !activeTalkingNpc;
+      var show = isWorldMode && !isPaused && !isFlying && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
       npcPromptEl.classList.toggle("visible", show);
       if (show) syncNpcPromptPos();
     }
 
+    // Shop Owner Dialogue & Smooth Camera Zoom Controller
+    var activeShopOwner = null;
+    var shopTalkState = { topicId: null, pageIdx: 0 };
+    var shopCamGoal = new THREE.Vector3();
+    var shopLookGoal = new THREE.Vector3();
+    var camGoalVec = new THREE.Vector3();
+    var camLookCur = new THREE.Vector3(0, 2.8, 12);
+    var camLookTarget = new THREE.Vector3(0, 2.8, 12);
+    var camRestoreTimer = 0;
+    var shopPrevCam = { yaw: 0, pitch: 0.04, dist: 14.5, topView: false };
+    var shopDlgEl = document.getElementById("shopDialogPanel");
+    var sdpRoleEl = document.getElementById("sdpRole");
+    var sdpNameEl = document.getElementById("sdpName");
+    var sdpTopicTagEl = document.getElementById("sdpTopicTag");
+    var sdpContentEl = document.getElementById("sdpContent");
+    var sdpChoicesEl = document.getElementById("sdpChoices");
+    var sdpNavEl = document.getElementById("sdpNav");
+    var sdpPageCtrlsEl = document.getElementById("sdpPageControls");
+    var sdpPrevBtn = document.getElementById("sdpPrevBtn");
+    var sdpNextBtn = document.getElementById("sdpNextBtn");
+    var sdpPageInd = document.getElementById("sdpPageInd");
+
+    function renderShopDialogView() {
+      if (!activeShopOwner || !shopDlgEl) return;
+      if (sdpRoleEl) sdpRoleEl.textContent = activeShopOwner.role;
+      if (sdpNameEl) sdpNameEl.textContent = activeShopOwner.name;
+      if (sdpContentEl) sdpContentEl.innerHTML = "";
+      if (sdpChoicesEl) sdpChoicesEl.innerHTML = "";
+
+      if (!activeShopOwner.isSensei) {
+        var rPages = activeShopOwner.pages || [{ tag: activeShopOwner.shopName, text: activeShopOwner.greet }];
+        var rIdx = Math.max(0, Math.min(rPages.length - 1, shopTalkState.pageIdx));
+        var rpg = rPages[rIdx];
+        if (sdpTopicTagEl) { sdpTopicTagEl.style.display = "block"; sdpTopicTagEl.textContent = rpg.tag; }
+        var pG = document.createElement("div"); pG.className = "sdp-body"; pG.textContent = '"' + rpg.text + '"';
+        if (sdpContentEl) sdpContentEl.appendChild(pG);
+        if (rPages.length > 1) {
+          if (sdpNavEl) sdpNavEl.style.display = "flex";
+          var backEl = document.getElementById("sdpBackBtn"); if (backEl) backEl.style.display = "none";
+          if (sdpPageCtrlsEl) sdpPageCtrlsEl.style.display = "flex";
+          if (sdpPageInd) sdpPageInd.textContent = (rIdx + 1) + " / " + rPages.length;
+          if (sdpPrevBtn) sdpPrevBtn.disabled = rIdx <= 0;
+          if (sdpNextBtn) sdpNextBtn.disabled = rIdx >= rPages.length - 1;
+        } else {
+          if (sdpNavEl) sdpNavEl.style.display = "none";
+          var bEnd = document.createElement("button"); bEnd.type = "button"; bEnd.className = "sdp-choice-btn end-btn";
+          bEnd.innerHTML = "<span>End Conversation</span><span>→</span>";
+          bEnd.onclick = function() { closeActiveShopDialog(false); };
+          if (sdpChoicesEl) sdpChoicesEl.appendChild(bEnd);
+        }
+        return;
+      }
+
+      var backBtnEl = document.getElementById("sdpBackBtn");
+      if (backBtnEl) backBtnEl.style.display = "inline-block";
+
+      if (!shopTalkState.topicId) {
+        if (sdpTopicTagEl) sdpTopicTagEl.style.display = "none";
+        if (sdpNavEl) sdpNavEl.style.display = "none";
+        var introEl = document.createElement("div"); introEl.className = "sdp-body"; introEl.textContent = '"' + SENSEI_LESSONS.intro + '"';
+        if (sdpContentEl) sdpContentEl.appendChild(introEl);
+        SENSEI_LESSONS.topics.forEach(function(tp, idx) {
+          var cb = document.createElement("button"); cb.type = "button"; cb.className = "sdp-choice-btn";
+          cb.innerHTML = "<span>" + (idx + 1) + ". " + tp.label + "</span><span>›</span>";
+          cb.onclick = function() {
+            shopTalkState.topicId = tp.id; shopTalkState.pageIdx = 0;
+            renderShopDialogView();
+            if (sfxEnabled) playWoodTap(600, 0.04);
+          };
+          if (sdpChoicesEl) sdpChoicesEl.appendChild(cb);
+        });
+        var cbEnd = document.createElement("button"); cbEnd.type = "button"; cbEnd.className = "sdp-choice-btn end-btn";
+        cbEnd.innerHTML = "<span>" + (SENSEI_LESSONS.topics.length + 1) + ". End Conversation</span><span>✕</span>";
+        cbEnd.onclick = function() { closeActiveShopDialog(false); };
+        if (sdpChoicesEl) sdpChoicesEl.appendChild(cbEnd);
+      } else {
+        var topic = null;
+        for (var ti = 0; ti < SENSEI_LESSONS.topics.length; ti++) {
+          if (SENSEI_LESSONS.topics[ti].id === shopTalkState.topicId) { topic = SENSEI_LESSONS.topics[ti]; break; }
+        }
+        if (!topic) { shopTalkState.topicId = null; renderShopDialogView(); return; }
+        var pg = topic.pages[Math.max(0, Math.min(topic.pages.length - 1, shopTalkState.pageIdx))];
+        if (sdpTopicTagEl) { sdpTopicTagEl.style.display = "block"; sdpTopicTagEl.textContent = pg.tag; }
+        var hd = document.createElement("div"); hd.className = "sdp-body"; hd.style.fontWeight = "700"; hd.style.color = "#fff"; hd.textContent = pg.title;
+        if (sdpContentEl) sdpContentEl.appendChild(hd);
+        if (pg.quote) {
+          var qb = document.createElement("div"); qb.className = "sdp-quote-box"; qb.textContent = '"' + pg.quote + '"';
+          if (pg.attr) {
+            var qa = document.createElement("div"); qa.className = "sdp-quote-attr"; qa.textContent = pg.attr;
+            qb.appendChild(qa);
+          }
+          if (sdpContentEl) sdpContentEl.appendChild(qb);
+        }
+        if (pg.bullets && pg.bullets.length) {
+          var ul = document.createElement("ul"); ul.className = "sdp-bullets";
+          pg.bullets.forEach(function(txt) {
+            var li = document.createElement("li"); li.innerHTML = txt; ul.appendChild(li);
+          });
+          if (sdpContentEl) sdpContentEl.appendChild(ul);
+        }
+        if (pg.reminder && sdpContentEl) {
+          var rem = document.createElement("div"); rem.className = "sdp-reminder"; rem.textContent = "Reminder: " + pg.reminder;
+          sdpContentEl.appendChild(rem);
+        }
+        if (sdpNavEl) sdpNavEl.style.display = "flex";
+        if (sdpPageCtrlsEl) sdpPageCtrlsEl.style.display = topic.pages.length > 1 ? "flex" : "none";
+        if (sdpPageInd) sdpPageInd.textContent = (shopTalkState.pageIdx + 1) + " / " + topic.pages.length;
+        if (sdpPrevBtn) sdpPrevBtn.disabled = shopTalkState.pageIdx <= 0;
+        if (sdpNextBtn) sdpNextBtn.disabled = shopTalkState.pageIdx >= topic.pages.length - 1;
+      }
+    }
+
+    function openShopDialog(owner) {
+      if (!owner || !isWorldMode || isPaused || isFlying) return;
+      closeRpgDialog();
+      keysDown = {}; clearFlightHoldButtons(); isDrag = false;
+      activeShopOwner = owner;
+      shopTalkState.topicId = null; shopTalkState.pageIdx = 0;
+      shopPrevCam.yaw = tCamYaw; shopPrevCam.pitch = tCamPitch; shopPrevCam.dist = tCamDist; shopPrevCam.topView = isTopView;
+      isTopView = false;
+      var ang = owner.baseRy + 0.10;
+      // Frame through the open front shop window so the owner inside behind the counter stays clearly centered
+      shopCamGoal.set(owner.wx + Math.sin(ang) * 6.8, 3.15, owner.wz + Math.cos(ang) * 6.8);
+      shopLookGoal.set(owner.wx, 2.55, owner.wz);
+      camLookCur.set(playerGroup.position.x, playerGroup.position.y + 2.8, playerGroup.position.z);
+      document.body.classList.add("in-shop-talk");
+      if (shopDlgEl) shopDlgEl.classList.add("open");
+      renderShopDialogView();
+      updateNpcPromptUI();
+      if (sfxEnabled) playWoodTap(580, 0.05);
+    }
+
+    function closeActiveShopDialog(immediate) {
+      var hadShop = !!activeShopOwner;
+      activeShopOwner = null;
+      shopTalkState.topicId = null; shopTalkState.pageIdx = 0;
+      if (shopDlgEl) shopDlgEl.classList.remove("open");
+      document.body.classList.remove("in-shop-talk");
+      if (hadShop && !immediate) {
+        tCamYaw = shopPrevCam.yaw; tCamPitch = shopPrevCam.pitch; tCamDist = shopPrevCam.dist; isTopView = shopPrevCam.topView;
+        camRestoreTimer = 0.65;
+        if (sfxEnabled) playWoodTap(420, 0.045);
+      } else {
+        camRestoreTimer = 0;
+      }
+      updateNpcPromptUI();
+    }
+    window.closeActiveShopDialog = closeActiveShopDialog;
+    window.shopDialogBack = function() {
+      shopTalkState.topicId = null; shopTalkState.pageIdx = 0;
+      renderShopDialogView();
+      if (sfxEnabled) playWoodTap(480, 0.04);
+    };
+    window.shopDialogPage = function(delta) {
+      if (!activeShopOwner) return;
+      if (!activeShopOwner.isSensei) {
+        var rLen = (activeShopOwner.pages || []).length;
+        if (rLen > 1) {
+          shopTalkState.pageIdx = Math.max(0, Math.min(rLen - 1, shopTalkState.pageIdx + delta));
+          renderShopDialogView();
+          if (sfxEnabled) playWoodTap(delta > 0 ? 600 : 500, 0.035);
+        }
+        return;
+      }
+      if (!shopTalkState.topicId) return;
+      for (var ti = 0; ti < SENSEI_LESSONS.topics.length; ti++) {
+        if (SENSEI_LESSONS.topics[ti].id === shopTalkState.topicId) {
+          var maxP = SENSEI_LESSONS.topics[ti].pages.length - 1;
+          shopTalkState.pageIdx = Math.max(0, Math.min(maxP, shopTalkState.pageIdx + delta));
+          renderShopDialogView();
+          if (sfxEnabled) playWoodTap(delta > 0 ? 600 : 500, 0.035);
+          break;
+        }
+      }
+    };
+    worldSceneHooks.closeShop = closeActiveShopDialog;
+
     worldCamControl={
       enter:function(){
         isWorldMode=true; isPaused=false; isTopView=false; topViewBlend=0; topViewDist=44;
+        closeActiveShopDialog(true);
         setFlightState(false, true); pTargetPos.set(0,0,12); playerGroup.position.copy(pTargetPos); pRotY=Math.PI; playerGroup.rotation.y=pRotY;
         tCamYaw=0; cCamYaw=0; tCamPitch=0.04; cCamPitch=0.04; tCamDist=14.5; cCamDist=14.5;
+        camLookCur.set(0, 2.8, 12);
         var sel=document.getElementById("worldFlySelect"); if (sel) sel.value="";
         updateNpcPromptUI();
       },
       exit:function(){
         isWorldMode=false; isPaused=false; isTopView=false; topViewBlend=0;
+        closeActiveShopDialog(true);
         setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null;
         closeRpgDialog(); canvas.classList.remove("is-hovering","is-dragging");
         if (hoverPill) hoverPill.classList.remove("visible");
@@ -3887,7 +4837,8 @@
         var hits=raycaster.intersectObjects(clickableMeshes,false);
         if (hits.length>0 && hits[0].object.userData){
           var u=hits[0].object.userData;
-          if (u.kind==="npc") { if (!mgHandleNpcInteract(u.npc)) openNpcDialog(u.npc); }
+          if (u.kind==="npc") { if (!activeShopOwner && !mgHandleNpcInteract(u.npc)) openNpcDialog(u.npc); }
+          else if (u.kind==="shopOwner") { if (!isFlying && !activeShopOwner) openShopDialog(u.owner); }
           else if (u.kind==="arcade") { window.startMiniGame("quiz"); }
           else if (u.kind==="tech") { showDojoToast("📺 "+u.brand+": "+u.prod); if (sfxEnabled) playWoodTap(620,0.05); }
           else if (u.kind==="food") { if (!mgHandleFoodClick(u.brand)) { showDojoToast("🍜 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(600,0.05); } }
@@ -3898,7 +4849,7 @@
       }
     });
     canvas.addEventListener("wheel",function(ev){
-      if (!isWorldMode||isPaused) return;
+      if (!isWorldMode||isPaused||activeShopOwner) return;
       ev.preventDefault();
       if (isTopView) topViewDist = Math.max(26, Math.min(78, topViewDist + ev.deltaY * 0.03));
       else tCamDist = Math.max(7.5, Math.min(28, tCamDist + ev.deltaY * 0.015));
@@ -3920,13 +4871,25 @@
     document.addEventListener("keydown",function(ev){
       if (!isWorldMode || /INPUT|TEXTAREA|SELECT/i.test((ev.target&&ev.target.tagName)||"")) return;
       var k=ev.key.toLowerCase();
-      if (ev.key==="Escape") { window.exitWorldView(); return; }
+      if (ev.key==="Escape") {
+        if (activeShopOwner) { closeActiveShopDialog(false); return; }
+        window.exitWorldView();
+        return;
+      }
       if (isPaused) { ev.preventDefault(); return; }
+      if (activeShopOwner) {
+        if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)!==-1) ev.preventDefault();
+        if (k==="e") closeActiveShopDialog(false);
+        return;
+      }
       keysDown[k]=true;
       if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)!==-1) ev.preventDefault();
       if (k==="f") setFlightState(!isFlying);
       else if (k==="e") {
-        if (nearestNpc && !isFlying) { if (!mgHandleNpcInteract(nearestNpc)) openNpcDialog(nearestNpc); }
+        if (nearestNpc && !isFlying) {
+          if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
+          else if (!mgHandleNpcInteract(nearestNpc)) openNpcDialog(nearestNpc);
+        }
         else if (!isFlying && Math.hypot(playerGroup.position.x - ARCADE_POS.x, playerGroup.position.z - ARCADE_POS.z) < 6.5) { window.startMiniGame("quiz"); }
       }
       else if (k==="v") window.toggleWorldTopView();
@@ -3937,42 +4900,42 @@
     window.addEventListener("blur",function(){ keysDown={}; clearFlightHoldButtons(); });
     window.addEventListener("resize",function(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); window.syncWorldPromptLayout(); });
 
-    // Dynamic Time-of-Day Sky & Lighting Engine (Madaling Araw, Umaga, Tanghali, Hapon, Gabi)
+    // Dynamic Time-of-Day Sky & Lighting Engine (Madaling Araw, Umaga, Tanghali, Hapon, Gabi — synced to Philippine Time!)
     var TOD_PRESETS = {
       dawn: {
-        bg: 0x2d2a4d, fog: 0x45355a, fogD: 0.0031, exp: 1.24,
-        ambCol: 0xbfa8d6, ambI: 1.05, hemiSky: 0xffc6a8, hemiGnd: 0x3b2c47, hemiI: 1.12,
-        dirCol: 0xffb38a, dirI: 1.38, dirPos: [110, 44, -90],
-        celCol: 0xffd0a8, haloCol: 0xff9472, haloOp: 0.34, celPos: [135, 50, -210], celScale: 1.15,
-        starOp: 0.42, winG: 0.78, winT: 0.74, ptMult: 0.85, sqI: 1.9
+        bg: 0x261e42, fog: 0x5c3c5a, fogD: 0.0028, exp: 1.18,
+        ambCol: 0xd0a2c8, ambI: 0.72, hemiSky: 0xffb38a, hemiGnd: 0x2c1f3a, hemiI: 0.85,
+        dirCol: 0xff9b70, dirI: 1.32, dirPos: [120, 34, -90],
+        celCol: 0xffc899, haloCol: 0xff7b54, haloOp: 0.45, celPos: [135, 38, -210], celScale: 1.38,
+        starOp: 0.55, winG: 0.78, winT: 0.72, ptMult: 0.90, sqI: 1.85
       },
       morning: {
-        bg: 0x7cb9e8, fog: 0x99caf0, fogD: 0.0020, exp: 1.12,
-        ambCol: 0xe6f2ff, ambI: 1.02, hemiSky: 0xc2e2ff, hemiGnd: 0x7d8f7e, hemiI: 1.16,
-        dirCol: 0xfff3d6, dirI: 1.65, dirPos: [95, 92, 32],
-        celCol: 0xfff7dc, haloCol: 0xffeeb0, haloOp: 0.30, celPos: [120, 118, -200], celScale: 1.05,
-        starOp: 0.0, winG: 0.24, winT: 0.22, ptMult: 0.25, sqI: 0.65
+        bg: 0x87c5f7, fog: 0xbde0fe, fogD: 0.0014, exp: 1.12,
+        ambCol: 0xeef7ff, ambI: 0.95, hemiSky: 0xcbe8ff, hemiGnd: 0x859985, hemiI: 1.25,
+        dirCol: 0xfff3cf, dirI: 2.15, dirPos: [95, 92, 32],
+        celCol: 0xfff9e2, haloCol: 0xffe89e, haloOp: 0.34, celPos: [120, 120, -200], celScale: 1.12,
+        starOp: 0.0, winG: 0.12, winT: 0.10, ptMult: 0.10, sqI: 0.35
       },
       noon: {
-        bg: 0x5caae8, fog: 0x8cc3eb, fogD: 0.0017, exp: 1.10,
-        ambCol: 0xf4f9ff, ambI: 1.12, hemiSky: 0xbce0ff, hemiGnd: 0x728a74, hemiI: 1.24,
-        dirCol: 0xfffcf0, dirI: 1.85, dirPos: [18, 138, 22],
-        celCol: 0xfffdf0, haloCol: 0xfff3bd, haloOp: 0.28, celPos: [20, 152, -195], celScale: 1.1,
-        starOp: 0.0, winG: 0.14, winT: 0.12, ptMult: 0.15, sqI: 0.4
+        bg: 0x3e9be8, fog: 0x88c9f5, fogD: 0.0011, exp: 1.14,
+        ambCol: 0xf7fbff, ambI: 1.05, hemiSky: 0xbce2ff, hemiGnd: 0x7b947c, hemiI: 1.35,
+        dirCol: 0xffffff, dirI: 2.35, dirPos: [10, 155, 18],
+        celCol: 0xfffff2, haloCol: 0xfff2a8, haloOp: 0.30, celPos: [14, 156, -195], celScale: 1.18,
+        starOp: 0.0, winG: 0.08, winT: 0.07, ptMult: 0.08, sqI: 0.25
       },
       afternoon: {
-        bg: 0xcf7b4f, fog: 0xc47354, fogD: 0.0025, exp: 1.20,
-        ambCol: 0xffd2b0, ambI: 1.06, hemiSky: 0xffb88c, hemiGnd: 0x593a3e, hemiI: 1.12,
-        dirCol: 0xffc67d, dirI: 1.75, dirPos: [-115, 52, 48],
-        celCol: 0xffcf87, haloCol: 0xff8c42, haloOp: 0.42, celPos: [-130, 56, -205], celScale: 1.32,
-        starOp: 0.06, winG: 0.56, winT: 0.50, ptMult: 0.55, sqI: 1.35
+        bg: 0xd96b38, fog: 0xb8523e, fogD: 0.0022, exp: 1.18,
+        ambCol: 0xffc096, ambI: 0.88, hemiSky: 0xffa66e, hemiGnd: 0x4d2f34, hemiI: 1.02,
+        dirCol: 0xffa652, dirI: 1.95, dirPos: [-120, 44, 42],
+        celCol: 0xffd07a, haloCol: 0xff7029, haloOp: 0.52, celPos: [-135, 42, -205], celScale: 1.55,
+        starOp: 0.08, winG: 0.62, winT: 0.55, ptMult: 0.65, sqI: 1.45
       },
       night: {
-        bg: 0x142038, fog: 0x17243d, fogD: 0.0034, exp: 1.38,
-        ambCol: 0x8ea8cc, ambI: 1.35, hemiSky: 0xaad0ff, hemiGnd: 0x453244, hemiI: 1.22,
-        dirCol: 0xffe9c4, dirI: 1.40, dirPos: [30, 98, 26],
-        celCol: 0xf4f0dc, haloCol: 0x9ec5ff, haloOp: 0.22, celPos: [85, 118, -210], celScale: 0.92,
-        starOp: 0.92, winG: 0.98, winT: 0.92, ptMult: 1.0, sqI: 2.8
+        bg: 0x070c18, fog: 0x0a1122, fogD: 0.0038, exp: 1.28,
+        ambCol: 0x4f6894, ambI: 0.48, hemiSky: 0x3b588a, hemiGnd: 0x1c1428, hemiI: 0.48,
+        dirCol: 0xc2d8ff, dirI: 0.62, dirPos: [30, 98, 26],
+        celCol: 0xf4f2e6, haloCol: 0x89b8ff, haloOp: 0.26, celPos: [85, 118, -210], celScale: 0.96,
+        starOp: 1.0, winG: 1.18, winT: 1.12, ptMult: 1.55, sqI: 3.1
       }
     };
     var clock=new THREE.Clock(), animId=null, lastRT=0, FI=1000/30;
@@ -4017,35 +4980,43 @@
 
       if (isWorldMode){
         if (!isPaused) {
-          var spd = isFlying ? (keysDown["shift"]?1.35:0.85) : (keysDown["shift"]?0.92:0.48);
-          var fwdX=Math.sin(cCamYaw), fwdZ=-Math.cos(cCamYaw), rgtX=Math.cos(cCamYaw), rgtZ=Math.sin(cCamYaw), mx=0, mz=0;
-          if (keysDown["w"]||keysDown["arrowup"]){ mx+=fwdX; mz+=fwdZ; }
-          if (keysDown["s"]||keysDown["arrowdown"]){ mx-=fwdX; mz-=fwdZ; }
-          if (keysDown["a"]||keysDown["arrowleft"]){ mx-=rgtX; mz-=rgtZ; }
-          if (keysDown["d"]||keysDown["arrowright"]){ mx+=rgtX; mz+=rgtZ; }
-          if (isFlying){
-            var goUp = !!(keysDown[" "] || flyBtnUp);
-            var goDown = !!(keysDown["c"] || keysDown["x"] || keysDown["q"] || keysDown["control"] || flyBtnDown);
-            if (goUp) resolveVerticalMove(pTargetPos, pTargetPos.y + 0.55, 1.45, BIKE_HALF_H);
-            if (goDown) resolveVerticalMove(pTargetPos, pTargetPos.y - 0.55, 1.45, BIKE_HALF_H);
-            if (wfbUpBtnEl) wfbUpBtnEl.classList.toggle("pressed", goUp);
-            if (wfbDownBtnEl) wfbDownBtnEl.classList.toggle("pressed", goDown);
-            updateFlightAltUI();
-          }
-          var mLen=Math.hypot(mx,mz);
-          if (mLen>0.01){
-            mx/=mLen; mz/=mLen;
-            var colR = isFlying ? 1.45 : 0.85;
-            var colH = isFlying ? BIKE_HALF_H : PLAYER_HALF_H;
-            var bMaxX = isFlying ? 72 : 68, bMaxZ = isFlying ? 135 : 128;
-            resolveHorizontalMove(pTargetPos, pTargetPos.x + mx * spd, pTargetPos.z + mz * spd, colR, colH, bMaxX, bMaxZ);
-            var dRot=Math.atan2(mx,mz), diff=((dRot-pRotY+Math.PI*3)%(Math.PI*2))-Math.PI;
-            pRotY+=diff*0.24;
-            if (!isFlying) {
-              walkPhase+=keysDown["shift"]?0.42:0.26;
-              var sw=Math.sin(walkPhase)*0.65; legL.rotation.x=sw; legR.rotation.x=-sw; armL.rotation.x=-sw*0.75; armR.rotation.x=sw*0.75; bodyRig.position.y=Math.abs(Math.sin(walkPhase))*0.14;
+          var mLen = 0;
+          if (!activeShopOwner) {
+            var spd = isFlying ? (keysDown["shift"]?1.35:0.85) : (keysDown["shift"]?0.92:0.48);
+            var fwdX=Math.sin(cCamYaw), fwdZ=-Math.cos(cCamYaw), rgtX=Math.cos(cCamYaw), rgtZ=Math.sin(cCamYaw), mx=0, mz=0;
+            if (keysDown["w"]||keysDown["arrowup"]){ mx+=fwdX; mz+=fwdZ; }
+            if (keysDown["s"]||keysDown["arrowdown"]){ mx-=fwdX; mz-=fwdZ; }
+            if (keysDown["a"]||keysDown["arrowleft"]){ mx-=rgtX; mz-=rgtZ; }
+            if (keysDown["d"]||keysDown["arrowright"]){ mx+=rgtX; mz+=rgtZ; }
+            if (isFlying){
+              var goUp = !!(keysDown[" "] || flyBtnUp);
+              var goDown = !!(keysDown["c"] || keysDown["x"] || keysDown["q"] || keysDown["control"] || flyBtnDown);
+              if (goUp) resolveVerticalMove(pTargetPos, pTargetPos.y + 0.55, 1.45, BIKE_HALF_H);
+              if (goDown) resolveVerticalMove(pTargetPos, pTargetPos.y - 0.55, 1.45, BIKE_HALF_H);
+              if (wfbUpBtnEl) wfbUpBtnEl.classList.toggle("pressed", goUp);
+              if (wfbDownBtnEl) wfbDownBtnEl.classList.toggle("pressed", goDown);
+              updateFlightAltUI();
             }
-          } else if (!isFlying) { legL.rotation.x*=0.8; legR.rotation.x*=0.8; armL.rotation.x*=0.8; armR.rotation.x*=0.8; bodyRig.position.y*=0.8; }
+            mLen=Math.hypot(mx,mz);
+            if (mLen>0.01){
+              mx/=mLen; mz/=mLen;
+              var colR = isFlying ? 1.45 : 0.85;
+              var colH = isFlying ? BIKE_HALF_H : PLAYER_HALF_H;
+              var bMaxX = isFlying ? 72 : 68, bMaxZ = isFlying ? 135 : 128;
+              resolveHorizontalMove(pTargetPos, pTargetPos.x + mx * spd, pTargetPos.z + mz * spd, colR, colH, bMaxX, bMaxZ);
+              var dRot=Math.atan2(mx,mz), diff=((dRot-pRotY+Math.PI*3)%(Math.PI*2))-Math.PI;
+              pRotY+=diff*0.24;
+              if (!isFlying) {
+                walkPhase+=keysDown["shift"]?0.42:0.26;
+                var sw=Math.sin(walkPhase)*0.65; legL.rotation.x=sw; legR.rotation.x=-sw; armL.rotation.x=-sw*0.75; armR.rotation.x=sw*0.75; bodyRig.position.y=Math.abs(Math.sin(walkPhase))*0.14;
+              }
+            } else if (!isFlying) { legL.rotation.x*=0.8; legR.rotation.x*=0.8; armL.rotation.x*=0.8; armR.rotation.x*=0.8; bodyRig.position.y*=0.8; }
+          } else {
+            legL.rotation.x*=0.8; legR.rotation.x*=0.8; armL.rotation.x*=0.8; armR.rotation.x*=0.8; bodyRig.position.y*=0.8;
+            var faceOwnerAng = Math.atan2(activeShopOwner.wx - playerGroup.position.x, activeShopOwner.wz - playerGroup.position.z);
+            var fDiff = ((faceOwnerAng - pRotY + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            pRotY += fDiff * 0.16;
+          }
 
           if (isFlying) { legL.rotation.x=-0.35; legR.rotation.x=-0.35; armL.rotation.x=-0.45; armR.rotation.x=-0.45; bodyRig.position.y=0.35+Math.sin(t*5)*0.08; }
           var scarfAmp = isFlying ? 0.28 : (mLen > 0.01 ? 0.20 : 0.07);
@@ -4055,29 +5026,44 @@
           scarfTipL.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 1.1) * scarfAmp;
           scarfTailR.rotation.x = scarfBase + Math.sin(t * (isFlying ? 11 : 4.2) + 0.9) * scarfAmp;
           scarfTipR.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 0.2) * scarfAmp;
+          if (femPonytail.visible) { femPonytail.rotation.x = (scarfBase * 0.45) + scWave * (scarfAmp * 0.65); }
           playerGroup.position.lerp(pTargetPos,0.28); playerGroup.rotation.y=pRotY;
-          cCamYaw+=(tCamYaw-cCamYaw)*0.22; cCamPitch+=(tCamPitch-cCamPitch)*0.22; cCamDist+=(tCamDist-cCamDist)*0.20;
-          topViewBlend += ((isTopView ? 1 : 0) - topViewBlend) * 0.14;
 
-          var hD = Math.cos(cCamPitch) * cCamDist, lookUpBoost = Math.max(0, -cCamPitch) * 18;
-          var defX = playerGroup.position.x - Math.sin(cCamYaw) * hD;
-          var defY = Math.max(1.4, playerGroup.position.y + 3.2 + Math.sin(cCamPitch) * cCamDist);
-          var defZ = playerGroup.position.z + Math.cos(cCamYaw) * hD;
-          var topTilt = 0.28; // slight forward tilt so policy signs & street facades remain readable
-          var topX = playerGroup.position.x - Math.sin(cCamYaw) * (topViewDist * topTilt);
-          var topY = Math.max(24, playerGroup.position.y + topViewDist);
-          var topZ = playerGroup.position.z + Math.cos(cCamYaw) * (topViewDist * topTilt);
-          var goalCamX = defX + (topX - defX) * topViewBlend;
-          var goalCamY = defY + (topY - defY) * topViewBlend;
-          var goalCamZ = defZ + (topZ - defZ) * topViewBlend;
-          camera.position.lerp(new THREE.Vector3(goalCamX, goalCamY, goalCamZ), 0.24);
-          var goalLookY = playerGroup.position.y + (2.8 + lookUpBoost) * (1 - topViewBlend) + 1.0 * topViewBlend;
-          camera.lookAt(playerGroup.position.x, goalLookY, playerGroup.position.z);
+          if (activeShopOwner) {
+            camera.position.lerp(shopCamGoal, 0.12);
+            camLookCur.lerp(shopLookGoal, 0.14);
+            camera.lookAt(camLookCur);
+          } else {
+            cCamYaw+=(tCamYaw-cCamYaw)*0.22; cCamPitch+=(tCamPitch-cCamPitch)*0.22; cCamDist+=(tCamDist-cCamDist)*0.20;
+            topViewBlend += ((isTopView ? 1 : 0) - topViewBlend) * 0.14;
+            var hD = Math.cos(cCamPitch) * cCamDist, lookUpBoost = Math.max(0, -cCamPitch) * 18;
+            var defX = playerGroup.position.x - Math.sin(cCamYaw) * hD;
+            var defY = Math.max(1.4, playerGroup.position.y + 3.2 + Math.sin(cCamPitch) * cCamDist);
+            var defZ = playerGroup.position.z + Math.cos(cCamYaw) * hD;
+            var topTilt = 0.28; // slight forward tilt so policy signs & street facades remain readable
+            var topX = playerGroup.position.x - Math.sin(cCamYaw) * (topViewDist * topTilt);
+            var topY = Math.max(24, playerGroup.position.y + topViewDist);
+            var topZ = playerGroup.position.z + Math.cos(cCamYaw) * (topViewDist * topTilt);
+            camGoalVec.set(defX + (topX - defX) * topViewBlend, defY + (topY - defY) * topViewBlend, defZ + (topZ - defZ) * topViewBlend);
+            var cLerp = camRestoreTimer > 0 ? 0.14 : 0.24;
+            if (camRestoreTimer > 0) camRestoreTimer = Math.max(0, camRestoreTimer - 0.033);
+            camera.position.lerp(camGoalVec, cLerp);
+            var goalLookY = playerGroup.position.y + (2.8 + lookUpBoost) * (1 - topViewBlend) + 1.0 * topViewBlend;
+            camLookTarget.set(playerGroup.position.x, goalLookY, playerGroup.position.z);
+            camLookCur.lerp(camLookTarget, camRestoreTimer > 0 ? 0.16 : 0.35);
+            camera.lookAt(camLookCur);
+          }
 
           nearestNpc = null; var minD = 5.5;
-          for (var ni=0; ni<npcs.length; ni++) {
-            var nd = Math.hypot(npcs[ni].group.position.x - playerGroup.position.x, npcs[ni].group.position.z - playerGroup.position.z);
-            if (nd < minD && !isFlying) { minD = nd; nearestNpc = npcs[ni]; }
+          if (!isFlying && !activeShopOwner) {
+            for (var si=0; si<shopOwners.length; si++) {
+              var sd = Math.hypot(shopOwners[si].wx - playerGroup.position.x, shopOwners[si].wz - playerGroup.position.z);
+              if (sd < 7.2 && sd < minD + 1.8) { minD = sd; nearestNpc = shopOwners[si]; }
+            }
+            for (var ni=0; ni<npcs.length; ni++) {
+              var nd = Math.hypot(npcs[ni].group.position.x - playerGroup.position.x, npcs[ni].group.position.z - playerGroup.position.z);
+              if (nd < minD) { minD = nd; nearestNpc = npcs[ni]; }
+            }
           }
           updateNpcPromptUI();
           mgTick(0.033, t);
@@ -4088,13 +5074,25 @@
         if (npcPromptEl) npcPromptEl.classList.remove("visible");
       }
 
-      if (nearestNpc && isWorldMode && !isPaused && !isFlying && !activeTalkingNpc) {
+      if (nearestNpc && isWorldMode && !isPaused && !isFlying && !activeTalkingNpc && !activeShopOwner) {
         npcRangeRing.visible = true;
         npcRangeRing.position.set(nearestNpc.group.position.x, 0.08, nearestNpc.group.position.z);
         var rpS = 0.96 + Math.sin(t * 4.5) * 0.06;
         npcRangeRing.scale.set(rpS, rpS, 1);
       } else {
         npcRangeRing.visible = false;
+      }
+
+      // Subtle idle animations for the 6 shop owners (standing visibly inside each shop booth)
+      for (var soi = 0; soi < shopOwners.length; soi++) {
+        var so = shopOwners[soi];
+        so.group.position.y = (so.baseY || 0.32) + Math.sin(t * 2.2 + so.phase) * 0.035;
+        var isNearOrTalk = (so === activeShopOwner) || (so === nearestNpc);
+        var targetSoRy = isNearOrTalk ? Math.atan2(playerGroup.position.x - so.wx, playerGroup.position.z - so.wz) : so.baseRy;
+        var soDiff = ((targetSoRy - so.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        so.group.rotation.y += soDiff * 0.14;
+        so.armR.rotation.x = so.isSensei ? -0.35 + Math.sin(t * 2.0 + so.phase) * 0.08 : (isNearOrTalk ? -0.65 + Math.sin(t * 5.0) * 0.18 : Math.sin(t * 1.8 + so.phase) * 0.06);
+        so.armL.rotation.x = Math.sin(t * 1.6 + so.phase + 1.0) * 0.06;
       }
 
       for (var iN=0; iN<npcs.length; iN++) {
@@ -4169,7 +5167,7 @@
         trainNorth.position.x+=0.55; if (trainNorth.position.x>85) trainNorth.position.x=-115;
         trainSouth.position.x-=0.55; if (trainSouth.position.x<-115) trainSouth.position.x=85;
         updateDigitalClockBillboard();
-        if (Math.floor(t * 2) !== lastTodCheckTick) { lastTodCheckTick = Math.floor(t * 2); if (t - lastTodAppliedAt > 20 || lastTodAppliedAt < 0) applyTimeOfDay(false); }
+        if (Math.floor(t * 2) !== lastTodCheckTick) { lastTodCheckTick = Math.floor(t * 2); if (t - lastTodAppliedAt > 10 || lastTodAppliedAt < 0) applyTimeOfDay(false); }
         heroTagSprite.visible = isWorldMode && !isPaused;
         haloRing.rotation.z=t*0.22; shHalo.rotation.z=-t*0.25;
         var rp=rainGeo.attributes.position.array; for (var r=0;r<rainCount;r++){ rp[r*3+1]-=0.85; rp[r*3]-=0.06; if (rp[r*3+1]<0) rp[r*3+1]=68; if (rp[r*3]<-45) rp[r*3]=45; } rainGeo.attributes.position.needsUpdate=true;
@@ -4212,11 +5210,11 @@
         var b = CLIENT_BILLBOARDS[i];
         mmCtx.fillRect(mx(b.x) - 1.5, my(b.z) - 1.5, 3, 3);
       }
-      // 6 Filipino Food Stalls (amber squares)
-      mmCtx.fillStyle = "#ff914d";
+      // 6 Filipino Food Stalls (amber squares) + Sensei highlight
       for (var f = 0; f < FOOD_STALLS.length; f++) {
         var st = FOOD_STALLS[f];
-        mmCtx.fillRect(mx(st.x) - 2, my(st.z) - 2, 4, 4);
+        mmCtx.fillStyle = f === 1 ? "#ffd166" : "#ff914d";
+        mmCtx.fillRect(mx(st.x) - (f === 1 ? 3 : 2), my(st.z) - (f === 1 ? 3 : 2), f === 1 ? 6 : 4, f === 1 ? 6 : 4);
       }
       // Arcade Kiosk (glowing cyan dot)
       mmCtx.fillStyle = "#00e5cc";
