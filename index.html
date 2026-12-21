@@ -265,7 +265,7 @@
   .wnp-key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;background:linear-gradient(180deg,#d99a4e,#9e6526);color:#0b1016;font-weight:900;font-size:.76rem;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
   .world-pause-overlay{position:fixed;inset:0;z-index:1450;background:rgba(5,9,14,.74);display:none;align-items:center;justify-content:center;padding:20px}
   body.world-mode .world-pause-overlay.open{display:flex;animation:viewFadeIn .16s ease}
-  .world-pause-card{background:var(--brushed-steel),var(--seigaiha),linear-gradient(170deg,rgba(22,31,42,.97),rgba(10,15,21,.99));border:2px solid var(--imperial-gold);border-left:5px solid var(--clan-red);clip-path:var(--cut-md);padding:24px 26px;width:400px;max-width:94vw;box-shadow:0 20px 54px rgba(0,0,0,.95);display:flex;flex-direction:column;gap:14px}
+  .world-pause-card{background:var(--brushed-steel),var(--seigaiha),linear-gradient(170deg,rgba(22,31,42,.97),rgba(10,15,21,.99));border:2px solid var(--imperial-gold);border-left:5px solid var(--clan-red);clip-path:var(--cut-md);padding:22px 24px;width:420px;max-width:94vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 54px rgba(0,0,0,.95);display:flex;flex-direction:column;gap:12px}
   .wp-sub{font-family:var(--font-mono);font-size:.66rem;color:var(--frost-ice);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
   .wp-title{font-family:var(--font-vice);font-size:1.25rem;color:var(--brass-bright);font-weight:900;letter-spacing:.08em}
   .wp-btn-stack{display:flex;flex-direction:column;gap:9px}
@@ -275,6 +275,15 @@
   .wp-setting-row{display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:.74rem;color:var(--text-dim);font-weight:700}
   .wp-setting-inline{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .wp-range{width:100%;accent-color:var(--imperial-gold);cursor:pointer}
+  .wp-chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .wp-chip{background:rgba(28,39,52,.92);border:1px solid rgba(150,170,185,.28);color:var(--text-dim);font-family:var(--font-mono);font-size:.64rem;font-weight:700;padding:5px 4px;border-radius:2px;cursor:pointer;text-align:center;transition:border-color .14s,color .14s,background .14s}
+  .wp-chip:hover{border-color:var(--imperial-gold);color:#fff}
+  .wp-chip.active{background:rgba(142,42,36,.85);border-color:var(--brass-bright);color:#fff}
+  .wp-text-in{width:100%;background:rgba(8,12,18,.92);border:1px solid rgba(217,154,78,.48);color:var(--text-main);font-family:var(--font-mono);font-size:.78rem;font-weight:700;padding:6px 9px;border-radius:2px;outline:none}
+  .wp-text-in:focus{border-color:#00e5cc}
+  .wp-color-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+  .wp-color-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(18,26,35,.8);border:1px solid rgba(150,170,185,.2);padding:4px 7px;border-radius:2px;font-family:var(--font-mono);font-size:.66rem;color:var(--text-dim)}
+  .wp-color-item input[type="color"]{width:28px;height:20px;border:none;background:transparent;padding:0;cursor:pointer}
   .wp-keys-note{font-family:var(--font-mono);font-size:.66rem;color:var(--text-muted);text-align:center;line-height:1.5;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
   .world-hud-hint{font-family:var(--font-mono);font-size:.69rem;color:var(--text-dim);margin-right:2px}
   .world-fly-select{background:var(--metal-recessed);border:1px solid rgba(217,154,78,.58);color:var(--brass-bright);font-family:var(--font-mono);font-size:.74rem;font-weight:700;padding:6px 10px;border-radius:2px;cursor:pointer;outline:none}
@@ -498,8 +507,22 @@
     </div>
     <div class="wp-btn-stack">
       <button type="button" class="seal-btn" onclick="closeWorldPauseMenu()">▶ Resume Game (F1)</button>
-      <button type="button" class="path-btn" id="wpSettingsToggleBtn" onclick="togglePauseSettingsPanel()">⚙️ Settings</button>
+      <button type="button" class="path-btn" id="wpSettingsToggleBtn" onclick="togglePauseSettingsPanel()">⚙️ Settings &amp; Time of Day</button>
       <div class="wp-settings-panel" id="wpSettingsPanel">
+        <div class="wp-setting-row">
+          <div class="wp-setting-inline">
+            <span>Sky / Time of Day</span>
+            <span id="wpTodLabel" style="color:var(--brass-bright);font-size:.66rem;">AUTO</span>
+          </div>
+          <div class="wp-chip-grid" id="wpTodChips">
+            <button type="button" class="wp-chip" data-tod="auto" onclick="setWorldTimeOfDay('auto')">Auto (PH)</button>
+            <button type="button" class="wp-chip" data-tod="dawn" onclick="setWorldTimeOfDay('dawn')">Madaling Araw</button>
+            <button type="button" class="wp-chip" data-tod="morning" onclick="setWorldTimeOfDay('morning')">Umaga</button>
+            <button type="button" class="wp-chip" data-tod="noon" onclick="setWorldTimeOfDay('noon')">Tanghali</button>
+            <button type="button" class="wp-chip" data-tod="afternoon" onclick="setWorldTimeOfDay('afternoon')">Hapon</button>
+            <button type="button" class="wp-chip" data-tod="night" onclick="setWorldTimeOfDay('night')">Gabi</button>
+          </div>
+        </div>
         <div class="wp-setting-row">
           <div class="wp-setting-inline">
             <label for="worldCamSensRange">Camera Sensitivity</label>
@@ -514,6 +537,36 @@
         <div class="wp-setting-inline">
           <span style="font-family:var(--font-mono);font-size:.74rem;color:var(--text-dim);font-weight:700;">Sound Effects</span>
           <button type="button" class="path-btn" id="wpSfxBtn" style="width:auto;padding:6px 12px;" onclick="toggleCopySfx();syncPauseMenuUI();">SFX: ON</button>
+        </div>
+      </div>
+      <button type="button" class="path-btn" id="wpHeroToggleBtn" style="border-color:rgba(240,189,117,.58);color:var(--brass-bright);" onclick="togglePauseHeroPanel()">🥷 Customize Samurai</button>
+      <div class="wp-settings-panel" id="wpHeroPanel">
+        <div class="wp-setting-row">
+          <div class="wp-setting-inline">
+            <label for="heroNameInput">Character Name</label>
+            <button type="button" class="wp-chip" style="padding:2px 8px;" onclick="resetHeroCustomization()">Reset</button>
+          </div>
+          <input type="text" id="heroNameInput" class="wp-text-in" maxlength="18" placeholder="Kage" oninput="setHeroName(this.value)">
+        </div>
+        <div class="wp-setting-row">
+          <span>Armor Set Presets</span>
+          <div class="wp-chip-grid" id="wpArmorPresets">
+            <button type="button" class="wp-chip" data-preset="crimson" onclick="applyHeroPreset('crimson')">Crimson</button>
+            <button type="button" class="wp-chip" data-preset="jade" onclick="applyHeroPreset('jade')">Jade</button>
+            <button type="button" class="wp-chip" data-preset="violet" onclick="applyHeroPreset('violet')">Violet</button>
+            <button type="button" class="wp-chip" data-preset="imperial" onclick="applyHeroPreset('imperial')">Imperial</button>
+            <button type="button" class="wp-chip" data-preset="frost" onclick="applyHeroPreset('frost')">Frost</button>
+            <button type="button" class="wp-chip" data-preset="obsidian" onclick="applyHeroPreset('obsidian')">Obsidian</button>
+          </div>
+        </div>
+        <div class="wp-setting-row">
+          <span>Custom Armor Colors</span>
+          <div class="wp-color-grid">
+            <label class="wp-color-item"><span>Armor</span><input type="color" id="heroColArmor" oninput="setHeroColor('armor',this.value)"></label>
+            <label class="wp-color-item"><span>Scarf/Coat</span><input type="color" id="heroColAccent" oninput="setHeroColor('accent',this.value)"></label>
+            <label class="wp-color-item"><span>Gold Trim</span><input type="color" id="heroColTrim" oninput="setHeroColor('trim',this.value)"></label>
+            <label class="wp-color-item"><span>Visor Glow</span><input type="color" id="heroColGlow" oninput="setHeroColor('glow',this.value)"></label>
+          </div>
         </div>
       </div>
       <button type="button" class="path-btn" style="border-color:rgba(0,229,204,.62);color:#7efae9;" onclick="closeWorldPauseMenu();openMiniGamesHub();">🎮 City Mini-Games (5)</button>
@@ -1294,7 +1347,41 @@
   window.jumpToMatrixFromWorld = function() { var idx = activeWorldPolicyIdx; window.exitWorldView(); switchView("view-policies", document.querySelector('.view-btn[data-view="view-policies"]')); if (idx>=0) selectPolicyClient(idx); };
   window.flyToClientInWorld = function(v) { if (v!=="" && v!==null && worldCamControl) { var i=parseInt(v,10); if (!isNaN(i)) worldCamControl.focusClient(i); } };
   var STORAGE_KEY_CAM_SENS = "dojo_world_cam_sens";
+  var STORAGE_KEY_TOD = "dojo_world_tod_v1";
+  var STORAGE_KEY_HERO = "dojo_hero_custom_v1";
+  var HERO_PRESETS = {
+    crimson:  { armor: "#1e2733", accent: "#8f1f1b", trim: "#f0bd75", glow: "#00e5cc" },
+    jade:     { armor: "#172321", accent: "#1d7a5e", trim: "#e8d49c", glow: "#52ffcf" },
+    violet:   { armor: "#1d182b", accent: "#6d28d9", trim: "#cbd5e1", glow: "#f472b6" },
+    imperial: { armor: "#2c2a29", accent: "#c88a24", trim: "#fff3d1", glow: "#ff5e3a" },
+    frost:    { armor: "#b9c9da", accent: "#2563eb", trim: "#f8fafc", glow: "#38bdf8" },
+    obsidian: { armor: "#111317", accent: "#2e3440", trim: "#d97706", glow: "#ff6b2b" }
+  };
   var worldCamSens = 1.0; try { var scs = parseFloat(localStorage.getItem(STORAGE_KEY_CAM_SENS)); if (!isNaN(scs) && scs >= 0.4 && scs <= 2.2) worldCamSens = scs; } catch (e) {}
+  var worldTodMode = "auto"; try { var st = localStorage.getItem(STORAGE_KEY_TOD); if (st && /^(auto|dawn|morning|noon|afternoon|night)$/.test(st)) worldTodMode = st; } catch (e) {}
+  var heroCustom = { name: "Kage", preset: "crimson", armor: "#1e2733", accent: "#8f1f1b", trim: "#f0bd75", glow: "#00e5cc" };
+  try {
+    var sh = JSON.parse(localStorage.getItem(STORAGE_KEY_HERO) || "null");
+    if (sh && typeof sh === "object") {
+      if (typeof sh.name === "string" && sh.name.trim()) heroCustom.name = sh.name.trim().slice(0, 18);
+      if (typeof sh.preset === "string") heroCustom.preset = sh.preset;
+      ["armor","accent","trim","glow"].forEach(function(k) { if (typeof sh[k] === "string" && /^#[0-9a-f]{6}$/i.test(sh[k])) heroCustom[k] = sh[k]; });
+    }
+  } catch (e) {}
+  var worldSceneHooks = { applyTod: null, applyHero: null };
+  function saveHeroCustom() { try { localStorage.setItem(STORAGE_KEY_HERO, JSON.stringify(heroCustom)); } catch (e) {} }
+  function getPhTodKey() {
+    try {
+      var hrStr = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", hour12: false }).format(new Date());
+      var h = parseInt(hrStr, 10) % 24;
+      if (h >= 4 && h < 6) return "dawn";
+      if (h >= 6 && h < 11) return "morning";
+      if (h >= 11 && h < 15) return "noon";
+      if (h >= 15 && h < 18) return "afternoon";
+      return "night";
+    } catch (e) { return "night"; }
+  }
+  var TOD_LABELS = { dawn: "Madaling Araw", morning: "Umaga", noon: "Tanghali", afternoon: "Hapon", night: "Gabi" };
   window.syncPauseMenuUI = function() {
     var r = document.getElementById("worldCamSensRange"), v = document.getElementById("worldCamSensVal");
     if (r) r.value = String(worldCamSens);
@@ -1305,6 +1392,48 @@
     var isTop = !!(worldCamControl && worldCamControl.isTopView && worldCamControl.isTopView());
     if (tb) tb.textContent = isTop ? "Top View (ON)" : "Default View";
     if (ht) { ht.classList.toggle("active", isTop); ht.textContent = isTop ? "🎥 Default (V)" : "🗺️ Top View (V)"; }
+    var effTod = worldTodMode === "auto" ? getPhTodKey() : worldTodMode;
+    var tl = document.getElementById("wpTodLabel");
+    if (tl) tl.textContent = worldTodMode === "auto" ? ("AUTO · " + (TOD_LABELS[effTod] || effTod)) : (TOD_LABELS[effTod] || effTod);
+    document.querySelectorAll("#wpTodChips .wp-chip").forEach(function(b) { b.classList.toggle("active", b.dataset.tod === worldTodMode); });
+    var ni = document.getElementById("heroNameInput"); if (ni && document.activeElement !== ni) ni.value = heroCustom.name;
+    var cA = document.getElementById("heroColArmor"), cAc = document.getElementById("heroColAccent"), cT = document.getElementById("heroColTrim"), cG = document.getElementById("heroColGlow");
+    if (cA) cA.value = heroCustom.armor; if (cAc) cAc.value = heroCustom.accent; if (cT) cT.value = heroCustom.trim; if (cG) cG.value = heroCustom.glow;
+    document.querySelectorAll("#wpArmorPresets .wp-chip").forEach(function(b) { b.classList.toggle("active", b.dataset.preset === heroCustom.preset); });
+  };
+  window.setWorldTimeOfDay = function(mode) {
+    if (!/^(auto|dawn|morning|noon|afternoon|night)$/.test(mode)) return;
+    worldTodMode = mode;
+    try { localStorage.setItem(STORAGE_KEY_TOD, mode); } catch (e) {}
+    if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true);
+    window.syncPauseMenuUI();
+  };
+  window.setHeroName = function(val) {
+    var clean = String(val || "").replace(/[^\w\s\-'".]/g, "").slice(0, 18);
+    heroCustom.name = clean.trim() || "Kage";
+    saveHeroCustom();
+    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
+  };
+  window.applyHeroPreset = function(key) {
+    var p = HERO_PRESETS[key]; if (!p) return;
+    heroCustom.preset = key;
+    heroCustom.armor = p.armor; heroCustom.accent = p.accent; heroCustom.trim = p.trim; heroCustom.glow = p.glow;
+    saveHeroCustom();
+    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
+    window.syncPauseMenuUI();
+  };
+  window.setHeroColor = function(slot, hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    heroCustom[slot] = hex; heroCustom.preset = "custom";
+    saveHeroCustom();
+    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
+    window.syncPauseMenuUI();
+  };
+  window.resetHeroCustomization = function() {
+    heroCustom = { name: "Kage", preset: "crimson", armor: "#1e2733", accent: "#8f1f1b", trim: "#f0bd75", glow: "#00e5cc" };
+    saveHeroCustom();
+    if (worldSceneHooks.applyHero) worldSceneHooks.applyHero();
+    window.syncPauseMenuUI();
   };
   window.openWorldPauseMenu = function() {
     if (!document.body.classList.contains("world-mode")) return;
@@ -1320,6 +1449,7 @@
     document.body.classList.remove("world-paused");
     var pm = document.getElementById("worldPauseModal"); if (pm) pm.classList.remove("open");
     var sp = document.getElementById("wpSettingsPanel"); if (sp) sp.classList.remove("open");
+    var hp = document.getElementById("wpHeroPanel"); if (hp) hp.classList.remove("open");
     if (wasPaused && sfxEnabled) playWoodTap(520, 0.045);
   };
   window.toggleWorldPauseMenu = function() {
@@ -1328,7 +1458,15 @@
     else window.openWorldPauseMenu();
   };
   window.togglePauseSettingsPanel = function() {
-    var sp = document.getElementById("wpSettingsPanel"); if (sp) sp.classList.toggle("open");
+    var sp = document.getElementById("wpSettingsPanel"), hp = document.getElementById("wpHeroPanel");
+    if (hp) hp.classList.remove("open");
+    if (sp) sp.classList.toggle("open");
+    window.syncPauseMenuUI();
+  };
+  window.togglePauseHeroPanel = function() {
+    var hp = document.getElementById("wpHeroPanel"), sp = document.getElementById("wpSettingsPanel");
+    if (sp) sp.classList.remove("open");
+    if (hp) hp.classList.toggle("open");
     window.syncPauseMenuUI();
   };
   window.setWorldCameraSensitivity = function(val) {
@@ -1355,14 +1493,33 @@
     renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     if (THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.38; }
 
-    scene.add(new THREE.AmbientLight(0x8ea8cc, 1.35));
-    scene.add(new THREE.HemisphereLight(0xaad0ff, 0x453244, 1.22));
+    var ambLight = new THREE.AmbientLight(0x8ea8cc, 1.35); scene.add(ambLight);
+    var hemiLight = new THREE.HemisphereLight(0xaad0ff, 0x453244, 1.22); scene.add(hemiLight);
     var moonLight = new THREE.DirectionalLight(0xffe9c4, 1.4); moonLight.position.set(30, 98, 26); scene.add(moonLight);
     var sqGlow = new THREE.PointLight(0xfff4de, 2.8, 130); sqGlow.position.set(0, 26, 0); scene.add(sqGlow);
     var lC1 = new THREE.PointLight(0x00e5cc, 2.0, 95); lC1.position.set(-20, 14, -20); scene.add(lC1);
     var lC2 = new THREE.PointLight(0xff5288, 2.0, 95); lC2.position.set(20, 14, 20); scene.add(lC2);
     var lC3 = new THREE.PointLight(0xffc054, 1.9, 95); lC3.position.set(20, 14, -20); scene.add(lC3);
     var lC4 = new THREE.PointLight(0x549cff, 1.9, 95); lC4.position.set(-20, 14, 20); scene.add(lC4);
+
+    // Celestial Sun/Moon Disc + Starfield (driven dynamically by Philippine Time or manual preset!)
+    var celestialDiscMat = new THREE.MeshBasicMaterial({ color: 0xfff3d1, fog: false });
+    var celestialDisc = new THREE.Mesh(new THREE.SphereGeometry(14, 16, 12), celestialDiscMat);
+    celestialDisc.position.set(85, 118, -210);
+    var celestialHaloMat = new THREE.MeshBasicMaterial({ color: 0xffe4a8, transparent: true, opacity: 0.22, fog: false, side: THREE.DoubleSide });
+    var celestialHalo = new THREE.Mesh(new THREE.RingGeometry(15, 29, 28), celestialHaloMat);
+    celestialDisc.add(celestialHalo);
+    scene.add(celestialDisc);
+    var starCount = 190, starGeo = new THREE.BufferGeometry(), starPos = new Float32Array(starCount * 3);
+    for (var si = 0; si < starCount; si++) {
+      var stAng = Math.random() * Math.PI * 2, stRad = 140 + Math.random() * 140;
+      starPos[si * 3] = Math.cos(stAng) * stRad;
+      starPos[si * 3 + 1] = 48 + Math.random() * 155;
+      starPos[si * 3 + 2] = Math.sin(stAng) * stRad;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    var starMat = new THREE.PointsMaterial({ color: 0xf4f8ff, size: 1.45, transparent: true, opacity: 0.9, fog: false });
+    var starPoints = new THREE.Points(starGeo, starMat); scene.add(starPoints);
 
     // RPG OVERHEAD SPEECH BUBBLE UI (projects above the talking NPC's head)
     var rpgDlg = document.createElement("div");
@@ -1589,8 +1746,20 @@
     ];
 
     var goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xd99a4e, roughness: 0.35, metalness: 0.72 });
+    // Auto-shrinking canvas text helper so NO billboard or stall name EVER clips/overflows!
+    function fitCanvasText(cx, text, x, y, maxW, weight, startPx, minPx, family) {
+      var sz = startPx;
+      while (sz > minPx) {
+        cx.font = weight + " " + sz + "px " + family;
+        if (cx.measureText(text).width <= maxW) break;
+        sz -= 1;
+      }
+      cx.font = weight + " " + sz + "px " + family;
+      cx.fillText(text, x, y, maxW);
+    }
+
     function mkClientBillboard(cfg) {
-      var w=cfg.w, h=cfg.h, cw=384, ch2=196;
+      var w=cfg.w, h=cfg.h, cw=384, ch2=196, safeW=cw-44;
       var cv=document.createElement("canvas"); cv.width=cw; cv.height=ch2; var cx=cv.getContext("2d");
       cx.fillStyle=cfg.bg; cx.fillRect(0,0,cw,ch2);
       cx.fillStyle="rgba(255,255,255,0.035)"; for (var sl=0;sl<ch2;sl+=6) cx.fillRect(0,sl,cw,2);
@@ -1598,11 +1767,11 @@
       cx.strokeStyle="#d99a4e"; cx.lineWidth=7; cx.strokeRect(4,4,cw-8,ch2-8);
       cx.strokeStyle=cfg.ac; cx.lineWidth=2.5; cx.strokeRect(10,10,cw-20,ch2-20);
       cx.fillStyle="#d99a4e"; cx.fillRect(10,10,cw-20,24);
-      cx.fillStyle="#0b1016"; cx.font="900 12px monospace"; cx.textAlign="center"; cx.fillText("POLICY INFO // "+cfg.tag,cw/2,26);
-      cx.fillStyle=cfg.ac; cx.font="900 26px serif"; cx.fillText(cfg.jp,cw/2,68);
-      cx.fillStyle="#ffffff"; cx.font="900 31px sans-serif"; cx.fillText(cfg.label,cw/2,110);
-      cx.fillStyle="#e2ebf2"; cx.font="bold 15px monospace"; cx.fillText(cfg.sub,cw/2,144);
-      cx.fillStyle="#f0bd75"; cx.font="bold 13px monospace"; cx.fillText("[ CLICK FOR POLICY ]",cw/2,172);
+      cx.fillStyle="#0b1016"; cx.textAlign="center"; fitCanvasText(cx,"POLICY INFO // "+cfg.tag,cw/2,26,safeW,"900",12,9,"monospace");
+      cx.fillStyle=cfg.ac; fitCanvasText(cx,cfg.jp,cw/2,68,safeW,"900",26,16,"serif");
+      cx.fillStyle="#ffffff"; fitCanvasText(cx,cfg.label,cw/2,110,safeW,"900",31,18,"sans-serif");
+      cx.fillStyle="#e2ebf2"; fitCanvasText(cx,cfg.sub,cw/2,144,safeW,"bold",15,10,"monospace");
+      cx.fillStyle="#f0bd75"; fitCanvasText(cx,"[ CLICK FOR POLICY ]",cw/2,172,safeW,"bold",13,10,"monospace");
 
       var grp=new THREE.Group(); grp.position.set(cfg.x,cfg.y,cfg.z); grp.rotation.y=cfg.ry;
       var scrMat = new THREE.MeshBasicMaterial({map:prepSignTex(cv),transparent:true,opacity:0.98,side:THREE.DoubleSide});
@@ -1671,8 +1840,9 @@
       else if (ad.id==="logitech"){ cx.lineWidth=6; cx.beginPath(); cx.arc(0,0,22,0.3,Math.PI*1.8); cx.stroke(); cx.fillRect(0,-3,22,6); }
       else { cx.fillStyle="#e2231a"; cx.fillRect(-32,-19,64,38); cx.fillStyle="#fff"; cx.font="bold 13px sans-serif"; cx.fillText("ThinkPad",0,5); cx.fillStyle="#ff2a2a"; cx.beginPath(); cx.arc(22,-9,5,0,Math.PI*2); cx.fill(); }
       cx.restore();
-      cx.textAlign="left"; cx.fillStyle="#fff"; cx.font="900 26px sans-serif"; cx.fillText(ad.b,130,86);
-      cx.fillStyle=ad.ac; cx.font="bold 15px monospace"; cx.fillText(ad.p,130,118); cx.fillStyle="#cbd5e1"; cx.font="600 12px monospace"; cx.fillText(ad.s,130,144);
+      cx.textAlign="left"; cx.fillStyle="#fff"; fitCanvasText(cx,ad.b,130,86,236,"900",26,15,"sans-serif");
+      cx.fillStyle=ad.ac; fitCanvasText(cx,ad.p,130,118,236,"bold",15,10,"monospace");
+      cx.fillStyle="#cbd5e1"; fitCanvasText(cx,ad.s,130,144,236,"600",12,9,"monospace");
       var grp=new THREE.Group(); grp.position.set(ad.x,ad.y,ad.z); grp.rotation.y=ad.ry;
       var scr=new THREE.Mesh(new THREE.PlaneGeometry(12.6,6.3), new THREE.MeshBasicMaterial({map:prepSignTex(cv),transparent:true,opacity:0.97,side:THREE.DoubleSide}));
       var back=new THREE.Mesh(new THREE.BoxGeometry(13.2,6.9,0.45), mSteel); back.position.z=-0.26;
@@ -1713,15 +1883,16 @@
     ];
 
     function mkFoodSignTex(ad) {
-      var cv = document.createElement("canvas"); cv.width = 256; cv.height = 128; var cx = cv.getContext("2d");
-      cx.fillStyle = ad.bg; cx.fillRect(0, 0, 256, 128);
+      var cv = document.createElement("canvas"); cv.width = 512; cv.height = 256; var cx = cv.getContext("2d");
+      cx.fillStyle = ad.bg; cx.fillRect(0, 0, 512, 256);
       // Diagonal commercial accent stripe to stay visually distinct from Policy boards
-      cx.fillStyle = "rgba(255,255,255,0.08)"; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(95, 0); cx.lineTo(40, 128); cx.lineTo(0, 128); cx.closePath(); cx.fill();
-      cx.strokeStyle = ad.ac; cx.lineWidth = 4; cx.strokeRect(4, 4, 248, 120);
-      cx.fillStyle = ad.ac; cx.fillRect(4, 4, 248, 18);
-      cx.fillStyle = "#111"; cx.font = "900 10px monospace"; cx.textAlign = "center"; cx.fillText("LOCAL FAVORITES // FOOD DISTRICT", 128, 16);
-      // Simple distinct vector emblem per brand type
-      cx.save(); cx.translate(42, 74); cx.fillStyle = ad.ac; cx.strokeStyle = ad.ac; cx.lineWidth = 3;
+      cx.fillStyle = "rgba(255,255,255,0.08)"; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(190, 0); cx.lineTo(80, 256); cx.lineTo(0, 256); cx.closePath(); cx.fill();
+      cx.strokeStyle = ad.ac; cx.lineWidth = 8; cx.strokeRect(8, 8, 496, 240);
+      cx.fillStyle = ad.ac; cx.fillRect(8, 8, 496, 36);
+      cx.fillStyle = "#111"; cx.textAlign = "center";
+      fitCanvasText(cx, "LOCAL FAVORITES // FOOD DISTRICT", 256, 32, 464, "900", 19, 13, "monospace");
+      // Simple distinct vector emblem per brand type (2x crisp resolution!)
+      cx.save(); cx.translate(82, 148); cx.scale(2, 2); cx.fillStyle = ad.ac; cx.strokeStyle = ad.ac; cx.lineWidth = 3;
       if (ad.ic === "bee") { cx.beginPath(); cx.ellipse(0, 2, 18, 13, 0, 0, Math.PI * 2); cx.fill(); cx.fillStyle = "#111"; cx.fillRect(-6, -10, 4, 24); cx.fillRect(4, -10, 4, 24); cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(-8, -14, 9, 5, -0.5, 0, Math.PI * 2); cx.fill(); }
       else if (ad.ic === "skewer") { cx.strokeRect(-22, -4, 44, 8); cx.beginPath(); cx.arc(-8, 0, 7, 0, Math.PI * 2); cx.arc(8, 0, 7, 0, Math.PI * 2); cx.fill(); }
       else if (ad.ic === "bowl") { cx.beginPath(); cx.arc(0, 2, 17, 0, Math.PI); cx.fill(); cx.fillRect(-19, -2, 38, 4); cx.strokeRect(-6, -14, 2, 8); cx.strokeRect(4, -16, 2, 10); }
@@ -1739,9 +1910,13 @@
       else if (ad.ic === "cup") { cx.fillRect(-10, -8, 20, 24); cx.fillRect(-13, -12, 26, 4); cx.fillRect(1, -20, 3, 10); }
       else { cx.beginPath(); cx.ellipse(0, 4, 18, 12, 0, 0, Math.PI * 2); cx.fill(); cx.fillStyle = ad.bg; cx.fillRect(-8, -2, 16, 3); }
       cx.restore();
-      cx.textAlign = "left"; cx.fillStyle = "#ffffff"; cx.font = "900 18px sans-serif"; cx.fillText(ad.n, 76, 62);
-      cx.fillStyle = ad.ac; cx.font = "700 11px monospace"; cx.fillText(ad.sub, 76, 86);
-      cx.fillStyle = "rgba(255,255,255,0.75)"; cx.font = "600 9px monospace"; cx.fillText("OPEN 24/7 // CYBER-MANILA", 76, 106);
+      // Auto-fitted high-res text inside strict padding (x=152..486 => maxW=334)
+      cx.textAlign = "left"; cx.fillStyle = "#ffffff";
+      fitCanvasText(cx, ad.n, 152, 126, 334, "900", 38, 20, "sans-serif");
+      cx.fillStyle = ad.ac;
+      fitCanvasText(cx, ad.sub, 152, 172, 334, "700", 21, 13, "monospace");
+      cx.fillStyle = "rgba(255,255,255,0.78)";
+      fitCanvasText(cx, "OPEN 24/7 // CYBER-MANILA", 152, 212, 334, "600", 17, 12, "monospace");
       return prepSignTex(cv);
     }
 
@@ -1848,14 +2023,14 @@
       cx.globalAlpha = 1;
       cx.strokeStyle = bd.ac; cx.lineWidth = 5; cx.strokeRect(5, 5, 374, 182);
       cx.fillStyle = bd.ac; cx.fillRect(10, 10, 364, 24);
-      cx.fillStyle = "#080c12"; cx.font = "900 12px monospace"; cx.textAlign = "center";
-      cx.fillText(bd.tag, 192, 26);
-      cx.fillStyle = "#ffffff"; cx.font = "900 36px sans-serif";
-      cx.fillText(bd.title, 192, 92);
-      cx.fillStyle = bd.ac; cx.font = "700 16px monospace";
-      cx.fillText(bd.sub, 192, 130);
-      cx.fillStyle = "rgba(237,230,218,0.82)"; cx.font = "600 12px monospace";
-      cx.fillText(bd.foot, 192, 166);
+      cx.fillStyle = "#080c12"; cx.textAlign = "center";
+      fitCanvasText(cx, bd.tag, 192, 26, 344, "900", 12, 9, "monospace");
+      cx.fillStyle = "#ffffff";
+      fitCanvasText(cx, bd.title, 192, 92, 344, "900", 36, 18, "sans-serif");
+      cx.fillStyle = bd.ac;
+      fitCanvasText(cx, bd.sub, 192, 130, 344, "700", 16, 11, "monospace");
+      cx.fillStyle = "rgba(237,230,218,0.82)";
+      fitCanvasText(cx, bd.foot, 192, 166, 344, "600", 12, 9, "monospace");
       return prepSignTex(cv);
     }
     DIGITAL_CITY_BOARDS.forEach(function(bd) {
@@ -2380,8 +2555,42 @@
     var hbThruster=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.32,0.2),pVisor); hbThruster.position.set(0,0.72,-1.95);
     var hbNose=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.22,0.2),pGold); hbNose.position.set(0,0.82,1.92);
     hoverBike.add(hbHull,hbWing,hbThruster,hbNose);
-    var groundRing=new THREE.Mesh(new THREE.RingGeometry(0.95,1.15,24),new THREE.MeshBasicMaterial({color:0x00e5cc,side:THREE.DoubleSide,transparent:true,opacity:0.65})); groundRing.rotation.x=-Math.PI/2; groundRing.position.y=0.06;
-    playerGroup.add(bodyRig,hoverBike,groundRing); playerGroup.position.set(0,0,12); playerGroup.rotation.y=Math.PI; scene.add(playerGroup);
+    var groundRingMat = new THREE.MeshBasicMaterial({color:0x00e5cc,side:THREE.DoubleSide,transparent:true,opacity:0.65});
+    var groundRing=new THREE.Mesh(new THREE.RingGeometry(0.95,1.15,24),groundRingMat); groundRing.rotation.x=-Math.PI/2; groundRing.position.y=0.06;
+
+    // Floating Customizable Hero Nameplate (visible in World Mode above the kabuto!)
+    var heroTagCanvas = document.createElement("canvas"); heroTagCanvas.width = 256; heroTagCanvas.height = 64;
+    var heroTagCtx = heroTagCanvas.getContext("2d");
+    var heroTagTex = new THREE.CanvasTexture(heroTagCanvas);
+    var heroTagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: heroTagTex, transparent: true, depthTest: false }));
+    heroTagSprite.position.set(0, 4.95, 0); heroTagSprite.scale.set(2.8, 0.70, 1); heroTagSprite.visible = false;
+    function refreshHeroNameplate() {
+      var nm = (heroCustom.name || "Kage").trim() || "Kage";
+      heroTagCtx.clearRect(0, 0, 256, 64);
+      heroTagCtx.fillStyle = "rgba(10,16,24,0.86)";
+      heroTagCtx.strokeStyle = heroCustom.trim || "#f0bd75";
+      heroTagCtx.lineWidth = 4;
+      heroTagCtx.beginPath(); heroTagCtx.roundRect(14, 12, 228, 40, 10); heroTagCtx.fill(); heroTagCtx.stroke();
+      heroTagCtx.fillStyle = heroCustom.glow || "#00e5cc";
+      heroTagCtx.fillRect(26, 20, 6, 24);
+      heroTagCtx.fillStyle = "#ffffff";
+      heroTagCtx.textAlign = "center"; heroTagCtx.textBaseline = "middle";
+      fitCanvasText(heroTagCtx, nm, 134, 33, 194, "900", 22, 12, "sans-serif");
+      heroTagTex.needsUpdate = true;
+    }
+    function applyHeroCustomization() {
+      pArmor.color.set(heroCustom.armor);
+      pLacquer.color.set(heroCustom.accent);
+      pCoat.color.set(heroCustom.accent);
+      pGold.color.set(heroCustom.trim);
+      pVisor.color.set(heroCustom.glow);
+      groundRingMat.color.set(heroCustom.glow);
+      refreshHeroNameplate();
+    }
+    applyHeroCustomization();
+    worldSceneHooks.applyHero = applyHeroCustomization;
+
+    playerGroup.add(bodyRig,hoverBike,groundRing,heroTagSprite); playerGroup.position.set(0,0,12); playerGroup.rotation.y=Math.PI; scene.add(playerGroup);
 
     // 28 MOVING RPG NPCs WITH ONLINE SAMURAI PROCTOR TIPS
     var PROCTOR_TIPS = [
@@ -2757,7 +2966,7 @@
     var carHeadM=new THREE.InstancedMesh(cHead,new THREE.MeshBasicMaterial({color:0x9ef7ff}),carCount);
     var carTailM=new THREE.InstancedMesh(cTail,new THREE.MeshBasicMaterial({color:0xff3b5c}),carCount);
     var carMeshes=[carBodyM,carCabM,carWingM,carHeadM,carTailM]; carMeshes.forEach(function(cm){cm.frustumCulled=false;scene.add(cm);});
-    var cars=[]; for (var cr=0;cr<carCount;cr++) cars.push({x:(cr%2===0?-1:1)*(5.5+Math.random()*9.5),y:18+Math.random()*19,z:-145+Math.random()*290,speed:(0.45+Math.random()*0.6)*(cr%2===0?-1:1),phase:Math.random()*10});
+    var cars=[]; for (var cr=0;cr<carCount;cr++) cars.push({x:(cr%2===0?-1:1)*(5.5+Math.random()*9.5),y:35+Math.random()*18,z:-145+Math.random()*290,speed:(0.45+Math.random()*0.6)*(cr%2===0?-1:1),phase:Math.random()*10});
 
     function buildMonorail(zPos,stripHex){
       var tg=new THREE.Group(); tg.position.set(0,30.8,zPos);
@@ -3728,7 +3937,77 @@
     window.addEventListener("blur",function(){ keysDown={}; clearFlightHoldButtons(); });
     window.addEventListener("resize",function(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); window.syncWorldPromptLayout(); });
 
+    // Dynamic Time-of-Day Sky & Lighting Engine (Madaling Araw, Umaga, Tanghali, Hapon, Gabi)
+    var TOD_PRESETS = {
+      dawn: {
+        bg: 0x2d2a4d, fog: 0x45355a, fogD: 0.0031, exp: 1.24,
+        ambCol: 0xbfa8d6, ambI: 1.05, hemiSky: 0xffc6a8, hemiGnd: 0x3b2c47, hemiI: 1.12,
+        dirCol: 0xffb38a, dirI: 1.38, dirPos: [110, 44, -90],
+        celCol: 0xffd0a8, haloCol: 0xff9472, haloOp: 0.34, celPos: [135, 50, -210], celScale: 1.15,
+        starOp: 0.42, winG: 0.78, winT: 0.74, ptMult: 0.85, sqI: 1.9
+      },
+      morning: {
+        bg: 0x7cb9e8, fog: 0x99caf0, fogD: 0.0020, exp: 1.12,
+        ambCol: 0xe6f2ff, ambI: 1.02, hemiSky: 0xc2e2ff, hemiGnd: 0x7d8f7e, hemiI: 1.16,
+        dirCol: 0xfff3d6, dirI: 1.65, dirPos: [95, 92, 32],
+        celCol: 0xfff7dc, haloCol: 0xffeeb0, haloOp: 0.30, celPos: [120, 118, -200], celScale: 1.05,
+        starOp: 0.0, winG: 0.24, winT: 0.22, ptMult: 0.25, sqI: 0.65
+      },
+      noon: {
+        bg: 0x5caae8, fog: 0x8cc3eb, fogD: 0.0017, exp: 1.10,
+        ambCol: 0xf4f9ff, ambI: 1.12, hemiSky: 0xbce0ff, hemiGnd: 0x728a74, hemiI: 1.24,
+        dirCol: 0xfffcf0, dirI: 1.85, dirPos: [18, 138, 22],
+        celCol: 0xfffdf0, haloCol: 0xfff3bd, haloOp: 0.28, celPos: [20, 152, -195], celScale: 1.1,
+        starOp: 0.0, winG: 0.14, winT: 0.12, ptMult: 0.15, sqI: 0.4
+      },
+      afternoon: {
+        bg: 0xcf7b4f, fog: 0xc47354, fogD: 0.0025, exp: 1.20,
+        ambCol: 0xffd2b0, ambI: 1.06, hemiSky: 0xffb88c, hemiGnd: 0x593a3e, hemiI: 1.12,
+        dirCol: 0xffc67d, dirI: 1.75, dirPos: [-115, 52, 48],
+        celCol: 0xffcf87, haloCol: 0xff8c42, haloOp: 0.42, celPos: [-130, 56, -205], celScale: 1.32,
+        starOp: 0.06, winG: 0.56, winT: 0.50, ptMult: 0.55, sqI: 1.35
+      },
+      night: {
+        bg: 0x142038, fog: 0x17243d, fogD: 0.0034, exp: 1.38,
+        ambCol: 0x8ea8cc, ambI: 1.35, hemiSky: 0xaad0ff, hemiGnd: 0x453244, hemiI: 1.22,
+        dirCol: 0xffe9c4, dirI: 1.40, dirPos: [30, 98, 26],
+        celCol: 0xf4f0dc, haloCol: 0x9ec5ff, haloOp: 0.22, celPos: [85, 118, -210], celScale: 0.92,
+        starOp: 0.92, winG: 0.98, winT: 0.92, ptMult: 1.0, sqI: 2.8
+      }
+    };
     var clock=new THREE.Clock(), animId=null, lastRT=0, FI=1000/30;
+    var lastTodKey = "", lastTodCheckTick = -1, lastTodAppliedAt = -1;
+    function applyTimeOfDay(force) {
+      var key = worldTodMode === "auto" ? getPhTodKey() : worldTodMode;
+      var p = TOD_PRESETS[key] || TOD_PRESETS.night;
+      lastTodAppliedAt = clock ? clock.getElapsedTime() : 0;
+      if (!force && key === lastTodKey) return;
+      lastTodKey = key;
+      scene.background.setHex(p.bg);
+      scene.fog.color.setHex(p.fog);
+      scene.fog.density = p.fogD;
+      if (THREE.ACESFilmicToneMapping) renderer.toneMappingExposure = p.exp;
+      ambLight.color.setHex(p.ambCol); ambLight.intensity = p.ambI;
+      hemiLight.color.setHex(p.hemiSky); hemiLight.groundColor.setHex(p.hemiGnd); hemiLight.intensity = p.hemiI;
+      moonLight.color.setHex(p.dirCol); moonLight.intensity = p.dirI;
+      moonLight.position.set(p.dirPos[0], p.dirPos[1], p.dirPos[2]);
+      celestialDiscMat.color.setHex(p.celCol);
+      celestialHaloMat.color.setHex(p.haloCol);
+      celestialHaloMat.opacity = p.haloOp;
+      celestialDisc.position.set(p.celPos[0], p.celPos[1], p.celPos[2]);
+      celestialDisc.scale.setScalar(p.celScale);
+      starPoints.visible = p.starOp > 0.01;
+      starMat.opacity = p.starOp;
+      mGold.emissiveIntensity = p.winG;
+      mTeal.emissiveIntensity = p.winT;
+      sqGlow.intensity = p.sqI;
+      lC1.intensity = 2.0 * p.ptMult;
+      lC2.intensity = 2.0 * p.ptMult;
+      lC3.intensity = 1.9 * p.ptMult;
+      lC4.intensity = 1.9 * p.ptMult;
+    }
+    worldSceneHooks.applyTod = applyTimeOfDay;
+    applyTimeOfDay(true);
     function animate(now){
       if (document.hidden){ animId=null; return; }
       animId=requestAnimationFrame(animate);
@@ -3890,6 +4169,8 @@
         trainNorth.position.x+=0.55; if (trainNorth.position.x>85) trainNorth.position.x=-115;
         trainSouth.position.x-=0.55; if (trainSouth.position.x<-115) trainSouth.position.x=85;
         updateDigitalClockBillboard();
+        if (Math.floor(t * 2) !== lastTodCheckTick) { lastTodCheckTick = Math.floor(t * 2); if (t - lastTodAppliedAt > 20 || lastTodAppliedAt < 0) applyTimeOfDay(false); }
+        heroTagSprite.visible = isWorldMode && !isPaused;
         haloRing.rotation.z=t*0.22; shHalo.rotation.z=-t*0.25;
         var rp=rainGeo.attributes.position.array; for (var r=0;r<rainCount;r++){ rp[r*3+1]-=0.85; rp[r*3]-=0.06; if (rp[r*3+1]<0) rp[r*3+1]=68; if (rp[r*3]<-45) rp[r*3]=45; } rainGeo.attributes.position.needsUpdate=true;
         var sp=sakuraGeo.attributes.position.array; for (var s=0;s<sakuraCount;s++){ sp[s*3+1]-=0.06; sp[s*3]+=Math.sin(t+s)*0.05+0.025; if (sp[s*3+1]<0){ sp[s*3+1]=60; sp[s*3]=(Math.random()-0.5)*85; } } sakuraGeo.attributes.position.needsUpdate=true;
