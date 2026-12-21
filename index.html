@@ -251,7 +251,7 @@
   .world-show-hud-btn:hover{background:var(--metal-plate-hover);border-color:var(--brass-bright);color:#fff;transform:translateY(-1px)}
   body.world-mode.world-hud-hidden .world-show-hud-btn{display:inline-flex}
   body.world-mode.world-paused .world-show-hud-btn{display:none!important}
-  .world-npc-prompt{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:1330;display:none;align-items:center;gap:9px;background:rgba(10,16,24,.94);border:1px solid rgba(0,229,204,.72);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:8px 18px;font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#f5f0e6;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
+  .world-npc-prompt{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1330;display:none;align-items:center;gap:9px;background:rgba(10,16,24,.94);border:1px solid rgba(0,229,204,.72);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:8px 18px;font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#f5f0e6;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
   body.world-mode .world-npc-prompt.visible{display:inline-flex}
   body.world-mode.world-hud-hidden .world-npc-prompt{bottom:20px}
   body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill{display:none!important}
@@ -1133,7 +1133,7 @@
   };
   window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); window.syncPauseMenuUI(); };
   window.exitWorldView = function() { window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
-  window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); };
+  window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
   window.toggleWorldFlight = function() { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.toggleFlight(); };
 
@@ -1162,6 +1162,13 @@
     document.body.appendChild(rpgDlg);
     var rpgTailEl = document.getElementById("rpgNpcTail"), rpgTailInEl = document.getElementById("rpgNpcTailIn");
     var npcHeadProj = new THREE.Vector3();
+    var worldHudEl = document.getElementById("worldViewHud");
+    function getWorldHudTopOffset() {
+      if (!document.body.classList.contains("world-mode") || document.body.classList.contains("world-hud-hidden") || !worldHudEl) return 6;
+      var rect = worldHudEl.getBoundingClientRect();
+      if (!rect.height) return 152;
+      return Math.max(0, window.innerHeight - rect.top);
+    }
     var activeTalkingNpc = null;
     function updateRpgBubblePos() {
       if (!activeTalkingNpc || !isWorldMode || isPaused) { rpgDlg.style.display = "none"; return; }
@@ -1172,11 +1179,12 @@
       var vw = window.innerWidth, vh = window.innerHeight;
       var bw = rpgDlg.offsetWidth || 320, bh = rpgDlg.offsetHeight || 110;
       var pad = 16;
+      var safeBottom = Math.max(bh + pad, vh - (getWorldHudTopOffset() + 18));
       if (npcHeadProj.z >= -1 && npcHeadProj.z <= 1) {
         var rawX = (npcHeadProj.x * 0.5 + 0.5) * vw;
         var rawY = (-npcHeadProj.y * 0.5 + 0.5) * vh - 14;
         var clampedX = Math.max(bw * 0.5 + pad, Math.min(vw - bw * 0.5 - pad, rawX));
-        var clampedY = Math.max(bh + pad, Math.min(vh - 96, rawY));
+        var clampedY = Math.max(bh + pad, Math.min(safeBottom, rawY));
         rpgDlg.style.left = clampedX + "px";
         rpgDlg.style.top = clampedY + "px";
         rpgDlg.style.transform = "translate(-50%,-100%)";
@@ -1186,7 +1194,7 @@
         rpgTailEl.style.left = tailLeft; rpgTailInEl.style.left = tailLeft;
       } else {
         rpgDlg.style.left = "50%";
-        rpgDlg.style.top = (vh - 96) + "px";
+        rpgDlg.style.top = safeBottom + "px";
         rpgDlg.style.transform = "translate(-50%,-100%)";
         rpgTailEl.style.display = "none"; rpgTailInEl.style.display = "none";
       }
@@ -1818,10 +1826,23 @@
       if (!quiet && sfxEnabled) playWoodTap(isFlying ? 660 : 340, 0.055);
     }
 
+    function syncNpcPromptPos() {
+      if (!npcPromptEl) return;
+      if (document.body.classList.contains("world-hud-hidden")) {
+        npcPromptEl.style.bottom = "20px";
+      } else {
+        npcPromptEl.style.bottom = Math.round(getWorldHudTopOffset() + 16) + "px";
+      }
+    }
+    window.syncWorldPromptLayout = function() {
+      syncNpcPromptPos();
+      if (activeTalkingNpc) updateRpgBubblePos();
+    };
     function updateNpcPromptUI() {
       if (!npcPromptEl) return;
       var show = isWorldMode && !isPaused && !isFlying && !!nearestNpc && !activeTalkingNpc;
       npcPromptEl.classList.toggle("visible", show);
+      if (show) syncNpcPromptPos();
     }
 
     worldCamControl={
@@ -1959,7 +1980,7 @@
       else if (k==="h") window.toggleWorldHudBar();
     });
     document.addEventListener("keyup",function(ev){ keysDown[ev.key.toLowerCase()]=false; });
-    window.addEventListener("resize",function(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); });
+    window.addEventListener("resize",function(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); window.syncWorldPromptLayout(); });
 
     var clock=new THREE.Clock(), animId=null, lastRT=0, FI=1000/30;
     function animate(now){
