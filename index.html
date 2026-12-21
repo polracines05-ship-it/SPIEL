@@ -1786,6 +1786,402 @@
       addCollider(st.x, st.z, cw, cd, 0, 4.6);
     });
 
+    // =========================================================================
+    // CLEAN DIGITAL CITY BILLBOARDS (9 Sky/Tower Screens + Live PH Time Clock)
+    // =========================================================================
+    var digitalClockState = { tex: null, canvas: null, ctx: null, lastKey: "" };
+    function drawDigitalClockCanvas(cx, W, H, timeStr, dateStr, blinkOn) {
+      cx.fillStyle = "#081320"; cx.fillRect(0, 0, W, H);
+      var grad = cx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, "rgba(0,229,204,0.16)"); grad.addColorStop(1, "rgba(217,154,78,0.12)");
+      cx.fillStyle = grad; cx.fillRect(0, 0, W, H);
+      cx.strokeStyle = "#00e5cc"; cx.lineWidth = 6; cx.strokeRect(5, 5, W - 10, H - 10);
+      cx.fillStyle = "#00e5cc"; cx.fillRect(10, 10, W - 20, 26);
+      cx.fillStyle = "#071018"; cx.font = "900 13px monospace"; cx.textAlign = "center";
+      cx.fillText("LIVE MANILA PST // SECTOR-09 CLOCK", W / 2, 27);
+      var displayT = blinkOn ? timeStr : timeStr.replace(":", " ");
+      cx.fillStyle = "#ffffff"; cx.font = "900 68px monospace";
+      cx.fillText(displayT, W / 2, 118);
+      cx.fillStyle = "#f0bd75"; cx.font = "700 16px monospace";
+      cx.fillText(dateStr, W / 2, 152);
+      cx.fillStyle = "rgba(126,250,233,0.75)"; cx.font = "600 11px monospace";
+      cx.fillText("FIVEACTS PROCTOR DOJO  ·  LIVE TIME", W / 2, 178);
+    }
+    function updateDigitalClockBillboard() {
+      if (!digitalClockState.ctx || !digitalClockState.tex) return;
+      var p = getManilaParts();
+      var hhmm = p.hour + ":" + p.minute;
+      var blinkOn = (parseInt(p.second, 10) % 2) === 0;
+      var key = hhmm + "_" + (blinkOn ? "1" : "0") + "_" + cachedDateStr;
+      if (key === digitalClockState.lastKey) return;
+      digitalClockState.lastKey = key;
+      var dStr = (cachedDateStr || (p.year + "-" + p.month + "-" + p.day)).toUpperCase();
+      if (dStr.length > 26) dStr = dStr.slice(0, 26);
+      drawDigitalClockCanvas(digitalClockState.ctx, 384, 192, hhmm, dStr, blinkOn);
+      digitalClockState.tex.needsUpdate = true;
+    }
+
+    var DIGITAL_CITY_BOARDS = [
+      { id:"clock", tag:"LIVE DIGITAL CLOCK", title:"MANILA PST", sub:"REAL-TIME SECTOR CLOCK", foot:"FIVEACTS PROCTOR DOJO", ac:"#00e5cc", bg:"#081320", x:-30, y:26.5, z:-20.4, ry:0, w:12.6, h:6.3, isClock:true },
+      { id:"transit", tag:"METRO TRANSIT // LINE 09", title:"EXPRESS LOOP", sub:"NORTH: 2 MIN  ·  SOUTH: 4 MIN", foot:"SKY-RAIL STATUS: ON TIME", ac:"#f0bd75", bg:"#111722", x:30, y:26.5, z:-20.4, ry:0, w:12.6, h:6.3 },
+      { id:"weather", tag:"WEATHER // SHIBUYA-09", title:"21°C  CLEAR", sub:"NEON MIST  ·  LIGHT BREEZE", foot:"SAKURA BLOOM: 82%", ac:"#6cb8ff", bg:"#0a1628", x:-30, y:26.5, z:20.4, ry:Math.PI, w:12.6, h:6.3 },
+      { id:"radio", tag:"CYBER FM // 94.5 MHZ", title:"EDO RAINWAVE", sub:"NOW PLAYING: LO-FI SHIBUYA", foot:"24/7 FOCUS STREAM", ac:"#ff7eb3", bg:"#1d0e1f", x:30, y:26.5, z:20.4, ry:Math.PI, w:12.6, h:6.3 },
+      { id:"sakura", tag:"NORTH COURTYARD EVENT", title:"SAKURA NIGHTS", sub:"LANTERN & LIGHT FESTIVAL", foot:"OPEN UNTIL 04:00 PST", ac:"#ff9bc0", bg:"#241020", x:-21.2, y:21.5, z:-56, ry:Math.PI/2, w:11.6, h:5.8 },
+      { id:"policy_rem", tag:"PROCTOR ADVISORY", title:"CHECK POLICIES", sub:"EVERY CANDIDATE  ·  EVERY EXAM", foot:"120+ MIN: 5-MIN COURTESY BREAK", ac:"#ffd166", bg:"#1f160a", x:-22.8, y:39.8, z:-82, ry:Math.PI/2, w:12.0, h:5.8 },
+      { id:"cafe", tag:"MATCHA LAB // 24/7", title:"UJI MATCHA", sub:"ICED LATTE  ·  HOJICHA ROLL", foot:"SECTOR 09 NORTH AVE", ac:"#69e29c", bg:"#0c2017", x:22.8, y:39.8, z:-82, ry:-Math.PI/2, w:12.0, h:5.8 },
+      { id:"dojo", tag:"CERTIVERSE HQ", title:"PROCTOR DOJO", sub:"SECTOR 09  ·  CYBER-EDO", foot:"CALM · CLEAR · FAIR", ac:"#e6534b", bg:"#220d10", x:-22.8, y:39.8, z:82, ry:Math.PI/2, w:12.0, h:5.8 },
+      { id:"hub", tag:"SOUTH STATION HUB", title:"SHIBUYA GATE", sub:"FOOD DISTRICT & ARCADE", foot:"WELCOME, PROCTOR!", ac:"#00e5cc", bg:"#091e24", x:22.8, y:39.8, z:82, ry:-Math.PI/2, w:12.0, h:5.8 }
+    ];
+    function mkDigitalBoardTex(bd) {
+      var cv = document.createElement("canvas"); cv.width = 384; cv.height = 192; var cx = cv.getContext("2d");
+      if (bd.isClock) {
+        digitalClockState.canvas = cv; digitalClockState.ctx = cx;
+        drawDigitalClockCanvas(cx, 384, 192, "--:--", "MANILA PST", true);
+        var cTex = prepSignTex(cv); digitalClockState.tex = cTex;
+        return cTex;
+      }
+      cx.fillStyle = bd.bg; cx.fillRect(0, 0, 384, 192);
+      cx.fillStyle = "rgba(255,255,255,0.03)"; for (var sy = 0; sy < 192; sy += 6) cx.fillRect(0, sy, 384, 2);
+      // Clean geometric corner accent
+      cx.fillStyle = bd.ac; cx.globalAlpha = 0.14;
+      cx.beginPath(); cx.moveTo(310, 0); cx.lineTo(384, 0); cx.lineTo(384, 192); cx.lineTo(250, 192); cx.closePath(); cx.fill();
+      cx.globalAlpha = 1;
+      cx.strokeStyle = bd.ac; cx.lineWidth = 5; cx.strokeRect(5, 5, 374, 182);
+      cx.fillStyle = bd.ac; cx.fillRect(10, 10, 364, 24);
+      cx.fillStyle = "#080c12"; cx.font = "900 12px monospace"; cx.textAlign = "center";
+      cx.fillText(bd.tag, 192, 26);
+      cx.fillStyle = "#ffffff"; cx.font = "900 36px sans-serif";
+      cx.fillText(bd.title, 192, 92);
+      cx.fillStyle = bd.ac; cx.font = "700 16px monospace";
+      cx.fillText(bd.sub, 192, 130);
+      cx.fillStyle = "rgba(237,230,218,0.82)"; cx.font = "600 12px monospace";
+      cx.fillText(bd.foot, 192, 166);
+      return prepSignTex(cv);
+    }
+    DIGITAL_CITY_BOARDS.forEach(function(bd) {
+      var grp = new THREE.Group(); grp.position.set(bd.x, bd.y, bd.z); grp.rotation.y = bd.ry;
+      var scr = new THREE.Mesh(new THREE.PlaneGeometry(bd.w, bd.h), new THREE.MeshBasicMaterial({ map: mkDigitalBoardTex(bd), transparent: true, opacity: 0.96, side: THREE.DoubleSide }));
+      var back = new THREE.Mesh(new THREE.BoxGeometry(bd.w + 0.5, bd.h + 0.5, 0.42), mSteel); back.position.z = -0.24;
+      var trimTop = new THREE.Mesh(new THREE.BoxGeometry(bd.w + 0.7, 0.16, 0.52), new THREE.MeshBasicMaterial({ color: bd.ac })); trimTop.position.set(0, bd.h / 2 + 0.28, -0.1);
+      grp.add(back, trimTop, scr); scene.add(grp);
+      scr.userData = { kind: "digital", brand: bd.title, prod: bd.sub, group: grp };
+      clickableMeshes.push(scr); billboards.push({ mesh: scr, group: grp, phase: Math.random() * 10 });
+    });
+
+    // =========================================================================
+    // CLEAN STREET ELEMENTS (Planters, Benches, Vending Machines & Curb Bollards)
+    // =========================================================================
+    var planterBoxMat = new THREE.MeshStandardMaterial({ color: 0x353f4d, roughness: 0.85, metalness: 0.12 });
+    var planterRimMat = new THREE.MeshStandardMaterial({ color: 0xc8924a, roughness: 0.36, metalness: 0.72 });
+    var soilMat = new THREE.MeshStandardMaterial({ color: 0x2b2018, roughness: 0.95, metalness: 0.0 });
+    var grassSoilMat = new THREE.MeshStandardMaterial({ color: 0x3b8c4c, roughness: 0.90, metalness: 0.02 });
+    var trunkMat = new THREE.MeshStandardMaterial({ color: 0x4f3524, roughness: 0.92, metalness: 0.02 });
+    var darkBarkMat = new THREE.MeshStandardMaterial({ color: 0x3d281c, roughness: 0.94, metalness: 0.02 });
+    var birchBarkMat = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: 0.82, metalness: 0.02 });
+    var birchMarkMat = new THREE.MeshStandardMaterial({ color: 0x24262b, roughness: 0.90, metalness: 0.04 });
+    var classicTrunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.62, metalness: 0.05 });
+
+    // Rich Green & Pink Foliage Palette (faceted low-poly contrast + glossy plastic studs for retro trees)
+    var sakuraDeepMat = new THREE.MeshStandardMaterial({ color: 0xee5b8f, roughness: 0.80, metalness: 0.02, flatShading: true });
+    var sakuraLeafMat = new THREE.MeshStandardMaterial({ color: 0xff94be, roughness: 0.82, metalness: 0.02, flatShading: true });
+    var sakuraLeafAltMat = new THREE.MeshStandardMaterial({ color: 0xffcde0, roughness: 0.85, metalness: 0.02, flatShading: true });
+    var petalFallMat = new THREE.MeshBasicMaterial({ color: 0xffb3cf, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
+
+    var oakDarkMat = new THREE.MeshStandardMaterial({ color: 0x246b3b, roughness: 0.86, metalness: 0.02, flatShading: true });
+    var oakMidMat = new THREE.MeshStandardMaterial({ color: 0x38984c, roughness: 0.84, metalness: 0.02, flatShading: true });
+    var oakLightMat = new THREE.MeshStandardMaterial({ color: 0x5cc261, roughness: 0.82, metalness: 0.02, flatShading: true });
+
+    var birchYelMat = new THREE.MeshStandardMaterial({ color: 0xf4c842, roughness: 0.80, metalness: 0.02, flatShading: true });
+    var birchGoldMat = new THREE.MeshStandardMaterial({ color: 0xe6a825, roughness: 0.82, metalness: 0.02, flatShading: true });
+    var birchLimeMat = new THREE.MeshStandardMaterial({ color: 0x8ad452, roughness: 0.82, metalness: 0.02, flatShading: true });
+
+    var willowTopMat = new THREE.MeshStandardMaterial({ color: 0x3b8c52, roughness: 0.84, metalness: 0.02, flatShading: true });
+    var willowDrapeMat = new THREE.MeshStandardMaterial({ color: 0x62b86d, roughness: 0.82, metalness: 0.02 });
+    var willowTipMat = new THREE.MeshStandardMaterial({ color: 0x85cf7e, roughness: 0.84, metalness: 0.02 });
+
+    var studGreenMat = new THREE.MeshStandardMaterial({ color: 0x39a83c, roughness: 0.36, metalness: 0.08 });
+    var studGreenAltMat = new THREE.MeshStandardMaterial({ color: 0x4ec450, roughness: 0.34, metalness: 0.08 });
+    var studPinkMat = new THREE.MeshStandardMaterial({ color: 0xff77ab, roughness: 0.36, metalness: 0.08 });
+    var studPinkAltMat = new THREE.MeshStandardMaterial({ color: 0xffa6ca, roughness: 0.34, metalness: 0.08 });
+
+    var appleFruitMat = new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.25, metalness: 0.08 });
+    var orangeFruitMat = new THREE.MeshStandardMaterial({ color: 0xff8c1a, roughness: 0.30, metalness: 0.06 });
+
+    // Shared reusable geometries
+    var pBoxGeo = new THREE.BoxGeometry(2.1, 0.68, 2.1), pRimGeo = new THREE.BoxGeometry(2.28, 0.14, 2.28);
+    var pSoilGeo = new THREE.BoxGeometry(1.86, 0.14, 1.86);
+    var icoBigGeo = new THREE.IcosahedronGeometry(1.0, 1), icoMedGeo = new THREE.IcosahedronGeometry(1.0, 0);
+    var fruitGeo = new THREE.SphereGeometry(0.24, 7, 6);
+    var studCylGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.10, 8);
+    var willowStrandGeo = new THREE.BoxGeometry(0.26, 1.0, 0.26);
+    var birchDashGeo = new THREE.BoxGeometry(0.56, 0.11, 0.12);
+    var petalDiscGeo = new THREE.CircleGeometry(0.22, 6);
+
+    // 24 Uniform, Symmetrical, Airy Sidewalk Trees — zero alley clutter, uniform height (s: 1.16)
+    // Showcases all 6 requested types (Sakura, Faceted Oak, Blocky Studded, Birch, Weeping Willow, Apple & Orange Fruit)
+    var PLANTER_SPOTS = [
+      // North Avenue Sidewalk (x = ±20.4, generous spacing framing plazas & billboards)
+      {x:-20.4,z:-60.5,t:"sakura",s:1.16},{x:20.4,z:-60.5,t:"sakura",s:1.16},
+      {x:-20.4,z:-72.5,t:"birch",s:1.16},{x:20.4,z:-72.5,t:"birch",s:1.16},
+      {x:-20.4,z:-93.5,t:"oak",s:1.16},{x:20.4,z:-93.5,t:"oak",s:1.16},
+      {x:-20.4,z:-117.5,t:"willow",s:1.16},{x:20.4,z:-117.5,t:"willow",s:1.16},
+
+      // South Avenue Sidewalk (x = ±20.4, exact mirrored rhythm)
+      {x:-20.4,z:60.5,t:"sakura",s:1.16},{x:20.4,z:60.5,t:"sakura",s:1.16},
+      {x:-20.4,z:72.5,t:"studded",s:1.16},{x:20.4,z:72.5,t:"studdedP",s:1.16},
+      {x:-20.4,z:93.5,t:"apple",s:1.16},{x:20.4,z:93.5,t:"orange",s:1.16},
+      {x:-20.4,z:117.5,t:"willow",s:1.16},{x:20.4,z:117.5,t:"willow",s:1.16},
+
+      // East-West Boulevard Sidewalk (z = ±19.8, dead-center in open gaps between buildings)
+      {x:-45.5,z:-19.8,t:"sakura",s:1.16},{x:45.5,z:-19.8,t:"sakura",s:1.16},
+      {x:-45.5,z:19.8,t:"oak",s:1.16},{x:45.5,z:19.8,t:"oak",s:1.16},
+      {x:-74.5,z:-19.8,t:"birch",s:1.16},{x:74.5,z:-19.8,t:"birch",s:1.16},
+      {x:-74.5,z:19.8,t:"apple",s:1.16},{x:74.5,z:19.8,t:"orange",s:1.16}
+    ];
+
+    function buildStuddedTier(parent, w, h, d, y, mat, studsX, studsZ) {
+      var blk = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      blk.position.y = y; parent.add(blk);
+      var topY = y + h * 0.5 + 0.05;
+      var sx0 = -((studsX - 1) * 0.5) * 0.72;
+      var sz0 = -((studsZ - 1) * 0.5) * 0.72;
+      for (var ix = 0; ix < studsX; ix++) {
+        for (var iz = 0; iz < studsZ; iz++) {
+          var st = new THREE.Mesh(studCylGeo, mat);
+          st.position.set(sx0 + ix * 0.72, topY, sz0 + iz * 0.72);
+          parent.add(st);
+        }
+      }
+    }
+
+    function addCanopyFruits(parent, fMat, offsets) {
+      offsets.forEach(function(fo) {
+        var f = new THREE.Mesh(fruitGeo, fMat);
+        f.position.set(fo[0], fo[1], fo[2]);
+        parent.add(f);
+      });
+    }
+
+    PLANTER_SPOTS.forEach(function(ps, tIdx) {
+      var sc = ps.s || 1.15;
+      var pg = new THREE.Group(); pg.position.set(ps.x, 0.45, ps.z);
+      pg.rotation.y = (tIdx * 1.13) % (Math.PI * 2);
+
+      // Architectural bronze-trimmed planter box with mossy grass turf
+      var box = new THREE.Mesh(pBoxGeo, planterBoxMat); box.position.y = 0.34;
+      var rim = new THREE.Mesh(pRimGeo, planterRimMat); rim.position.y = 0.70;
+      var soil = new THREE.Mesh(pSoilGeo, (ps.t === "sakura" || ps.t === "studdedP") ? soilMat : grassSoilMat); soil.position.y = 0.66;
+      pg.add(box, rim, soil);
+
+      var tree = new THREE.Group(); tree.position.y = 0.68;
+      tree.scale.set(sc, sc, sc);
+
+      if (ps.t === "sakura") {
+        // Tall sweeping Sakura cherry blossom tree (3-tone pink + fallen petals)
+        var tLow = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.52, 2.7, 7), darkBarkMat);
+        tLow.position.set(-0.08, 1.35, 0); tLow.rotation.z = -0.10;
+        var tUp = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.30, 2.8, 7), darkBarkMat);
+        tUp.position.set(0.22, 3.65, 0.08); tUp.rotation.z = -0.16;
+        var brL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.20, 2.6, 6), darkBarkMat);
+        brL.position.set(-0.95, 4.45, -0.2); brL.rotation.z = 0.62;
+        var brR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.19, 2.4, 6), darkBarkMat);
+        brR.position.set(1.25, 4.7, 0.3); brR.rotation.z = -0.58;
+        tree.add(tLow, tUp, brL, brR);
+        var skPuffs = [
+          [0.1, 6.2, 0.0, 2.35, 1.25, 2.25, sakuraLeafMat],
+          [-1.65, 5.55, -0.35, 1.65, 1.0, 1.6, sakuraDeepMat],
+          [1.8, 5.75, 0.35, 1.6, 0.98, 1.55, sakuraLeafAltMat],
+          [-0.45, 5.85, 1.45, 1.5, 0.92, 1.45, sakuraLeafAltMat],
+          [0.55, 5.45, -1.45, 1.45, 0.90, 1.45, sakuraDeepMat],
+          [0.15, 7.1, 0.1, 1.45, 0.85, 1.38, sakuraLeafAltMat]
+        ];
+        skPuffs.forEach(function(pf) {
+          var m = new THREE.Mesh(icoBigGeo, pf[6]);
+          m.position.set(pf[0], pf[1], pf[2]); m.scale.set(pf[3], pf[4], pf[5]);
+          tree.add(m);
+        });
+        for (var fp = 0; fp < 6; fp++) {
+          var ang = (fp / 6) * Math.PI * 2;
+          var pet = new THREE.Mesh(petalDiscGeo, petalFallMat);
+          pet.rotation.x = -Math.PI / 2;
+          pet.position.set(Math.cos(ang) * 0.78, 0.04, Math.sin(ang) * 0.78);
+          pet.scale.set(0.8 + (fp % 2) * 0.4, 0.8, 1);
+          tree.add(pet);
+        }
+      } else if (ps.t === "oak" || ps.t === "apple" || ps.t === "orange") {
+        // Thick Faceted Low-Poly Oak (+ optional Apple / Orange fruit clusters!)
+        var oBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.72, 1.3, 6), trunkMat);
+        oBase.position.y = 0.65;
+        var oTrunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.46, 3.6, 7), trunkMat);
+        oTrunk.position.y = 2.65;
+        var oForkL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2.0, 6), trunkMat);
+        oForkL.position.set(-0.68, 4.1, 0.25); oForkL.rotation.z = 0.56;
+        var oForkR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.9, 6), trunkMat);
+        oForkR.position.set(0.68, 4.2, -0.2); oForkR.rotation.z = -0.52;
+        tree.add(oBase, oTrunk, oForkL, oForkR);
+        var oBlobs = [
+          [0.0, 6.2, 0.0, 2.25, 1.95, 2.25, oakMidMat, icoBigGeo],
+          [-1.55, 5.4, 0.45, 1.48, 1.35, 1.48, oakDarkMat, icoMedGeo],
+          [1.5, 5.55, -0.35, 1.5, 1.38, 1.42, oakLightMat, icoMedGeo],
+          [0.25, 5.3, 1.48, 1.38, 1.24, 1.32, oakLightMat, icoMedGeo],
+          [-0.25, 7.35, -0.15, 1.36, 1.20, 1.36, oakLightMat, icoMedGeo]
+        ];
+        oBlobs.forEach(function(ob) {
+          var bm = new THREE.Mesh(ob[7], ob[6]);
+          bm.position.set(ob[0], ob[1], ob[2]); bm.scale.set(ob[3], ob[4], ob[5]);
+          tree.add(bm);
+        });
+        if (ps.t === "apple" || ps.t === "orange") {
+          var fm = ps.t === "apple" ? appleFruitMat : orangeFruitMat;
+          addCanopyFruits(tree, fm, [
+            [1.65, 6.1, 1.15], [-1.7, 5.7, 1.2], [0.45, 7.0, 1.45], [-0.55, 4.85, 2.05],
+            [2.1, 5.4, -0.2], [-2.15, 5.15, -0.4], [0.85, 6.6, -1.6], [-1.05, 6.9, -1.1],
+            [1.1, 4.75, 1.55], [-0.2, 7.9, 0.65], [0.15, 5.9, -2.05], [-1.5, 6.2, 0.9]
+          ]);
+        }
+      } else if (ps.t === "studded" || ps.t === "studdedP") {
+        // Retro Blocky / Studded Classic Roblox Tree (green or pink variant!)
+        var stTopM = ps.t === "studdedP" ? studPinkAltMat : studGreenAltMat;
+        var stMidM = ps.t === "studdedP" ? studPinkMat : studGreenMat;
+        var cRoot = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.55, 1.55), classicTrunkMat); cRoot.position.y = 0.27;
+        var cTrunk = new THREE.Mesh(new THREE.BoxGeometry(0.95, 4.4, 0.95), classicTrunkMat); cTrunk.position.y = 2.45;
+        tree.add(cRoot, cTrunk);
+        buildStuddedTier(tree, 3.85, 1.55, 3.85, 5.05, stMidM, 5, 5);
+        buildStuddedTier(tree, 2.85, 1.45, 2.85, 6.55, stTopM, 4, 4);
+        buildStuddedTier(tree, 1.75, 1.20, 1.75, 7.88, stMidM, 2, 2);
+      } else if (ps.t === "birch") {
+        // Tall White Birch Tree with dark charcoal bark dashes & golden-yellow / lime foliage
+        var bTr = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 5.6, 8), birchBarkMat);
+        bTr.position.y = 2.8;
+        var bFork = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 2.4, 6), birchBarkMat);
+        bFork.position.set(0.60, 4.85, 0.18); bFork.rotation.z = -0.45;
+        tree.add(bTr, bFork);
+        for (var bmI = 0; bmI < 8; bmI++) {
+          var dash = new THREE.Mesh(birchDashGeo, birchMarkMat);
+          var da = bmI * 2.15;
+          dash.position.set(Math.sin(da) * 0.26, 0.72 + bmI * 0.62, Math.cos(da) * 0.26);
+          dash.rotation.y = da;
+          dash.scale.set(0.75 + (bmI % 3) * 0.18, 1, 1);
+          tree.add(dash);
+        }
+        var bCrowns = [
+          [0.0, 6.6, 0.0, 1.78, 1.85, 1.78, birchYelMat],
+          [-1.05, 5.8, 0.35, 1.25, 1.22, 1.22, birchLimeMat],
+          [1.15, 6.2, -0.2, 1.32, 1.38, 1.25, birchGoldMat],
+          [0.15, 8.15, 0.1, 1.24, 1.42, 1.24, birchLimeMat],
+          [0.0, 5.2, -1.05, 1.15, 1.05, 1.15, birchYelMat]
+        ];
+        bCrowns.forEach(function(bc) {
+          var m = new THREE.Mesh(icoBigGeo, bc[6]);
+          m.position.set(bc[0], bc[1], bc[2]); m.scale.set(bc[3], bc[4], bc[5]);
+          tree.add(m);
+        });
+      } else if (ps.t === "willow") {
+        // Majestic Weeping Willow with overarching dome & cascading draped foliage curtains
+        var wLow = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.64, 2.8, 7), trunkMat);
+        wLow.position.set(0, 1.4, 0); wLow.rotation.z = 0.07;
+        var wUp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 3.0, 7), trunkMat);
+        wUp.position.set(-0.2, 4.0, 0); wUp.rotation.z = 0.12;
+        tree.add(wLow, wUp);
+        var wDome = new THREE.Mesh(icoBigGeo, willowTopMat);
+        wDome.position.set(0, 6.05, 0); wDome.scale.set(2.55, 1.38, 2.55);
+        var wCap = new THREE.Mesh(icoBigGeo, willowDrapeMat);
+        wCap.position.set(0, 7.05, 0); wCap.scale.set(1.75, 0.95, 1.75);
+        tree.add(wDome, wCap);
+        var strandCount = 16;
+        for (var ws = 0; ws < strandCount; ws++) {
+          var wa = (ws / strandCount) * Math.PI * 2;
+          var wr = 1.95 + (ws % 2) * 0.42;
+          var wl = 3.2 + (ws % 3) * 0.85;
+          var stM = new THREE.Mesh(willowStrandGeo, (ws % 2 === 0) ? willowDrapeMat : willowTipMat);
+          stM.scale.set(1.0 + (ws % 2) * 0.25, wl, 1.0);
+          stM.position.set(Math.cos(wa) * wr, 5.75 - wl * 0.5, Math.sin(wa) * wr);
+          tree.add(stM);
+        }
+      }
+
+      pg.add(tree);
+      scene.add(pg);
+      addCollider(ps.x, ps.z, 2.1, 2.1, 0, 6.2);
+    });
+
+    // 6 Clean Cedar & Steel Street Benches
+    var benchWoodMat = new THREE.MeshStandardMaterial({ color: 0x7c5030, roughness: 0.78, metalness: 0.05 });
+    var benchMetalMat = new THREE.MeshStandardMaterial({ color: 0x222c38, roughness: 0.42, metalness: 0.78 });
+    var bSeatGeo = new THREE.BoxGeometry(2.6, 0.14, 0.68), bBackGeo = new THREE.BoxGeometry(2.6, 0.58, 0.12), bLegGeo = new THREE.BoxGeometry(0.14, 0.52, 0.64);
+    var BENCH_SPOTS = [
+      {x:-20.2,z:-52.5,ry:Math.PI/2},{x:20.2,z:-52.5,ry:-Math.PI/2},
+      {x:-20.2,z:52.5,ry:Math.PI/2},{x:20.2,z:52.5,ry:-Math.PI/2},
+      {x:-38.0,z:-19.8,ry:0},{x:38.0,z:19.8,ry:Math.PI}
+    ];
+    BENCH_SPOTS.forEach(function(bs) {
+      var bg = new THREE.Group(); bg.position.set(bs.x, 0.45, bs.z); bg.rotation.y = bs.ry;
+      var seat = new THREE.Mesh(bSeatGeo, benchWoodMat); seat.position.y = 0.56;
+      var back = new THREE.Mesh(bBackGeo, benchWoodMat); back.position.set(0, 0.96, -0.28); back.rotation.x = -0.15;
+      var l1 = new THREE.Mesh(bLegGeo, benchMetalMat); l1.position.set(-1.05, 0.26, 0);
+      var l2 = new THREE.Mesh(bLegGeo, benchMetalMat); l2.position.set(1.05, 0.26, 0);
+      var a1 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.58), benchMetalMat); a1.position.set(-1.24, 0.78, 0);
+      var a2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.10, 0.58), benchMetalMat); a2.position.set(1.24, 0.78, 0);
+      bg.add(seat, back, l1, l2, a1, a2); scene.add(bg);
+      var cw = Math.abs(Math.sin(bs.ry)) > 0.5 ? 0.9 : 2.7;
+      var cd = Math.abs(Math.sin(bs.ry)) > 0.5 ? 2.7 : 0.9;
+      addCollider(bs.x, bs.z, cw, cd, 0, 1.4);
+    });
+
+    // 4 Clean Glowing Cyber-Tokyo Vending Machines
+    function mkVendingTex(accentHex) {
+      var cv = document.createElement("canvas"); cv.width = 128; cv.height = 192; var cx = cv.getContext("2d");
+      cx.fillStyle = "#e8f2f7"; cx.fillRect(0, 0, 128, 192);
+      cx.fillStyle = accentHex; cx.fillRect(0, 0, 128, 22);
+      cx.fillStyle = "#fff"; cx.font = "900 10px monospace"; cx.textAlign = "center"; cx.fillText("EDO DRINK BAR", 64, 15);
+      var rowCols = [["#e63946","#3b82f6","#10b981","#f59e0b"],["#06b6d4","#ec4899","#84cc16","#f97316"],["#6366f1","#eab308","#ef4444","#14b8a6"]];
+      for (var r = 0; r < 3; r++) {
+        var yy = 32 + r * 38;
+        cx.fillStyle = "#cbd5e1"; cx.fillRect(8, yy + 26, 112, 4);
+        for (var c = 0; c < 4; c++) {
+          cx.fillStyle = rowCols[r][c]; cx.fillRect(14 + c * 26, yy + 2, 16, 22);
+          cx.fillStyle = "rgba(255,255,255,0.45)"; cx.fillRect(17 + c * 26, yy + 4, 4, 16);
+        }
+      }
+      cx.fillStyle = "#1e293b"; cx.fillRect(12, 150, 74, 28);
+      cx.fillStyle = "#00e5cc"; cx.fillRect(94, 154, 22, 10);
+      return prepSignTex(cv);
+    }
+    var vmBodyGeo = new THREE.BoxGeometry(1.5, 2.7, 1.0), vmFrontGeo = new THREE.PlaneGeometry(1.26, 2.25);
+    var VENDING_SPOTS = [
+      {n:"Matcha & Ramune Dispenser",c:0xe0f2fe,ac:"#00b4d8",x:-46.2,z:-24.2,ry:0},
+      {n:"Sakura Soda Machine",c:0xfce7f3,ac:"#e11d48",x:46.2,z:-24.2,ry:0},
+      {n:"Iced Boss Coffee Vending",c:0xfef3c7,ac:"#d97706",x:-46.2,z:24.2,ry:Math.PI},
+      {n:"Cyber Energy Drink Bar",c:0xdcfce7,ac:"#0f766e",x:46.2,z:24.2,ry:Math.PI}
+    ];
+    VENDING_SPOTS.forEach(function(vs) {
+      var vg = new THREE.Group(); vg.position.set(vs.x, 0.45, vs.z); vg.rotation.y = vs.ry;
+      var body = new THREE.Mesh(vmBodyGeo, new THREE.MeshStandardMaterial({ color: vs.c, roughness: 0.44, metalness: 0.25 }));
+      body.position.y = 1.35;
+      var front = new THREE.Mesh(vmFrontGeo, new THREE.MeshBasicMaterial({ map: mkVendingTex(vs.ac) }));
+      front.position.set(0, 1.38, 0.51);
+      var cap = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.14, 1.06), new THREE.MeshBasicMaterial({ color: vs.ac }));
+      cap.position.y = 2.74;
+      vg.add(body, front, cap); scene.add(vg);
+      body.userData = { kind: "vending", brand: vs.n, prod: "24/7 Chilled Drinks · ¥120", group: vg };
+      front.userData = body.userData;
+      clickableMeshes.push(body, front);
+      addCollider(vs.x, vs.z, 1.65, 1.15, 0, 2.9);
+    });
+
+    // Slim Modern LED Curb Bollards along Scramble North/South edges (subtle, clean, zero clutter)
+    var bollardGeo = new THREE.CylinderGeometry(0.11, 0.13, 1.12, 8);
+    var bollardCapGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.14, 8);
+    var bollardMat = new THREE.MeshStandardMaterial({ color: 0x263140, roughness: 0.38, metalness: 0.72 });
+    var bollardGlowCyan = new THREE.MeshBasicMaterial({ color: 0x00e5cc });
+    var bollardGlowGold = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
+    [[-18.3,-24.0],[-18.3,-21.4],[18.3,-24.0],[18.3,-21.4],[-18.3,21.4],[-18.3,24.0],[18.3,21.4],[18.3,24.0]].forEach(function(bp, bi) {
+      var bg = new THREE.Group(); bg.position.set(bp[0], 0.45, bp[1]);
+      var post = new THREE.Mesh(bollardGeo, bollardMat); post.position.y = 0.56;
+      var glow = new THREE.Mesh(bollardCapGeo, bi % 2 === 0 ? bollardGlowCyan : bollardGlowGold); glow.position.y = 1.02;
+      bg.add(post, glow); scene.add(bg);
+    });
+
     (function populateFlySelect(){
       var sel=document.getElementById("worldFlySelect"); if (!sel) return;
       var nO="", sO="";
@@ -1793,23 +2189,190 @@
       sel.innerHTML='<option value="">🧭 Fly to Client Ad...</option><optgroup label="North / Scramble NW-NE">'+nO+'</optgroup><optgroup label="South / Scramble SW-SE">'+sO+'</optgroup>';
     })();
 
-    // PLAYABLE CYBER-SAMURAI + SUMMONABLE HOVERBIKE
+    // PLAYABLE DETAILED NINJA-SAMURAI + SUMMONABLE HOVERBIKE
     var playerGroup=new THREE.Group(), bodyRig=new THREE.Group();
-    var pArmor=new THREE.MeshStandardMaterial({color:0x1f2833,roughness:0.42,metalness:0.75}), pCoat=new THREE.MeshStandardMaterial({color:0x9e251f,roughness:0.68,metalness:0.18}), pGold=new THREE.MeshStandardMaterial({color:0xf0bd75,roughness:0.32,metalness:0.85}), pVisor=new THREE.MeshBasicMaterial({color:0x00e5cc});
-    var torso=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.45,0.68),pCoat); torso.position.y=2.05;
-    var chest=new THREE.Mesh(new THREE.BoxGeometry(1.22,0.85,0.74),pArmor); chest.position.y=2.25;
-    var sash=new THREE.Mesh(new THREE.BoxGeometry(1.24,0.2,0.76),pGold); sash.position.y=1.65;
-    var head=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.76,0.76),pArmor); head.position.y=3.22;
-    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.18,0.12),pVisor); visor.position.set(0,3.24,0.36);
-    var crestL=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.55,0.1),pGold); crestL.position.set(-0.26,3.72,0.34); crestL.rotation.z=0.38;
-    var crestR=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.55,0.1),pGold); crestR.position.set(0.26,3.72,0.34); crestR.rotation.z=-0.38;
-    var katana1=new THREE.Mesh(new THREE.BoxGeometry(0.12,2.2,0.12),pGold); katana1.position.set(-0.2,2.3,-0.44); katana1.rotation.z=0.55;
-    var katana2=new THREE.Mesh(new THREE.BoxGeometry(0.12,2.0,0.12),pVisor); katana2.position.set(0.2,2.2,-0.44); katana2.rotation.z=-0.55;
-    var armL=new THREE.Group(); armL.position.set(-0.78,2.65,0); var armLM=new THREE.Mesh(new THREE.BoxGeometry(0.36,1.15,0.38),pArmor); armLM.position.y=-0.48; armL.add(armLM);
-    var armR=new THREE.Group(); armR.position.set(0.78,2.65,0); var armRM=new THREE.Mesh(new THREE.BoxGeometry(0.36,1.15,0.38),pArmor); armRM.position.y=-0.48; armR.add(armRM);
-    var legL=new THREE.Group(); legL.position.set(-0.32,1.32,0); var legLM=new THREE.Mesh(new THREE.BoxGeometry(0.42,1.32,0.44),pArmor); legLM.position.y=-0.66; legL.add(legLM);
-    var legR=new THREE.Group(); legR.position.set(0.32,1.32,0); var legRM=new THREE.Mesh(new THREE.BoxGeometry(0.42,1.32,0.44),pArmor); legRM.position.y=-0.66; legR.add(legRM);
-    bodyRig.add(torso,chest,sash,head,visor,crestL,crestR,katana1,katana2,armL,armR,legL,legR);
+    var pUndersuit=new THREE.MeshStandardMaterial({color:0x171c24,roughness:0.86,metalness:0.06});
+    var pArmor=new THREE.MeshStandardMaterial({color:0x1e2733,roughness:0.36,metalness:0.78});
+    var pLacquer=new THREE.MeshStandardMaterial({color:0x8f1f1b,roughness:0.30,metalness:0.42});
+    var pCoat=new THREE.MeshStandardMaterial({color:0x7a1b18,roughness:0.74,metalness:0.10});
+    var pLeather=new THREE.MeshStandardMaterial({color:0x2c1f19,roughness:0.78,metalness:0.08});
+    var pGold=new THREE.MeshStandardMaterial({color:0xf0bd75,roughness:0.26,metalness:0.88});
+    var pSteel=new THREE.MeshStandardMaterial({color:0xd2dce6,roughness:0.20,metalness:0.94});
+    var pVisor=new THREE.MeshBasicMaterial({color:0x00e5cc});
+
+    // Helper: layered katana in scabbard (saya) with tsuba, wrapped tsuka & gold fittings
+    function buildSamuraiKatana(sLen, glowTrim) {
+      var k = new THREE.Group();
+      var saya = new THREE.Mesh(new THREE.BoxGeometry(0.08, sLen, 0.13), pUndersuit);
+      saya.position.y = -sLen * 0.14;
+      var kojiri = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.14, 0.145), pGold);
+      kojiri.position.y = -sLen * 0.64;
+      var koiguchi = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.10, 0.155), pGold);
+      koiguchi.position.y = sLen * 0.35;
+      var edgeStrip = new THREE.Mesh(new THREE.BoxGeometry(0.025, sLen * 0.86, 0.025), glowTrim ? pVisor : pLacquer);
+      edgeStrip.position.set(0, -sLen * 0.12, -0.068);
+      var tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.04, 8), pGold);
+      tsuba.position.y = sLen * 0.42;
+      var tsuka = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.56, 0.115), pLeather);
+      tsuka.position.y = sLen * 0.42 + 0.30;
+      k.add(saya, kojiri, koiguchi, edgeStrip, tsuba, tsuka);
+      for (var iw = 0; iw < 4; iw++) {
+        var wrap = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.045, 0.128), iw % 2 === 0 ? pLacquer : pGold);
+        wrap.position.y = sLen * 0.42 + 0.12 + iw * 0.11;
+        k.add(wrap);
+      }
+      var kashira = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.08, 0.132), pGold);
+      kashira.position.y = sLen * 0.42 + 0.60;
+      k.add(kashira);
+      return k;
+    }
+
+    // Torso: shinobi undersuit + lacquered lamellar cuirass (do) + chest harness
+    var torso=new THREE.Mesh(new THREE.BoxGeometry(0.98,1.38,0.58),pUndersuit); torso.position.y=2.04;
+    var chest=new THREE.Mesh(new THREE.BoxGeometry(1.18,0.88,0.68),pLacquer); chest.position.y=2.26;
+    var chestBack=new THREE.Mesh(new THREE.BoxGeometry(1.06,0.78,0.16),pArmor); chestBack.position.set(0,2.28,-0.30);
+    bodyRig.add(torso,chest,chestBack);
+    for (var rb=0; rb<3; rb++) {
+      var ribY = 1.98 + rb * 0.24;
+      var rib = new THREE.Mesh(new THREE.BoxGeometry(1.22,0.11,0.72),pArmor); rib.position.y=ribY;
+      var ribTrim = new THREE.Mesh(new THREE.BoxGeometry(1.24,0.025,0.74),pGold); ribTrim.position.y=ribY-0.06;
+      bodyRig.add(rib, ribTrim);
+    }
+    // Gold clan mon emblem on chest + throat guard (nodowa)
+    var monRim=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.05,8),pGold); monRim.rotation.x=Math.PI/2; monRim.position.set(0,2.38,0.365);
+    var monIn=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.06,8),pUndersuit); monIn.rotation.x=Math.PI/2; monIn.position.set(0,2.38,0.372);
+    var monDot=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.07,6),pVisor); monDot.rotation.x=Math.PI/2; monDot.position.set(0,2.38,0.378);
+    var nodowa=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.20,0.58),pArmor); nodowa.position.y=2.76;
+    var nodowaTrim=new THREE.Mesh(new THREE.BoxGeometry(0.80,0.05,0.62),pGold); nodowaTrim.position.y=2.68;
+    var strapL=new THREE.Mesh(new THREE.BoxGeometry(0.11,1.18,0.76),pLeather); strapL.position.set(-0.22,2.24,0); strapL.rotation.z=0.38;
+    var strapR=new THREE.Mesh(new THREE.BoxGeometry(0.11,1.18,0.76),pLeather); strapR.position.set(0.22,2.24,0); strapR.rotation.z=-0.38;
+    bodyRig.add(monRim,monIn,monDot,nodowa,nodowaTrim,strapL,strapR);
+
+    // Wide obi sash + obijime gold cord + front knot + waist tanto dagger
+    var sash=new THREE.Mesh(new THREE.BoxGeometry(1.16,0.24,0.70),pCoat); sash.position.y=1.62;
+    var obiCord=new THREE.Mesh(new THREE.BoxGeometry(1.20,0.06,0.74),pGold); obiCord.position.y=1.62;
+    var obiKnot=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.16,0.16),pGold); obiKnot.position.set(0,1.62,0.38);
+    var tantoGrp=new THREE.Group(); tantoGrp.position.set(-0.62,1.58,0.18); tantoGrp.rotation.x=-1.18; tantoGrp.rotation.z=0.18;
+    var tSaya=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.68,0.11),pArmor);
+    var tGuard=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.04,0.16),pGold); tGuard.position.y=0.36;
+    var tHilt=new THREE.Mesh(new THREE.BoxGeometry(0.065,0.26,0.095),pLeather); tHilt.position.y=0.50;
+    tantoGrp.add(tSaya,tGuard,tHilt);
+    bodyRig.add(sash,obiCord,obiKnot,tantoGrp);
+
+    // Segmented kusazuri armor tassets (front, back, left, right skirt plates)
+    var kusConfigs = [
+      {x:-0.30, y:1.28, z:0.39, rx:-0.16, rz:0, w:0.46, d:0.08},
+      {x: 0.30, y:1.28, z:0.39, rx:-0.16, rz:0, w:0.46, d:0.08},
+      {x: 0.00, y:1.26, z:0.41, rx:-0.14, rz:0, w:0.28, d:0.07},
+      {x: 0.00, y:1.28, z:-0.39, rx:0.18, rz:0, w:0.96, d:0.08},
+      {x:-0.61, y:1.28, z:0.00, rx:0, rz:-0.20, w:0.08, d:0.62},
+      {x: 0.61, y:1.28, z:0.00, rx:0, rz: 0.20, w:0.08, d:0.62}
+    ];
+    kusConfigs.forEach(function(kc){
+      var kp=new THREE.Group(); kp.position.set(kc.x,kc.y,kc.z); kp.rotation.x=kc.rx; kp.rotation.z=kc.rz;
+      var pl=new THREE.Mesh(new THREE.BoxGeometry(kc.w,0.52,kc.d),pArmor);
+      var midBand=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.02,0.11,kc.d+0.02),pLacquer); midBand.position.y=-0.04;
+      var botTrim=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.03,0.06,kc.d+0.03),pGold); botTrim.position.y=-0.24;
+      kp.add(pl,midBand,botTrim); bodyRig.add(kp);
+    });
+
+    // Head: ninja hood (zukin) + menpo mask + glowing eye visor + kabuto helmet + shikoro + maedate horns + scarf tails
+    var headGrp=new THREE.Group(); headGrp.position.y=3.24;
+    var hood=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.68,0.68),pUndersuit);
+    var menpo=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.28,0.34),pArmor); menpo.position.set(0,-0.15,0.20);
+    var menpoRidge=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.10),pLacquer); menpoRidge.position.set(0,-0.10,0.38);
+    var menpoChin=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.07,0.12),pGold); menpoChin.position.set(0,-0.25,0.34);
+    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.50,0.10,0.08),pVisor); visor.position.set(0,0.05,0.33);
+    var visorFrame=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.04,0.06),pArmor); visorFrame.position.set(0,0.12,0.34);
+    var kabutoDome=new THREE.Mesh(new THREE.SphereGeometry(0.46,12,8,0,Math.PI*2,0,Math.PI*0.60),pArmor);
+    kabutoDome.scale.set(1.04,0.92,1.08); kabutoDome.position.set(0,0.16,-0.02);
+    var mabizashi=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.07,0.34),pLacquer); mabizashi.position.set(0,0.19,0.28); mabizashi.rotation.x=0.22;
+    var mabizashiRim=new THREE.Mesh(new THREE.BoxGeometry(0.86,0.03,0.36),pGold); mabizashiRim.position.set(0,0.16,0.29); mabizashiRim.rotation.x=0.22;
+    headGrp.add(hood,menpo,menpoRidge,menpoChin,visor,visorFrame,kabutoDome,mabizashi,mabizashiRim);
+    // Raised radial gold ridges (suji) along kabuto bowl
+    for (var sr=-1; sr<=1; sr++) {
+      var suji=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,0.72),pGold);
+      suji.position.set(sr*0.20,0.52,-0.02); suji.rotation.y=sr*0.22; headGrp.add(suji);
+    }
+    // Shikoro flared neck guard plates (back & sides)
+    var shBack=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.34,0.10),pArmor); shBack.position.set(0,0.02,-0.42); shBack.rotation.x=0.38;
+    var shBackTrim=new THREE.Mesh(new THREE.BoxGeometry(0.94,0.07,0.12),pLacquer); shBackTrim.position.set(0,-0.09,-0.48); shBackTrim.rotation.x=0.38;
+    var shL=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.32,0.56),pArmor); shL.position.set(-0.46,0.04,-0.08); shL.rotation.z=-0.34;
+    var shLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.07,0.58),pGold); shLTrim.position.set(-0.52,-0.07,-0.08); shLTrim.rotation.z=-0.34;
+    var shR=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.32,0.56),pArmor); shR.position.set(0.46,0.04,-0.08); shR.rotation.z=0.34;
+    var shRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.07,0.58),pGold); shRTrim.position.set(0.52,-0.07,-0.08); shRTrim.rotation.z=0.34;
+    headGrp.add(shBack,shBackTrim,shL,shLTrim,shR,shRTrim);
+    // Maedate sweeping crescent gold horns + forehead emblem
+    var maeBase=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.08,8),pGold); maeBase.rotation.x=Math.PI/2; maeBase.position.set(0,0.34,0.44);
+    var maeCore=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.09,6),pVisor); maeCore.rotation.x=Math.PI/2; maeCore.position.set(0,0.34,0.45);
+    var hornL=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.68,0.07),pGold); hornL.position.set(-0.30,0.64,0.42); hornL.rotation.z=0.58; hornL.rotation.x=0.10;
+    var hornR=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.68,0.07),pGold); hornR.position.set(0.30,0.64,0.42); hornR.rotation.z=-0.58; hornR.rotation.x=0.10;
+    var hornTipL=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.28,4),pSteel); hornTipL.position.set(-0.56,0.92,0.44); hornTipL.rotation.z=0.30;
+    var hornTipR=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.28,4),pSteel); hornTipR.position.set(0.56,0.92,0.44); hornTipR.rotation.z=-0.30;
+    headGrp.add(maeBase,maeCore,hornL,hornR,hornTipL,hornTipR);
+    // Twin fluttering hachimaki scarf tails at back of neck
+    var scarfKnot=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.16,0.16),pLacquer); scarfKnot.position.set(0,0.08,-0.50); headGrp.add(scarfKnot);
+    var scarfTailL=new THREE.Group(); scarfTailL.position.set(-0.08,0.04,-0.54);
+    var stL1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.58,0.04),pLacquer); stL1.position.set(0,-0.28,-0.02);
+    var scarfTipL=new THREE.Group(); scarfTipL.position.set(0,-0.56,-0.02);
+    var stL2=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.54,0.035),pCoat); stL2.position.set(0,-0.26,0);
+    var stLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.06,0.04),pGold); stLTrim.position.set(0,-0.50,0);
+    scarfTipL.add(stL2,stLTrim); scarfTailL.add(stL1,scarfTipL); headGrp.add(scarfTailL);
+    var scarfTailR=new THREE.Group(); scarfTailR.position.set(0.08,0.04,-0.54);
+    var stR1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.50,0.04),pLacquer); stR1.position.set(0,-0.24,-0.02);
+    var scarfTipR=new THREE.Group(); scarfTipR.position.set(0,-0.48,-0.02);
+    var stR2=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.48,0.035),pCoat); stR2.position.set(0,-0.23,0);
+    var stRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.06,0.04),pGold); stRTrim.position.set(0,-0.44,0);
+    scarfTipR.add(stR2,stRTrim); scarfTailR.add(stR1,scarfTipR); headGrp.add(scarfTailR);
+    bodyRig.add(headGrp);
+
+    // Dual crossed back katanas on a compact scabbard mount
+    var katMount=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.34,0.12),pLeather); katMount.position.set(0,2.30,-0.40);
+    var katana1=buildSamuraiKatana(1.95,false); katana1.position.set(-0.14,2.36,-0.47); katana1.rotation.z=0.56;
+    var katana2=buildSamuraiKatana(1.82,true);  katana2.position.set( 0.14,2.28,-0.54); katana2.rotation.z=-0.56;
+    bodyRig.add(katMount,katana1,katana2);
+
+    // Articulated arms with tiered sode pauldrons, kote bracers & gloved hands
+    function buildSamuraiArm(side) {
+      var ag=new THREE.Group(); ag.position.set(side*0.78,2.65,0);
+      var sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.52,0.32),pUndersuit); sleeve.position.y=-0.22;
+      var kote=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.46,0.36),pArmor); kote.position.y=-0.68;
+      var koteTrim=new THREE.Mesh(new THREE.BoxGeometry(0.37,0.07,0.38),pGold); koteTrim.position.y=-0.88;
+      var koteGlow=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.34,0.05),pVisor); koteGlow.position.set(side*0.18,-0.68,0.12);
+      var glove=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.24,0.26),pLeather); glove.position.y=-1.02;
+      var knuckle=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.07,0.10),pSteel); knuckle.position.set(0,-1.04,0.10);
+      ag.add(sleeve,kote,koteTrim,koteGlow,glove,knuckle);
+      // 3-tier cascading sode shoulder armor plates
+      for (var sp=0; sp<3; sp++) {
+        var plate=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.15,0.58-sp*0.04), sp===1 ? pLacquer : pArmor);
+        plate.position.set(side*(0.14+sp*0.05), 0.14-sp*0.16, 0);
+        plate.rotation.z = side * (-0.30 - sp*0.06);
+        var pEdge=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.035,0.60-sp*0.04),pGold);
+        pEdge.position.set(side*(0.14+sp*0.05), 0.07-sp*0.16, 0);
+        pEdge.rotation.z = side * (-0.30 - sp*0.06);
+        ag.add(plate,pEdge);
+      }
+      return ag;
+    }
+    var armL=buildSamuraiArm(-1), armR=buildSamuraiArm(1);
+
+    // Articulated legs with shinobi hakama thighs, knee poleyns, suneate shin guards & armored tabi boots
+    function buildSamuraiLeg(side) {
+      var lg=new THREE.Group(); lg.position.set(side*0.32,1.32,0);
+      var thigh=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.56,0.44),pUndersuit); thigh.position.y=-0.28;
+      var tStrap=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.09,0.47),pLeather); tStrap.position.y=-0.42;
+      var knee=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.14),pLacquer); knee.position.set(0,-0.58,0.23);
+      var kneeCap=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.12,0.08),pGold); kneeCap.position.set(0,-0.58,0.29);
+      var suneate=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.52,0.36),pArmor); suneate.position.y=-0.88;
+      var shinBar=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.46,0.06),pSteel); shinBar.position.set(0,-0.88,0.20);
+      var ankleBand=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.07,0.40),pGold); ankleBand.position.y=-1.10;
+      var boot=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.20,0.50),pLeather); boot.position.set(0,-1.22,0.06);
+      var toeCap=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.12,0.18),pArmor); toeCap.position.set(0,-1.25,0.26);
+      lg.add(thigh,tStrap,knee,kneeCap,suneate,shinBar,ankleBand,boot,toeCap);
+      return lg;
+    }
+    var legL=buildSamuraiLeg(-1), legR=buildSamuraiLeg(1);
+    bodyRig.add(armL,armR,legL,legR);
 
     var hoverBike=new THREE.Group(); hoverBike.visible=false;
     var hbHull=new THREE.Mesh(new THREE.BoxGeometry(1.1,0.55,3.8),pArmor); hbHull.position.y=0.75;
@@ -1873,18 +2436,294 @@
     npcRangeRing.rotation.x = -Math.PI / 2; npcRangeRing.position.y = 0.08; npcRangeRing.visible = false;
     scene.add(npcRangeRing);
 
-    var npcCols = [0x2b7a78, 0x3a506b, 0xb83832, 0xd99a4e, 0x5c4d7d, 0x2f6e49, 0x3f7cac, 0x8f4f6e], npcs = [];
+    // 14 Vibrant, Distinct NPC Outfit Colors + varied skin/hair/pants/accessories
+    var femaleNpcNames = {
+      Aiko:1, Mika:1, Hana:1, Sora:1, Yumi:1, Natsuki:1, Emi:1,
+      Haru:1, Saki:1, Mei:1, Rei:1, Yuki:1, Nao:1, Kana:1
+    };
+    var npcFemaleCols = [
+      0xf472b6, 0xfb7185, 0xa78bfa, 0x2dd4bf, 0xe879f9, 0x38bdf8, 0xfb923c,
+      0xf43f5e, 0xc084fc, 0x34d399, 0xfbbf24, 0xec4899, 0x60a5fa, 0xe11d48
+    ];
+    var npcFemaleSkirtCols = [0x1e293b, 0x3b1f36, 0x2e2545, 0x4a1d2c, 0x1f3a3a, 0x3f2e3e];
+    var npcFemaleHairCols = [0x1c1412, 0x3d2317, 0x5c3621, 0x2a1f36, 0x6b3e26, 0x181316, 0x4a2518];
+    var npcBlushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.55 });
+    var npcEyeMat = new THREE.MeshBasicMaterial({ color: 0x18181b });
+    var npcGoldPinMat = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.28, metalness: 0.85 });
+    var npcCols = [
+      0xe04848, 0x20b2aa, 0x3b82f6, 0xf59e0b, 0xec4899, 0x10b981, 0x8b5cf6,
+      0xf97316, 0x06b6d4, 0x84cc16, 0xe11d48, 0x6366f1, 0x14b8a6, 0xeab308
+    ];
+    var npcPantsCols = [0x1f2937, 0x28364a, 0x3f332c, 0x2c3e50, 0x374151, 0x1e293b];
+    var npcSkinCols = [0xf2c9a5, 0xe8b58a, 0xd49a6a, 0xf7d7bc, 0xb97b52, 0xe3ac7e];
+    var npcHairCols = [0x1c1917, 0x3b2314, 0x5c3820, 0x2b2d42, 0x7c4a25, 0x141414];
+    var npcShoeMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.62, metalness: 0.14 });
+    var npcAccentGlows = [0x00e5cc, 0xf0bd75, 0xff6b9d, 0x7efae9, 0xffcf54, 0x74b9ff];
+    var strollerFrameMat = new THREE.MeshStandardMaterial({ color: 0xc8d2dc, roughness: 0.32, metalness: 0.80 });
+    var strollerTireMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.85, metalness: 0.08 });
+    var strollerRimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.85 });
+    var strollerCanopyCols = [0x38bdf8, 0xf472b6, 0x34d399, 0xfbbf24, 0xa78bfa, 0xfb7185];
+    var dogBreeds = [
+      { coat: 0xd98d3e, belly: 0xf7e8cc, ear: 0xb86d24, tag: 0x00e5cc }, // Shiba Inu
+      { coat: 0x262932, belly: 0x9ca3af, ear: 0x181a20, tag: 0xffcf54 }, // Black Akita
+      { coat: 0xf0f2f5, belly: 0xffffff, ear: 0xdde2e8, tag: 0xff6b9d }, // Samoyed
+      { coat: 0xe3b256, belly: 0xfcf1d4, ear: 0xc49137, tag: 0x00e5cc }, // Golden Corgi
+      { coat: 0x6b442b, belly: 0xc49a74, ear: 0x4a2e1c, tag: 0xfbbf24 }, // Dachshund
+      { coat: 0xb56b38, belly: 0xedd3b7, ear: 0x8c4d23, tag: 0x7efae9 }, // Caramel Chow
+      { coat: 0x4b433e, belly: 0xd6b692, ear: 0x2c2623, tag: 0xff7eb3 }  // Tri-color Inu
+    ];
+    // Balanced 28-NPC archetypes: 9 cane, 6 stroller, 7 dog, 6 walker
+    var npcArchetypes = [
+      "cane","stroller","dog","walker","cane","dog","stroller",
+      "walker","cane","dog","cane","stroller","walker","dog",
+      "cane","stroller","dog","walker","cane","dog","stroller",
+      "cane","walker","dog","cane","stroller","walker","cane"
+    ];
+    var caneWoodCols = [0x4a2f1d, 0x261c18, 0x6f4e37, 0x8b6f47, 0x3b2f2f];
+    var caneBrassMat = new THREE.MeshStandardMaterial({ color: 0xd9a75a, roughness: 0.30, metalness: 0.85 });
+    var caneTipMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.90, metalness: 0.05 });
+    var handGeo = new THREE.BoxGeometry(0.18, 0.20, 0.18);
+    var wheelGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.09, 10);
+    wheelGeo.rotateZ(Math.PI / 2);
+    var hubGeo = new THREE.CylinderGeometry(0.09, 0.09, 0.11, 8);
+    hubGeo.rotateZ(Math.PI / 2);
+    var leashMat = new THREE.MeshBasicMaterial({ color: 0xe5c17d });
+
+    var npcs = [], dogIdx = 0, strollerIdx = 0, femaleIdx = 0;
     PROCTOR_TIPS.forEach(function(td, idx) {
-      var ng = new THREE.Group(), coatMat = new THREE.MeshStandardMaterial({ color: npcCols[idx % npcCols.length], roughness: 0.65, metalness: 0.2 });
-      var body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 0.56), coatMat); body.position.y = 1.95;
-      var hd = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.66), pArmor); hd.position.y = 3.0;
-      var nVis = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 0.1), pVisor); nVis.position.set(0, 3.02, 0.31);
-      var lL = new THREE.Group(); lL.position.set(-0.26, 1.25, 0); lL.add((function(){var m=new THREE.Mesh(new THREE.BoxGeometry(0.34,1.25,0.36),pArmor);m.position.y=-0.62;return m;})());
-      var lR = new THREE.Group(); lR.position.set(0.26, 1.25, 0); lR.add((function(){var m=new THREE.Mesh(new THREE.BoxGeometry(0.34,1.25,0.36),pArmor);m.position.y=-0.62;return m;})());
-      var hit = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.8, 1.6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.9;
+      var kind = npcArchetypes[idx % npcArchetypes.length];
+      var isFemale = !!femaleNpcNames[td[0]];
+      var fStyle = isFemale ? femaleIdx++ : 0;
+      var ng = new THREE.Group();
+      var coatColor = isFemale ? npcFemaleCols[fStyle % npcFemaleCols.length] : npcCols[idx % npcCols.length];
+      var coatMat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: isFemale ? 0.72 : 0.78, metalness: 0.06 });
+      var pantsMat = new THREE.MeshStandardMaterial({ color: npcPantsCols[idx % npcPantsCols.length], roughness: 0.84, metalness: 0.04 });
+      var skinMat = new THREE.MeshStandardMaterial({ color: npcSkinCols[idx % npcSkinCols.length], roughness: 0.72, metalness: 0.02 });
+      var hairMat = new THREE.MeshStandardMaterial({ color: isFemale ? npcFemaleHairCols[fStyle % npcFemaleHairCols.length] : npcHairCols[idx % npcHairCols.length], roughness: 0.80, metalness: 0.06 });
+      var trimMat = new THREE.MeshBasicMaterial({ color: isFemale ? (fStyle % 2 === 0 ? 0xffd1e3 : 0xf0bd75) : npcAccentGlows[idx % npcAccentGlows.length] });
+      var armX = isFemale ? 0.54 : 0.62;
+
+      // Torso + collar/scarf accent (tapered blouse + belt + flared skirt for female NPCs)
+      var body, collar;
+      if (isFemale) {
+        var skirtMat = new THREE.MeshStandardMaterial({ color: (fStyle % 3 === 0) ? coatColor : npcFemaleSkirtCols[fStyle % npcFemaleSkirtCols.length], roughness: 0.76, metalness: 0.05 });
+        body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.96, 0.48), coatMat); body.position.y = 2.08;
+        collar = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.14, 0.52), trimMat); collar.position.y = 2.52;
+        var chestBowL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.08), trimMat); chestBowL.position.set(-0.08, 2.40, 0.27); chestBowL.rotation.z = 0.25;
+        var chestBowR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.08), trimMat); chestBowR.position.set(0.08, 2.40, 0.27); chestBowR.rotation.z = -0.25;
+        var waistBelt = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 0.50), trimMat); waistBelt.position.y = 1.56;
+        var isLongSkirt = (fStyle % 2 === 1);
+        var skH = isLongSkirt ? 0.86 : 0.66;
+        var skY = isLongSkirt ? 1.14 : 1.24;
+        var skBot = isLongSkirt ? 0.60 : 0.56;
+        var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, skBot, skH, 10), skirtMat);
+        skirt.scale.set(1.04, 1.0, 0.86); skirt.position.y = skY;
+        var skHem = new THREE.Mesh(new THREE.CylinderGeometry(skBot - 0.02, skBot + 0.01, 0.07, 10), trimMat);
+        skHem.scale.set(1.04, 1.0, 0.86); skHem.position.y = skY - skH * 0.5 + 0.03;
+        ng.add(chestBowL, chestBowR, waistBelt, skirt, skHem);
+      } else {
+        body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.32, 0.54), coatMat); body.position.y = 1.94;
+        collar = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.16, 0.58), trimMat); collar.position.y = 2.54;
+      }
+
+      // Head group
+      var headGrp = new THREE.Group(); headGrp.position.y = 2.98;
+      var hd = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.60, 0.60), skinMat);
+      var hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.24, 0.66), hairMat); hairTop.position.set(0, 0.24, -0.02);
+      headGrp.add(hd, hairTop);
+
+      if (isFemale) {
+        // Softer feminine face (almond eyes + rosy cheeks + front bangs)
+        var eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.04), npcEyeMat); eyeL.position.set(-0.13, 0.02, 0.30);
+        var eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.04), npcEyeMat); eyeR.position.set(0.13, 0.02, 0.30);
+        var blushL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.05, 0.03), npcBlushMat); blushL.position.set(-0.18, -0.07, 0.30);
+        var blushR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.05, 0.03), npcBlushMat); blushR.position.set(0.18, -0.07, 0.30);
+        var bangs = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.09), hairMat); bangs.position.set(0, 0.18, 0.29);
+        headGrp.add(eyeL, eyeR, blushL, blushR, bangs);
+
+        var hStyle = fStyle % 4;
+        if (hStyle === 0) {
+          // Long flowing hair with face-framing side locks
+          var hBackLong = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.06, 0.24), hairMat); hBackLong.position.set(0, -0.26, -0.25);
+          var lockL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.68, 0.16), hairMat); lockL.position.set(-0.31, -0.10, 0.14);
+          var lockR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.68, 0.16), hairMat); lockR.position.set(0.31, -0.10, 0.14);
+          var hRibbon = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.09, 0.08), trimMat); hRibbon.position.set(-0.16, 0.26, 0.28); hRibbon.rotation.z = 0.28;
+          headGrp.add(hBackLong, lockL, lockR, hRibbon);
+        } else if (hStyle === 1) {
+          // High ponytail with bright hair ribbon
+          var hBackShort = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.42, 0.22), hairMat); hBackShort.position.set(0, 0.04, -0.25);
+          var scrunch = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.045, 6, 10), trimMat); scrunch.position.set(0, 0.26, -0.34); scrunch.rotation.x = 0.55;
+          var pTail = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, 0.68, 8), hairMat); pTail.position.set(0, -0.02, -0.46); pTail.rotation.x = 0.34;
+          var sideL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.40, 0.12), hairMat); sideL.position.set(-0.30, 0.02, 0.14);
+          var sideR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.40, 0.12), hairMat); sideR.position.set(0.30, 0.02, 0.14);
+          headGrp.add(hBackShort, scrunch, pTail, sideL, sideR);
+        } else if (hStyle === 2) {
+          // Shoulder-length bob with cute hairpin clip
+          var hBob = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.28), hairMat); hBob.position.set(0, -0.04, -0.23);
+          var bobL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.34), hairMat); bobL.position.set(-0.31, -0.04, 0.06);
+          var bobR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.52, 0.34), hairMat); bobR.position.set(0.31, -0.04, 0.06);
+          var clip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.06), npcGoldPinMat); clip.position.set(0.20, 0.22, 0.32); clip.rotation.z = -0.2;
+          headGrp.add(hBob, bobL, bobR, clip);
+        } else {
+          // Elegant high bun with gold kanzashi hairpin
+          var hBackBun = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.40, 0.22), hairMat); hBackBun.position.set(0, 0.04, -0.25);
+          var topBun = new THREE.Mesh(new THREE.SphereGeometry(0.20, 8, 8), hairMat); topBun.position.set(0, 0.36, -0.22);
+          var bunTie = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 6, 10), trimMat); bunTie.position.set(0, 0.28, -0.22); bunTie.rotation.x = Math.PI / 2;
+          var kanzashi = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.56, 5), npcGoldPinMat); kanzashi.position.set(0.02, 0.38, -0.22); kanzashi.rotation.z = 1.15;
+          var bLockL = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.44, 0.12), hairMat); bLockL.position.set(-0.30, 0.0, 0.15);
+          var bLockR = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.44, 0.12), hairMat); bLockR.position.set(0.30, 0.0, 0.15);
+          headGrp.add(hBackBun, topBun, bunTie, kanzashi, bLockL, bLockR);
+        }
+      } else {
+        var hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.42, 0.22), hairMat); hairBack.position.set(0, 0.06, -0.26);
+        var nVis = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.11, 0.08), new THREE.MeshStandardMaterial({ color: 0x162230, roughness: 0.22, metalness: 0.65 }));
+        nVis.position.set(0, 0.04, 0.30);
+        headGrp.add(hairBack, nVis);
+        if (idx % 3 === 1) {
+          var capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.30), coatMat);
+          capBrim.position.set(0, 0.20, 0.36); headGrp.add(capBrim);
+        }
+      }
+
+      // Legs with shoes (bare legs/tights + sleek flats for female NPCs)
+      var legMat = isFemale ? (fStyle % 2 === 0 ? skinMat : pantsMat) : pantsMat;
+      var legW = isFemale ? 0.26 : 0.32;
+      var shoeMat = isFemale ? new THREE.MeshStandardMaterial({ color: (fStyle % 2 === 0 ? 0x3b1f2b : 0x1e1b24), roughness: 0.45, metalness: 0.18 }) : npcShoeMat;
+      var legX = isFemale ? 0.20 : 0.24;
+      var lL = new THREE.Group(); lL.position.set(-legX, 1.28, 0);
+      var lLM = new THREE.Mesh(new THREE.BoxGeometry(legW, 1.06, legW + 0.02), legMat); lLM.position.y = -0.53;
+      var sLM = new THREE.Mesh(new THREE.BoxGeometry(legW + 0.02, 0.22, 0.40), shoeMat); sLM.position.set(0, -1.16, 0.05);
+      lL.add(lLM, sLM);
+      var lR = new THREE.Group(); lR.position.set(legX, 1.28, 0);
+      var lRM = new THREE.Mesh(new THREE.BoxGeometry(legW, 1.06, legW + 0.02), legMat); lRM.position.y = -0.53;
+      var sRM = new THREE.Mesh(new THREE.BoxGeometry(legW + 0.02, 0.22, 0.40), shoeMat); sRM.position.set(0, -1.16, 0.05);
+      lR.add(lRM, sRM);
+
+      // Articulated Arms & Hands!
+      var armW = isFemale ? 0.22 : 0.26;
+      var aL = new THREE.Group(); aL.position.set(-armX, 2.48, 0);
+      var aLM = new THREE.Mesh(new THREE.BoxGeometry(armW, 0.88, armW), coatMat); aLM.position.y = -0.40;
+      var hL = new THREE.Mesh(handGeo, skinMat); hL.position.y = -0.92;
+      aL.add(aLM, hL);
+
+      var aR = new THREE.Group(); aR.position.set(armX, 2.48, 0);
+      var aRM = new THREE.Mesh(new THREE.BoxGeometry(armW, 0.88, armW), coatMat); aRM.position.y = -0.40;
+      var hR = new THREE.Mesh(handGeo, skinMat); hR.position.y = -0.92;
+      aR.add(aRM, hR);
+
+      var strollerWheels = [], dogLegs = [], dogTail = null, canePivot = null;
+
+      if (kind === "cane") {
+        // Relaxed natural posture holding a grounded walking cane (rubber tip flush at y = 0)
+        aR.rotation.x = -0.22;
+        var caneMat = new THREE.MeshStandardMaterial({ color: caneWoodCols[idx % caneWoodCols.length], roughness: 0.52, metalness: 0.14 });
+        canePivot = new THREE.Group();
+        canePivot.position.set(armX, 0.0, 0.20);
+        var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.050, 0.10, 8), caneTipMat);
+        tip.position.y = 0.05;
+        var ferruleRing = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.06, 8), caneBrassMat);
+        ferruleRing.position.y = 0.13;
+        var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.038, 1.38, 8), caneMat);
+        shaft.position.y = 0.82;
+        var topCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.048, 0.08, 8), caneBrassMat);
+        topCollar.position.y = 1.50;
+        canePivot.add(tip, ferruleRing, shaft, topCollar);
+        if (idx % 2 === 0) {
+          // Classic curved J-handle
+          var jHook = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.040, 8, 12, Math.PI), caneMat);
+          jHook.rotation.y = Math.PI / 2;
+          jHook.position.set(0, 1.54, -0.10);
+          var jCap = new THREE.Mesh(new THREE.SphereGeometry(0.044, 6, 6), caneBrassMat);
+          jCap.position.set(0, 1.54, -0.20);
+          canePivot.add(jHook, jCap);
+        } else {
+          // Ergonomic T-handle with brass end-caps
+          var tBar = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.28, 8), caneMat);
+          tBar.rotation.x = Math.PI / 2;
+          tBar.position.set(0, 1.56, 0.02);
+          var tCapF = new THREE.Mesh(new THREE.SphereGeometry(0.044, 6, 6), caneBrassMat); tCapF.position.set(0, 1.56, 0.16);
+          var tCapB = new THREE.Mesh(new THREE.SphereGeometry(0.044, 6, 6), caneBrassMat); tCapB.position.set(0, 1.56, -0.12);
+          canePivot.add(tBar, tCapF, tCapB);
+        }
+        ng.add(canePivot);
+      } else if (kind === "stroller") {
+        // Both hands forward gripping a cute multi-part baby stroller
+        aL.rotation.x = -0.84; aR.rotation.x = -0.84;
+        var stColor = strollerCanopyCols[strollerIdx % strollerCanopyCols.length]; strollerIdx++;
+        var stFabric = new THREE.MeshStandardMaterial({ color: stColor, roughness: 0.72, metalness: 0.05 });
+        var stGrp = new THREE.Group(); stGrp.position.set(0, 0, 1.48);
+        var bassinet = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.44, 1.02), stFabric); bassinet.position.set(0, 0.76, 0.08);
+        var cushion = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.86), new THREE.MeshStandardMaterial({ color: 0xfef9f2, roughness: 0.9 })); cushion.position.set(0, 1.0, 0.08);
+        var canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.84, 10, 1, false, 0, Math.PI), stFabric);
+        canopy.rotation.z = Math.PI / 2; canopy.rotation.y = Math.PI; canopy.position.set(0, 0.98, 0.24);
+        var babyHead = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), skinMat); babyHead.position.set(0, 1.12, 0.14);
+        var babyCap = new THREE.Mesh(new THREE.SphereGeometry(0.19, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })); babyCap.position.set(0, 1.15, 0.14);
+        var hBar = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.08, 0.08), strollerTireMat); hBar.position.set(0, 1.72, -0.78);
+        var railGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.12, 6);
+        var railL = new THREE.Mesh(railGeo, strollerFrameMat); railL.position.set(-0.42, 1.28, -0.44); railL.rotation.x = -0.62;
+        var railR = new THREE.Mesh(railGeo, strollerFrameMat); railR.position.set(0.42, 1.28, -0.44); railR.rotation.x = -0.62;
+        var basket = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.72), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })); basket.position.set(0, 0.34, 0.08);
+        stGrp.add(bassinet, cushion, canopy, babyHead, babyCap, hBar, railL, railR, basket);
+        [[-0.44,0.18,0.48],[0.44,0.18,0.48],[-0.44,0.18,-0.32],[0.44,0.18,-0.32]].forEach(function(wp) {
+          var wg = new THREE.Group(); wg.position.set(wp[0], wp[1], wp[2]);
+          wg.add(new THREE.Mesh(wheelGeo, strollerTireMat), new THREE.Mesh(hubGeo, strollerRimMat));
+          stGrp.add(wg); strollerWheels.push(wg);
+        });
+        ng.add(stGrp);
+      } else if (kind === "dog") {
+        // Right hand holds leash connected to a cute trotting Cyber-Edo dog
+        aR.rotation.x = -0.42; aR.rotation.z = -0.22;
+        var br = dogBreeds[dogIdx % dogBreeds.length]; dogIdx++;
+        var dCoatM = new THREE.MeshStandardMaterial({ color: br.coat, roughness: 0.84, metalness: 0.03 });
+        var dBellyM = new THREE.MeshStandardMaterial({ color: br.belly, roughness: 0.86, metalness: 0.02 });
+        var dEarM = new THREE.MeshStandardMaterial({ color: br.ear, roughness: 0.82, metalness: 0.03 });
+        var dCollarM = new THREE.MeshBasicMaterial({ color: br.tag });
+        var dGrp = new THREE.Group(); dGrp.position.set(0.95, 0, 1.05);
+        var dBody = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.74), dCoatM); dBody.position.y = 0.46;
+        var dChest = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.24), dBellyM); dChest.position.set(0, 0.42, 0.28);
+        var dCollar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.14), dCollarM); dCollar.position.set(0, 0.62, 0.34);
+        var dHead = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.34), dCoatM); dHead.position.set(0, 0.74, 0.42);
+        var dSnout = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.16, 0.20), dBellyM); dSnout.position.set(0, 0.68, 0.62);
+        var dNose = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.07, 0.06), strollerTireMat); dNose.position.set(0, 0.72, 0.72);
+        var dEarL = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.20, 4), dEarM); dEarL.position.set(-0.12, 0.96, 0.38); dEarL.rotation.z = 0.2;
+        var dEarR = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.20, 4), dEarM); dEarR.position.set(0.12, 0.96, 0.38); dEarR.rotation.z = -0.2;
+        dogTail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.30, 0.09), dCoatM); dogTail.position.set(0, 0.68, -0.38); dogTail.rotation.x = -0.55;
+        dGrp.add(dBody, dChest, dCollar, dHead, dSnout, dNose, dEarL, dEarR, dogTail);
+        [[-0.14,0.34,0.24],[0.14,0.34,0.24],[-0.14,0.34,-0.24],[0.14,0.34,-0.24]].forEach(function(dlp) {
+          var dl = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.11), dCoatM);
+          dl.position.set(dlp[0], dlp[1] - 0.17, dlp[2]);
+          dGrp.add(dl); dogLegs.push(dl);
+        });
+        ng.add(dGrp);
+        // Clean taut leash line from right hand area to dog's collar
+        var lStart = new THREE.Vector3(armX + 0.14, 1.56, 0.36);
+        var lEnd = new THREE.Vector3(0.95, 0.62, 1.38);
+        var lMid = lStart.clone().add(lEnd).multiplyScalar(0.5);
+        var lLen = lStart.distanceTo(lEnd);
+        var leash = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, lLen, 4), leashMat);
+        leash.position.copy(lMid);
+        leash.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), lEnd.clone().sub(lStart).normalize());
+        ng.add(leash);
+      } else {
+        // Walker with occasional backpack or shoulder tote bag
+        if (idx % 2 === 0) {
+          var bagMat = new THREE.MeshStandardMaterial({ color: npcPantsCols[(idx + 2) % npcPantsCols.length], roughness: 0.85, metalness: 0.05 });
+          var pack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.82, 0.28), bagMat);
+          pack.position.set(0, 2.02, -0.38);
+          ng.add(pack);
+        } else {
+          var toteMat = new THREE.MeshStandardMaterial({ color: isFemale ? 0xf8d7da : 0xe9d8a6, roughness: 0.88, metalness: 0.02 });
+          var tote = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.46, 0.44), toteMat);
+          tote.position.set(-(armX + 0.16), 1.48, 0.05);
+          ng.add(tote);
+        }
+      }
+
+      var hit = new THREE.Mesh(new THREE.BoxGeometry(1.75, 3.8, 1.75), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.9;
       var indMat = new THREE.SpriteMaterial({ map: npcIndTex, transparent: true, opacity: 0.0, depthTest: false });
       var indSprite = new THREE.Sprite(indMat); indSprite.position.set(0, 4.18, 0); indSprite.scale.set(0.52, 0.52, 1); indSprite.visible = false;
-      ng.add(body, hd, nVis, lL, lR, hit, indSprite);
+      ng.add(body, collar, headGrp, lL, lR, aL, aR, hit, indSprite);
+
       var routeType = idx % 3, px = 0, pz = 0, dx = 0, dz = 0;
       if (routeType === 0) {
         var dA = (idx % 2 === 0 ? 1 : -1) * Math.PI / 4, posD = -14 + (idx % 10) * 3.1;
@@ -1898,7 +2737,13 @@
         dx = 0; dz = idx % 2 === 0 ? 1 : -1;
       }
       ng.position.set(px, 0, pz); scene.add(ng);
-      var npcObj = { group:ng, lL:lL, lR:lR, ind:indSprite, dx:dx, dz:dz, speed:0.08+Math.random()*0.06, phase:Math.random()*6, talkTimer:0, name:td[0], topic:td[1], tip:td[2], role:"Samurai Proctor Mentor" };
+      var baseSpd = kind === "stroller" ? 0.065 : (kind === "cane" ? 0.062 : 0.085);
+      var npcObj = {
+        group:ng, lL:lL, lR:lR, aL:aL, aR:aR, kind:kind,
+        strollerWheels:strollerWheels, dogLegs:dogLegs, dogTail:dogTail, cane:canePivot,
+        ind:indSprite, dx:dx, dz:dz, speed:baseSpd+Math.random()*0.045, phase:Math.random()*6, talkTimer:0,
+        name:td[0], topic:td[1], tip:td[2], role:"Samurai Proctor Mentor"
+      };
       hit.userData = { kind:"npc", npc:npcObj }; clickableMeshes.push(hit); npcs.push(npcObj);
     });
 
@@ -1922,12 +2767,6 @@
     }
     var trainNorth=buildMonorail(-56,0xf0bd75); trainNorth.position.x=-80;
     var trainSouth=buildMonorail(56,0x00e5cc); trainSouth.position.x=40;
-    function buildStreetTram(laneX,glowHex,dir){
-      var g=new THREE.Group(), hull=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.5,11),new THREE.MeshStandardMaterial({color:0x1f2b38,roughness:0.45,metalness:0.72})); hull.position.y=1;
-      var winStrip=new THREE.Mesh(new THREE.BoxGeometry(2.56,0.45,9.2),new THREE.MeshBasicMaterial({color:glowHex})); winStrip.position.y=1.3;
-      g.add(hull,winStrip); g.position.set(laneX,0.15,dir>0?-95:95); scene.add(g); return {mesh:g,speed:dir*0.55};
-    }
-    var tramNorthbound=buildStreetTram(-14.2,0xf0bd75,-1), tramSouthbound=buildStreetTram(14.2,0x00e5cc,1);
 
     var rainCount=140, rainGeo=new THREE.BufferGeometry(), rainPos=new Float32Array(rainCount*3);
     for (var rk=0;rk<rainCount;rk++){ rainPos[rk*3]=(Math.random()-0.5)*90; rainPos[rk*3+1]=Math.random()*68; rainPos[rk*3+2]=(Math.random()-0.5)*240; }
@@ -2806,6 +3645,8 @@
           if (u.kind==="npc") hoverPill.textContent="💬 "+u.npc.name+" — Press E to Interact";
           else if (u.kind==="tech") hoverPill.textContent="📺 "+u.brand+" — "+u.prod;
           else if (u.kind==="food") hoverPill.textContent="🍜 "+u.brand+" — "+u.prod;
+          else if (u.kind==="digital") hoverPill.textContent="🖥️ "+u.brand+" — "+u.prod;
+          else if (u.kind==="vending") hoverPill.textContent="🥤 "+u.brand+" — "+u.prod;
           else if (u.kind==="arcade") hoverPill.textContent="🕹️ Dojo Quiz Arcade — Click or Press E to Play";
           else hoverPill.textContent="🔍 "+u.clientName+" ("+u.sector+") — Click for Policies";
           hoverPill.classList.add("visible");
@@ -2841,6 +3682,8 @@
           else if (u.kind==="arcade") { window.startMiniGame("quiz"); }
           else if (u.kind==="tech") { showDojoToast("📺 "+u.brand+": "+u.prod); if (sfxEnabled) playWoodTap(620,0.05); }
           else if (u.kind==="food") { if (!mgHandleFoodClick(u.brand)) { showDojoToast("🍜 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(600,0.05); } }
+          else if (u.kind==="digital") { showDojoToast("🖥️ "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(640,0.05); }
+          else if (u.kind==="vending") { showDojoToast("🥤 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(720,0.05); }
           else if (u.policyIndex>=0) { if (!mgHandleBillboardClick(u.policyIndex, u.clientName)) { if (sfxEnabled) playWoodTap(520,0.055); window.openWorldPolicyDrawer(u.policyIndex,u.sector); } }
         }
       }
@@ -2926,6 +3769,13 @@
           } else if (!isFlying) { legL.rotation.x*=0.8; legR.rotation.x*=0.8; armL.rotation.x*=0.8; armR.rotation.x*=0.8; bodyRig.position.y*=0.8; }
 
           if (isFlying) { legL.rotation.x=-0.35; legR.rotation.x=-0.35; armL.rotation.x=-0.45; armR.rotation.x=-0.45; bodyRig.position.y=0.35+Math.sin(t*5)*0.08; }
+          var scarfAmp = isFlying ? 0.28 : (mLen > 0.01 ? 0.20 : 0.07);
+          var scarfBase = isFlying ? 0.72 : (mLen > 0.01 ? 0.42 : 0.14);
+          var scWave = Math.sin(t * (isFlying ? 11 : 4.2));
+          scarfTailL.rotation.x = scarfBase + scWave * scarfAmp;
+          scarfTipL.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 1.1) * scarfAmp;
+          scarfTailR.rotation.x = scarfBase + Math.sin(t * (isFlying ? 11 : 4.2) + 0.9) * scarfAmp;
+          scarfTipR.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 0.2) * scarfAmp;
           playerGroup.position.lerp(pTargetPos,0.28); playerGroup.rotation.y=pRotY;
           cCamYaw+=(tCamYaw-cCamYaw)*0.22; cCamPitch+=(tCamPitch-cCamPitch)*0.22; cCamDist+=(tCamDist-cCamDist)*0.20;
           topViewBlend += ((isTopView ? 1 : 0) - topViewBlend) * 0.14;
@@ -2975,13 +3825,35 @@
             np.talkTimer -= 0.033;
             np.group.rotation.y = Math.atan2(playerGroup.position.x - np.group.position.x, playerGroup.position.z - np.group.position.z);
             np.lL.rotation.x *= 0.8; np.lR.rotation.x *= 0.8;
+            if (np.kind === "walker") { np.aL.rotation.x *= 0.8; np.aR.rotation.x *= 0.8; }
+            else if (np.kind === "cane") { np.aL.rotation.x *= 0.8; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * 0.2; if (np.cane) np.cane.rotation.x *= 0.8; }
+            if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 11 + iN) * 0.45;
             if (np === activeTalkingNpc && np.talkTimer <= 0) closeRpgDialog();
           } else {
             np.group.position.x += np.dx * np.speed; np.group.position.z += np.dz * np.speed;
             if (np.group.position.x > 34) np.group.position.x = -34; else if (np.group.position.x < -34) np.group.position.x = 34;
             if (np.group.position.z > 88) np.group.position.z = -88; else if (np.group.position.z < -88) np.group.position.z = 88;
             np.group.rotation.y = Math.atan2(np.dx, np.dz);
-            np.phase += 0.22; var nSw = Math.sin(np.phase) * 0.52; np.lL.rotation.x = nSw; np.lR.rotation.x = -nSw;
+            np.phase += 0.22; var nSw = Math.sin(np.phase) * 0.52;
+            np.lL.rotation.x = nSw; np.lR.rotation.x = -nSw;
+            if (np.kind === "walker") {
+              np.aL.rotation.x = -nSw * 0.7; np.aR.rotation.x = nSw * 0.7;
+            } else if (np.kind === "dog") {
+              np.aL.rotation.x = -nSw * 0.65;
+              var dSw = Math.sin(np.phase * 1.9) * 0.42;
+              if (np.dogLegs.length === 4) {
+                np.dogLegs[0].rotation.x = dSw; np.dogLegs[1].rotation.x = -dSw;
+                np.dogLegs[2].rotation.x = -dSw; np.dogLegs[3].rotation.x = dSw;
+              }
+              if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 9 + iN) * 0.42;
+            } else if (np.kind === "stroller") {
+              for (var wi = 0; wi < np.strollerWheels.length; wi++) np.strollerWheels[wi].rotation.x += 0.22;
+            } else if (np.kind === "cane") {
+              var cSw = Math.sin(np.phase) * 0.06;
+              np.aL.rotation.x = -nSw * 0.55;
+              np.aR.rotation.x = -0.22 - cSw * 1.65;
+              if (np.cane) np.cane.rotation.x = cSw;
+            }
           }
         }
         // Subtle minimal NPC speech-bubble indicator (hidden when far/paused/flying/talking, bright & gently bobbing when near)
@@ -3017,8 +3889,7 @@
         for (var mi=0;mi<carMeshes.length;mi++) carMeshes[mi].instanceMatrix.needsUpdate=true;
         trainNorth.position.x+=0.55; if (trainNorth.position.x>85) trainNorth.position.x=-115;
         trainSouth.position.x-=0.55; if (trainSouth.position.x<-115) trainSouth.position.x=85;
-        tramNorthbound.mesh.position.z+=tramNorthbound.speed; if (tramNorthbound.mesh.position.z<-145) tramNorthbound.mesh.position.z=145;
-        tramSouthbound.mesh.position.z+=tramSouthbound.speed; if (tramSouthbound.mesh.position.z>145) tramSouthbound.mesh.position.z=-145;
+        updateDigitalClockBillboard();
         haloRing.rotation.z=t*0.22; shHalo.rotation.z=-t*0.25;
         var rp=rainGeo.attributes.position.array; for (var r=0;r<rainCount;r++){ rp[r*3+1]-=0.85; rp[r*3]-=0.06; if (rp[r*3+1]<0) rp[r*3+1]=68; if (rp[r*3]<-45) rp[r*3]=45; } rainGeo.attributes.position.needsUpdate=true;
         var sp=sakuraGeo.attributes.position.array; for (var s=0;s<sakuraCount;s++){ sp[s*3+1]-=0.06; sp[s*3]+=Math.sin(t+s)*0.05+0.025; if (sp[s*3+1]<0){ sp[s*3+1]=60; sp[s*3]=(Math.random()-0.5)*85; } } sakuraGeo.attributes.position.needsUpdate=true;
