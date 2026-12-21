@@ -300,33 +300,34 @@
   .hac-desc{font-family:var(--font-mono);font-size:.58rem;color:var(--text-muted);line-height:1.28}
   .hero-cust-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;padding-top:9px;border-top:1px solid rgba(255,255,255,.1)}
   .hero-cust-actions .seal-btn,.hero-cust-actions .path-btn{padding:8px 10px;font-size:.72rem}
-  .shop-dialog-panel{position:fixed;bottom:22px;right:24px;z-index:1390;width:430px;max-width:calc(100vw - 28px);max-height:calc(100vh - 48px);overflow-y:auto;display:none;flex-direction:column;gap:10px;background:linear-gradient(168deg,rgba(15,23,34,.96),rgba(8,13,20,.98));border:2px solid var(--imperial-gold);border-left:5px solid var(--clan-red);clip-path:var(--cut-md);padding:15px 17px;box-shadow:0 20px 50px rgba(0,0,0,.92),0 0 22px rgba(217,154,78,.14);backdrop-filter:blur(12px)}
-  body.world-mode .shop-dialog-panel.open{display:flex;animation:viewFadeIn .18s ease}
-  body.world-mode.world-hud-hidden .shop-dialog-panel{bottom:20px}
-  .sdp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid rgba(217,154,78,.32);padding-bottom:8px}
-  .sdp-role{font-family:var(--font-mono);font-size:.63rem;color:#00e5cc;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
-  .sdp-name{font-family:var(--font-vice);font-size:1.08rem;color:var(--brass-bright);font-weight:900;letter-spacing:.05em;margin-top:1px}
-  .sdp-close{background:rgba(28,39,52,.95);border:1px solid rgba(150,170,185,.38);color:#fff;width:26px;height:26px;border-radius:3px;cursor:pointer;font-weight:900;flex-shrink:0}
+  .shop-dialog-panel{position:fixed;top:0;left:0;transform:translate(-50%,-100%);z-index:1390;width:392px;max-width:calc(100vw - 28px);display:none;background:linear-gradient(168deg,rgba(15,23,34,.96),rgba(8,13,20,.98));border:2px solid var(--imperial-gold);border-top:3px solid #00e5cc;border-radius:14px;padding:0;box-shadow:0 16px 42px rgba(0,0,0,.88),0 0 22px rgba(0,229,204,.16);backdrop-filter:blur(12px);pointer-events:auto}
+  body.world-mode .shop-dialog-panel.open{display:block;animation:viewFadeIn .16s ease}
+  .sdp-inner{display:flex;flex-direction:column;gap:8px;padding:12px 14px;max-height:58vh;overflow-y:auto;border-radius:12px}
+  .sdp-tail{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:11px solid var(--imperial-gold);pointer-events:none}
+  .sdp-tail-in{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid #0a111a;pointer-events:none}
+  .sdp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid rgba(217,154,78,.32);padding-bottom:6px}
+  .sdp-role{font-family:var(--font-mono);font-size:.6rem;color:#00e5cc;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+  .sdp-name{font-family:var(--font-vice);font-size:1.0rem;color:var(--brass-bright);font-weight:900;letter-spacing:.04em;margin-top:1px}
+  .sdp-close{background:rgba(28,39,52,.95);border:1px solid rgba(150,170,185,.38);color:#fff;width:24px;height:24px;border-radius:6px;cursor:pointer;font-weight:900;font-size:.72rem;flex-shrink:0}
   .sdp-close:hover{background:#8f1f1b;border-color:#f0bd75}
-  .sdp-topic-tag{font-family:var(--font-mono);font-size:.66rem;color:var(--imperial-gold);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
-  .sdp-body{font-size:.92rem;color:#ede6da;line-height:1.48;font-weight:500}
-  .sdp-bullets{margin:6px 0 0;padding-left:17px;display:flex;flex-direction:column;gap:5px;font-size:.86rem;color:#e6dfd2;line-height:1.42}
+  .sdp-topic-tag{font-family:var(--font-mono);font-size:.62rem;color:var(--imperial-gold);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .sdp-body{font-size:.86rem;color:#ede6da;line-height:1.42;font-weight:500}
+  .sdp-bullets{margin:5px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:#e6dfd2;line-height:1.38}
   .sdp-bullets li strong{color:var(--brass-bright)}
-  .sdp-quote-box{margin:8px 0 4px;padding:12px 14px;background:linear-gradient(145deg,rgba(24,34,46,.92),rgba(14,20,28,.96));border:1px solid rgba(217,154,78,.48);border-left:4px solid var(--imperial-gold);border-radius:3px;font-family:var(--font-vice),Georgia,serif;font-size:.96rem;color:#fff4db;line-height:1.58;font-style:italic;letter-spacing:.01em}
-  .sdp-quote-attr{margin-top:7px;font-family:var(--font-mono);font-size:.66rem;color:#7efae9;font-style:normal;letter-spacing:.08em;text-transform:uppercase;text-align:right;font-weight:700}
-  .sdp-reminder{margin-top:8px;padding:7px 10px;background:rgba(217,154,78,.12);border:1px solid rgba(217,154,78,.42);border-left:3px solid var(--imperial-gold);border-radius:2px;font-family:var(--font-mono);font-size:.7rem;color:#f5deb3;line-height:1.38}
-  .sdp-choices{display:flex;flex-direction:column;gap:6px;margin-top:2px}
-  .sdp-choice-btn{text-align:left;background:rgba(22,32,44,.94);border:1px solid rgba(217,154,78,.36);border-left:3px solid var(--imperial-gold);color:#f3ede2;font-family:var(--font-body);font-size:.88rem;font-weight:700;padding:8px 11px;border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .14s,border-color .14s,transform .12s}
+  .sdp-quote-box{margin:6px 0 3px;padding:10px 12px;background:linear-gradient(145deg,rgba(24,34,46,.92),rgba(14,20,28,.96));border:1px solid rgba(217,154,78,.48);border-left:4px solid var(--imperial-gold);border-radius:4px;font-family:var(--font-vice),Georgia,serif;font-size:.88rem;color:#fff4db;line-height:1.5;font-style:italic;letter-spacing:.01em}
+  .sdp-quote-attr{margin-top:6px;font-family:var(--font-mono);font-size:.62rem;color:#7efae9;font-style:normal;letter-spacing:.08em;text-transform:uppercase;text-align:right;font-weight:700}
+  .sdp-reminder{margin-top:6px;padding:6px 9px;background:rgba(217,154,78,.12);border:1px solid rgba(217,154,78,.42);border-left:3px solid var(--imperial-gold);border-radius:3px;font-family:var(--font-mono);font-size:.66rem;color:#f5deb3;line-height:1.35}
+  .sdp-choices{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+  .sdp-choice-btn{text-align:left;background:rgba(22,32,44,.94);border:1px solid rgba(217,154,78,.36);border-left:3px solid var(--imperial-gold);color:#f3ede2;font-family:var(--font-body);font-size:.8rem;font-weight:700;padding:6px 9px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background .14s,border-color .14s,transform .12s}
   .sdp-choice-btn:hover{background:rgba(142,42,36,.42);border-color:var(--brass-bright);transform:translateX(2px)}
   .sdp-choice-btn.end-btn{border-left-color:var(--frost-ice);border-color:rgba(110,168,184,.36);color:#c4ccd4}
   .sdp-choice-btn.end-btn:hover{background:rgba(34,48,64,.95);border-color:#7efae9;color:#fff}
-  .sdp-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
-  .sdp-page-btns{display:flex;align-items:center;gap:6px}
-  .sdp-page-ind{font-family:var(--font-mono);font-size:.66rem;color:var(--frost-ice);font-weight:700;min-width:44px;text-align:center}
-  .sdp-nav-btn{background:rgba(28,39,52,.92);border:1px solid rgba(150,170,185,.32);color:var(--brass-bright);font-family:var(--font-mono);font-size:.68rem;font-weight:700;padding:5px 9px;border-radius:2px;cursor:pointer}
+  .sdp-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;padding-top:6px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+  .sdp-page-btns{display:flex;align-items:center;gap:5px}
+  .sdp-page-ind{font-family:var(--font-mono);font-size:.64rem;color:var(--frost-ice);font-weight:700;min-width:40px;text-align:center}
+  .sdp-nav-btn{background:rgba(28,39,52,.92);border:1px solid rgba(150,170,185,.32);color:var(--brass-bright);font-family:var(--font-mono);font-size:.65rem;font-weight:700;padding:4px 8px;border-radius:4px;cursor:pointer}
   .sdp-nav-btn:hover:not(:disabled){border-color:var(--brass-bright);background:rgba(46,62,80,.96);color:#fff}
   .sdp-nav-btn:disabled{opacity:.38;cursor:default}
-  @media (max-width:640px){.shop-dialog-panel{right:14px;left:14px;width:auto;bottom:14px}}
   .wp-keys-note{font-family:var(--font-mono);font-size:.66rem;color:var(--text-muted);text-align:center;line-height:1.5;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
   .world-hud-hint{font-family:var(--font-mono);font-size:.69rem;color:var(--text-dim);margin-right:2px}
   .world-fly-select{background:var(--metal-recessed);border:1px solid rgba(217,154,78,.58);color:var(--brass-bright);font-family:var(--font-mono);font-size:.74rem;font-weight:700;padding:6px 10px;border-radius:2px;cursor:pointer;outline:none}
@@ -641,25 +642,29 @@
   </div>
 </div>
 <div class="shop-dialog-panel" id="shopDialogPanel" role="dialog" aria-label="Shop Conversation" data-no-preview>
-  <div class="sdp-head">
-    <div>
-      <div class="sdp-role" id="sdpRole">SHOP OWNER</div>
-      <div class="sdp-name" id="sdpName">Shop Owner</div>
+  <div class="sdp-inner">
+    <div class="sdp-head">
+      <div>
+        <div class="sdp-role" id="sdpRole">SHOP OWNER</div>
+        <div class="sdp-name" id="sdpName">Shop Owner</div>
+      </div>
+      <button type="button" class="sdp-close" aria-label="End Conversation" onclick="closeActiveShopDialog()">✕</button>
     </div>
-    <button type="button" class="sdp-close" aria-label="End Conversation" onclick="closeActiveShopDialog()">✕</button>
-  </div>
-  <div class="sdp-topic-tag" id="sdpTopicTag" style="display:none;"></div>
-  <div id="sdpContent"></div>
-  <div class="sdp-choices" id="sdpChoices"></div>
-  <div class="sdp-nav" id="sdpNav" style="display:none;">
-    <button type="button" class="sdp-nav-btn" id="sdpBackBtn" onclick="shopDialogBack()">← Back</button>
-    <div class="sdp-page-btns" id="sdpPageControls" style="display:none;">
-      <button type="button" class="sdp-nav-btn" id="sdpPrevBtn" onclick="shopDialogPage(-1)">← Prev</button>
-      <span class="sdp-page-ind" id="sdpPageInd">1 / 1</span>
-      <button type="button" class="sdp-nav-btn" id="sdpNextBtn" onclick="shopDialogPage(1)">Next →</button>
+    <div class="sdp-topic-tag" id="sdpTopicTag" style="display:none;"></div>
+    <div id="sdpContent"></div>
+    <div class="sdp-choices" id="sdpChoices"></div>
+    <div class="sdp-nav" id="sdpNav" style="display:none;">
+      <button type="button" class="sdp-nav-btn" id="sdpBackBtn" onclick="shopDialogBack()">← Back</button>
+      <div class="sdp-page-btns" id="sdpPageControls" style="display:none;">
+        <button type="button" class="sdp-nav-btn" id="sdpPrevBtn" onclick="shopDialogPage(-1)">← Prev</button>
+        <span class="sdp-page-ind" id="sdpPageInd">1 / 1</span>
+        <button type="button" class="sdp-nav-btn" id="sdpNextBtn" onclick="shopDialogPage(1)">Next →</button>
+      </div>
+      <button type="button" class="sdp-nav-btn" onclick="closeActiveShopDialog()">End</button>
     </div>
-    <button type="button" class="sdp-nav-btn" onclick="closeActiveShopDialog()">End</button>
   </div>
+  <div class="sdp-tail" id="sdpTail"></div>
+  <div class="sdp-tail-in" id="sdpTailIn"></div>
 </div>
 <div class="mg-hud" id="mgHud" role="status" aria-live="polite">
   <div class="mg-hud-top">
@@ -1991,8 +1996,8 @@
       addCollider(0, bz, 78, 3.8, 27.2, 30.8);
       for (var lx=-14; lx<=14; lx+=7) pushM(chM, lx, 27.2, bz+(bi===0?1.8:-1.8), 0.85, 1.35, 0.85);
     });
-    // Stone lanterns positioned cleanly between policy billboards so nothing blocks clickable areas
-    [-96, -68, -49, -28, 28, 49, 68, 96].forEach(function(lz) {
+    // Stone lanterns positioned cleanly between policy billboards and clear of all shop fronts
+    [-101, -76.5, -49, -28, 28, 49, 76.5, 101].forEach(function(lz) {
       for (var ls = -1; ls <= 1; ls += 2) {
         var lxP = ls*16.2;
         pushM(stM, lxP, 1.4, lz, 0.82, 2.8, 0.82);
@@ -2632,12 +2637,9 @@
         var jar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.42, 8), ji % 2 === 0 ? accM : glowCeilM);
         jar.position.set(ji * 0.95, 2.13, -1.55); sg.add(jar);
       }
-      // Left & Right solid side walls
+      // Left & Right solid side walls (no front corner pillars so the open counter stays 100% unobstructed)
       var wallL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.85, 3.92), bodyM); wallL.position.set(-3.24, 2.24, 0.02);
       var wallR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.85, 3.92), bodyM); wallR.position.set( 3.24, 2.24, 0.02);
-      // Front corner pillars framing the wide open service window
-      var pilL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.85, 0.34), accM); pilL.position.set(-3.24, 2.24, 1.94);
-      var pilR = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.85, 0.34), accM); pilR.position.set( 3.24, 2.24, 1.94);
       // Waist-high front counter (leaves y=1.42..4.15 completely OPEN so owner is clearly visible inside!)
       var counterWall = new THREE.Mesh(new THREE.BoxGeometry(6.18, 1.02, 0.40), bodyM); counterWall.position.set(0, 0.83, 1.76);
       var counterTop = new THREE.Mesh(new THREE.BoxGeometry(6.86, 0.16, 0.98), mSteel); counterTop.position.set(0, 1.40, 1.78);
@@ -2650,12 +2652,12 @@
       var signTex = mkFoodSignTex({ n: st.n, sub: st.sub, ac: "#" + st.a.toString(16).padStart(6, "0"), bg: "#" + st.c.toString(16).padStart(6, "0"), ic: st.ic });
       var sign = new THREE.Mesh(stallSignGeo, new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })); sign.position.set(0, 5.18, 2.48);
 
-      sg.add(deck, backWall, innerBack, shelf, wallL, wallR, pilL, pilR, counterWall, counterTop, canopy, ceilLight, lintelTrim, sign);
-      // Add subtle warm accent lanterns flanking Sago Republic (The Proctoring Sensei's shop)
+      sg.add(deck, backWall, innerBack, shelf, wallL, wallR, counterWall, counterTop, canopy, ceilLight, lintelTrim, sign);
+      // Add subtle warm accent lanterns flanking Sago Republic (outside the booth walls so Sensei stays unobstructed)
       if (sIdx === 1) {
-        [-3.55, 3.55].forEach(function(lx) {
-          var lCord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), wallInM); lCord.position.set(lx, 3.78, 2.25);
-          var lBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 })); lBody.scale.set(1, 1.25, 1); lBody.position.set(lx, 3.35, 2.25);
+        [-3.72, 3.72].forEach(function(lx) {
+          var lCord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), wallInM); lCord.position.set(lx, 3.82, 2.25);
+          var lBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 })); lBody.scale.set(1, 1.25, 1); lBody.position.set(lx, 3.38, 2.25);
           sg.add(lCord, lBody);
         });
       }
@@ -2806,21 +2808,21 @@
     // 24 Uniform, Symmetrical, Airy Sidewalk Trees — zero alley clutter, uniform height (s: 1.16)
     // Showcases all 6 requested types (Sakura, Faceted Oak, Blocky Studded, Birch, Weeping Willow, Apple & Orange Fruit)
     var PLANTER_SPOTS = [
-      // North Avenue Sidewalk (x = ±20.4, generous spacing framing plazas & billboards)
+      // North Avenue Sidewalk (x = ±20.4, generous spacing — completely clear of Tita Julie's Bakery at z=-69)
       {x:-20.4,z:-60.5,t:"sakura",s:1.16},{x:20.4,z:-60.5,t:"sakura",s:1.16},
-      {x:-20.4,z:-72.5,t:"birch",s:1.16},{x:20.4,z:-72.5,t:"birch",s:1.16},
-      {x:-20.4,z:-93.5,t:"oak",s:1.16},{x:20.4,z:-93.5,t:"oak",s:1.16},
+      {x:-20.4,z:-82.0,t:"birch",s:1.16},{x:20.4,z:-82.0,t:"birch",s:1.16},
+      {x:-20.4,z:-94.5,t:"oak",s:1.16},{x:20.4,z:-94.5,t:"oak",s:1.16},
+      {x:-20.4,z:-106.5,t:"sakura",s:1.16},{x:20.4,z:-106.5,t:"sakura",s:1.16},
       {x:-20.4,z:-117.5,t:"willow",s:1.16},{x:20.4,z:-117.5,t:"willow",s:1.16},
 
-      // South Avenue Sidewalk (x = ±20.4, exact mirrored rhythm)
+      // South Avenue Sidewalk (x = ±20.4, exact mirrored rhythm — clear of Lechon ni Mang Boy at z=+69)
       {x:-20.4,z:60.5,t:"sakura",s:1.16},{x:20.4,z:60.5,t:"sakura",s:1.16},
-      {x:-20.4,z:72.5,t:"studded",s:1.16},{x:20.4,z:72.5,t:"studdedP",s:1.16},
-      {x:-20.4,z:93.5,t:"apple",s:1.16},{x:20.4,z:93.5,t:"orange",s:1.16},
+      {x:-20.4,z:82.0,t:"studded",s:1.16},{x:20.4,z:82.0,t:"studdedP",s:1.16},
+      {x:-20.4,z:94.5,t:"apple",s:1.16},{x:20.4,z:94.5,t:"orange",s:1.16},
+      {x:-20.4,z:106.5,t:"sakura",s:1.16},{x:20.4,z:106.5,t:"sakura",s:1.16},
       {x:-20.4,z:117.5,t:"willow",s:1.16},{x:20.4,z:117.5,t:"willow",s:1.16},
 
-      // East-West Boulevard Sidewalk (z = ±19.8, dead-center in open gaps between buildings)
-      {x:-45.5,z:-19.8,t:"sakura",s:1.16},{x:45.5,z:-19.8,t:"sakura",s:1.16},
-      {x:-45.5,z:19.8,t:"oak",s:1.16},{x:45.5,z:19.8,t:"oak",s:1.16},
+      // East-West Boulevard Sidewalk (z = ±19.8, positioned far clear of all 4 boulevard food shops at x=±45.5)
       {x:-74.5,z:-19.8,t:"birch",s:1.16},{x:74.5,z:-19.8,t:"birch",s:1.16},
       {x:-74.5,z:19.8,t:"apple",s:1.16},{x:74.5,z:19.8,t:"orange",s:1.16}
     ];
@@ -3035,10 +3037,10 @@
     }
     var vmBodyGeo = new THREE.BoxGeometry(1.5, 2.7, 1.0), vmFrontGeo = new THREE.PlaneGeometry(1.26, 2.25);
     var VENDING_SPOTS = [
-      {n:"Matcha & Ramune Dispenser",c:0xe0f2fe,ac:"#00b4d8",x:-46.2,z:-24.2,ry:0},
-      {n:"Sakura Soda Machine",c:0xfce7f3,ac:"#e11d48",x:46.2,z:-24.2,ry:0},
-      {n:"Iced Boss Coffee Vending",c:0xfef3c7,ac:"#d97706",x:-46.2,z:24.2,ry:Math.PI},
-      {n:"Cyber Energy Drink Bar",c:0xdcfce7,ac:"#0f766e",x:46.2,z:24.2,ry:Math.PI}
+      {n:"Matcha & Ramune Dispenser",c:0xe0f2fe,ac:"#00b4d8",x:-20.4,z:-44.0,ry:Math.PI/2},
+      {n:"Sakura Soda Machine",c:0xfce7f3,ac:"#e11d48",x:20.4,z:-44.0,ry:-Math.PI/2},
+      {n:"Iced Boss Coffee Vending",c:0xfef3c7,ac:"#d97706",x:-20.4,z:44.0,ry:Math.PI/2},
+      {n:"Cyber Energy Drink Bar",c:0xdcfce7,ac:"#0f766e",x:20.4,z:44.0,ry:-Math.PI/2}
     ];
     VENDING_SPOTS.forEach(function(vs) {
       var vg = new THREE.Group(); vg.position.set(vs.x, 0.45, vs.z); vg.rotation.y = vs.ry;
@@ -3916,6 +3918,7 @@
       syncNpcPromptPos();
       syncFlightBarPos();
       if (activeTalkingNpc) updateRpgBubblePos();
+      if (activeShopOwner) updateShopBubblePos();
     };
     function updateNpcPromptUI() {
       if (!npcPromptEl) return;
@@ -3945,6 +3948,43 @@
     var sdpPrevBtn = document.getElementById("sdpPrevBtn");
     var sdpNextBtn = document.getElementById("sdpNextBtn");
     var sdpPageInd = document.getElementById("sdpPageInd");
+
+    var sdpTailEl = document.getElementById("sdpTail");
+    var sdpTailInEl = document.getElementById("sdpTailIn");
+    var shopHeadProj = new THREE.Vector3();
+    function updateShopBubblePos() {
+      if (!shopDlgEl) return;
+      if (!activeShopOwner || !isWorldMode || isPaused) { shopDlgEl.classList.remove("open"); return; }
+      if (!shopDlgEl.classList.contains("open")) shopDlgEl.classList.add("open");
+      activeShopOwner.group.updateMatrixWorld(true);
+      var anchorY = activeShopOwner.isSensei ? 4.66 : 4.52;
+      shopHeadProj.set(activeShopOwner.wx, anchorY, activeShopOwner.wz);
+      shopHeadProj.project(camera);
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var bw = shopDlgEl.offsetWidth || 392, bh = shopDlgEl.offsetHeight || 160;
+      var pad = 14;
+      var safeBottom = Math.max(bh + pad, vh - (getWorldHudTopOffset() + 18));
+      if (shopHeadProj.z >= -1 && shopHeadProj.z <= 1) {
+        var rawX = (shopHeadProj.x * 0.5 + 0.5) * vw;
+        var rawY = (-shopHeadProj.y * 0.5 + 0.5) * vh - 12;
+        var clampedX = Math.max(bw * 0.5 + pad, Math.min(vw - bw * 0.5 - pad, rawX));
+        var clampedY = Math.max(bh + pad, Math.min(safeBottom, rawY));
+        shopDlgEl.style.left = clampedX + "px";
+        shopDlgEl.style.top = clampedY + "px";
+        shopDlgEl.style.transform = "translate(-50%,-100%)";
+        if (sdpTailEl && sdpTailInEl) {
+          var tailShift = Math.max(-(bw * 0.5 - 24), Math.min(bw * 0.5 - 24, rawX - clampedX));
+          var tailLeft = (bw * 0.5 + tailShift) + "px";
+          sdpTailEl.style.display = "block"; sdpTailInEl.style.display = "block";
+          sdpTailEl.style.left = tailLeft; sdpTailInEl.style.left = tailLeft;
+        }
+      } else {
+        shopDlgEl.style.left = "50%";
+        shopDlgEl.style.top = safeBottom + "px";
+        shopDlgEl.style.transform = "translate(-50%,-100%)";
+        if (sdpTailEl && sdpTailInEl) { sdpTailEl.style.display = "none"; sdpTailInEl.style.display = "none"; }
+      }
+    }
 
     function renderShopDialogView() {
       if (!activeShopOwner || !shopDlgEl) return;
@@ -4034,6 +4074,7 @@
         if (sdpPrevBtn) sdpPrevBtn.disabled = shopTalkState.pageIdx <= 0;
         if (sdpNextBtn) sdpNextBtn.disabled = shopTalkState.pageIdx >= topic.pages.length - 1;
       }
+      updateShopBubblePos();
     }
 
     function openShopDialog(owner) {
@@ -4044,14 +4085,17 @@
       shopTalkState.topicId = null; shopTalkState.pageIdx = 0;
       shopPrevCam.yaw = tCamYaw; shopPrevCam.pitch = tCamPitch; shopPrevCam.dist = tCamDist; shopPrevCam.topView = isTopView;
       isTopView = false;
-      var ang = owner.baseRy + 0.10;
-      // Frame through the open front shop window so the owner inside behind the counter stays clearly centered
-      shopCamGoal.set(owner.wx + Math.sin(ang) * 6.8, 3.15, owner.wz + Math.cos(ang) * 6.8);
-      shopLookGoal.set(owner.wx, 2.55, owner.wz);
+      var ang = owner.baseRy;
+      // Frame cleanly straight into the open shop booth, aiming slightly high so the owner sits below an open sky area for the overhead speech bubble
+      shopCamGoal.set(owner.wx + Math.sin(ang) * 7.6, 2.95, owner.wz + Math.cos(ang) * 7.6);
+      shopLookGoal.set(owner.wx, 4.75, owner.wz);
       camLookCur.set(playerGroup.position.x, playerGroup.position.y + 2.8, playerGroup.position.z);
       document.body.classList.add("in-shop-talk");
+      playerGroup.visible = false;
+      heroTagSprite.visible = false;
       if (shopDlgEl) shopDlgEl.classList.add("open");
       renderShopDialogView();
+      updateShopBubblePos();
       updateNpcPromptUI();
       if (sfxEnabled) playWoodTap(580, 0.05);
     }
@@ -4062,6 +4106,7 @@
       shopTalkState.topicId = null; shopTalkState.pageIdx = 0;
       if (shopDlgEl) shopDlgEl.classList.remove("open");
       document.body.classList.remove("in-shop-talk");
+      playerGroup.visible = true;
       if (hadShop && !immediate) {
         tCamYaw = shopPrevCam.yaw; tCamPitch = shopPrevCam.pitch; tCamDist = shopPrevCam.dist; isTopView = shopPrevCam.topView;
         camRestoreTimer = 0.65;
@@ -4802,6 +4847,7 @@
         var u=hoveredObj.userData;
         if (hoverPill){
           if (u.kind==="npc") hoverPill.textContent="💬 "+u.npc.name+" — Press E to Interact";
+          else if (u.kind==="shopOwner") hoverPill.textContent="💬 "+u.owner.name+" ("+u.owner.shopName+") — Click or Press E to Talk";
           else if (u.kind==="tech") hoverPill.textContent="📺 "+u.brand+" — "+u.prod;
           else if (u.kind==="food") hoverPill.textContent="🍜 "+u.brand+" — "+u.prod;
           else if (u.kind==="digital") hoverPill.textContent="🖥️ "+u.brand+" — "+u.prod;
@@ -5168,7 +5214,7 @@
         trainSouth.position.x-=0.55; if (trainSouth.position.x<-115) trainSouth.position.x=85;
         updateDigitalClockBillboard();
         if (Math.floor(t * 2) !== lastTodCheckTick) { lastTodCheckTick = Math.floor(t * 2); if (t - lastTodAppliedAt > 10 || lastTodAppliedAt < 0) applyTimeOfDay(false); }
-        heroTagSprite.visible = isWorldMode && !isPaused;
+        heroTagSprite.visible = isWorldMode && !isPaused && !activeShopOwner;
         haloRing.rotation.z=t*0.22; shHalo.rotation.z=-t*0.25;
         var rp=rainGeo.attributes.position.array; for (var r=0;r<rainCount;r++){ rp[r*3+1]-=0.85; rp[r*3]-=0.06; if (rp[r*3+1]<0) rp[r*3+1]=68; if (rp[r*3]<-45) rp[r*3]=45; } rainGeo.attributes.position.needsUpdate=true;
         var sp=sakuraGeo.attributes.position.array; for (var s=0;s<sakuraCount;s++){ sp[s*3+1]-=0.06; sp[s*3]+=Math.sin(t+s)*0.05+0.025; if (sp[s*3+1]<0){ sp[s*3+1]=60; sp[s*3]=(Math.random()-0.5)*85; } } sakuraGeo.attributes.position.needsUpdate=true;
@@ -5182,6 +5228,8 @@
       if (isWorldMode && !isPaused) drawWorldMinimap(t);
       if (activeTalkingNpc) updateRpgBubblePos();
       else if (rpgDlg.style.display !== "none") rpgDlg.style.display = "none";
+      if (activeShopOwner) updateShopBubblePos();
+      else if (shopDlgEl && shopDlgEl.classList.contains("open")) shopDlgEl.classList.remove("open");
     }
     var mmWrap = document.getElementById("worldMinimapWrap"), mmCanvas = document.getElementById("worldMinimapCanvas");
     var mmCtx = mmCanvas ? mmCanvas.getContext("2d") : null;
