@@ -286,6 +286,8 @@
   .wpd-val{font-size:.94rem;color:var(--text-main);font-weight:600;line-height:1.4}
   .wpd-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
   .wpd-actions .seal-btn{min-width:0;padding:8px 10px;font-size:.68rem}
+  .wpd-preview{background:var(--metal-recessed);border:1px solid var(--border-soft);border-left:3px solid var(--border-steel);border-radius:2px;padding:8px 11px;font-family:var(--font-mono);font-size:.73rem;color:var(--text-muted);line-height:1.42;min-height:42px;word-break:break-word;transition:border-color .14s ease,color .14s ease}
+  .wpd-preview.active{border-color:rgba(217,154,78,.68);border-left-color:var(--imperial-gold);color:#f5f0e6}
   @media (max-width:960px){.sidebar{width:260px}.org-teams-branch{flex-direction:column;align-items:center;gap:16px}.org-teams-branch::before,.org-team-column::before,.hero-totem{display:none}}
   @media (max-width:640px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:relative}.nav-links{display:none}.card{flex-direction:column;align-items:stretch}.card-actions{flex-direction:row;justify-content:flex-end}.seal-btn{width:100%}.vice-frame-container{transform:scale(1);padding:16px 24px}.top-banner-row{flex-direction:column;gap:10px;align-items:flex-start}.hero-totem{display:none}}
   /* CITY MINI-GAMES (Cyber-Edo Sector 09 Arcade) */
@@ -328,7 +330,18 @@
   .mg-result-score{font-family:var(--font-vice);font-size:2rem;color:var(--brass-bright);font-weight:900;letter-spacing:.04em}
   .mg-result-new{display:none;margin:0 auto;background:linear-gradient(90deg,#d99a4e,#00e5cc);color:#091016;font-family:var(--font-mono);font-size:.7rem;font-weight:900;padding:3px 10px;border-radius:2px;letter-spacing:.1em}
   .mg-result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-  @media (max-width:640px){.mg-grid{grid-template-columns:1fr}.mg-hud{min-width:210px;max-width:calc(100vw - 36px)}}
+  .policy-notice-banner{background:linear-gradient(135deg,rgba(40,28,16,.92),rgba(16,24,34,.95));border:1px solid rgba(217,154,78,.68);border-left:4px solid var(--imperial-gold);border-radius:3px;padding:12px 15px;margin-bottom:16px;font-size:.88rem;line-height:1.48;color:#f5ede0;display:flex;flex-direction:column;gap:4px}
+  .policy-notice-banner strong{color:var(--brass-bright)}
+  .wpd-reminder{font-family:var(--font-mono);font-size:.66rem;color:#f0bd75;line-height:1.38;background:rgba(217,154,78,.10);border:1px solid rgba(217,154,78,.32);border-radius:2px;padding:7px 9px}
+  .dojo-copy-tip{position:fixed;z-index:2000;max-width:340px;background:rgba(10,16,24,.97);border:1px solid rgba(217,154,78,.82);border-left:4px solid #00e5cc;border-radius:3px;padding:8px 11px;font-family:var(--font-mono);font-size:.73rem;line-height:1.42;color:#f5f0e6;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.92);display:none;word-break:break-word;white-space:pre-wrap}
+  .dojo-copy-tip.show{display:block}
+  .dojo-copy-tip-hdr{font-size:.62rem;letter-spacing:.1em;color:#5ef7e5;font-weight:800;margin-bottom:3px;text-transform:uppercase}
+  .world-minimap{position:fixed;top:20px;right:20px;z-index:1320;width:140px;padding:6px;background:rgba(10,16,24,.88);border:1px solid rgba(217,154,78,.72);border-top:3px solid #00e5cc;clip-path:var(--cut-sm);box-shadow:0 10px 26px rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;gap:3px;pointer-events:none;backdrop-filter:blur(6px)}
+  body.world-mode .world-minimap{display:flex}
+  body.world-mode.world-paused .world-minimap,body.world-mode.world-hud-hidden .world-minimap{display:none!important}
+  .world-minimap canvas{display:block;border-radius:2px;background:#0a111a;border:1px solid rgba(110,168,184,.28)}
+  .world-minimap-lbl{font-family:var(--font-mono);font-size:.6rem;color:var(--brass-bright);letter-spacing:.12em;font-weight:700}
+  @media (max-width:640px){.mg-grid{grid-template-columns:1fr}.mg-hud{min-width:210px;max-width:calc(100vw - 36px)}.world-minimap{display:none!important}}
 </style>
 </head>
 <body>
@@ -420,6 +433,10 @@
   <div id="view-policies" class="dashboard-view">
     <h2 class="page-title">Client Policy Matrix</h2>
     <p class="page-sub">Select a client to generate ready-to-copy responses, or search the full archive below.</p>
+    <div class="policy-notice-banner" role="note">
+      <div><strong>⏱️ Courtesy Breaks:</strong> A <strong>5-minute courtesy break</strong> is available for exams that are <strong>120 minutes or longer</strong>.</div>
+      <div><strong>⚠️ Proctor Reminder:</strong> Always check the exam policies for every candidate.</div>
+    </div>
     <div class="gen-panel"><label for="policySelect" style="display:block;font-family:var(--font-mono);font-size:.8rem;color:var(--text-dim);margin-bottom:8px;font-weight:700;">POLICY GENERATOR // SELECT CLIENT</label><select id="policySelect" class="gen-select" onchange="renderGenerator()"></select><div class="gen-cards" id="generatorCards"></div></div>
     <div class="section-container"><h2 class="section-title">Full Policy Archive <span class="section-count" id="policiesCount"></span></h2><div class="library-search-box" style="margin-bottom:14px;"><div class="search-input-wrap"><input type="text" id="policiesSearch" class="search-input" placeholder="Search client policies... e.g. NVIDIA, Non-SEB, textbooks, nicknames" oninput="handlePoliciesSearch()" onkeydown="handleSearchKey(event, clearPoliciesSearch)" aria-label="Search client policies"><button type="button" class="search-clear-btn" id="clear-policiesSearch" title="Clear search (Esc)" onclick="clearPoliciesSearch()">&times;</button></div><div class="search-count" id="policiesSearchCount"></div></div><div class="table-responsive"><table id="policiesTable"><thead><tr><th>Client</th><th>Name Change</th><th>Breaks Policy</th><th>Name Policy</th><th>SEB / Non-SEB</th><th>Documentation</th></tr></thead><tbody id="policiesBody"></tbody></table></div><div class="empty-state" id="policiesEmpty" style="display:none;margin-top:10px;">No matching clients.</div></div>
   </div>
@@ -427,6 +444,11 @@
 </div>
 
 <div class="dojo-toast" id="dojoToast" role="status" aria-live="polite">⚔️ SCROLL SEALED TO CLIPBOARD</div>
+<div class="dojo-copy-tip" id="dojoCopyTip" role="tooltip" aria-hidden="true"><div class="dojo-copy-tip-hdr">📋 Click to Copy Preview</div><div id="dojoCopyTipText"></div></div>
+<div class="world-minimap" id="worldMinimapWrap" aria-hidden="true">
+  <canvas id="worldMinimapCanvas" width="128" height="128"></canvas>
+  <div class="world-minimap-lbl">N ▲ SECTOR 09</div>
+</div>
 <div class="world-hover-pill" id="worldHoverPill">🔍 Click Digital Billboard to View Policies</div>
 <div class="world-policy-drawer" id="worldPolicyDrawer" role="dialog" aria-label="Client Policy Inspector">
   <div class="wpd-head"><div><div class="wpd-sector" id="wpdSector">SHIBUYA SQUARE // CYBER-EDO</div><div class="wpd-title" id="wpdTitle">Client Name</div></div><button type="button" class="wpd-close" onclick="closeWorldPolicyDrawer()" title="Close Inspector">✕</button></div>
@@ -435,7 +457,9 @@
   <div class="wpd-row"><div class="wpd-lbl">Name Policy</div><div class="wpd-val" id="wpdNamePolicy">—</div></div>
   <div class="wpd-row"><div class="wpd-lbl">Exam Environment</div><div class="wpd-val" id="wpdEnv">—</div></div>
   <div class="wpd-row"><div class="wpd-lbl">Documentation / Notes</div><div class="wpd-val" id="wpdDocs">—</div></div>
-  <div class="wpd-actions"><button type="button" class="seal-btn" data-original-text="⚡ Copy Breaks" onclick="copyWorldPolicyPart(this, 'break')">⚡ Copy Breaks</button><button type="button" class="seal-btn" data-original-text="⚡ Copy Name Rule" onclick="copyWorldPolicyPart(this, 'name')">⚡ Copy Name Rule</button><button type="button" class="seal-btn" data-original-text="⚡ Copy Docs" onclick="copyWorldPolicyPart(this, 'doc')">⚡ Copy Docs</button><button type="button" class="seal-btn" data-original-text="📋 Copy All" onclick="copyWorldPolicyPart(this, 'all')">📋 Copy All</button></div>
+  <div class="wpd-reminder">⏱️ <strong>5-minute courtesy break</strong> applies to exams <strong>120 min or longer</strong>. Always check the exam policies for every candidate.</div>
+  <div class="wpd-actions"><button type="button" class="seal-btn" data-original-text="⚡ Copy Breaks" onmouseenter="previewWorldPolicyPart('break')" onmouseleave="clearWorldPolicyPreview()" onfocus="previewWorldPolicyPart('break')" onblur="clearWorldPolicyPreview()" onclick="copyWorldPolicyPart(this, 'break')">⚡ Copy Breaks</button><button type="button" class="seal-btn" data-original-text="⚡ Copy Name Rule" onmouseenter="previewWorldPolicyPart('name')" onmouseleave="clearWorldPolicyPreview()" onfocus="previewWorldPolicyPart('name')" onblur="clearWorldPolicyPreview()" onclick="copyWorldPolicyPart(this, 'name')">⚡ Copy Name Rule</button><button type="button" class="seal-btn" data-original-text="⚡ Copy Docs" onmouseenter="previewWorldPolicyPart('doc')" onmouseleave="clearWorldPolicyPreview()" onfocus="previewWorldPolicyPart('doc')" onblur="clearWorldPolicyPreview()" onclick="copyWorldPolicyPart(this, 'doc')">⚡ Copy Docs</button><button type="button" class="seal-btn" data-original-text="📋 Copy All" onmouseenter="previewWorldPolicyPart('all')" onmouseleave="clearWorldPolicyPreview()" onfocus="previewWorldPolicyPart('all')" onblur="clearWorldPolicyPreview()" onclick="copyWorldPolicyPart(this, 'all')">📋 Copy All</button></div>
+  <div class="wpd-preview" id="wpdHoverPreview" aria-live="polite">Hover a copy button to preview its text.</div>
   <button type="button" class="path-btn" style="width:100%;text-align:center;" onclick="jumpToMatrixFromWorld()">⛩️ Open in Policy Matrix Tab</button>
 </div>
 <div class="world-hud" id="worldViewHud">
@@ -842,7 +866,7 @@
     ["Project Success Incorporated","Allowed","None","Name must match govt. ID","SEB","Not allowed"],
     ["SideFX","Allowed","None","Name must match govt. ID","SEB","Textbooks allowed"],
     ["VastData","Allowed","None","Name must match govt. ID","SEB","Not allowed"],
-    ["WellSky","Allowed","Unlimited breaks (10-20 minutes per break)","Name must match govt. ID","SEB","Textbooks allowed"]
+    ["WellSky","Allowed","Unlimited breaks (5 minutes per break)","Name must match govt. ID","SEB","Textbooks allowed"]
   ];
   var INFRACTIONS = [
     ["Another person in the room","Check in, Testing","Prohibited Behavior","Minor",2,null],
@@ -899,6 +923,50 @@
   }
   window.copyDirectText = function(btn, text) { copyTextWithFeedback(btn, text); };
   window.copyMessage = function(btn, id) { var msg = findMessageById(id); if (msg) copyTextWithFeedback(btn, msg.text); };
+  function resolveCopyPreviewText(btn) {
+    if (!btn || !btn.getAttribute) return "";
+    if (btn.closest && btn.closest("#worldPolicyDrawer")) return "";
+    if (btn.dataset && btn.dataset.copyPreview) return btn.dataset.copyPreview;
+    var oc = btn.getAttribute("onclick") || "";
+    var mMsg = oc.match(/copyMessage\s*\(\s*this\s*,\s*['"]([^'"]+)['"]\s*\)/);
+    if (mMsg) { var msg = findMessageById(mMsg[1]); return msg ? msg.text : ""; }
+    var mPol = oc.match(/copyPolicyCard\s*\(\s*this\s*,\s*(\d+)\s*,\s*['"](break|name|doc)['"]\s*\)/);
+    if (mPol) {
+      var p = POLICIES[parseInt(mPol[1], 10)]; if (!p) return "";
+      return mPol[2] === "break" ? ("Break Policy: " + p[2]) : (mPol[2] === "name" ? ("Name Policy: " + p[3]) : ("Documentation Policy: " + p[5]));
+    }
+    var mDir = oc.match(/copyDirectText\s*\(\s*this\s*,\s*(['"])([\s\S]*?)\1\s*\)/);
+    if (mDir) return mDir[2].replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\n/g, "\n");
+    return "";
+  }
+  function initGlobalCopyPreview() {
+    var tip = document.getElementById("dojoCopyTip"), txtEl = document.getElementById("dojoCopyTipText");
+    if (!tip || !txtEl) return;
+    function showFor(btn) {
+      var txt = resolveCopyPreviewText(btn);
+      if (!txt) { tip.classList.remove("show"); return; }
+      txtEl.textContent = txt.length > 340 ? (txt.slice(0, 337) + "…") : txt;
+      tip.classList.add("show");
+      var r = btn.getBoundingClientRect(), tw = tip.offsetWidth || 280, th = tip.offsetHeight || 72;
+      var left = Math.max(10, Math.min(window.innerWidth - tw - 10, r.left + r.width / 2 - tw / 2));
+      var top = r.top - th - 10;
+      if (top < 10) top = Math.min(window.innerHeight - th - 10, r.bottom + 10);
+      tip.style.left = Math.round(left) + "px";
+      tip.style.top = Math.round(top) + "px";
+    }
+    function hide() { tip.classList.remove("show"); }
+    document.addEventListener("mouseover", function(e) {
+      var btn = e.target && e.target.closest ? e.target.closest("button.seal-btn") : null;
+      if (btn) showFor(btn); else hide();
+    });
+    document.addEventListener("focusin", function(e) {
+      var btn = e.target && e.target.closest ? e.target.closest("button.seal-btn") : null;
+      if (btn) showFor(btn);
+    });
+    document.addEventListener("focusout", hide);
+    document.addEventListener("scroll", hide, true);
+    document.addEventListener("click", hide);
+  }
   function fallbackCopy(text, cb){ var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); if (cb) cb(); }
 
   function renderTroubleshooting() {
@@ -1187,12 +1255,27 @@
     document.getElementById("wpdBreaks").textContent = p[2]; document.getElementById("wpdNamePolicy").textContent = p[3];
     document.getElementById("wpdEnv").textContent = p[4]; document.getElementById("wpdDocs").textContent = p[5];
     document.getElementById("worldPolicyDrawer").classList.add("open");
+    if (typeof window.clearWorldPolicyPreview === "function") window.clearWorldPolicyPreview();
     var sel = document.getElementById("worldFlySelect"); if (sel) sel.value = String(idx);
   };
-  window.closeWorldPolicyDrawer = function() { document.getElementById("worldPolicyDrawer").classList.remove("open"); };
+  window.closeWorldPolicyDrawer = function() { document.getElementById("worldPolicyDrawer").classList.remove("open"); if (typeof window.clearWorldPolicyPreview === "function") window.clearWorldPolicyPreview(); };
+  function getWorldPolicyCopyText(part) {
+    var p = POLICIES[activeWorldPolicyIdx]; if (!p) return "";
+    return part==="break" ? ("Break Policy ("+p[0]+"): "+p[2]) : part==="name" ? ("Name Policy ("+p[0]+"): "+p[3]+" (Name Change: "+p[1]+")") : part==="doc" ? ("Documentation ("+p[0]+"): "+p[5]) : (p[0]+" Policies — Name Change: "+p[1]+" | Breaks: "+p[2]+" | Name Policy: "+p[3]+" | Env: "+p[4]+" | Docs: "+p[5]);
+  }
+  window.previewWorldPolicyPart = function(part) {
+    var el = document.getElementById("wpdHoverPreview"); if (!el) return;
+    var txt = getWorldPolicyCopyText(part); if (!txt) return;
+    el.textContent = txt;
+    el.classList.add("active");
+  };
+  window.clearWorldPolicyPreview = function() {
+    var el = document.getElementById("wpdHoverPreview"); if (!el) return;
+    el.textContent = "Hover a copy button to preview its text.";
+    el.classList.remove("active");
+  };
   window.copyWorldPolicyPart = function(btn, part) {
-    var p = POLICIES[activeWorldPolicyIdx]; if (!p) return;
-    var txt = part==="break" ? ("Break Policy ("+p[0]+"): "+p[2]) : part==="name" ? ("Name Policy ("+p[0]+"): "+p[3]+" (Name Change: "+p[1]+")") : part==="doc" ? ("Documentation ("+p[0]+"): "+p[5]) : (p[0]+" Policies — Name Change: "+p[1]+" | Breaks: "+p[2]+" | Name Policy: "+p[3]+" | Env: "+p[4]+" | Docs: "+p[5]);
+    var txt = getWorldPolicyCopyText(part); if (!txt) return;
     copyTextWithFeedback(btn, txt);
   };
   window.jumpToMatrixFromWorld = function() { var idx = activeWorldPolicyIdx; window.exitWorldView(); switchView("view-policies", document.querySelector('.view-btn[data-view="view-policies"]')); if (idx>=0) selectPolicyClient(idx); };
@@ -1734,14 +1817,14 @@
       ["Hana","Audio/Mic","Confirm both microphone and webcam are live before exam release, and watch out for forbidden virtual camera apps."],
       ["Sora","Processes","For Non-SEB sessions, have Windows users scroll Task Manager and Mac users scroll Activity Monitor slowly to the end."],
       ["Kaito","Privacy","Exams require a strictly private room. Remind candidates that anyone entering the room risks exam termination."],
-      ["Yumi","Breaks Policy","Check the client matrix! WellSky allows unlimited 10–20 min breaks, Hashicorp Vault allows one 15-min break, many allow zero."],
+      ["Yumi","Breaks Policy","Check the client matrix! WellSky allows unlimited 5-min breaks, Hashicorp Vault allows one 15-min break, and a 5-minute courtesy break applies for exams 120 minutes or longer. Always check the exam policies for every candidate."],
       ["Ren","Name Rules","Remember sponsor exceptions: Docusign, Intersystems, and NRPP permit nicknames—most others require exact ID match."],
       ["Natsuki","Docs & Books","SideFX and WellSky allow textbooks, while BMC, NRPP, NVIDIA, and Open Text allow approved documentation."],
       ["Daichi","SEB vs Non-SEB","Always confirm the launch mode! Hashicorp runs on Non-SEB, so remind them to click 'Enter Full Screen' after hiding chat."],
       ["Emi","30-Min Rule","If a candidate disconnects mid-exam, they have up to 30 minutes to rejoin—and you must re-verify the room upon return!"],
       ["Haru","Termination","Confirmed mobile phone use, remote desktop software (AnyDesk/TeamViewer), or abusive language requires immediate termination."],
       ["Saki","Head & Shoulders","During testing, keep the candidate's head and shoulders centered in frame—send a gentle camera-angle reminder early."],
-      ["Taro","Bio Break","If an exam allows zero breaks, offer a quick 2-minute washroom break BEFORE starting the check-in steps!"],
+      ["Taro","Bio Break","If an exam allows zero breaks, offer a quick 2-minute washroom break BEFORE check-in—and remember a 5-minute courtesy break is available for exams 120 minutes or longer!"],
       ["Mei","VPN & Corp PC","Corporate laptops, ZScaler, or VPNs often block camera/screen share—advise switching to a personal machine or network."],
       ["Kuro","No Talking","Candidates cannot read questions aloud or whisper during the test—issue a clear warning if audio picks up speech."],
       ["Akira","Calm Tone","A Samurai Proctor stays calm, polite, and consistent. Use the Dojo Canned Scrolls so every warning is clear and fair."],
@@ -2138,8 +2221,30 @@
       { title: "Secondary Monitor Plugged In", prompt: "Room scan shows a second monitor powered off but still connected on the desk.", opts: ["Let them keep it uncovered if asleep", "Ask them to physically unplug or cover the secondary monitor", "Allow it for taking notes"], ans: 1, note: "Only one active screen is permitted." },
       { title: "Zero-Break Exam Bio Request", prompt: "An Atlassian candidate asks for a quick washroom break DURING check-in.", opts: ["Offer a quick 2-minute washroom break BEFORE release", "Deny it permanently even before starting", "Allow unlimited 20-minute breaks during the exam"], ans: 0, note: "Offer a quick bio break BEFORE starting zero-break exams." },
       { title: "Remote Desktop App Running", prompt: "Process check reveals AnyDesk running in the background during exam launch.", opts: ["Ignore it if the candidate promises not to use it", "Require termination/closure per remote desktop policy", "Tell them to open TeamViewer instead"], ans: 1, note: "Remote desktop software (AnyDesk/TeamViewer) is strictly prohibited." },
-      { title: "Exam Content Question", prompt: "Candidate asks you in chat which multiple-choice answer is correct.", opts: ["Give a subtle hint about the best option", "Politely decline — proctors cannot assist with exam content", "Email the answer key after check-in"], ans: 1, note: "Never assist with or troubleshoot exam content questions." }
+      { title: "Exam Content Question", prompt: "Candidate asks you in chat which multiple-choice answer is correct.", opts: ["Give a subtle hint about the best option", "Politely decline — proctors cannot assist with exam content", "Email the answer key after check-in"], ans: 1, note: "Never assist with or troubleshoot exam content questions." },
+      { title: "120+ Minute Courtesy Break", prompt: "Candidate taking a 150-minute exam asks if courtesy breaks are available.", opts: ["Deny automatically without checking policy", "A 5-minute courtesy break applies to exams 120 min or longer — always verify exam policy", "Tell them to leave without notifying you"], ans: 1, note: "A 5-minute courtesy break applies to exams 120 minutes or longer. Always check the exam policies for every candidate." },
+      { title: "WellSky Break Request", prompt: "A WellSky candidate requests another short break during their exam.", opts: ["WellSky allows unlimited 5-minute breaks (verify candidate's exam policy)", "Allow zero breaks under all circumstances", "Allow an hour-long break with no check-in"], ans: 0, note: "WellSky allows unlimited breaks (5 min per break). Always check the exam policies for every candidate." }
     ];
+    // Augment Patrol incidents with live threshold scenarios drawn directly from INFRACTIONS
+    INFRACTIONS.forEach(function(inf) {
+      if (inf[3] === "Major" && inf[4] === 0 && MG_INCIDENTS.length < 18) {
+        MG_INCIDENTS.push({
+          title: inf[0],
+          prompt: "During " + inf[1] + ", you confirm: " + inf[0] + " (" + inf[2] + "). What is the threshold limit?",
+          opts: ["Major (0 warnings) — escalate/terminate immediately per protocol", "Minor (4 warnings allowed) — keep ignoring", "No limit — only mention after the exam ends"],
+          ans: 0,
+          note: inf[0] + " is a Major infraction (0 warnings allowed)."
+        });
+      } else if (inf[3] === "Minor" && inf[4] === 1 && MG_INCIDENTS.length < 18) {
+        MG_INCIDENTS.push({
+          title: inf[0],
+          prompt: "During " + inf[1] + ", you observe: " + inf[0] + ". How many warnings are allowed before escalation?",
+          opts: ["Minor — only 1 warning allowed before escalation", "Major — skip all warnings automatically", "Minor — 10 warnings allowed"],
+          ans: 0,
+          note: inf[0] + " allows 1 warning before escalation (" + inf[2] + ")."
+        });
+      }
+    });
 
     var mgState = null, lastMgId = null;
     var mgHudEl = document.getElementById("mgHud");
@@ -2852,15 +2957,81 @@
         }
       }
       renderer.render(scene,camera);
+      if (isWorldMode && !isPaused) drawWorldMinimap(t);
       if (activeTalkingNpc) updateRpgBubblePos();
       else if (rpgDlg.style.display !== "none") rpgDlg.style.display = "none";
+    }
+    var mmWrap = document.getElementById("worldMinimapWrap"), mmCanvas = document.getElementById("worldMinimapCanvas");
+    var mmCtx = mmCanvas ? mmCanvas.getContext("2d") : null;
+    var mmDrawer = document.getElementById("worldPolicyDrawer");
+    function drawWorldMinimap(t) {
+      if (!mmCtx || !mmWrap) return;
+      var drawerOpen = mmDrawer && mmDrawer.classList.contains("open");
+      mmWrap.style.visibility = drawerOpen ? "hidden" : "visible";
+      if (drawerOpen) return;
+      var W = 128, H = 128, cx = W / 2, cy = H / 2;
+      var scale = 0.56; // maps ~[-114, 114] nicely into 128px
+      function mx(wx) { return cx + (wx - playerGroup.position.x) * scale; }
+      function my(wz) { return cy + (wz - playerGroup.position.z) * scale; }
+      mmCtx.clearRect(0, 0, W, H);
+      mmCtx.fillStyle = "#0b121c"; mmCtx.fillRect(0, 0, W, H);
+      // Roads
+      mmCtx.fillStyle = "rgba(42,58,76,0.9)";
+      mmCtx.fillRect(mx(-14), 0, 28 * scale, H);
+      mmCtx.fillRect(0, my(-14), W, 28 * scale);
+      // Scramble square outline
+      mmCtx.strokeStyle = "rgba(217,154,78,0.45)"; mmCtx.lineWidth = 1;
+      mmCtx.strokeRect(mx(-15), my(-15), 30 * scale, 30 * scale);
+      // 16 Policy Billboards (gold dots)
+      mmCtx.fillStyle = "#f0bd75";
+      for (var i = 0; i < CLIENT_BILLBOARDS.length; i++) {
+        var b = CLIENT_BILLBOARDS[i];
+        mmCtx.fillRect(mx(b.x) - 1.5, my(b.z) - 1.5, 3, 3);
+      }
+      // 6 Filipino Food Stalls (amber squares)
+      mmCtx.fillStyle = "#ff914d";
+      for (var f = 0; f < FOOD_STALLS.length; f++) {
+        var st = FOOD_STALLS[f];
+        mmCtx.fillRect(mx(st.x) - 2, my(st.z) - 2, 4, 4);
+      }
+      // Arcade Kiosk (glowing cyan dot)
+      mmCtx.fillStyle = "#00e5cc";
+      mmCtx.beginPath(); mmCtx.arc(mx(ARCADE_POS.x), my(ARCADE_POS.z), 3, 0, Math.PI * 2); mmCtx.fill();
+      // NPCs (soft teal dots)
+      mmCtx.fillStyle = "rgba(94,247,229,0.52)";
+      for (var ni = 0; ni < npcs.length; ni++) {
+        var np = npcs[ni];
+        mmCtx.fillRect(mx(np.group.position.x) - 1, my(np.group.position.z) - 1, 2, 2);
+      }
+      // Active mini-game tokens (collect mode)
+      if (mgState && mgState.id === "collect") {
+        mmCtx.fillStyle = "#ffcf54";
+        for (var ci = 0; ci < collectMeshes.length; ci++) {
+          if (collectMeshes[ci].got) continue;
+          var sp = collectMeshes[ci].spot;
+          mmCtx.beginPath(); mmCtx.arc(mx(sp.x), my(sp.z), 2.5, 0, Math.PI * 2); mmCtx.fill();
+        }
+      }
+      // Active mini-game beacon (patrol / delivery)
+      if (mgBeaconGrp.visible) {
+        var bx = Math.max(6, Math.min(W - 6, mx(mgBeaconGrp.position.x)));
+        var by = Math.max(6, Math.min(H - 6, my(mgBeaconGrp.position.z)));
+        var pr = 4 + Math.sin(t * 7) * 1.6;
+        mmCtx.strokeStyle = "#" + mgBeaconMat.color.getHexString(); mmCtx.lineWidth = 2;
+        mmCtx.beginPath(); mmCtx.arc(bx, by, pr, 0, Math.PI * 2); mmCtx.stroke();
+      }
+      // Player directional chevron at center
+      mmCtx.save(); mmCtx.translate(cx, cy); mmCtx.rotate(cCamYaw);
+      mmCtx.fillStyle = "#ffffff"; mmCtx.strokeStyle = "#b83832"; mmCtx.lineWidth = 1.2;
+      mmCtx.beginPath(); mmCtx.moveTo(0, -6); mmCtx.lineTo(4.2, 4.5); mmCtx.lineTo(0, 2); mmCtx.lineTo(-4.2, 4.5); mmCtx.closePath();
+      mmCtx.fill(); mmCtx.stroke(); mmCtx.restore();
     }
     document.addEventListener("visibilitychange",function(){ if (!document.hidden&&!animId){ lastRT=performance.now(); animId=requestAnimationFrame(animate); } });
     animId=requestAnimationFrame(animate);
   }
 
   window.addEventListener("DOMContentLoaded", function() {
-    initTickerText(); updateSfxBtn(); initGlobalUiSfx(); initAlarmSubsystem();
+    initTickerText(); updateSfxBtn(); initGlobalUiSfx(); initGlobalCopyPreview(); initAlarmSubsystem();
     renderQuickActions(); renderCheckin(); renderTroubleshooting(); renderFaqArchive();
     renderLibraryFilters(); renderLibraryList(); renderThresholdFilters(); renderThresholdGrid();
     renderPolicyDropdown(); renderGenerator(); renderPoliciesTable(); updateSidebarLinks("view-home");
