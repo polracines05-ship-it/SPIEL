@@ -254,7 +254,14 @@
   .world-npc-prompt{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1330;display:none;align-items:center;gap:9px;background:rgba(10,16,24,.94);border:1px solid rgba(0,229,204,.72);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:8px 18px;font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#f5f0e6;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
   body.world-mode .world-npc-prompt.visible{display:inline-flex}
   body.world-mode.world-hud-hidden .world-npc-prompt{bottom:20px}
-  body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill{display:none!important}
+  body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill,body.world-mode.world-paused .world-flight-bar{display:none!important}
+  .world-flight-bar{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1328;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.92);border:1px solid rgba(0,229,204,.68);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:6px 12px;backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
+  body.world-mode.is-flying .world-flight-bar{display:inline-flex}
+  body.world-mode.world-hud-hidden .world-flight-bar{display:none!important}
+  .wfb-alt{font-family:var(--font-mono);font-size:.76rem;font-weight:800;color:#7efae9;letter-spacing:.06em;min-width:74px;text-align:center;user-select:none}
+  .wfb-btn{background:var(--metal-recessed);border:1px solid rgba(217,154,78,.62);color:var(--brass-bright);font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:5px 11px;border-radius:2px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:background .12s ease,border-color .12s ease,color .12s ease}
+  .wfb-btn:hover,.wfb-btn.pressed{background:rgba(0,229,204,.2);border-color:#00e5cc;color:#fff}
+  .wfb-sep{color:rgba(255,255,255,.22);font-family:var(--font-mono);font-size:.72rem;user-select:none}
   .wnp-key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;background:linear-gradient(180deg,#d99a4e,#9e6526);color:#0b1016;font-weight:900;font-size:.76rem;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
   .world-pause-overlay{position:fixed;inset:0;z-index:1450;background:rgba(5,9,14,.74);display:none;align-items:center;justify-content:center;padding:20px}
   body.world-mode .world-pause-overlay.open{display:flex;animation:viewFadeIn .16s ease}
@@ -463,7 +470,7 @@
   <button type="button" class="path-btn" style="width:100%;text-align:center;" onclick="jumpToMatrixFromWorld()">⛩️ Open in Policy Matrix Tab</button>
 </div>
 <div class="world-hud" id="worldViewHud">
-  <span class="world-hud-hint">🚶 WASD/Arrows · E: Interact · F: Hoverbike · V: Top View · F1: Menu</span>
+  <span class="world-hud-hint">🚶 WASD/Arrows · E: Interact · F: Hoverbike (Space↑ / C·Q·Ctrl↓) · V: Top View · F1: Menu</span>
   <select id="worldFlySelect" class="world-fly-select" onchange="flyToClientInWorld(this.value)" aria-label="Walk to Client Billboard"></select>
   <button type="button" class="path-btn" id="worldFlightBtn" onclick="toggleWorldFlight()">🛸 Hoverbike (F)</button>
   <button type="button" class="path-btn" id="worldTopViewBtn" onclick="toggleWorldTopView()" title="Switch between Default and Top-Down Camera (V)">🗺️ Top View (V)</button>
@@ -476,6 +483,12 @@
   <button type="button" class="seal-btn" style="min-width:auto;padding:7px 14px;" onclick="exitWorldView()" title="Return to Main Menu (ESC)">✕ Exit</button>
 </div>
 <button type="button" class="world-show-hud-btn" id="worldShowHudBtn" onclick="toggleWorldHudBar()" title="Restore HUD Bar (H)" aria-label="Show Bar">👁️ Show Bar</button>
+<div class="world-flight-bar" id="worldFlightBar" role="region" aria-label="Hoverbike Altitude Controls">
+  <span class="wfb-alt" id="wfbAltVal">ALT 3.5m</span>
+  <span class="wfb-sep">|</span>
+  <button type="button" class="wfb-btn" id="wfbUpBtn" title="Ascend (hold Space or click)">▲ Up · Space</button>
+  <button type="button" class="wfb-btn" id="wfbDownBtn" title="Descend (hold C, X, Q, Ctrl, or click)">▼ Down · C/Q/Ctrl</button>
+</div>
 <div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span>Press E to Interact</span></div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
   <div class="world-pause-card">
@@ -506,7 +519,7 @@
       <button type="button" class="path-btn" style="border-color:rgba(0,229,204,.62);color:#7efae9;" onclick="closeWorldPauseMenu();openMiniGamesHub();">🎮 City Mini-Games (5)</button>
       <button type="button" class="path-btn" style="border-color:rgba(184,56,50,.68);color:#f2a8a2;" onclick="exitWorldView()">⛩️ Return to Main Menu (ESC)</button>
     </div>
-    <div class="wp-keys-note">E: Interact &middot; F: Hoverbike &middot; V: Top View &middot; H: Hide/Show Bar &middot; ESC: Main Menu</div>
+    <div class="wp-keys-note">E: Interact &middot; F: Hoverbike &middot; Space: Up &middot; C/X/Q/Ctrl: Down &middot; V: Top View &middot; H: Hide/Show Bar &middot; ESC: Main Menu</div>
   </div>
 </div>
 <div class="mg-hud" id="mgHud" role="status" aria-live="polite">
@@ -1329,7 +1342,7 @@
     window.syncPauseMenuUI();
   };
   window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); window.syncPauseMenuUI(); };
-  window.exitWorldView = function() { window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
+  window.exitWorldView = function() { window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
   window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
   window.toggleWorldFlight = function() { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.toggleFlight(); };
@@ -1931,6 +1944,11 @@
     var keysDown={}, raycaster=new THREE.Raycaster(), pointerNDC=new THREE.Vector2(), hoveredObj=null;
     var hoverPill=document.getElementById("worldHoverPill");
     var npcPromptEl=document.getElementById("worldNpcPrompt");
+    var flightBarEl=document.getElementById("worldFlightBar");
+    var wfbAltValEl=document.getElementById("wfbAltVal");
+    var wfbUpBtnEl=document.getElementById("wfbUpBtn");
+    var wfbDownBtnEl=document.getElementById("wfbDownBtn");
+    var flyBtnUp=false, flyBtnDown=false, lastAltTxt="";
 
     // Solid circle-vs-AABB collision solver shared by hoverbike and walking modes
     var PLAYER_HALF_H = 3.6, BIKE_HALF_H = 2.0;
@@ -2001,6 +2019,18 @@
       var clampedY = Math.max(0.55, Math.min(44, nextY));
       if (!hitsColliderAt(pos.x, pos.z, clampedY, halfH, radius)) {
         pos.y = clampedY;
+        return;
+      }
+      var delta = clampedY - pos.y;
+      if (Math.abs(delta) < 0.02) return;
+      // Sub-step cleanly so hoverbike settles flush above roofs/bridges/ground
+      var steps = 5;
+      for (var s = 1; s <= steps; s++) {
+        var tryY = pos.y + (delta * (steps - s + 1)) / (steps + 1);
+        if (!hitsColliderAt(pos.x, pos.z, tryY, halfH, radius)) {
+          pos.y = tryY;
+          return;
+        }
       }
     }
     function ensureNotTrapped(pos, flyingMode) {
@@ -2013,13 +2043,46 @@
       pushOutOfColliders(pos, r, h, maxX, maxZ);
     }
 
+    function clearFlightHoldButtons() {
+      flyBtnUp = false; flyBtnDown = false;
+      if (wfbUpBtnEl) wfbUpBtnEl.classList.remove("pressed");
+      if (wfbDownBtnEl) wfbDownBtnEl.classList.remove("pressed");
+    }
+    function bindFlightHoldBtn(el, isUp) {
+      if (!el) return;
+      function setHold(val, ev) {
+        if (ev) { ev.stopPropagation(); if (ev.type === "pointerdown" && ev.preventDefault) ev.preventDefault(); }
+        if (isUp) flyBtnUp = !!val; else flyBtnDown = !!val;
+        el.classList.toggle("pressed", !!val);
+      }
+      el.addEventListener("pointerdown", function(ev){ if (isPaused || !isFlying) return; setHold(true, ev); });
+      el.addEventListener("pointerup", function(ev){ setHold(false, ev); });
+      el.addEventListener("pointerleave", function(){ setHold(false); });
+      el.addEventListener("pointercancel", function(){ setHold(false); });
+    }
+    bindFlightHoldBtn(wfbUpBtnEl, true);
+    bindFlightHoldBtn(wfbDownBtnEl, false);
+
+    function syncFlightBarPos() {
+      if (!flightBarEl) return;
+      if (document.body.classList.contains("world-hud-hidden")) return;
+      flightBarEl.style.bottom = Math.round(getWorldHudTopOffset() + 14) + "px";
+    }
+    function updateFlightAltUI() {
+      if (!wfbAltValEl || !isFlying) return;
+      var txt = "ALT " + Math.max(0.5, playerGroup.position.y).toFixed(1) + "m";
+      if (txt !== lastAltTxt) { lastAltTxt = txt; wfbAltValEl.textContent = txt; }
+    }
+
     function setFlightState(on, quiet) {
       isFlying = !!on; hoverBike.visible = isFlying;
+      document.body.classList.toggle("is-flying", isFlying);
       if (isFlying && pTargetPos.y < 2.2) pTargetPos.y = 3.5;
-      if (!isFlying) pTargetPos.y = 0;
+      if (!isFlying) { pTargetPos.y = 0; clearFlightHoldButtons(); }
       ensureNotTrapped(pTargetPos, isFlying);
       var btn = document.getElementById("worldFlightBtn");
       if (btn) { btn.classList.toggle("active", isFlying); btn.textContent = isFlying ? "🛸 Dismount (F)" : "🛸 Hoverbike (F)"; }
+      if (isFlying) { lastAltTxt = ""; syncFlightBarPos(); updateFlightAltUI(); }
       if (!quiet && sfxEnabled) playWoodTap(isFlying ? 660 : 340, 0.055);
     }
 
@@ -2033,6 +2096,7 @@
     }
     window.syncWorldPromptLayout = function() {
       syncNpcPromptPos();
+      syncFlightBarPos();
       if (activeTalkingNpc) updateRpgBubblePos();
     };
     function updateNpcPromptUI() {
@@ -2052,7 +2116,7 @@
       },
       exit:function(){
         isWorldMode=false; isPaused=false; isTopView=false; topViewBlend=0;
-        setFlightState(false, true); isDrag=false; keysDown={}; hoveredObj=null; nearestNpc=null;
+        setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null;
         closeRpgDialog(); canvas.classList.remove("is-hovering","is-dragging");
         if (hoverPill) hoverPill.classList.remove("visible");
         if (npcPromptEl) npcPromptEl.classList.remove("visible");
@@ -2064,9 +2128,11 @@
       setPaused:function(p){
         isPaused = !!p;
         if (isPaused) {
-          keysDown = {}; isDrag = false; hoveredObj = null;
+          keysDown = {}; clearFlightHoldButtons(); isDrag = false; hoveredObj = null;
           canvas.classList.remove("is-hovering","is-dragging");
           if (hoverPill) hoverPill.classList.remove("visible");
+        } else if (isFlying) {
+          syncFlightBarPos();
         }
         updateNpcPromptUI();
       },
@@ -2816,6 +2882,7 @@
       else if (k==="h") window.toggleWorldHudBar();
     });
     document.addEventListener("keyup",function(ev){ keysDown[ev.key.toLowerCase()]=false; });
+    window.addEventListener("blur",function(){ keysDown={}; clearFlightHoldButtons(); });
     window.addEventListener("resize",function(){ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); window.syncWorldPromptLayout(); });
 
     var clock=new THREE.Clock(), animId=null, lastRT=0, FI=1000/30;
@@ -2835,8 +2902,13 @@
           if (keysDown["a"]||keysDown["arrowleft"]){ mx-=rgtX; mz-=rgtZ; }
           if (keysDown["d"]||keysDown["arrowright"]){ mx+=rgtX; mz+=rgtZ; }
           if (isFlying){
-            if (keysDown[" "]) resolveVerticalMove(pTargetPos, pTargetPos.y + 0.55, 1.45, BIKE_HALF_H);
-            if (keysDown["c"] || keysDown["x"]) resolveVerticalMove(pTargetPos, pTargetPos.y - 0.55, 1.45, BIKE_HALF_H);
+            var goUp = !!(keysDown[" "] || flyBtnUp);
+            var goDown = !!(keysDown["c"] || keysDown["x"] || keysDown["q"] || keysDown["control"] || flyBtnDown);
+            if (goUp) resolveVerticalMove(pTargetPos, pTargetPos.y + 0.55, 1.45, BIKE_HALF_H);
+            if (goDown) resolveVerticalMove(pTargetPos, pTargetPos.y - 0.55, 1.45, BIKE_HALF_H);
+            if (wfbUpBtnEl) wfbUpBtnEl.classList.toggle("pressed", goUp);
+            if (wfbDownBtnEl) wfbDownBtnEl.classList.toggle("pressed", goDown);
+            updateFlightAltUI();
           }
           var mLen=Math.hypot(mx,mz);
           if (mLen>0.01){
