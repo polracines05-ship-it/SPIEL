@@ -3374,9 +3374,141 @@
       hand:      new THREE.BoxGeometry(0.18, 0.20, 0.18),
       glassLens: new THREE.BoxGeometry(0.16, 0.11, 0.03),
       glassBr:   new THREE.BoxGeometry(0.46, 0.03, 0.04),
-      mustache:  new THREE.BoxGeometry(0.24, 0.05, 0.04),
-      capBrim:   new THREE.BoxGeometry(0.56, 0.06, 0.28)
+      mustache:     new THREE.BoxGeometry(0.24, 0.05, 0.04),
+      capBrim:      new THREE.BoxGeometry(0.56, 0.06, 0.28),
+      capCrown:     new THREE.BoxGeometry(0.65, 0.24, 0.67),
+      neck:         new THREE.CylinderGeometry(0.125, 0.145, 0.18, 8),
+      ear:          new THREE.BoxGeometry(0.07, 0.13, 0.09),
+      eyeShine:     new THREE.BoxGeometry(0.032, 0.032, 0.045),
+      smile:        new THREE.BoxGeometry(0.16, 0.038, 0.04),
+      beltM:        new THREE.BoxGeometry(0.95, 0.11, 0.57),
+      beltF:        new THREE.BoxGeometry(0.81, 0.10, 0.51),
+      buckle:       new THREE.BoxGeometry(0.13, 0.09, 0.05),
+      lapel:        new THREE.BoxGeometry(0.13, 0.58, 0.06),
+      chestStripeM: new THREE.BoxGeometry(0.94, 0.12, 0.56),
+      chestStripeF: new THREE.BoxGeometry(0.80, 0.11, 0.50),
+      hemTrimM:     new THREE.BoxGeometry(0.94, 0.08, 0.56),
+      pelvisM:      new THREE.BoxGeometry(0.88, 0.22, 0.50),
+      pelvisF:      new THREE.BoxGeometry(0.76, 0.20, 0.46),
+      collarM:      new THREE.BoxGeometry(0.96, 0.14, 0.58),
+      collarF:      new THREE.BoxGeometry(0.82, 0.13, 0.52),
+      pocket:       new THREE.BoxGeometry(0.19, 0.15, 0.04),
+      sleeveM:      new THREE.BoxGeometry(0.29, 0.38, 0.29),
+      sleeveF:      new THREE.BoxGeometry(0.24, 0.36, 0.24),
+      forearmM:     new THREE.BoxGeometry(0.22, 0.48, 0.22),
+      forearmF:     new THREE.BoxGeometry(0.19, 0.48, 0.19),
+      watch:        new THREE.BoxGeometry(0.25, 0.075, 0.25),
+      cuffM:        new THREE.BoxGeometry(0.34, 0.11, 0.36),
+      cuffF:        new THREE.BoxGeometry(0.28, 0.10, 0.30),
+      sockM:        new THREE.BoxGeometry(0.27, 0.22, 0.28),
+      sockF:        new THREE.BoxGeometry(0.23, 0.20, 0.24),
+      shoeUpperM:   new THREE.BoxGeometry(0.32, 0.16, 0.42),
+      shoeUpperF:   new THREE.BoxGeometry(0.27, 0.15, 0.40),
+      shoeSoleM:    new THREE.BoxGeometry(0.34, 0.065, 0.45),
+      shoeSoleF:    new THREE.BoxGeometry(0.29, 0.06, 0.43),
+      shoeTreadM:   new THREE.BoxGeometry(0.34, 0.03, 0.45),
+      shoeTreadF:   new THREE.BoxGeometry(0.29, 0.03, 0.43),
+      toeCapM:      new THREE.BoxGeometry(0.31, 0.09, 0.11),
+      toeCapF:      new THREE.BoxGeometry(0.26, 0.085, 0.10),
+      senseiLeg:    new THREE.BoxGeometry(0.42, 1.06, 0.38),
+      ownerApronM:  new THREE.BoxGeometry(0.68, 0.94, 0.08),
+      ownerApronF:  new THREE.BoxGeometry(0.62, 0.94, 0.08),
+      senseiSash:   new THREE.BoxGeometry(0.98, 0.22, 0.60),
+      haoriTrim:    new THREE.BoxGeometry(0.14, 1.26, 0.58),
+      beard:        new THREE.BoxGeometry(0.28, 0.36, 0.16),
+      headband:     new THREE.BoxGeometry(0.65, 0.07, 0.65),
+      hairPin:      new THREE.BoxGeometry(0.18, 0.05, 0.05),
+      hairBun:      new THREE.SphereGeometry(0.17, 8, 6),
+      ownerHatM:    new THREE.CylinderGeometry(0.40, 0.44, 0.20, 8),
+      ownerHatF:    new THREE.CylinderGeometry(0.28, 0.34, 0.20, 8),
+      sunBrim:      new THREE.CylinderGeometry(0.62, 0.68, 0.05, 10),
+      sunTop:       new THREE.CylinderGeometry(0.32, 0.38, 0.22, 8),
+      longHairBack: new THREE.BoxGeometry(0.66, 0.90, 0.22),
+      scarf:        new THREE.BoxGeometry(0.84, 0.14, 0.54),
+      clerkCap:     new THREE.BoxGeometry(0.62, 0.14, 0.68),
+      clerkPony:    new THREE.CylinderGeometry(0.10, 0.15, 0.52, 7),
+      clerkApron:   new THREE.BoxGeometry(0.70, 0.90, 0.50),
+      clerkBadge:   new THREE.BoxGeometry(0.16, 0.08, 0.04),
+      clerkStripe:  new THREE.BoxGeometry(0.80, 0.15, 0.50),
+      backpack:     new THREE.BoxGeometry(0.66, 0.84, 0.28),
+      cuTote:       new THREE.BoxGeometry(0.16, 0.36, 0.42),
+      skirtM:       new THREE.CylinderGeometry(0.36, 0.56, 0.78, 10),
+      skirtLong:    new THREE.CylinderGeometry(0.38, 0.56, 0.82, 10),
+      skirtShort:   new THREE.CylinderGeometry(0.36, 0.54, 0.72, 10),
+      ownerHit:     new THREE.BoxGeometry(5.6, 4.1, 3.8),
+      clerkHit:     new THREE.BoxGeometry(2.8, 3.8, 2.8),
+      cuHit:        new THREE.BoxGeometry(1.5, 3.8, 1.5),
+      strapDiag:    new THREE.BoxGeometry(0.08, 1.05, 0.54),
+      pouch:        new THREE.BoxGeometry(0.28, 0.26, 0.14),
+      kidStripeThin:new THREE.BoxGeometry(0.86, 0.08, 0.52),
+      kidTread:     new THREE.BoxGeometry(0.31, 0.03, 0.45)
     };
+    var npcWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.46 });
+    var npcSoleMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.84 });
+    var npcShineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    var npcSmileMat = new THREE.MeshBasicMaterial({ color: 0x9f1239 });
+    var npcMouthMMat = new THREE.MeshBasicMaterial({ color: 0x6b3228 });
+    var npcBeltMat = new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.62, metalness: 0.18 });
+    var npcWatchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.65 });
+
+    // Shared high-detail adult character builders (fully pooled geometries & cached materials!)
+    function addAdultFace(parent, yOff, isF, skM, hrM, withBlush, noSmile) {
+      var neck = new THREE.Mesh(npcGeoPool.neck, skM); neck.position.set(0, yOff - 0.34, 0);
+      var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.set(0, yOff, 0);
+      var earL = new THREE.Mesh(npcGeoPool.ear, skM); earL.position.set(-0.32, yOff - 0.01, -0.02);
+      var earR = new THREE.Mesh(npcGeoPool.ear, skM); earR.position.set( 0.32, yOff - 0.01, -0.02);
+      var eG = isF ? npcGeoPool.eyeF : npcGeoPool.eyeM;
+      var eY = isF ? 0.02 : 0.03;
+      var eL = new THREE.Mesh(eG, npcEyeMat); eL.position.set(-0.13, yOff + eY, 0.305);
+      var eR = new THREE.Mesh(eG, npcEyeMat); eR.position.set( 0.13, yOff + eY, 0.305);
+      var shL = new THREE.Mesh(npcGeoPool.eyeShine, npcShineMat); shL.position.set(-0.145, yOff + eY + 0.022, 0.312);
+      var shR = new THREE.Mesh(npcGeoPool.eyeShine, npcShineMat); shR.position.set( 0.115, yOff + eY + 0.022, 0.312);
+      var bL = new THREE.Mesh(npcGeoPool.brow, hrM); bL.position.set(-0.13, yOff + (isF ? 0.11 : 0.12), 0.305); bL.rotation.z = isF ? 0.06 : 0.04;
+      var bR = new THREE.Mesh(npcGeoPool.brow, hrM); bR.position.set( 0.13, yOff + (isF ? 0.11 : 0.12), 0.305); bR.rotation.z = isF ? -0.06 : -0.04;
+      var nose = new THREE.Mesh(npcGeoPool.nose, skM); nose.position.set(0, yOff - 0.05, 0.312);
+      parent.add(neck, head, earL, earR, eL, eR, shL, shR, bL, bR, nose);
+      if (withBlush) {
+        var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.19, yOff - 0.075, 0.306);
+        var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set( 0.19, yOff - 0.075, 0.306);
+        parent.add(blL, blR);
+      }
+      if (!noSmile) {
+        var sm = new THREE.Mesh(npcGeoPool.smile, isF ? npcSmileMat : npcMouthMMat);
+        sm.position.set(0, yOff - 0.16, 0.306);
+        parent.add(sm);
+      }
+      return head;
+    }
+    function buildAdultArm(sideX, isF, sleeveM, skM, isShortSleeve, hasWatch) {
+      var ag = new THREE.Group(); ag.position.set(sideX, 2.48, 0);
+      var slv = new THREE.Mesh(isF ? npcGeoPool.sleeveF : npcGeoPool.sleeveM, sleeveM); slv.position.y = -0.18;
+      var fArm = new THREE.Mesh(isF ? npcGeoPool.forearmF : npcGeoPool.forearmM, isShortSleeve ? skM : sleeveM); fArm.position.y = -0.59;
+      var cuff = new THREE.Mesh(npcGeoPool.watch, isShortSleeve ? skM : npcWhiteMat);
+      cuff.scale.set(isF ? 0.88 : 1.0, 0.72, isF ? 0.88 : 1.0); cuff.position.y = -0.80;
+      var hnd = new THREE.Mesh(npcGeoPool.hand, skM); hnd.position.y = -0.92;
+      ag.add(slv, fArm, hnd);
+      if (!isShortSleeve) ag.add(cuff);
+      if (hasWatch && sideX < 0) {
+        var wt = new THREE.Mesh(npcGeoPool.watch, npcWatchMat); wt.position.y = -0.78;
+        ag.add(wt);
+      }
+      return ag;
+    }
+    function buildAdultLeg(sideX, isF, legMat, cuffMat, shoeUpperMat, isBareCalf) {
+      var lg = new THREE.Group(); lg.position.set(sideX, 1.28, 0);
+      var lM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, legMat); lM.position.y = -0.53;
+      var sock = new THREE.Mesh(isF ? npcGeoPool.sockF : npcGeoPool.sockM, npcWhiteMat); sock.position.y = -0.98;
+      var shUp = new THREE.Mesh(isF ? npcGeoPool.shoeUpperF : npcGeoPool.shoeUpperM, shoeUpperMat); shUp.position.set(0, -1.125, 0.055);
+      var toe = new THREE.Mesh(isF ? npcGeoPool.toeCapF : npcGeoPool.toeCapM, npcWhiteMat); toe.position.set(0, -1.155, isF ? 0.215 : 0.225);
+      var sole = new THREE.Mesh(isF ? npcGeoPool.shoeSoleF : npcGeoPool.shoeSoleM, npcWhiteMat); sole.position.set(0, -1.225, 0.055);
+      var tread = new THREE.Mesh(isF ? npcGeoPool.shoeTreadF : npcGeoPool.shoeTreadM, npcSoleMat); tread.position.set(0, -1.265, 0.055);
+      lg.add(lM, sock, shUp, toe, sole, tread);
+      if (!isBareCalf && cuffMat) {
+        var cf = new THREE.Mesh(isF ? npcGeoPool.cuffF : npcGeoPool.cuffM, cuffMat); cf.position.y = -0.90;
+        lg.add(cf);
+      }
+      return lg;
+    }
 
     function buildShopOwnerMesh(spec, st) {
       var og = new THREE.Group();
@@ -3395,50 +3527,67 @@
       var hatM = getCharMat("so_ht_" + spec.hatCol + (spec.isSensei ? "_s" : ""), function(){ return new THREE.MeshStandardMaterial({ color: spec.hatCol, roughness: 0.55, metalness: spec.isSensei ? 0.25 : 0.1 }); });
       var darkM = getCharMat("so_dark", function(){ return new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.8 }); });
 
-      // Adult Legs / Hakama (feet flush at y = 0, hips at y = 1.28)
+      // Adult Legs / Hakama with socks, cuffs & two-tone sneakers (feet flush at y = 0, hips at y = 1.28)
       var legX = spec.isFemale ? 0.20 : 0.24;
-      var lLegG = new THREE.Group(); lLegG.position.set(-legX, 1.28, 0);
-      var lLeg = new THREE.Mesh(spec.isSensei ? new THREE.BoxGeometry(0.42, 1.06, 0.38) : (spec.isFemale ? npcGeoPool.legF : npcGeoPool.legM), darkM); lLeg.position.y = -0.53;
-      var lShoe = new THREE.Mesh(spec.isFemale ? npcGeoPool.shoeF : npcGeoPool.shoeM, darkM); lShoe.position.set(0, -1.17, 0.05);
-      lLegG.add(lLeg, lShoe);
-      var rLegG = new THREE.Group(); rLegG.position.set(legX, 1.28, 0);
-      var rLeg = new THREE.Mesh(spec.isSensei ? new THREE.BoxGeometry(0.42, 1.06, 0.38) : (spec.isFemale ? npcGeoPool.legF : npcGeoPool.legM), darkM); rLeg.position.y = -0.53;
-      var rShoe = new THREE.Mesh(spec.isFemale ? npcGeoPool.shoeF : npcGeoPool.shoeM, darkM); rShoe.position.set(0, -1.17, 0.05);
-      rLegG.add(rLeg, rShoe);
+      var lLegG, rLegG;
+      if (spec.isSensei) {
+        lLegG = new THREE.Group(); lLegG.position.set(-legX, 1.28, 0);
+        var sLL = new THREE.Mesh(npcGeoPool.senseiLeg, darkM); sLL.position.y = -0.53;
+        var sSL = new THREE.Mesh(npcGeoPool.sockM, npcWhiteMat); sSL.position.y = -0.98;
+        var sUL = new THREE.Mesh(npcGeoPool.shoeUpperM, darkM); sUL.position.set(0, -1.125, 0.055);
+        var sSoL = new THREE.Mesh(npcGeoPool.shoeSoleM, npcWhiteMat); sSoL.position.set(0, -1.225, 0.055);
+        var sTrL = new THREE.Mesh(npcGeoPool.shoeTreadM, npcSoleMat); sTrL.position.set(0, -1.265, 0.055);
+        lLegG.add(sLL, sSL, sUL, sSoL, sTrL);
+        rLegG = new THREE.Group(); rLegG.position.set(legX, 1.28, 0);
+        var sLR = new THREE.Mesh(npcGeoPool.senseiLeg, darkM); sLR.position.y = -0.53;
+        var sSR = new THREE.Mesh(npcGeoPool.sockM, npcWhiteMat); sSR.position.y = -0.98;
+        var sUR = new THREE.Mesh(npcGeoPool.shoeUpperM, darkM); sUR.position.set(0, -1.125, 0.055);
+        var sSoR = new THREE.Mesh(npcGeoPool.shoeSoleM, npcWhiteMat); sSoR.position.set(0, -1.225, 0.055);
+        var sTrR = new THREE.Mesh(npcGeoPool.shoeTreadM, npcSoleMat); sTrR.position.set(0, -1.265, 0.055);
+        rLegG.add(sLR, sSR, sUR, sSoR, sTrR);
+      } else {
+        lLegG = buildAdultLeg(-legX, !!spec.isFemale, darkM, apronM, darkM, false);
+        rLegG = buildAdultLeg( legX, !!spec.isFemale, darkM, apronM, darkM, false);
+      }
 
-      // Torso & apron / haori sash aligned to adult baseline
+      // Torso, pelvis & detailed apron / haori sash aligned to adult baseline
       var torso = new THREE.Mesh(spec.isFemale ? npcGeoPool.torsoF : npcGeoPool.torsoM, bodyM);
       torso.position.set(0, spec.isFemale ? 2.08 : 1.94, 0);
-      var collar = new THREE.Mesh(new THREE.BoxGeometry(spec.isFemale ? 0.82 : 0.96, 0.14, spec.isFemale ? 0.52 : 0.58), apronM);
+      var pelvisO = new THREE.Mesh(spec.isFemale ? npcGeoPool.pelvisF : npcGeoPool.pelvisM, darkM);
+      pelvisO.position.set(0, spec.isFemale ? 1.48 : 1.32, 0);
+      var collar = new THREE.Mesh(spec.isFemale ? npcGeoPool.collarF : npcGeoPool.collarM, apronM);
       collar.position.set(0, 2.54, 0);
-      var apron = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.98 : (spec.isFemale ? 0.62 : 0.68), spec.isSensei ? 0.24 : 0.94, spec.isSensei ? 0.60 : 0.08), apronM);
+      var apron = new THREE.Mesh(spec.isSensei ? npcGeoPool.senseiSash : (spec.isFemale ? npcGeoPool.ownerApronF : npcGeoPool.ownerApronM), apronM);
       apron.position.set(0, spec.isSensei ? 1.48 : 1.72, spec.isSensei ? 0 : 0.28);
+      og.add(pelvisO);
       if (spec.isFemale) {
-        var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.56, 0.82, 10), darkM);
+        var skirt = new THREE.Mesh(npcGeoPool.skirtLong, darkM);
         skirt.position.set(0, 1.18, 0);
         og.add(skirt);
       }
+      if (!spec.isSensei) {
+        var owBelt = new THREE.Mesh(spec.isFemale ? npcGeoPool.beltF : npcGeoPool.beltM, npcBeltMat);
+        owBelt.position.set(0, spec.isFemale ? 1.56 : 1.34, 0);
+        var owBkl = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat);
+        owBkl.position.set(0, spec.isFemale ? 1.56 : 1.34, spec.isFemale ? 0.265 : 0.295);
+        var owPocket = new THREE.Mesh(npcGeoPool.pocket, hatM);
+        owPocket.position.set(0.18, 1.66, 0.325);
+        og.add(owBelt, owBkl, owPocket);
+      }
       if (spec.isSensei) {
-        var haoriTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.26, 0.58), apronM);
+        var haoriTrimL = new THREE.Mesh(npcGeoPool.haoriTrim, apronM);
         haoriTrimL.position.set(-0.34, 1.94, 0.01);
-        var haoriTrimR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.26, 0.58), apronM);
+        var haoriTrimR = new THREE.Mesh(npcGeoPool.haoriTrim, apronM);
         haoriTrimR.position.set(0.34, 1.94, 0.01);
-        var obi = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.20, 0.60), getCharMat("sensei_obi", function(){ return new THREE.MeshStandardMaterial({ color: 0x8f1f1b, roughness: 0.65 }); }));
+        var obi = new THREE.Mesh(npcGeoPool.senseiSash, getCharMat("sensei_obi", function(){ return new THREE.MeshStandardMaterial({ color: 0x8f1f1b, roughness: 0.65 }); }));
         obi.position.set(0, 1.46, 0);
         og.add(haoriTrimL, haoriTrimR, obi);
       }
 
-      // Arms (shoulder pivot y = 2.48 matching street NPCs!)
+      // Arms (layered sleeves + forearms + cuffs/hands, shoulder pivot y = 2.48!)
       var armX = spec.isFemale ? 0.54 : 0.62;
-      var armL = new THREE.Group(); armL.position.set(-armX, 2.48, 0);
-      var aLM = new THREE.Mesh(spec.isFemale ? npcGeoPool.armF : npcGeoPool.armM, bodyM); aLM.position.y = -0.40;
-      var hL = new THREE.Mesh(npcGeoPool.hand, skinM); hL.position.y = -0.92;
-      armL.add(aLM, hL);
-
-      var armR = new THREE.Group(); armR.position.set(armX, 2.48, 0);
-      var aRM = new THREE.Mesh(spec.isFemale ? npcGeoPool.armF : npcGeoPool.armM, bodyM); aRM.position.y = -0.40;
-      var hR = new THREE.Mesh(npcGeoPool.hand, skinM); hR.position.y = -0.92;
-      armR.add(aRM, hR);
+      var armL = buildAdultArm(-armX, !!spec.isFemale, bodyM, skinM, !spec.isSensei, !spec.isSensei);
+      var armR = buildAdultArm( armX, !!spec.isFemale, bodyM, skinM, !spec.isSensei, false);
       if (spec.isSensei) {
         var scrollProp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.62, 8), getCharMat("sensei_scroll", function(){ return new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.6 }); }));
         scrollProp.rotation.z = Math.PI / 2; scrollProp.position.set(0, -0.90, 0.24);
@@ -3447,21 +3596,14 @@
         armR.add(scrollProp, scCap1, scCap2);
       }
 
-      // Head + crisp face details (center y = 2.98, top ~3.28)
-      var head = new THREE.Mesh(npcGeoPool.head, skinM);
-      head.position.set(0, 2.98, 0);
-      var eyeG = spec.isFemale ? npcGeoPool.eyeF : npcGeoPool.eyeM;
-      var eyeL = new THREE.Mesh(eyeG, npcEyeMat); eyeL.position.set(-0.13, 3.00, 0.30);
-      var eyeR = new THREE.Mesh(eyeG, npcEyeMat); eyeR.position.set(0.13, 3.00, 0.30);
-      var browL = new THREE.Mesh(npcGeoPool.brow, hairM); browL.position.set(-0.13, 3.09, 0.30);
-      var browR = new THREE.Mesh(npcGeoPool.brow, hairM); browR.position.set(0.13, 3.09, 0.30);
-      var nose = new THREE.Mesh(npcGeoPool.nose, skinM); nose.position.set(0, 2.93, 0.30);
-      og.add(lLegG, rLegG, torso, collar, apron, armL, armR, head, eyeL, eyeR, browL, browR, nose);
+      // High-detail head (neck, ears, eye specular shines, brows, nose, warm smile!)
+      og.add(lLegG, rLegG, torso, collar, apron, armL, armR);
+      addAdultFace(og, 2.98, !!spec.isFemale, skinM, hairM, !!spec.isFemale, !!spec.isSensei);
 
       if (spec.isSensei) {
-        var beard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.16), hairM);
+        var beard = new THREE.Mesh(npcGeoPool.beard, hairM);
         beard.position.set(0, 2.66, 0.26);
-        var must = new THREE.Mesh(npcGeoPool.mustache, hairM); must.position.set(0, 2.86, 0.30);
+        var must = new THREE.Mesh(npcGeoPool.mustache, hairM); must.position.set(0, 2.86, 0.305);
         var kasa = new THREE.Mesh(new THREE.ConeGeometry(0.98, 0.44, 10), hatM);
         kasa.position.set(0, 3.44, 0);
         var kasaRim = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 6, 16), apronM);
@@ -3482,21 +3624,19 @@
         hair.position.set(0, 3.22, -0.02);
         var hairB = new THREE.Mesh(npcGeoPool.hairBack, hairM);
         hairB.position.set(0, 3.04, -0.25);
-        var hat = new THREE.Mesh(new THREE.CylinderGeometry(spec.isFemale ? 0.28 : 0.40, spec.isFemale ? 0.34 : 0.44, 0.20, 8), hatM);
+        var hat = new THREE.Mesh(spec.isFemale ? npcGeoPool.ownerHatF : npcGeoPool.ownerHatM, hatM);
         hat.position.set(0, 3.40, 0);
         og.add(hair, hairB, hat);
         if (spec.isFemale) {
-          var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
-          var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set(0.18, 2.91, 0.30);
-          var bun = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), hairM);
+          var bun = new THREE.Mesh(npcGeoPool.hairBun, hairM);
           bun.position.set(0, 3.24, -0.34);
-          var pin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.05), npcGoldPinMat);
+          var pin = new THREE.Mesh(npcGeoPool.hairPin, npcGoldPinMat);
           pin.position.set(0.18, 3.20, 0.31);
-          og.add(blL, blR, bun, pin);
+          og.add(bun, pin);
         } else {
           var ownerMust = new THREE.Mesh(npcGeoPool.mustache, hairM);
-          ownerMust.position.set(0, 2.86, 0.30);
-          var headband = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.07, 0.65), apronM);
+          ownerMust.position.set(0, 2.86, 0.308);
+          var headband = new THREE.Mesh(npcGeoPool.headband, apronM);
           headband.position.set(0, 3.18, 0);
           og.add(ownerMust, headband);
         }
@@ -3513,7 +3653,7 @@
       }
 
       // Generous invisible click hitbox spanning the open shop counter window
-      var hitBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.1, 3.8), new THREE.MeshBasicMaterial({ visible: false }));
+      var hitBox = new THREE.Mesh(npcGeoPool.ownerHit, npcHitMat);
       hitBox.position.set(0, 2.1, 0.8);
       og.add(hitBox);
 
@@ -4001,42 +4141,29 @@
         var hairMat = getCharMat("se_hair", function(){ return new THREE.MeshStandardMaterial({ color: 0x1f1916, roughness: 0.85 }); });
         var apronM = getCharMat("se_apron", function(){ return new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78 }); });
 
-        var legL = new THREE.Group(); legL.position.set(-0.20, 1.28, 0);
-        var lLM = new THREE.Mesh(npcGeoPool.legF, mDarkCharcoal); lLM.position.y = -0.53;
-        var sLM = new THREE.Mesh(npcGeoPool.shoeF, mDarkCharcoal); sLM.position.set(0, -1.17, 0.05);
-        legL.add(lLM, sLM);
-        var legR = new THREE.Group(); legR.position.set(0.20, 1.28, 0);
-        var lRM = new THREE.Mesh(npcGeoPool.legF, mDarkCharcoal); lRM.position.y = -0.53;
-        var sRM = new THREE.Mesh(npcGeoPool.shoeF, mDarkCharcoal); sRM.position.set(0, -1.17, 0.05);
-        legR.add(lRM, sRM);
+        var legL = buildAdultLeg(-0.20, true, mDarkCharcoal, trimMat, mDarkCharcoal, false);
+        var legR = buildAdultLeg( 0.20, true, mDarkCharcoal, trimMat, mDarkCharcoal, false);
 
         var torso = new THREE.Mesh(npcGeoPool.torsoF, poloMat); torso.position.y = 2.08;
-        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.16, 0.50), trimMat); stripe.position.y = 2.38;
-        var apron = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.90, 0.50), apronM); apron.position.set(0, 1.72, 0.02);
-        var badge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.04), npcGoldPinMat); badge.position.set(0.20, 2.26, 0.27);
+        var collar = new THREE.Mesh(npcGeoPool.collarF, npcWhiteMat); collar.position.y = 2.52;
+        var stripe = new THREE.Mesh(npcGeoPool.clerkStripe, trimMat); stripe.position.y = 2.38;
+        var apron = new THREE.Mesh(npcGeoPool.clerkApron, apronM); apron.position.set(0, 1.72, 0.02);
+        var cBelt = new THREE.Mesh(npcGeoPool.beltF, npcBeltMat); cBelt.position.set(0, 1.56, 0);
+        var cBkl = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat); cBkl.position.set(0, 1.56, 0.265);
+        var badge = new THREE.Mesh(npcGeoPool.clerkBadge, npcGoldPinMat); badge.position.set(0.20, 2.26, 0.27);
 
-        var head = new THREE.Mesh(npcGeoPool.head, skinMat); head.position.y = 2.98;
         var hair = new THREE.Mesh(npcGeoPool.hairTop, hairMat); hair.position.set(0, 3.22, -0.02);
         var hairB = new THREE.Mesh(npcGeoPool.hairBack, hairMat); hairB.position.set(0, 3.04, -0.25);
-        var cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.68), poloMat); cap.position.set(0, 3.35, 0.06);
-        var pony = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.15, 0.52, 7), hairMat); pony.position.set(0, 2.98, -0.40); pony.rotation.x = 0.28;
-        var eL = new THREE.Mesh(npcGeoPool.eyeF, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
-        var eR = new THREE.Mesh(npcGeoPool.eyeF, npcEyeMat); eR.position.set(0.13, 3.00, 0.30);
-        var bL = new THREE.Mesh(npcGeoPool.brow, hairMat); bL.position.set(-0.13, 3.09, 0.30);
-        var bR = new THREE.Mesh(npcGeoPool.brow, hairMat); bR.position.set(0.13, 3.09, 0.30);
-        var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
-        var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set(0.18, 2.91, 0.30);
+        var bangsJ = new THREE.Mesh(npcGeoPool.mustache, hairMat); bangsJ.scale.set(2.3, 2.2, 1.8); bangsJ.position.set(0, 3.16, 0.29);
+        var cap = new THREE.Mesh(npcGeoPool.clerkCap, poloMat); cap.position.set(0, 3.35, 0.06);
+        var capBtn = new THREE.Mesh(npcGeoPool.eyeShine, trimMat); capBtn.position.set(0, 3.43, 0.02);
+        var pony = new THREE.Mesh(npcGeoPool.clerkPony, hairMat); pony.position.set(0, 2.98, -0.40); pony.rotation.x = 0.28;
 
-        var armL = new THREE.Group(); armL.position.set(-0.54, 2.48, 0);
-        var aLM = new THREE.Mesh(npcGeoPool.armF, poloMat); aLM.position.y = -0.40;
-        var hL = new THREE.Mesh(npcGeoPool.hand, skinMat); hL.position.y = -0.92;
-        armL.add(aLM, hL);
-        var armR = new THREE.Group(); armR.position.set(0.54, 2.48, 0);
-        var aRM = new THREE.Mesh(npcGeoPool.armF, poloMat); aRM.position.y = -0.40;
-        var hR = new THREE.Mesh(npcGeoPool.hand, skinMat); hR.position.y = -0.92;
-        armR.add(aRM, hR);
+        var armL = buildAdultArm(-0.54, true, poloMat, skinMat, true, true);
+        var armR = buildAdultArm( 0.54, true, poloMat, skinMat, true, false);
 
-        cg.add(torso, stripe, apron, badge, head, hair, hairB, cap, pony, eL, eR, bL, bR, blL, blR, armL, armR, legL, legR);
+        cg.add(torso, collar, stripe, apron, cBelt, cBkl, badge, hair, hairB, bangsJ, cap, capBtn, pony, armL, armR, legL, legR);
+        addAdultFace(cg, 2.98, true, skinMat, hairMat, true, false);
 
         var tagCanvas = document.createElement("canvas"); tagCanvas.width = 256; tagCanvas.height = 56;
         var tcx = tagCanvas.getContext("2d");
@@ -4047,7 +4174,7 @@
         var nt = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tagCanvas), transparent: true, depthWrite: false }));
         nt.position.set(0, 4.08, 0); nt.scale.set(2.4, 0.52, 1); cg.add(nt);
 
-        var hit = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.8, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
+        var hit = new THREE.Mesh(npcGeoPool.clerkHit, npcHitMat);
         hit.position.set(0, 1.9, 0.8); cg.add(hit);
         scene.add(cg);
 
@@ -4088,61 +4215,48 @@
         var isF = !!cfg.longHair;
 
         var torso = new THREE.Mesh(isF ? npcGeoPool.torsoF : npcGeoPool.torsoM, sM); torso.position.y = isF ? 2.08 : 1.94;
-        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98;
+        var cuPel = new THREE.Mesh(isF ? npcGeoPool.pelvisF : npcGeoPool.pelvisM, pM); cuPel.position.y = isF ? 1.48 : 1.32;
+        var cuCol = new THREE.Mesh(isF ? npcGeoPool.collarF : npcGeoPool.collarM, npcWhiteMat); cuCol.position.y = isF ? 2.52 : 2.54;
+        var cuBelt = new THREE.Mesh(isF ? npcGeoPool.beltF : npcGeoPool.beltM, npcBeltMat); cuBelt.position.y = isF ? 1.56 : 1.35;
+        var cuBkl = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat); cuBkl.position.set(0, isF ? 1.56 : 1.35, isF ? 0.265 : 0.295);
+        var cuStr = new THREE.Mesh(isF ? npcGeoPool.chestStripeF : npcGeoPool.chestStripeM, npcWhiteMat); cuStr.position.y = isF ? 2.18 : 2.12;
         var hair = new THREE.Mesh(npcGeoPool.hairTop, hM); hair.position.set(0, 3.22, -0.02);
         var hairB = new THREE.Mesh(npcGeoPool.hairBack, hM); hairB.position.set(0, 3.04, -0.25);
-        var eyeG = isF ? npcGeoPool.eyeF : npcGeoPool.eyeM;
-        var eL = new THREE.Mesh(eyeG, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
-        var eR = new THREE.Mesh(eyeG, npcEyeMat); eR.position.set(0.13, 3.00, 0.30);
-        var bL = new THREE.Mesh(npcGeoPool.brow, hM); bL.position.set(-0.13, 3.09, 0.30);
-        var bR = new THREE.Mesh(npcGeoPool.brow, hM); bR.position.set(0.13, 3.09, 0.30);
-        g.add(torso, head, hair, hairB, eL, eR, bL, bR);
+        g.add(torso, cuPel, cuCol, cuBelt, cuBkl, cuStr, hair, hairB);
+        addAdultFace(g, 2.98, isF, skM, hM, isF, false);
 
         if (isF) {
-          var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
-          var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set(0.18, 2.91, 0.30);
-          var longB = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.92, 0.22), hM); longB.position.set(0, 2.74, -0.25);
-          var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.54, 0.72, 10), pM); skirt.position.y = 1.24;
-          var tote = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.42), getCharMat("cu_tote", function(){ return new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 }); }));
+          var longB = new THREE.Mesh(npcGeoPool.longHairBack, hM); longB.position.set(0, 2.74, -0.25);
+          var skirt = new THREE.Mesh(npcGeoPool.skirtShort, pM); skirt.position.y = 1.24;
+          var tote = new THREE.Mesh(npcGeoPool.cuTote, getCharMat("cu_tote", function(){ return new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 }); }));
           tote.position.set(-0.56, 1.56, 0.14);
-          g.add(blL, blR, longB, skirt, tote);
+          var cuPin = new THREE.Mesh(npcGeoPool.hairPin, npcGoldPinMat); cuPin.position.set(0.20, 3.18, 0.31);
+          g.add(longB, skirt, tote, cuPin);
         } else if (cfg.hasCap) {
+          var cCrown = new THREE.Mesh(npcGeoPool.capCrown, pM); cCrown.position.set(0, 3.26, 0);
           var cCap = new THREE.Mesh(npcGeoPool.capBrim, pM); cCap.position.set(0, 3.22, 0.36);
+          var cBtn = new THREE.Mesh(npcGeoPool.eyeShine, npcWhiteMat); cBtn.position.set(0, 3.39, 0);
           var glL = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glL.position.set(-0.13, 3.00, 0.32);
           var glR = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glR.position.set(0.13, 3.00, 0.32);
           var glB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); glB.position.set(0, 3.01, 0.32);
-          g.add(cCap, glL, glR, glB);
+          g.add(cCrown, cCap, cBtn, glL, glR, glB);
         } else if (cfg.hasGlasses) {
           var gL = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); gL.position.set(-0.13, 3.00, 0.32);
           var gR = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); gR.position.set(0.13, 3.00, 0.32);
           var gB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); gB.position.set(0, 3.01, 0.32);
-          var bp = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.86, 0.28), mDarkCharcoal); bp.position.set(0, 1.98, -0.38);
+          var bp = new THREE.Mesh(npcGeoPool.backpack, mDarkCharcoal); bp.position.set(0, 1.98, -0.38);
           g.add(gL, gR, gB, bp);
         }
 
         var armX = isF ? 0.54 : 0.62;
-        var aL = new THREE.Group(); aL.position.set(-armX, 2.48, 0);
-        var aLM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aLM.position.y = -0.40;
-        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92;
-        aL.add(aLM, hL);
-
-        var aR = new THREE.Group(); aR.position.set(armX, 2.48, 0);
-        var aRM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aRM.position.y = -0.40;
-        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92;
-        aR.add(aRM, hR);
+        var aL = buildAdultArm(-armX, isF, sM, skM, !cfg.hasGlasses, true);
+        var aR = buildAdultArm( armX, isF, sM, skM, !cfg.hasGlasses, false);
 
         var legX = isF ? 0.20 : 0.24;
-        var lL = new THREE.Group(); lL.position.set(-legX, 1.28, 0);
-        var lLM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lLM.position.y = -0.53;
-        var sLM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, mDarkCharcoal); sLM.position.set(0, -1.17, 0.05);
-        lL.add(lLM, sLM);
+        var lL = buildAdultLeg(-legX, isF, isF ? skM : pM, pM, sM, isF);
+        var lR = buildAdultLeg( legX, isF, isF ? skM : pM, pM, sM, isF);
 
-        var lR = new THREE.Group(); lR.position.set(legX, 1.28, 0);
-        var lRM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lRM.position.y = -0.53;
-        var sRM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, mDarkCharcoal); sRM.position.set(0, -1.17, 0.05);
-        lR.add(lRM, sRM);
-
-        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.8, 1.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.9;
+        var hit = new THREE.Mesh(npcGeoPool.cuHit, npcHitMat); hit.position.y = 1.9;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: seIndTex, transparent: true, opacity: 0.82, depthTest: false }));
         ind.position.set(0, 4.06, 0); ind.scale.set(0.56, 0.56, 1);
         g.add(aL, aR, lL, lR, hit, ind);
@@ -5142,10 +5256,13 @@
         var skCol = (fStyle % 3 === 0) ? coatColor : npcFemaleSkirtCols[fStyle % npcFemaleSkirtCols.length];
         var skirtMat = getCharMat("sn_skt_" + skCol, function(){ return new THREE.MeshStandardMaterial({ color: skCol, roughness: 0.76, metalness: 0.05 }); });
         body = new THREE.Mesh(npcGeoPool.torsoF, coatMat); body.position.y = 2.08;
+        var fPel = new THREE.Mesh(npcGeoPool.pelvisF, skirtMat); fPel.position.y = 1.48;
         collar = new THREE.Mesh(sNpcGeo.collarF, trimMat); collar.position.y = 2.52;
         var chestBowL = new THREE.Mesh(sNpcGeo.chestBow, trimMat); chestBowL.position.set(-0.08, 2.40, 0.27); chestBowL.rotation.z = 0.25;
         var chestBowR = new THREE.Mesh(sNpcGeo.chestBow, trimMat); chestBowR.position.set(0.08, 2.40, 0.27); chestBowR.rotation.z = -0.25;
-        var waistBelt = new THREE.Mesh(sNpcGeo.waistBelt, trimMat); waistBelt.position.y = 1.56;
+        var waistBelt = new THREE.Mesh(sNpcGeo.waistBelt, npcBeltMat); waistBelt.position.y = 1.56;
+        var fBuckle = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat); fBuckle.position.set(0, 1.56, 0.265);
+        var fStripe = new THREE.Mesh(npcGeoPool.chestStripeF, trimMat); fStripe.position.y = 2.04;
         var isLongSkirt = (fStyle % 2 === 1);
         var skH = isLongSkirt ? 0.86 : 0.66;
         var skY = isLongSkirt ? 1.14 : 1.24;
@@ -5153,24 +5270,35 @@
         skirt.scale.set(1.04, 1.0, 0.86); skirt.position.y = skY;
         var skHem = new THREE.Mesh(isLongSkirt ? sNpcGeo.skHemL : sNpcGeo.skHemS, trimMat);
         skHem.scale.set(1.04, 1.0, 0.86); skHem.position.y = skY - skH * 0.5 + 0.03;
-        ng.add(chestBowL, chestBowR, waistBelt, skirt, skHem);
+        ng.add(fPel, chestBowL, chestBowR, waistBelt, fBuckle, fStripe, skirt, skHem);
       } else {
         body = new THREE.Mesh(npcGeoPool.torsoM, coatMat); body.position.y = 1.94;
         collar = new THREE.Mesh(sNpcGeo.collarM, trimMat); collar.position.y = 2.54;
+        var mPel = new THREE.Mesh(npcGeoPool.pelvisM, pantsMat); mPel.position.y = 1.32;
+        var mBelt = new THREE.Mesh(npcGeoPool.beltM, npcBeltMat); mBelt.position.y = 1.35;
+        var mBuckle = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat); mBuckle.position.set(0, 1.35, 0.295);
+        var mHem = new THREE.Mesh(npcGeoPool.hemTrimM, trimMat); mHem.position.y = 1.44;
+        ng.add(mPel, mBelt, mBuckle, mHem);
+        if (idx % 3 === 0) {
+          var lapL = new THREE.Mesh(npcGeoPool.lapel, trimMat); lapL.position.set(-0.18, 2.22, 0.275); lapL.rotation.z = 0.14;
+          var lapR = new THREE.Mesh(npcGeoPool.lapel, trimMat); lapR.position.set( 0.18, 2.22, 0.275); lapR.rotation.z = -0.14;
+          var mPkt = new THREE.Mesh(npcGeoPool.pocket, trimMat); mPkt.position.set(0.24, 2.10, 0.275);
+          ng.add(lapL, lapR, mPkt);
+        } else {
+          var cStr = new THREE.Mesh(npcGeoPool.chestStripeM, idx % 2 === 0 ? npcWhiteMat : trimMat); cStr.position.y = 2.12;
+          var cStr2 = new THREE.Mesh(npcGeoPool.pocket, trimMat); cStr2.position.set(-0.22, 2.26, 0.275);
+          ng.add(cStr, cStr2);
+        }
       }
 
       var headGrp = new THREE.Group(); headGrp.position.y = 2.98;
-      var hd = new THREE.Mesh(npcGeoPool.head, skinMat);
       var hairTop = new THREE.Mesh(npcGeoPool.hairTop, hairMat); hairTop.position.set(0, 0.24, -0.02);
-      headGrp.add(hd, hairTop);
+      headGrp.add(hairTop);
+      addAdultFace(headGrp, 0, isFemale, skinMat, hairMat, isFemale, false);
 
       if (isFemale) {
-        var eyeL = new THREE.Mesh(sNpcGeo.eyeF, npcEyeMat); eyeL.position.set(-0.13, 0.02, 0.30);
-        var eyeR = new THREE.Mesh(sNpcGeo.eyeF, npcEyeMat); eyeR.position.set(0.13, 0.02, 0.30);
-        var blushL = new THREE.Mesh(sNpcGeo.blush, npcBlushMat); blushL.position.set(-0.18, -0.07, 0.30);
-        var blushR = new THREE.Mesh(sNpcGeo.blush, npcBlushMat); blushR.position.set(0.18, -0.07, 0.30);
         var bangs = new THREE.Mesh(sNpcGeo.bangs, hairMat); bangs.position.set(0, 0.18, 0.29);
-        headGrp.add(eyeL, eyeR, blushL, blushR, bangs);
+        headGrp.add(bangs);
 
         var hStyle = fStyle % 4;
         if (hStyle === 0) {
@@ -5201,12 +5329,7 @@
         }
       } else {
         var hairBack = new THREE.Mesh(npcGeoPool.hairBack, hairMat); hairBack.position.set(0, 0.06, -0.26);
-        var mEyeL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); mEyeL.position.set(-0.13, 0.03, 0.30);
-        var mEyeR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); mEyeR.position.set(0.13, 0.03, 0.30);
-        var mBrwL = new THREE.Mesh(npcGeoPool.brow, hairMat); mBrwL.position.set(-0.13, 0.12, 0.30);
-        var mBrwR = new THREE.Mesh(npcGeoPool.brow, hairMat); mBrwR.position.set(0.13, 0.12, 0.30);
-        var mNose = new THREE.Mesh(npcGeoPool.nose, skinMat); mNose.position.set(0, -0.05, 0.30);
-        headGrp.add(hairBack, mEyeL, mEyeR, mBrwL, mBrwR, mNose);
+        headGrp.add(hairBack);
         var mStyle = idx % 4;
         if (mStyle === 0) {
           var part = new THREE.Mesh(sNpcGeo.mPart, hairMat); part.position.set(0.04, 0.20, 0.28); part.rotation.z = -0.10;
@@ -5225,8 +5348,13 @@
           headGrp.add(hBand);
         }
         if (idx % 3 === 1) {
+          var capCrown = new THREE.Mesh(npcGeoPool.capCrown, coatMat);
+          capCrown.position.set(0, 0.28, 0);
           var capBrim = new THREE.Mesh(npcGeoPool.capBrim, coatMat);
-          capBrim.position.set(0, 0.22, 0.36); headGrp.add(capBrim);
+          capBrim.position.set(0, 0.21, 0.37);
+          var capBtn = new THREE.Mesh(npcGeoPool.eyeShine, trimMat);
+          capBtn.position.set(0, 0.41, 0);
+          headGrp.add(capCrown, capBrim, capBtn);
         } else if (idx % 3 === 2) {
           var glL = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glL.position.set(-0.13, 0.03, 0.32);
           var glR = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glR.position.set(0.13, 0.03, 0.32);
@@ -5234,36 +5362,24 @@
           headGrp.add(glL, glR, glB);
         }
         if (idx % 5 === 0) {
-          var mMust = new THREE.Mesh(npcGeoPool.mustache, hairMat); mMust.position.set(0, -0.13, 0.30);
+          var mMust = new THREE.Mesh(npcGeoPool.mustache, hairMat); mMust.position.set(0, -0.115, 0.308);
           headGrp.add(mMust);
         }
       }
 
-      var legMat = isFemale ? (fStyle % 2 === 0 ? skinMat : pantsMat) : pantsMat;
-      var fShoeCol = (fStyle % 2 === 0 ? 0x3b1f2b : 0x1e1b24);
-      var shoeMat = isFemale ? getCharMat("sn_sh_" + fShoeCol, function(){ return new THREE.MeshStandardMaterial({ color: fShoeCol, roughness: 0.45, metalness: 0.18 }); }) : npcShoeMat;
+      var isBareCalf = isFemale && (fStyle % 2 === 0);
+      var legMat = isBareCalf ? skinMat : pantsMat;
+      var fShoeCol = (fStyle % 2 === 0 ? 0xc2415d : 0x1e293b);
+      var shoeMat = isFemale
+        ? getCharMat("sn_sh_" + fShoeCol, function(){ return new THREE.MeshStandardMaterial({ color: fShoeCol, roughness: 0.45, metalness: 0.14 }); })
+        : (idx % 4 === 0 ? coatMat : npcShoeMat);
       var legX = isFemale ? 0.20 : 0.24;
-      var legGeo = isFemale ? npcGeoPool.legF : npcGeoPool.legM;
-      var shoeGeo = isFemale ? npcGeoPool.shoeF : npcGeoPool.shoeM;
-      var lL = new THREE.Group(); lL.position.set(-legX, 1.28, 0);
-      var lLM = new THREE.Mesh(legGeo, legMat); lLM.position.y = -0.53;
-      var sLM = new THREE.Mesh(shoeGeo, shoeMat); sLM.position.set(0, -1.16, 0.05);
-      lL.add(lLM, sLM);
-      var lR = new THREE.Group(); lR.position.set(legX, 1.28, 0);
-      var lRM = new THREE.Mesh(legGeo, legMat); lRM.position.y = -0.53;
-      var sRM = new THREE.Mesh(shoeGeo, shoeMat); sRM.position.set(0, -1.16, 0.05);
-      lR.add(lRM, sRM);
+      var lL = buildAdultLeg(-legX, isFemale, legMat, isFemale ? trimMat : coatMat, shoeMat, isBareCalf);
+      var lR = buildAdultLeg( legX, isFemale, legMat, isFemale ? trimMat : coatMat, shoeMat, isBareCalf);
 
-      var armGeo = isFemale ? npcGeoPool.armF : npcGeoPool.armM;
-      var aL = new THREE.Group(); aL.position.set(-armX, 2.48, 0);
-      var aLM = new THREE.Mesh(armGeo, coatMat); aLM.position.y = -0.40;
-      var hL = new THREE.Mesh(npcGeoPool.hand, skinMat); hL.position.y = -0.92;
-      aL.add(aLM, hL);
-
-      var aR = new THREE.Group(); aR.position.set(armX, 2.48, 0);
-      var aRM = new THREE.Mesh(armGeo, coatMat); aRM.position.y = -0.40;
-      var hR = new THREE.Mesh(npcGeoPool.hand, skinMat); hR.position.y = -0.92;
-      aR.add(aRM, hR);
+      var shortSlv = (isFemale && fStyle % 2 === 0) || (!isFemale && idx % 3 === 1);
+      var aL = buildAdultArm(-armX, isFemale, coatMat, skinMat, shortSlv, idx % 2 === 0);
+      var aR = buildAdultArm( armX, isFemale, coatMat, skinMat, shortSlv, false);
 
       var strollerWheels = [], dogLegs = [], dogTail = null, canePivot = null;
 
@@ -5873,64 +5989,54 @@
         var hM = getCharMat("bw_h_" + bwHairCols[bi % bwHairCols.length], function(){ return new THREE.MeshStandardMaterial({ color: bwHairCols[bi % bwHairCols.length], roughness: 0.85 }); });
 
         var body = new THREE.Mesh(isF ? npcGeoPool.torsoF : npcGeoPool.torsoM, sM); body.position.y = isF ? 2.08 : 1.94;
-        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98;
+        var bwPel = new THREE.Mesh(isF ? npcGeoPool.pelvisF : npcGeoPool.pelvisM, pM); bwPel.position.y = isF ? 1.48 : 1.32;
+        var bwCol = new THREE.Mesh(isF ? npcGeoPool.collarF : npcGeoPool.collarM, bwScarfMat); bwCol.position.y = isF ? 2.52 : 2.54;
+        var bwBelt = new THREE.Mesh(isF ? npcGeoPool.beltF : npcGeoPool.beltM, npcBeltMat); bwBelt.position.y = isF ? 1.56 : 1.35;
+        var bwBkl = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat); bwBkl.position.set(0, isF ? 1.56 : 1.35, isF ? 0.265 : 0.295);
+        var bwStr = new THREE.Mesh(isF ? npcGeoPool.chestStripeF : npcGeoPool.chestStripeM, bwScarfMat); bwStr.position.y = isF ? 2.12 : 2.08;
         var hair = new THREE.Mesh(npcGeoPool.hairTop, hM); hair.position.set(0, 3.22, -0.02);
         var hairB = new THREE.Mesh(npcGeoPool.hairBack, hM); hairB.position.set(0, 3.04, -0.25);
-        var eyeG = isF ? npcGeoPool.eyeF : npcGeoPool.eyeM;
-        var eL = new THREE.Mesh(eyeG, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
-        var eR = new THREE.Mesh(eyeG, npcEyeMat); eR.position.set( 0.13, 3.00, 0.30);
-        var bL = new THREE.Mesh(npcGeoPool.brow, hM); bL.position.set(-0.13, 3.09, 0.30);
-        var bR = new THREE.Mesh(npcGeoPool.brow, hM); bR.position.set( 0.13, 3.09, 0.30);
-        ng.add(body, head, hair, hairB, eL, eR, bL, bR);
+        ng.add(body, bwPel, bwCol, bwBelt, bwBkl, bwStr, hair, hairB);
+        addAdultFace(ng, 2.98, isF, skM, hM, isF, false);
 
         if (isF) {
-          var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
-          var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set( 0.18, 2.91, 0.30);
-          var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.56, 0.78, 10), pM); skirt.position.y = 1.20;
-          ng.add(blL, blR, skirt);
+          var skirt = new THREE.Mesh(npcGeoPool.skirtM, pM); skirt.position.y = 1.20;
+          var toteB = new THREE.Mesh(npcGeoPool.cuTote, bwScarfMat); toteB.position.set(-0.56, 1.52, 0.14);
+          ng.add(skirt, toteB);
           if (bi % 4 === 0) {
-            var brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.05, 10), bwSunHatMat); brim.position.set(0, 3.30, 0);
-            var hTop = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.22, 8), bwSunHatMat); hTop.position.set(0, 3.42, 0);
+            var brim = new THREE.Mesh(npcGeoPool.sunBrim, bwSunHatMat); brim.position.set(0, 3.30, 0);
+            var hTop = new THREE.Mesh(npcGeoPool.sunTop, bwSunHatMat); hTop.position.set(0, 3.42, 0);
             ng.add(brim, hTop);
           } else {
-            var fLong = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.88, 0.22), hM); fLong.position.set(0, 2.74, -0.25);
-            var scarf = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.14, 0.54), bwScarfMat); scarf.position.y = 2.54;
-            ng.add(fLong, scarf);
+            var fLong = new THREE.Mesh(npcGeoPool.longHairBack, hM); fLong.position.set(0, 2.74, -0.25);
+            var scarf = new THREE.Mesh(npcGeoPool.scarf, bwScarfMat); scarf.position.y = 2.54;
+            var bPin = new THREE.Mesh(npcGeoPool.hairPin, npcGoldPinMat); bPin.position.set(0.20, 3.18, 0.31);
+            ng.add(fLong, scarf, bPin);
           }
         } else {
           if (bi % 4 === 1) {
-            var mCap = new THREE.Mesh(npcGeoPool.capBrim, pM); mCap.position.set(0, 3.22, 0.36);
+            var mCrown = new THREE.Mesh(npcGeoPool.capCrown, pM); mCrown.position.set(0, 3.26, 0);
+            var mCap = new THREE.Mesh(npcGeoPool.capBrim, pM); mCap.position.set(0, 3.21, 0.37);
             var sgL = new THREE.Mesh(npcGeoPool.glassLens, npcFrameMat); sgL.position.set(-0.13, 3.00, 0.32);
             var sgR = new THREE.Mesh(npcGeoPool.glassLens, npcFrameMat); sgR.position.set( 0.13, 3.00, 0.32);
-            ng.add(mCap, sgL, sgR);
+            var sgBr = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); sgBr.position.set(0, 3.01, 0.32);
+            ng.add(mCrown, mCap, sgL, sgR, sgBr);
           } else {
             var sgB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); sgB.position.set(0, 3.01, 0.32);
             var sgL2 = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); sgL2.position.set(-0.13, 3.00, 0.32);
             var sgR2 = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); sgR2.position.set( 0.13, 3.00, 0.32);
-            var mMust = new THREE.Mesh(npcGeoPool.mustache, hM); mMust.position.set(0, 2.86, 0.30);
+            var mMust = new THREE.Mesh(npcGeoPool.mustache, hM); mMust.position.set(0, 2.86, 0.308);
             ng.add(sgB, sgL2, sgR2, mMust);
           }
         }
 
         var legX = isF ? 0.20 : 0.24;
-        var lL = new THREE.Group(); lL.position.set(-legX, 1.28, 0);
-        var lLM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lLM.position.y = -0.53;
-        var sLM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, bwShoeMat); sLM.position.set(0, -1.17, 0.05);
-        lL.add(lLM, sLM);
-        var lR = new THREE.Group(); lR.position.set(legX, 1.28, 0);
-        var lRM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lRM.position.y = -0.53;
-        var sRM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, bwShoeMat); sRM.position.set(0, -1.17, 0.05);
-        lR.add(lRM, sRM);
+        var lL = buildAdultLeg(-legX, isF, isF ? skM : pM, bwScarfMat, sM, isF);
+        var lR = buildAdultLeg( legX, isF, isF ? skM : pM, bwScarfMat, sM, isF);
 
         var armX = isF ? 0.54 : 0.62;
-        var aL = new THREE.Group(); aL.position.set(-armX, 2.48, 0);
-        var aLM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aLM.position.y = -0.40;
-        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92;
-        aL.add(aLM, hL);
-        var aR = new THREE.Group(); aR.position.set(armX, 2.48, 0);
-        var aRM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aRM.position.y = -0.40;
-        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92;
-        aR.add(aRM, hR);
+        var aL = buildAdultArm(-armX, isF, sM, skM, true, true);
+        var aR = buildAdultArm( armX, isF, sM, skM, true, false);
 
         var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.95;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: bwIndTex, transparent: true, opacity: 0.78, depthTest: false }));
@@ -6076,15 +6182,19 @@
         var rung = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.12), slideYelMat); rung.position.y = rg; ladG.add(rung);
       }
       slG.add(ladG);
-      // Angled glossy red slide chute extending East (+X) toward plaza!
-      var chuteG = new THREE.Group(); chuteG.position.set(2.95, 1.18, 0.0); chuteG.rotation.z = 0.56;
+      // Angled glossy red slide chute descending East (+X) from deck (1.25, 2.34) down to landing mat (4.81, 0.10)!
+      var chuteG = new THREE.Group(); chuteG.position.set(3.03, 1.22, 0.0); chuteG.rotation.z = -0.56;
       var chFloor = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 1.15), slideRedMat);
       var chSide1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.34, 0.10), slideYelMat); chSide1.position.set(0, 0.16, -0.56);
       var chSide2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.34, 0.10), slideYelMat); chSide2.position.set(0, 0.16,  0.56);
-      chuteG.add(chFloor, chSide1, chSide2);
+      var chTopBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 1.22), slideYelMat); chTopBar.position.set(-2.06, 0.16, 0);
+      chuteG.add(chFloor, chSide1, chSide2, chTopBar);
       slG.add(chuteG);
+      // Horizontal exit apron connecting chute bottom smoothly onto landing mat
+      var chExit = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.10, 1.16), slideRedMat); chExit.position.set(4.88, 0.11, 0);
+      slG.add(chExit);
       // Landing cushion mat
-      var lMat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 1.6), slideBluMat); lMat.position.set(4.8, 0.06, 0); slG.add(lMat);
+      var lMat = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 1.65), slideBluMat); lMat.position.set(5.05, 0.06, 0); slG.add(lMat);
       parkGroup.add(slG);
       addCollider(pCX - 5.2, pCZ + 6.8, 2.6, 2.6, 0, 5.2);
 
@@ -6153,12 +6263,16 @@
         parkGroup.add(pPool); cityLampPools.push(pPool);
       });
 
-      // --- 4 INTERACTABLE KID NPCs (detailed outfits, hair, faces, accessories!) ---
+      // --- 8 INTERACTABLE KID NPCs (slide hopper, seesaw duo, swing duo, tag chase + runner!) ---
       var KID_PROFILES = [
-        { name: "Toto",  topic: "Slide Rule",   tip: "Yehey! Unli slide today! Just like candidate check-in, take it one smooth step at a time—no rushing!", shirt: 0xf97316, stripe: 0xfff7ed, pants: 0x1d4ed8, hair: 0x1c1917, skin: 0xf1c29b, shoe: 0xdc2626, accent: 0xef4444, outfit: "overalls", hairStyle: "cap",    hasBag: true,  bagCol: 0x16a34a, mode: "hop",    x: pCX - 0.1, z: pCZ + 6.8, ry: Math.PI/2 },
-        { name: "Nene",  topic: "Balance Tip",  tip: "Seesaw time! Balance is everything when proctoring: be warm and polite, but stay firm on exam rules.", shirt: 0xfff1f2, stripe: 0xec4899, pants: 0x7e22ce, hair: 0x2b1810, skin: 0xf5c8a8, shoe: 0xbe185d, accent: 0xfacc15, outfit: "skirt",    hairStyle: "pigtails", hasBag: true,  bagCol: 0xfacc15, mode: "seesaw", side: -1, x: ssX - 2.35, z: ssZ, ry: Math.PI/2 },
-        { name: "Mikoy", topic: "Breaks Check", tip: "Up and down! Remember: check each sponsor's break rules—some allow none, some allow 15 mins, and 120m+ gets a 5-min courtesy break!", shirt: 0x0ea5e9, stripe: 0xf8fafc, pants: 0x334155, hair: 0x1e1b18, skin: 0xe3ac84, shoe: 0x0284c7, accent: 0x38bdf8, outfit: "shorts",   hairStyle: "spiky",  hasBag: true,  bagCol: 0x0f172a, mode: "seesaw", side:  1, x: ssX + 2.35, z: ssZ, ry: -Math.PI/2 },
-        { name: "Lia",   topic: "Stay Alert",   tip: "Whee! Tag ka na! Keep your eyes moving around the whole session just like we watch the whole playground!", shirt: 0x22c55e, stripe: 0xfef08a, pants: 0xeab308, hair: 0x3b2314, skin: 0xf3c6a5, shoe: 0x15803d, accent: 0xf0bd75, outfit: "hoodie",   hairStyle: "bob",    hasBag: false, slingCol: 0xf472b6, mode: "circle", cx: pCX + 0.5, cz: pCZ + 1.8, r: 2.3 }
+        { name: "Toto",  topic: "Slide Rule",    tip: "Yehey! Unli slide today! Just like candidate check-in, take it one smooth step at a time—no rushing!", shirt: 0xf97316, stripe: 0xfff7ed, pants: 0x1d4ed8, hair: 0x1c1917, skin: 0xf1c29b, shoe: 0xdc2626, accent: 0xef4444, outfit: "overalls", hairStyle: "cap",      hasBag: true,  bagCol: 0x16a34a, mode: "hop",     x: pCX + 0.65, z: pCZ + 7.6, ry: Math.PI * 0.65 },
+        { name: "Nene",  topic: "Balance Tip",   tip: "Seesaw time! Balance is everything when proctoring: be warm and polite, but stay firm on exam rules.", shirt: 0xfff1f2, stripe: 0xec4899, pants: 0x7e22ce, hair: 0x2b1810, skin: 0xf5c8a8, shoe: 0xbe185d, accent: 0xfacc15, outfit: "skirt",    hairStyle: "pigtails", hasBag: true,  bagCol: 0xfacc15, mode: "seesaw",  side: -1, x: ssX - 2.35, z: ssZ, ry: Math.PI/2 },
+        { name: "Mikoy", topic: "Breaks Check",  tip: "Up and down! Remember: check each sponsor's break rules—some allow none, some allow 15 mins, and 120m+ gets a 5-min courtesy break!", shirt: 0x0ea5e9, stripe: 0xf8fafc, pants: 0x334155, hair: 0x1e1b18, skin: 0xe3ac84, shoe: 0x0284c7, accent: 0x38bdf8, outfit: "shorts",   hairStyle: "spiky",    hasBag: true,  bagCol: 0x0f172a, mode: "seesaw",  side:  1, x: ssX + 2.35, z: ssZ, ry: -Math.PI/2 },
+        { name: "Lia",   topic: "Stay Alert",    tip: "Whee! Tag ka na! Keep your eyes moving around the whole session just like we watch the whole playground!", shirt: 0x22c55e, stripe: 0xfef08a, pants: 0xeab308, hair: 0x3b2314, skin: 0xf3c6a5, shoe: 0x15803d, accent: 0xf0bd75, outfit: "hoodie",   hairStyle: "bob",      hasBag: false, slingCol: 0xf472b6, mode: "chase",   cx: pCX, cz: pCZ + 0.4, rx: 2.75, rz: 3.15, speed: 1.75, phaseOffset: 0.0 },
+        { name: "Bong",  topic: "Quick Follow",  tip: "Habol ako! If a flag pops up during an exam, react quickly and calmly—log the exact timestamp right away.", shirt: 0xef4444, stripe: 0xfef08a, pants: 0x1e3a8a, hair: 0x171717, skin: 0xe5b288, shoe: 0x1d4ed8, accent: 0xfacc15, outfit: "shorts",   hairStyle: "spiky",    hasBag: true,  bagCol: 0x334155, mode: "chase",   cx: pCX, cz: pCZ + 0.4, rx: 2.75, rz: 3.15, speed: 1.75, phaseOffset: -0.95 },
+        { name: "Pia",   topic: "Patrol Routine",tip: "Takbo tayo! Regular camera sweeps around the room keep things fair—just like doing laps on the park path!", shirt: 0xa855f7, stripe: 0xfdf4ff, pants: 0x0f766e, hair: 0x2d1b14, skin: 0xf4c7a4, shoe: 0x7e22ce, accent: 0x38bdf8, outfit: "hoodie",   hairStyle: "pigtails", hasBag: false, slingCol: 0xfbbf24, mode: "shuttle", cx: pCX, zMin: pCZ - 10.6, zMax: pCZ - 3.6, speed: 0.52 },
+        { name: "Kiko",  topic: "Steady Rhythm", tip: "Higher! Swing in a steady rhythm—just like proctoring, stay consistent, calm, and focused from check-in to submit.", shirt: 0x14b8a6, stripe: 0xf8fafc, pants: 0x1e293b, hair: 0x1c1917, skin: 0xe0ac82, shoe: 0x0f766e, accent: 0xf97316, outfit: "overalls", hairStyle: "cap",      hasBag: false, mode: "swing", swingIdx: 0, cx: pCX + 3.8, cz: pCZ + 10.6, swAmp: 0.42, swPhase: 0.0, ry: 0 },
+        { name: "Mina",  topic: "Team Cheer",    tip: "Wee! Ang saya sa swing! Encourage nervous candidates with a warm voice—it makes tough exam days much lighter!", shirt: 0xf43f5e, stripe: 0xfef3c7, pants: 0xbe185d, hair: 0x3b2314, skin: 0xf5c8a8, shoe: 0xe11d48, accent: 0xfde047, outfit: "skirt",    hairStyle: "bob",      hasBag: false, mode: "swing", swingIdx: 1, cx: pCX + 5.8, cz: pCZ + 10.6, swAmp: 0.36, swPhase: 1.9, ry: 0 }
       ];
       var kidGeo = {
         torso:     new THREE.BoxGeometry(0.84, 1.04, 0.50),
@@ -6234,12 +6348,12 @@
           var pckt = new THREE.Mesh(kidGeo.pocket, stM); pckt.position.set(0, 1.32, 0.26);
           var skrtL = new THREE.Mesh(kidGeo.skirt, pnM); skrtL.position.set(0, 0.96, 0);
           var slingM = getCharMat("kid_sl_" + kp.slingCol, function(){ return new THREE.MeshStandardMaterial({ color: kp.slingCol, roughness: 0.5 }); });
-          var strapD = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.54), slingM); strapD.position.set(0, 1.62, 0); strapD.rotation.z = 0.62;
-          var pouch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.14), slingM); pouch.position.set(0.36, 1.18, 0.28);
+          var strapD = new THREE.Mesh(npcGeoPool.strapDiag, slingM); strapD.position.set(0, 1.62, 0); strapD.rotation.z = 0.62;
+          var pouch = new THREE.Mesh(npcGeoPool.pouch, slingM); pouch.position.set(0.36, 1.18, 0.28);
           kg.add(hFold, pckt, skrtL, strapD, pouch);
         } else {
           var sp1 = new THREE.Mesh(kidGeo.chestBand, stM); sp1.position.set(0, 1.72, 0);
-          var sp2 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.52), acM); sp2.position.set(0, 1.54, 0);
+          var sp2 = new THREE.Mesh(npcGeoPool.kidStripeThin, acM); sp2.position.set(0, 1.54, 0);
           kg.add(sp1, sp2);
         }
 
@@ -6310,7 +6424,7 @@
           var shoeU = new THREE.Mesh(kidGeo.shoeUpper, soM); shoeU.position.set(0, -0.92, 0.06);
           var toe = new THREE.Mesh(kidGeo.toeCap, kidWhiteMat); toe.position.set(0, -0.94, 0.24);
           var sole = new THREE.Mesh(kidGeo.shoeSole, kidWhiteMat); sole.position.set(0, -1.02, 0.06);
-          var tread = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.03, 0.45), kidSoleMat); tread.position.set(0, -1.06, 0.06);
+          var tread = new THREE.Mesh(npcGeoPool.kidTread, kidSoleMat); tread.position.set(0, -1.06, 0.06);
           lg.add(topLeg, calf, sock, shoeU, toe, sole, tread);
           return lg;
         }
@@ -6334,7 +6448,7 @@
         ind.position.set(0, 3.85, 0); ind.scale.set(0.78, 0.78, 1); ind.visible = false;
         kg.add(lL, lR, aL, aR, hit, ind);
         kg.scale.setScalar(0.68);
-        kg.position.set(kp.x, pY, kp.z);
+        kg.position.set(kp.x !== undefined ? kp.x : kp.cx, pY, kp.z !== undefined ? kp.z : kp.cz);
         kg.rotation.y = kp.ry || 0;
         parkGroup.add(kg);
         var kObj = {
@@ -8851,8 +8965,9 @@
             var tDiff = ((tFace - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
             np.group.rotation.y += tDiff * damp(0.18);
             np.curSpeed += (0 - (np.curSpeed || 0)) * damp(0.25);
+            if (np.group.rotation.x !== 0) np.group.rotation.x *= cuDec;
             np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
-            if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; }
+            if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; np.aL.rotation.z *= cuDec; np.aR.rotation.z *= cuDec; }
             else if (np.kind === "cane") { np.aL.rotation.x *= cuDec; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * damp(0.2); if (np.cane) np.cane.rotation.x *= cuDec; }
             if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 11 + iN) * 0.45;
             if (np === activeTalkingNpc && np.talkTimer <= 0) closeRpgDialog();
@@ -8889,15 +9004,54 @@
               var legKick = Math.sin(t * 4.2 + kc.side) * 0.12;
               np.lL.rotation.x = -1.28 + legKick; np.lR.rotation.x = -1.28 - legKick;
               np.aL.rotation.x = -0.92; np.aR.rotation.x = -0.92;
+            } else if (kc.mode === "swing") {
+              var swAng = Math.sin(t * 2.0 + kc.swPhase) * kc.swAmp;
+              var rOrigin = 2.97; // seat top at r=2.35, hip just above seat at r=2.29, origin 0.68 below hip
+              np.group.position.set(
+                kc.cx,
+                0.48 + 3.55 - rOrigin * Math.cos(swAng),
+                kc.cz - rOrigin * Math.sin(swAng)
+              );
+              np.group.rotation.order = "YXZ";
+              np.group.rotation.y = 0;
+              np.group.rotation.x = swAng;
+              var pump = Math.sin(t * 2.0 + kc.swPhase) * 0.40;
+              np.lL.rotation.x = -1.35 + pump; np.lR.rotation.x = -1.35 + pump * 0.85;
+              np.aL.rotation.x = -2.25; np.aR.rotation.x = -2.25;
+              np.aL.rotation.z = 0.22; np.aR.rotation.z = -0.22;
+            } else if (kc.mode === "chase") {
+              var angK = t * kc.speed + kc.phaseOffset;
+              var nxK = kc.cx + Math.cos(angK) * kc.rx, nzK = kc.cz + Math.sin(angK) * kc.rz;
+              var dxK = -Math.sin(angK) * kc.rx, dzK = Math.cos(angK) * kc.rz;
+              np.group.position.set(nxK, 0.48 + Math.abs(Math.sin(t * 8.2 + kc.phaseOffset)) * 0.16, nzK);
+              np.group.rotation.x = 0.12;
+              np.group.rotation.y = Math.atan2(dxK, dzK);
+              var swK = Math.sin(t * 11.0 + kc.phaseOffset) * 0.72;
+              np.lL.rotation.x = swK; np.lR.rotation.x = -swK;
+              np.aL.rotation.x = -swK * 0.85; np.aR.rotation.x = swK * 0.85;
+            } else if (kc.mode === "shuttle") {
+              var uS = t * kc.speed;
+              var sWave = Math.sin(uS), cWave = Math.cos(uS);
+              var midZ = (kc.zMin + kc.zMax) * 0.5, halfZ = (kc.zMax - kc.zMin) * 0.5;
+              var nxP = kc.cx + Math.sin(uS * 2.0) * 0.95;
+              var nzP = midZ + sWave * halfZ;
+              var dxP = Math.cos(uS * 2.0) * 1.9;
+              var dzP = cWave * halfZ;
+              np.group.position.set(nxP, 0.48 + Math.abs(Math.sin(t * 7.6 + 1.2)) * 0.15, nzP);
+              np.group.rotation.x = 0.10;
+              np.group.rotation.y = Math.atan2(dxP, dzP);
+              var swP = Math.sin(t * 10.4 + 1.2) * 0.68;
+              np.lL.rotation.x = swP; np.lR.rotation.x = -swP;
+              np.aL.rotation.x = -swP * 0.82; np.aR.rotation.x = swP * 0.82;
             } else if (kc.mode === "circle") {
               np.phase += dt * 1.45;
-              var nxK = kc.cx + Math.cos(np.phase) * kc.r, nzK = kc.cz + Math.sin(np.phase) * kc.r;
-              var dxK = -Math.sin(np.phase), dzK = Math.cos(np.phase);
-              np.group.position.set(nxK, 0.48 + Math.abs(Math.sin(t * 6.5)) * 0.14, nzK);
-              np.group.rotation.y = Math.atan2(dxK, dzK);
-              var swK = Math.sin(t * 9.0) * 0.58;
-              np.lL.rotation.x = swK; np.lR.rotation.x = -swK;
-              np.aL.rotation.x = -swK * 0.72; np.aR.rotation.x = swK * 0.72;
+              var nxC = kc.cx + Math.cos(np.phase) * kc.r, nzC = kc.cz + Math.sin(np.phase) * kc.r;
+              var dxC2 = -Math.sin(np.phase), dzC2 = Math.cos(np.phase);
+              np.group.position.set(nxC, 0.48 + Math.abs(Math.sin(t * 6.5)) * 0.14, nzC);
+              np.group.rotation.y = Math.atan2(dxC2, dzC2);
+              var swC2 = Math.sin(t * 9.0) * 0.58;
+              np.lL.rotation.x = swC2; np.lR.rotation.x = -swC2;
+              np.aL.rotation.x = -swC2 * 0.72; np.aR.rotation.x = swC2 * 0.72;
             }
           } else if (np.managedByCourt) {
             var dxC = np.targetX - np.group.position.x, dzC = np.targetZ - np.group.position.z;
@@ -9173,8 +9327,8 @@
         // Animate Park seesaw & swing set
         if (parkSeesawPivot) parkSeesawPivot.rotation.z = Math.sin(t * 2.1) * 0.24;
         if (parkSwingPivots.length === 2) {
-          parkSwingPivots[0].rotation.x = Math.sin(t * 2.0) * 0.34;
-          parkSwingPivots[1].rotation.x = Math.sin(t * 2.0 + 1.5) * 0.26;
+          parkSwingPivots[0].rotation.x = Math.sin(t * 2.0) * 0.42;
+          parkSwingPivots[1].rotation.x = Math.sin(t * 2.0 + 1.9) * 0.36;
         }
         // Animate live 2v2 Streetball Basketball Game!
         if (courtBall && courtPlayers.length === 4) {
