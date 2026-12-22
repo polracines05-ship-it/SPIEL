@@ -402,6 +402,70 @@
   .world-minimap canvas{display:block;border-radius:2px;background:#0a111a;border:1px solid rgba(110,168,184,.28)}
   .world-minimap-lbl{font-family:var(--font-mono);font-size:.6rem;color:var(--brass-bright);letter-spacing:.12em;font-weight:700}
   @media (max-width:640px){.mg-grid{grid-template-columns:1fr}.mg-hud{min-width:210px;max-width:calc(100vw - 36px)}.world-minimap{display:none!important}}
+  /* === SUPER-INTERACTIVE NPC CHAT, ACTIONS, MINI-GAMES & BOND SYSTEM === */
+  #rpgNpcDialog{position:fixed;top:0;left:0;transform:translate(-50%,-100%);z-index:1360;width:386px;max-width:calc(100vw - 24px);display:none;background:linear-gradient(168deg,rgba(16,24,36,.97),rgba(8,13,22,.985));border:2px solid #d99a4e;border-top:3px solid #00e5cc;border-radius:14px;padding:10px 12px 10px;box-shadow:0 16px 42px rgba(0,0,0,.88),0 0 22px rgba(0,229,204,.22);backdrop-filter:blur(10px);pointer-events:auto;color:#ede6da;font-family:var(--font-body)}
+  #rpgNpcDialog .npc-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+  #rpgNpcDialog .npc-hdr-left{min-width:0;flex:1}
+  #rpgNpcHeader{font-family:var(--font-mono);font-size:.73rem;font-weight:800;color:#f0bd75;letter-spacing:.05em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rpgNpcSub{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;font-family:var(--font-mono);font-size:.6rem;color:#9cc9d4}
+  .npc-mood-tag{background:rgba(0,229,204,.14);border:1px solid rgba(0,229,204,.42);color:#7efae8;padding:1px 6px;border-radius:999px;font-weight:700}
+  .npc-bond-wrap{display:inline-flex;align-items:center;gap:5px;background:rgba(217,154,78,.12);border:1px solid rgba(217,154,78,.38);padding:1px 6px;border-radius:999px;color:#ffd899;font-weight:700}
+  .npc-bond-bar{width:38px;height:5px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+  .npc-bond-fill{height:100%;width:0%;background:linear-gradient(90deg,#f43f5e,#f0bd75,#00e5cc);transition:width .28s ease}
+  #rpgNpcClose{background:#1c2530;border:1px solid #6ea8b8;border-radius:6px;color:#fff;width:24px;height:24px;flex:0 0 24px;cursor:pointer;font-weight:900;font-size:.72rem;line-height:1;transition:all .14s ease}
+  #rpgNpcClose:hover{background:#b83832;border-color:#f0bd75}
+  .npc-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:7px}
+  .npc-tab{background:rgba(22,32,45,.88);border:1px solid rgba(110,168,184,.28);color:#b9cad4;border-radius:7px;padding:4px 6px;font-family:var(--font-mono);font-size:.66rem;font-weight:800;cursor:pointer;transition:all .14s ease;letter-spacing:.03em}
+  .npc-tab:hover{border-color:#d99a4e;color:#fff}
+  .npc-tab.active{background:linear-gradient(180deg,rgba(0,229,204,.22),rgba(18,52,58,.92));border-color:#00e5cc;color:#a8fff3;box-shadow:0 0 10px rgba(0,229,204,.18)}
+  .npc-pane{display:none}
+  .npc-pane.active{display:block}
+  .npc-chat-log{max-height:132px;min-height:76px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:6px;background:rgba(6,10,16,.72);border:1px solid rgba(110,168,184,.22);border-radius:8px;margin-bottom:6px;scrollbar-width:thin}
+  .npc-msg{padding:5px 8px;border-radius:8px;font-size:.82rem;line-height:1.34;font-weight:600;max-width:92%;word-wrap:break-word;animation:npcMsgIn .16s ease}
+  .npc-msg.npc{align-self:flex-start;background:rgba(20,38,52,.92);border-left:3px solid #00e5cc;color:#f1ebe0}
+  .npc-msg.player{align-self:flex-end;background:linear-gradient(135deg,rgba(148,46,38,.90),rgba(88,28,24,.94));border-right:3px solid #f0bd75;color:#fff5e0}
+  .npc-msg.sys{align-self:center;max-width:100%;background:rgba(217,154,78,.12);border:1px dashed rgba(217,154,78,.42);color:#ffd792;font-family:var(--font-mono);font-size:.64rem;padding:2px 8px;border-radius:999px;text-align:center}
+  .npc-msg-who{font-family:var(--font-mono);font-size:.58rem;opacity:.72;display:block;margin-bottom:1px;letter-spacing:.04em}
+  @keyframes npcMsgIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+  .npc-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .npc-chip{background:rgba(24,36,48,.92);border:1px solid rgba(217,154,78,.42);color:#f3d298;border-radius:999px;padding:3px 8px;font-size:.69rem;font-weight:700;cursor:pointer;transition:all .12s ease;line-height:1.2}
+  .npc-chip:hover{background:rgba(217,154,78,.22);border-color:#00e5cc;color:#fff;transform:translateY(-1px)}
+  .npc-act-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:178px;overflow-y:auto;padding-right:2px;margin-bottom:6px}
+  .npc-act-btn{display:flex;align-items:center;justify-content:space-between;gap:5px;background:linear-gradient(180deg,rgba(24,36,50,.94),rgba(13,20,30,.96));border:1px solid rgba(110,168,184,.36);border-radius:8px;padding:7px 8px;color:#f5ede0;font-size:.75rem;font-weight:700;cursor:pointer;text-align:left;transition:all .14s ease}
+  .npc-act-btn:hover{border-color:#00e5cc;background:linear-gradient(180deg,rgba(24,62,68,.95),rgba(14,32,38,.98));transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,229,204,.16)}
+  .npc-act-btn:active{transform:scale(.97)}
+  .npc-act-btn.special{border-color:rgba(240,189,117,.75);background:linear-gradient(180deg,rgba(68,40,22,.92),rgba(32,18,12,.96));color:#ffe5b0}
+  .npc-act-xp{font-family:var(--font-mono);font-size:.58rem;color:#7efae8;opacity:.88;flex-shrink:0}
+  .npc-play-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+  .npc-pm-btn{background:rgba(18,28,40,.92);border:1px solid rgba(110,168,184,.28);color:#c6d5de;border-radius:6px;padding:4px 3px;font-family:var(--font-mono);font-size:.59rem;font-weight:800;cursor:pointer;transition:all .12s ease}
+  .npc-pm-btn.active{border-color:#f0bd75;background:rgba(184,56,50,.32);color:#ffe4a8}
+  .npc-play-arena{background:rgba(6,10,16,.76);border:1px solid rgba(217,154,78,.34);border-radius:8px;padding:8px;min-height:112px;margin-bottom:6px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  .npc-rps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .npc-rps-btn{background:linear-gradient(180deg,#1f2f40,#121c27);border:1px solid #6ea8b8;border-radius:8px;padding:8px 4px;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .12s ease}
+  .npc-rps-btn span.ico{font-size:1.35rem;line-height:1}
+  .npc-rps-btn:hover{border-color:#00e5cc;background:#193940;transform:translateY(-2px)}
+  .npc-q-text{font-size:.8rem;font-weight:700;color:#fff3dc;line-height:1.32}
+  .npc-q-opts{display:flex;flex-direction:column;gap:4px}
+  .npc-q-opt{background:rgba(20,30,42,.92);border:1px solid rgba(110,168,184,.38);color:#e8eef2;border-radius:6px;padding:5px 8px;font-size:.74rem;font-weight:700;cursor:pointer;text-align:left;transition:all .12s ease}
+  .npc-q-opt:hover:not(:disabled){border-color:#f0bd75;background:rgba(48,58,72,.95)}
+  .npc-q-opt.ok{border-color:#00e5cc!important;background:rgba(16,84,74,.95)!important;color:#fff!important}
+  .npc-q-opt.no{border-color:#ef4444!important;background:rgba(104,24,22,.95)!important;color:#ffd0cc!important}
+  .npc-play-res{font-family:var(--font-mono);font-size:.67rem;color:#7efae8;line-height:1.32;text-align:center}
+  .npc-emotes{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px 5px;background:rgba(8,14,22,.66);border:1px solid rgba(110,168,184,.18);border-radius:8px;margin-bottom:6px}
+  .npc-emote-btn{flex:1;background:transparent;border:1px solid transparent;border-radius:6px;font-size:.98rem;padding:2px 0;cursor:pointer;transition:transform .12s ease,background .12s ease,border-color .12s ease;line-height:1.1}
+  .npc-emote-btn:hover{background:rgba(0,229,204,.16);border-color:rgba(0,229,204,.45);transform:scale(1.2)}
+  .npc-chat-form{display:flex;gap:5px;align-items:center}
+  .npc-chat-input{flex:1;min-width:0;background:rgba(5,9,14,.92);border:1px solid rgba(110,168,184,.48);border-radius:7px;padding:6px 9px;color:#fff;font-family:var(--font-body);font-size:.82rem;font-weight:600;outline:none;transition:border-color .14s ease}
+  .npc-chat-input:focus{border-color:#00e5cc;box-shadow:0 0 0 2px rgba(0,229,204,.18)}
+  .npc-chat-input::placeholder{color:#7c8f9f}
+  .npc-chat-send{background:linear-gradient(180deg,#0f766e,#0b4f4a);border:1px solid #5ef7e5;color:#fff;border-radius:7px;padding:6px 11px;font-family:var(--font-mono);font-size:.69rem;font-weight:800;cursor:pointer;letter-spacing:.04em;flex-shrink:0;transition:all .14s ease}
+  .npc-chat-send:hover{filter:brightness(1.16);transform:translateY(-1px)}
+  .npc-emote-pop{position:fixed;z-index:1600;pointer-events:none;font-size:1.35rem;font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.92);animation:npcEmoteRise 1.15s ease-out forwards;transform:translate(-50%,-50%);white-space:nowrap}
+  .npc-emote-pop.txt{font-family:var(--font-mono);font-size:.76rem;color:#ffe4a8;background:rgba(12,18,26,.88);border:1px solid #d99a4e;padding:2px 8px;border-radius:999px}
+  @keyframes npcEmoteRise{0%{opacity:0;transform:translate(-50%,-30%) scale(.65)}18%{opacity:1;transform:translate(-50%,-65%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-185%) scale(.92)}}
+  #npcSelfieFlash{position:fixed;inset:0;z-index:2200;background:#fff;pointer-events:none;opacity:0;display:none}
+  #npcSelfieFlash.flash{display:block;animation:selfieFlashAnim .38s ease-out forwards}
+  @keyframes selfieFlashAnim{0%{opacity:.88}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -544,7 +608,7 @@
   <button type="button" class="wfb-btn" id="wfbUpBtn" title="Ascend (hold Space or click)">▲ Up · Space</button>
   <button type="button" class="wfb-btn" id="wfbDownBtn" title="Descend (hold C, X, Q, Ctrl, or click)">▼ Down · C/Q/Ctrl</button>
 </div>
-<div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span>Press E to Interact</span></div>
+<div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span>Press E to Chat &amp; Play</span></div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
   <div class="world-pause-card">
     <div>
@@ -1960,13 +2024,181 @@
     var starMat = new THREE.PointsMaterial({ color: 0xf4f8ff, size: 1.45, transparent: true, opacity: 0.9, fog: false });
     var starPoints = new THREE.Points(starGeo, starMat); scene.add(starPoints);
 
-    // RPG OVERHEAD SPEECH BUBBLE UI (projects above the talking NPC's head)
+    // === SUPER-INTERACTIVE RPG NPC COMPANION SYSTEM (Chat + Actions + Mini-Games + Bonds + Dual Animations) ===
+    var STORAGE_KEY_NPC_BONDS = "fiveacts_npc_bonds_v1";
+    var npcBonds = {};
+    try { var _nbRaw = localStorage.getItem(STORAGE_KEY_NPC_BONDS); if (_nbRaw) npcBonds = JSON.parse(_nbRaw) || {}; } catch (e) { npcBonds = {}; }
+    var npcChatHistory = {};
+    var npcDialogTab = "chat";
+    var npcPlayMode = "rps";
+    var npcTypingTimer = null;
+    var activeEmotePops = 0;
+    var playerReactType = "", playerReactTimer = 0;
+    var parkSwingBoost = [0, 0], parkSeesawBoost = 0;
+
+    function saveNpcBonds() {
+      try { localStorage.setItem(STORAGE_KEY_NPC_BONDS, JSON.stringify(npcBonds)); } catch (e) {}
+    }
+    function getNpcBond(npc) {
+      var key = (npc && npc.name) || "Resident";
+      if (!npcBonds[key]) npcBonds[key] = { xp: 0, lvl: 1, rpsWin: 0, rpsLoss: 0, chats: 0, selfies: 0, mood: "Happy" };
+      return npcBonds[key];
+    }
+    function getMoodEmoji(mood) {
+      var m = String(mood || "Happy").toLowerCase();
+      if (m.indexOf("hype") !== -1 || m.indexOf("pump") !== -1) return "🔥";
+      if (m.indexOf("play") !== -1 || m.indexOf("gigg") !== -1) return "😄";
+      if (m.indexOf("best") !== -1 || m.indexOf("love") !== -1 || m.indexOf("warm") !== -1) return "💖";
+      if (m.indexOf("chill") !== -1 || m.indexOf("cozy") !== -1) return "😌";
+      if (m.indexOf("focus") !== -1 || m.indexOf("wise") !== -1) return "🧠";
+      if (m.indexOf("lol") !== -1 || m.indexOf("laugh") !== -1) return "😂";
+      return "😊";
+    }
+    function getNpcArchetype(npc) {
+      if (!npc) return "walker";
+      if (npc.managedByPark && npc.parkCfg) return "park_" + (npc.parkCfg.mode || "hop");
+      if (npc.managedByCourt) return "court";
+      if (npc.managedByBaywalk) return "baywalk";
+      if (npc.managedByStore) return "store";
+      if (npc.kind === "dog") return "dog";
+      if (npc.kind === "stroller") return "stroller";
+      if (npc.kind === "cane") return "cane";
+      return "walker";
+    }
+    function getNpcStatusLabel(npc) {
+      var arch = getNpcArchetype(npc);
+      if (arch === "park_swing") return "On the swing";
+      if (arch === "park_seesaw") return "Seesaw ride";
+      if (arch === "park_hop") return "Slide hopper";
+      if (arch === "park_chase") return "Playing tag!";
+      if (arch === "park_shuttle") return "Park runner";
+      if (arch === "court") return npc.role || "Streetball";
+      if (arch === "baywalk") return "Baywalk stroll";
+      if (arch === "store") return "7-Eleven shopper";
+      if (arch === "dog") return "Walking dog";
+      if (arch === "stroller") return "With baby";
+      if (arch === "cane") return "Senior mentor";
+      return "Sector 09 walker";
+    }
+    function getHeroNameSafe() { return ((heroCustom && heroCustom.name) || "Kage").trim() || "Kage"; }
+    function escNpcHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    var selfieFlashEl = document.createElement("div");
+    selfieFlashEl.id = "npcSelfieFlash";
+    document.body.appendChild(selfieFlashEl);
+    function triggerSelfieFlash(npcName) {
+      selfieFlashEl.classList.remove("flash");
+      void selfieFlashEl.offsetWidth;
+      selfieFlashEl.classList.add("flash");
+      if (sfxEnabled) playMgTone([880, 1320], 0.08, 0.05);
+      showDojoToast("📸 Selfie snapped with " + npcName + "!");
+    }
+
+    var _popProj = new THREE.Vector3();
+    function spawnWorldEmote(worldObj, content, isText, offsetX, offsetY) {
+      if (!worldObj || activeEmotePops > 22 || !isWorldMode) return;
+      worldObj.updateMatrixWorld(true);
+      _popProj.set(worldObj.position.x + (offsetX || 0), worldObj.position.y + (offsetY || 4.1), worldObj.position.z);
+      _popProj.project(camera);
+      if (_popProj.z < -1 || _popProj.z > 1) return;
+      var sx = (_popProj.x * 0.5 + 0.5) * window.innerWidth;
+      var sy = (-_popProj.y * 0.5 + 0.5) * window.innerHeight;
+      var el = document.createElement("div");
+      el.className = "npc-emote-pop" + (isText ? " txt" : "");
+      el.textContent = content;
+      el.style.left = Math.max(24, Math.min(window.innerWidth - 24, sx + (Math.random() - 0.5) * 44)) + "px";
+      el.style.top = Math.max(36, Math.min(window.innerHeight - 80, sy + (Math.random() - 0.5) * 18)) + "px";
+      document.body.appendChild(el);
+      activeEmotePops++;
+      setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); activeEmotePops = Math.max(0, activeEmotePops - 1); }, 1180);
+    }
+    function triggerMutualReaction(npc, npcReact, playerReact, emoji, burstCount) {
+      if (npc) { npc.reactType = npcReact || "wave"; npc.reactTimer = 1.65; }
+      playerReactType = playerReact || "wave"; playerReactTimer = 1.35;
+      var cnt = burstCount || 2;
+      for (var bi = 0; bi < cnt; bi++) {
+        (function(delay){
+          setTimeout(function() {
+            if (npc && npc.group) spawnWorldEmote(npc.group, emoji, false, (Math.random() - 0.5) * 0.9, (npc.bubbleYOffset || 4.1) + 0.1);
+            if (delay === 0 && typeof playerGroup !== "undefined" && playerGroup) spawnWorldEmote(playerGroup, emoji, false, 0, 4.0);
+          }, delay);
+        })(bi * 110);
+      }
+    }
+    function addBondXp(npc, amount, newMood) {
+      var b = getNpcBond(npc);
+      if (newMood) b.mood = newMood;
+      b.xp += amount;
+      var need = b.lvl * 60;
+      var leveled = false;
+      while (b.lvl < 5 && b.xp >= need) {
+        b.xp -= need; b.lvl++; need = b.lvl * 60; leveled = true;
+      }
+      if (b.lvl >= 5 && b.xp > 300) b.xp = 300;
+      saveNpcBonds();
+      updateNpcHeaderMeta(npc);
+      if (npc && npc.group) spawnWorldEmote(npc.group, leveled ? ("💖 LV." + b.lvl + " BESTIE!") : ("+" + amount + " Bond"), true, 0, (npc.bubbleYOffset || 4.2) + 0.45);
+      if (leveled) {
+        if (sfxEnabled) playMgTone([523, 659, 784, 1046], 0.22, 0.06);
+        showDojoToast("💖 Bond Level UP! " + npc.name + " is now Lv." + b.lvl + "!");
+        appendNpcMsg(npc, "sys", "🎉 Bond Level UP! " + npc.name + " reached Lv." + b.lvl + "!");
+        appendNpcMsg(npc, "npc", "Hala salamat " + getHeroNameSafe() + "! Official tropa na tayo dito sa Sector 09! 💖");
+        triggerMutualReaction(npc, "cheer", "cheer", "💖", 4);
+      }
+    }
+
     var rpgDlg = document.createElement("div");
     rpgDlg.id = "rpgNpcDialog";
-    rpgDlg.style.cssText = "position:fixed;top:0;left:0;transform:translate(-50%,-100%);z-index:1360;width:320px;max-width:calc(100vw - 32px);display:none;background:linear-gradient(168deg,rgba(18,27,40,.96),rgba(10,16,26,.98));border:2px solid #d99a4e;border-top:3px solid #00e5cc;border-radius:14px;padding:11px 14px;box-shadow:0 14px 36px rgba(0,0,0,.82),0 0 18px rgba(0,229,204,.18);backdrop-filter:blur(10px);pointer-events:auto;";
-    rpgDlg.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;"><div id="rpgNpcHeader" style="font-family:var(--font-mono);font-size:.68rem;font-weight:800;color:#f0bd75;letter-spacing:.06em;line-height:1.25;"></div><button type="button" id="rpgNpcClose" aria-label="Close" style="background:#1c2530;border:1px solid #6ea8b8;border-radius:6px;color:#fff;width:22px;height:22px;flex:0 0 22px;cursor:pointer;font-weight:900;font-size:.7rem;line-height:1;">✕</button></div><div id="rpgNpcText" style="font-size:.88rem;color:#ede6da;font-weight:600;line-height:1.42;"></div><div id="rpgNpcTail" style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:10px solid #d99a4e;"></div><div id="rpgNpcTailIn" style="position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #0b121c;"></div>';
+    rpgDlg.innerHTML =
+      '<div class="npc-hdr">' +
+        '<div class="npc-hdr-left">' +
+          '<div id="rpgNpcHeader"></div>' +
+          '<div id="rpgNpcSub"></div>' +
+        '</div>' +
+        '<button type="button" id="rpgNpcClose" aria-label="Close">✕</button>' +
+      '</div>' +
+      '<div class="npc-tabs">' +
+        '<button type="button" class="npc-tab active" data-tab="chat">💬 Chat</button>' +
+        '<button type="button" class="npc-tab" data-tab="actions">⚡ Actions</button>' +
+        '<button type="button" class="npc-tab" data-tab="play">🎲 Play</button>' +
+      '</div>' +
+      '<div class="npc-pane active" id="npcPaneChat">' +
+        '<div class="npc-chat-log" id="rpgNpcChatLog"></div>' +
+        '<div class="npc-chips" id="rpgNpcChips"></div>' +
+      '</div>' +
+      '<div class="npc-pane" id="npcPaneActions">' +
+        '<div class="npc-act-grid" id="rpgNpcActGrid"></div>' +
+      '</div>' +
+      '<div class="npc-pane" id="npcPanePlay">' +
+        '<div class="npc-play-modes">' +
+          '<button type="button" class="npc-pm-btn active" data-pm="rps">✊ RPS</button>' +
+          '<button type="button" class="npc-pm-btn" data-pm="quiz">🧠 Quiz</button>' +
+          '<button type="button" class="npc-pm-btn" data-pm="wyr">❓ Pick</button>' +
+          '<button type="button" class="npc-pm-btn" data-pm="joke">😂 Banat</button>' +
+        '</div>' +
+        '<div class="npc-play-arena" id="rpgNpcPlayArena"></div>' +
+      '</div>' +
+      '<div class="npc-emotes" id="rpgNpcEmotes"></div>' +
+      '<form class="npc-chat-form" id="rpgNpcForm" autocomplete="off">' +
+        '<input type="text" class="npc-chat-input" id="rpgNpcInput" maxlength="120" placeholder="Chat here...">' +
+        '<button type="submit" class="npc-chat-send" id="rpgNpcSend">Send</button>' +
+      '</form>' +
+      '<div id="rpgNpcTail" style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:10px solid #d99a4e;"></div>' +
+      '<div id="rpgNpcTailIn" style="position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #09101a;"></div>';
     document.body.appendChild(rpgDlg);
+
+    // Prevent clicks/scroll inside dialog from spinning or zooming the 3D camera
+    ["mousedown", "mouseup", "pointerdown", "click", "wheel", "dblclick"].forEach(function(evtName) {
+      rpgDlg.addEventListener(evtName, function(e) { e.stopPropagation(); }, { passive: true });
+    });
+
     var rpgTailEl = document.getElementById("rpgNpcTail"), rpgTailInEl = document.getElementById("rpgNpcTailIn");
+    var rpgHeaderEl = document.getElementById("rpgNpcHeader"), rpgSubEl = document.getElementById("rpgNpcSub");
+    var rpgChatLogEl = document.getElementById("rpgNpcChatLog"), rpgChipsEl = document.getElementById("rpgNpcChips");
+    var rpgActGridEl = document.getElementById("rpgNpcActGrid"), rpgPlayArenaEl = document.getElementById("rpgNpcPlayArena");
+    var rpgInputEl = document.getElementById("rpgNpcInput"), rpgEmotesEl = document.getElementById("rpgNpcEmotes");
     var npcHeadProj = new THREE.Vector3();
     var worldHudEl = document.getElementById("worldViewHud");
     function getWorldHudTopOffset() {
@@ -1976,6 +2208,470 @@
       return Math.max(0, window.innerHeight - rect.top);
     }
     var activeTalkingNpc = null;
+    function updateNpcHeaderMeta(npc) {
+      if (!npc) return;
+      var b = getNpcBond(npc);
+      var need = b.lvl * 60;
+      var pct = b.lvl >= 5 ? 100 : Math.min(100, Math.round((b.xp / need) * 100));
+      rpgHeaderEl.textContent = "⚔️ " + npc.name.toUpperCase() + " // " + (npc.topic || "Sector 09");
+      rpgSubEl.innerHTML =
+        '<span class="npc-mood-tag">' + getMoodEmoji(b.mood) + ' ' + escNpcHtml(b.mood) + '</span>' +
+        '<span>' + escNpcHtml(getNpcStatusLabel(npc)) + '</span>' +
+        '<span class="npc-bond-wrap">❤️ Lv.' + b.lvl + '<span class="npc-bond-bar"><span class="npc-bond-fill" style="width:' + pct + '%"></span></span></span>';
+    }
+    function setNpcDialogTab(tab) {
+      npcDialogTab = tab;
+      var tabs = rpgDlg.querySelectorAll(".npc-tab");
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("active", tabs[i].getAttribute("data-tab") === tab);
+      document.getElementById("npcPaneChat").classList.toggle("active", tab === "chat");
+      document.getElementById("npcPaneActions").classList.toggle("active", tab === "actions");
+      document.getElementById("npcPanePlay").classList.toggle("active", tab === "play");
+      if (tab === "play" && activeTalkingNpc) renderNpcPlayArena(activeTalkingNpc);
+      if (activeTalkingNpc) { activeTalkingNpc.talkTimer = 180; updateRpgBubblePos(); }
+      if (sfxEnabled) playWoodTap(540, 0.03);
+    }
+    var tabEls = rpgDlg.querySelectorAll(".npc-tab");
+    for (var ti = 0; ti < tabEls.length; ti++) {
+      tabEls[ti].onclick = function() { setNpcDialogTab(this.getAttribute("data-tab")); };
+    }
+    var pmEls = rpgDlg.querySelectorAll(".npc-pm-btn");
+    for (var pmi = 0; pmi < pmEls.length; pmi++) {
+      pmEls[pmi].onclick = function() {
+        npcPlayMode = this.getAttribute("data-pm");
+        for (var j = 0; j < pmEls.length; j++) pmEls[j].classList.toggle("active", pmEls[j] === this);
+        if (activeTalkingNpc) { activeTalkingNpc.talkTimer = 180; renderNpcPlayArena(activeTalkingNpc); }
+        if (sfxEnabled) playWoodTap(620, 0.03);
+      };
+    }
+
+    function appendNpcMsg(npc, who, text) {
+      var k = (npc && npc.name) || "Resident";
+      if (!npcChatHistory[k]) npcChatHistory[k] = [];
+      npcChatHistory[k].push({ who: who, text: text });
+      if (npcChatHistory[k].length > 24) npcChatHistory[k].splice(0, npcChatHistory[k].length - 24);
+      if (npc === activeTalkingNpc) renderNpcChatLog(npc);
+    }
+    function renderNpcChatLog(npc) {
+      var hist = npcChatHistory[(npc && npc.name) || "Resident"] || [];
+      var hn = escNpcHtml(getHeroNameSafe());
+      var html = "";
+      for (var i = 0; i < hist.length; i++) {
+        var m = hist[i];
+        if (m.who === "sys") html += '<div class="npc-msg sys">' + escNpcHtml(m.text) + '</div>';
+        else if (m.who === "player") html += '<div class="npc-msg player"><span class="npc-msg-who">' + hn + '</span>' + escNpcHtml(m.text) + '</div>';
+        else html += '<div class="npc-msg npc"><span class="npc-msg-who">' + escNpcHtml(npc.name) + '</span>' + escNpcHtml(m.text) + '</div>';
+      }
+      rpgChatLogEl.innerHTML = html;
+      rpgChatLogEl.scrollTop = rpgChatLogEl.scrollHeight;
+    }
+
+    var NPC_EMOTES = [
+      { e: "❤️", react: "shy", pr: "wave", mood: "Warm", xp: 6, lines: ["Aww sweet naman! Sending good vibes back! ❤️", "Yiee! Thanks pre, laging solid energy mo!", "Heart received! Keep shining sa shift!"] },
+      { e: "😂", react: "laugh", pr: "laugh", mood: "Laughing", xp: 5, lines: ["HAHAHAHA apir! Grabe tawa ko dun!", "Loko ka talaga, napatawa mo ko haha!", "Solid humor pre, pampa-alis antok!"] },
+      { e: "🙌", react: "cheer", pr: "cheer", mood: "Hyped!", xp: 7, lines: ["YOW! Raise the roof! G na g!", "AYAN! Positive energy overload!", "Apir malakas! Kaya natin lahat today!"] },
+      { e: "🔥", react: "cheer", pr: "fistbump", mood: "Pumped!", xp: 7, lines: ["APOY! Walang makakapigil sa'tin!", "Grabe aura mo today, pang-MVP!", "Lock in mode ON! Let's gooo!"] },
+      { e: "👍", react: "wave", pr: "wave", mood: "Chill", xp: 5, lines: ["Approved! Smooth operator ka talaga.", "Oks na oks yan pre!", "Copy that! Respect."] },
+      { e: "🥺", react: "bow", pr: "bow", mood: "Soft", xp: 6, lines: ["Uyy wag malungkot, nandito lang kami!", "Hugs virtually! Kaya mo yan, rest din konti ha.", "Aww pat pat! Okay na okay ka lang!"] },
+      { e: "🤩", react: "jump", pr: "cheer", mood: "Starstruck", xp: 7, lines: ["WOAH idol! Ang astig ng armor mo!", "Star moment! Picture tayo mamaya!", "Grabe shine mo sa Sector 09!"] }
+    ];
+    NPC_EMOTES.forEach(function(em) {
+      var bt = document.createElement("button");
+      bt.type = "button"; bt.className = "npc-emote-btn"; bt.title = "Send " + em.e;
+      bt.textContent = em.e;
+      bt.onclick = function() {
+        if (!activeTalkingNpc) return;
+        var np = activeTalkingNpc; np.talkTimer = 180;
+        triggerMutualReaction(np, em.react, em.pr, em.e, 3);
+        appendNpcMsg(np, "sys", getHeroNameSafe() + " sent " + em.e);
+        appendNpcMsg(np, "npc", em.lines[Math.floor(Math.random() * em.lines.length)]);
+        addBondXp(np, em.xp, em.mood);
+        if (sfxEnabled) playWoodTap(720, 0.04);
+        updateRpgBubblePos();
+      };
+      rpgEmotesEl.appendChild(bt);
+    });
+
+    function getNpcTimeVibe() {
+      if (lastTodKey === "dawn") return "Umaga na agad! Fresh air sa Sector 09!";
+      if (lastTodKey === "day" || lastTodKey === "morning") return "Ang liwanag today! Solid shift vibe!";
+      if (lastTodKey === "sunset" || lastTodKey === "dusk") return "Ganda ng sunset diba? Best Manila Bay vibes!";
+      return "Late night vibes sa Cyber-Edo—ingat sa antok at inom tubig!";
+    }
+    function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function buildNpcReply(npc, rawMsg) {
+      var m = String(rawMsg || "").toLowerCase();
+      var hn = getHeroNameSafe();
+      var arch = getNpcArchetype(npc);
+      if (/\b(hi|hello|hey|yo|uy|oy|kumusta|kamusta|musta|pre|tol|lods|lodz|bro|sis)\b/.test(m)) {
+        triggerMutualReaction(npc, "wave", "wave", "👋", 2);
+        return { text: pickRand([
+          "Uy " + hn + "! Kumusta shift? " + getNpcTimeVibe(),
+          "Yow " + hn + "! Sakto dumaan ka—gusto mo mag-chat o mag-Jack en Poy?",
+          "Hello " + hn + "! Ang astig ng lakad mo today ah! Ano chika?"
+        ]), xp: 6, mood: "Happy" };
+      }
+      if (/\b(tip|advice|proctor|rule|break|id|cam|camera|mic|scan|seb|disconnect|30|phone|support|email|exam|cheat|flag)\b/.test(m)) {
+        triggerMutualReaction(npc, "bow", "bow", "📚", 2);
+        return { text: "Eto solid tip para sa'yo: " + npc.tip, xp: 10, mood: "Focused" };
+      }
+      if (/\b(dog|aso|puppy|pet|arf|woof|cute ng aso)\b/.test(m)) {
+        triggerMutualReaction(npc, arch === "dog" ? "dog" : "jump", "wave", "🐾", 3);
+        return { text: arch === "dog"
+          ? "Arf arf! Ang saya niya! Sobrang behave yan habang nagpapatrol kami."
+          : "Sana all may kasamang doggo dito sa park at sidewalks noh? Ang cute nila!", xp: 9, mood: "Playful" };
+      }
+      if (/\b(swing|duyan|higher|push|tulak)\b/.test(m)) {
+        if (arch === "park_swing" && npc.parkCfg) parkSwingBoost[npc.parkCfg.swingIdx || 0] = 1.0;
+        triggerMutualReaction(npc, "jump", "cheer", "🙌", 3);
+        return { text: arch === "park_swing"
+          ? "WEEE! Mas mataas pa " + hn + "! Click mo 'Push Higher!' sa Actions tab!"
+          : "Sarap talaga mag-duyan sa park pagkatapos ng mahabang exam shift!", xp: 10, mood: "Hyped!" };
+      }
+      if (/\b(slide|seesaw|tag|habol|takbo|park)\b/.test(m)) {
+        triggerMutualReaction(npc, "jump", "wave", "🎉", 2);
+        return { text: "Sobrang saya sa Dojo Park ngayon! Puwede ka ring makipaglaro sa Actions o Play tab!", xp: 8, mood: "Playful" };
+      }
+      if (/\b(ball|basketball|hoop|shoot|dribble|court|3pt|three)\b/.test(m)) {
+        triggerMutualReaction(npc, "cheer", "jump", "🏀", 3);
+        if (arch === "court" && typeof courtState !== "undefined" && courtPlayers.length === 4) {
+          courtPlayers.forEach(function(cp){ cp.jumpY = 0.65; });
+        }
+        return { text: arch === "court"
+          ? "HOY! G ka next game? Click 'Pass / Cheer!' sa Actions para mag-hype sa court!"
+          : "Grabe yung 2v2 dun sa court! Laging intense laro ng Crimson vs Teal!", xp: 9, mood: "Pumped!" };
+      }
+      if (/\b(joke|tawa|haha|hahaha|funny|banat|patawa|corny)\b/.test(m)) {
+        triggerMutualReaction(npc, "laugh", "laugh", "😂", 3);
+        return { text: pickRand([
+          "Bakit ayaw mag-exam ng computer? Kasi natatakot ma-crash! HAHAHA!",
+          "Anong favorite drink ng proctor? *SEB*-en Up! Corny pero benta!",
+          "Knock knock! Who's there? Check-in! Check-in who? Check-in your ID please~ haha!"
+        ]), xp: 8, mood: "Laughing" };
+      }
+      if (/\b(food|kain|gutom|snack|711|7-eleven|siopao|slurpee|ramen|kape|coffee|milk tea|libre)\b/.test(m)) {
+        triggerMutualReaction(npc, "wave", "wave", "🍜", 2);
+        return { text: pickRand([
+          "Uy tara sa 7-Eleven! Solid yung Slurpee + toasted Siopao pag gabi!",
+          "Kape muna " + hn + "! Mahaba pa shift, bawal ma-lowbatt!",
+          "Libre mo ba? Haha joke! Kain ka ng masarap sa stalls malapit sa crossing!"
+        ]), xp: 8, mood: "Chill" };
+      }
+      if (/\b(sunset|bay|dagat|tubig|view|sky|gabi|umaga|ulan|init)\b/.test(m)) {
+        triggerMutualReaction(npc, "wave", "wave", "🌅", 2);
+        return { text: getNpcTimeVibe() + " Best spot dito sa Sector 09 yung Baywalk sa sunset!", xp: 7, mood: "Cozy" };
+      }
+      if (/\b(pagod|stress|antok|sleep|hirap|burnout|sad|lungkot|iyak)\b/.test(m)) {
+        triggerMutualReaction(npc, "bow", "bow", "💖", 3);
+        return { text: "Hinga malalim " + hn + ". Proud kami sa'yo! Inom tubig, stretch sandali, tapos balik ulit pag ready ka. Fighting! 💪", xp: 10, mood: "Warm" };
+      }
+      if (/\b(cute|ganda|pogi|gwapo|crush|love|mahal|labyu|astig|galing|idol)\b/.test(m)) {
+        triggerMutualReaction(npc, "shy", "wave", "💖", 3);
+        return { text: pickRand([
+          "Hala wag ganun " + hn + ", kinikilig ako eh! Haha!",
+          "Uyy! Ang smooth mo ah—pero ikaw mas astig sa outfit mo!",
+          "Ayyy! +1000 aura points para sa'yo!"
+        ]), xp: 10, mood: "Warm" };
+      }
+      if (/\b(salamat|thank|thanks|ty|thx)\b/.test(m)) {
+        triggerMutualReaction(npc, "bow", "bow", "✨", 2);
+        return { text: "Walang anuman " + hn + "! Anytime pwedeng-pwede kang dumaan at makipagkwentuhan!", xp: 7, mood: "Warm" };
+      }
+      if (/\b(bye|alis|later|cya|paalam|ingat|brb)\b/.test(m)) {
+        triggerMutualReaction(npc, "wave", "wave", "👋", 2);
+        return { text: "Ingat sa shift " + hn + "! Balik ka soon ha—maglalaro pa tayo!", xp: 6, mood: "Happy", closeSoon: true };
+      }
+      if (/\b(game|laro|rps|jack|quiz|play|bored|boring)\b/.test(m)) {
+        triggerMutualReaction(npc, "jump", "cheer", "🎲", 2);
+        return { text: "TARA! Buksan mo yung 🎲 Play tab dyan—Jack en Poy, Quiz, Would You Rather, o Banat Battle!", xp: 7, mood: "Playful" };
+      }
+      triggerMutualReaction(npc, "wave", "wave", "✨", 1);
+      var archFallbacks = {
+        park_swing: ["Wee! Habang nag-uusap tayo, tulak mo naman ako sa Actions tab!", "Haha totoo ba yan " + hn + "? Mas masaya magkwentuhan habang nakaduyan!"],
+        park_seesaw: ["Up and down! Ang solid mo kausap " + hn + "!", "Uy tama ka dyan! Cheer mo kami sa seesaw ah!"],
+        park_hop: ["Boing boing! Kwento ka pa " + hn + "!", "Astig! Gusto mo ba mag-high-five? Check Actions tab!"],
+        park_chase: ["Hingal ako haha! Wait lang bago ako habulin ulit—ano pa?", "Grabe bilis natin noh! Sama ka sa tag next round?"],
+        park_shuttle: ["Whew! Laps pa more! Solid energy mo " + hn + "!", "Tama yan! Rest sandali habang nagchichika!"],
+        court: ["Facts yan pre! Basta focus sa court at sa exam monitoring!", "Solid take! Tignan natin kung maka-shoot sila habang chill tayo!"],
+        baywalk: ["Sarap pakinggan kwento mo habang nakatingin sa Manila Bay.", "True yan " + hn + ". Nakakarelax talaga dito!"],
+        store: ["Nako agree ako dyan! Bili na rin tayo Slurpee mamaya!", "Totoo! Minsan kailangan lang ng good chat habang nasa pila."],
+        dog: ["Arf! Mukhang agree din yung doggo sa sinabi mo " + hn + "!", "Good point! I-pet mo naman siya sa Actions tab!"],
+        stroller: ["Shh haha agree si baby! Ngumingiti siya sa'yo oh!", "Tama yan " + hn + ", nakakagaan ng loob kausap ka."],
+        cane: ["Mabuting pananaw yan, anak. Laging alagaan ang kapwa at sarili.", "Haha naaalala ko nung bago pa lang ako—tama yang sinabi mo!"]
+      };
+      var pool = archFallbacks[arch] || [
+        "Ooh interesting yan " + hn + "! Sabihin mo pa!",
+        "Totoo ba? Solid ka talaga kausap dito sa Sector 09!",
+        "Bet ko yung energy mo today! Try mo din Actions o Play tab!"
+      ];
+      return { text: pickRand(pool), xp: 6, mood: "Happy" };
+    }
+
+    function sendPlayerChat(npc, text) {
+      var clean = String(text || "").trim();
+      if (!clean || !npc) return;
+      npc.talkTimer = 180;
+      var b = getNpcBond(npc); b.chats = (b.chats || 0) + 1;
+      appendNpcMsg(npc, "player", clean);
+      if (sfxEnabled) playWoodTap(620, 0.03);
+      var typingEl = document.createElement("div");
+      typingEl.className = "npc-msg sys";
+      typingEl.textContent = npc.name + " is typing...";
+      rpgChatLogEl.appendChild(typingEl);
+      rpgChatLogEl.scrollTop = rpgChatLogEl.scrollHeight;
+      if (npcTypingTimer) clearTimeout(npcTypingTimer);
+      npcTypingTimer = setTimeout(function() {
+        npcTypingTimer = null;
+        if (!activeTalkingNpc || activeTalkingNpc !== npc) return;
+        var res = buildNpcReply(npc, clean);
+        appendNpcMsg(npc, "npc", res.text);
+        addBondXp(npc, res.xp, res.mood);
+        if (sfxEnabled) playWoodTap(520, 0.04);
+        updateRpgBubblePos();
+        if (res.closeSoon) setTimeout(function() { if (activeTalkingNpc === npc) closeRpgDialog(); }, 1400);
+      }, 240);
+    }
+
+    function renderNpcChips(npc) {
+      var arch = getNpcArchetype(npc);
+      var chips = [
+        { lbl: "💬 Kumusta?", msg: "Kumusta pre!" },
+        { lbl: "📚 Proctor Tip", msg: "May tip ka ba para sa exam?" },
+        { lbl: "😂 Joke!", msg: "Mag-joke ka naman!" }
+      ];
+      if (arch === "dog") chips.push({ lbl: "🐾 Cute dog!", msg: "Ang cute ng aso mo!" });
+      else if (arch === "park_swing") chips.push({ lbl: "🙌 Higher!", msg: "Higher pa sa swing!" });
+      else if (arch === "court") chips.push({ lbl: "🏀 G game?", msg: "Basketball tayo!" });
+      else if (arch === "baywalk") chips.push({ lbl: "🌅 Sunset!", msg: "Ang ganda ng sunset!" });
+      else if (arch === "store") chips.push({ lbl: "🥤 Slurpee!", msg: "Tara kain at Slurpee!" });
+      else chips.push({ lbl: "🎲 Play?", msg: "Laro tayo!" });
+      rpgChipsEl.innerHTML = "";
+      chips.forEach(function(ch) {
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "npc-chip"; btn.textContent = ch.lbl;
+        btn.onclick = function() {
+          if (!activeTalkingNpc) return;
+          sendPlayerChat(activeTalkingNpc, ch.msg);
+        };
+        rpgChipsEl.appendChild(btn);
+      });
+    }
+
+    function runNpcAction(npc, act) {
+      if (!npc) return;
+      npc.talkTimer = 180;
+      if (act.onRun) act.onRun(npc);
+      triggerMutualReaction(npc, act.nr, act.pr, act.emoji, act.burst || 3);
+      if (act.selfie) {
+        var b = getNpcBond(npc); b.selfies = (b.selfies || 0) + 1;
+        triggerSelfieFlash(npc.name);
+      } else if (sfxEnabled) {
+        playMgTone(act.tone || [523, 659], 0.12, 0.045);
+      }
+      setNpcDialogTab("chat");
+      appendNpcMsg(npc, "sys", "*" + act.sys + "*");
+      appendNpcMsg(npc, "npc", pickRand(act.replies));
+      addBondXp(npc, act.xp || 10, act.mood || "Happy");
+      updateRpgBubblePos();
+    }
+    function renderNpcActions(npc) {
+      var arch = getNpcArchetype(npc);
+      var list = [];
+      if (arch === "dog") {
+        list.push({ lbl: "🐾 Pet the Dog", xp: 15, special: true, nr: "dog", pr: "wave", emoji: "🐾", burst: 4, mood: "Playful", tone: [587, 784, 988], sys: "You petted " + npc.name + "'s dog!", replies: ["Arf! Arf! Ang saya niya, wag ng wag yung buntot!", "Ohhh favorite ka na niya agad " + getHeroNameSafe() + "!"] });
+        list.push({ lbl: "🦴 Give Dog Treat", xp: 18, special: true, nr: "dog", pr: "bow", emoji: "🦴", burst: 3, mood: "Hyped!", tone: [659, 880], sys: "You tossed a crunchy treat!", replies: ["CHOMP! Ay grabe bilis kumain! Best hooman ka daw!", "Thank you daw sabi ng good boy!"] });
+      } else if (arch === "stroller") {
+        list.push({ lbl: "👶 Peek-a-Boo!", xp: 16, special: true, nr: "laugh", pr: "wave", emoji: "👶", burst: 3, mood: "Warm", tone: [523, 784], sys: "You played peek-a-boo with the baby!", replies: ["Hihi tumatawa siya nang malakas! Galing mo magpatawa!", "Aww nag-wave si baby sa'yo!"] });
+      } else if (arch === "cane") {
+        list.push({ lbl: "🙇 Respectful Bow", xp: 16, special: true, nr: "bow", pr: "bow", emoji: "✨", burst: 3, mood: "Warm", tone: [440, 554, 659], sys: "You offered a respectful samurai bow.", replies: ["Maraming salamat, anak. Pagpalain ka sa bawat shift mo.", "Kay buting loob mo. Manatiling kalmado at matatag!"] });
+        list.push({ lbl: "🍵 Offer Warm Tea", xp: 18, special: true, nr: "wave", pr: "bow", emoji: "🍵", burst: 2, mood: "Cozy", tone: [494, 659], sys: "You shared warm matcha tea.", replies: ["Ahhh mainit at masarap! Kwento tayo tungkol sa lumang Sector 09!", "Panalo itong tsaa mo, salamat nang marami!"] });
+      } else if (arch === "park_swing") {
+        list.push({ lbl: "🙌 Push Swing Higher!", xp: 18, special: true, nr: "cheer", pr: "cheer", emoji: "💨", burst: 4, mood: "Hyped!", tone: [523, 659, 988], sys: "You pushed " + npc.name + "'s swing higher!", onRun: function(np){ var idx = (np.parkCfg && np.parkCfg.swingIdx) || 0; parkSwingBoost[idx] = 1.35; }, replies: ["WEEEEE!! ANGLAKAS! Kita ko na yung buong Baywalk! Isa pa!", "WHOAAA mas mataas pa!! Best push ever!"] });
+        list.push({ lbl: "🎵 Sing Along", xp: 12, nr: "dance", pr: "dance", emoji: "🎵", burst: 3, mood: "Playful", sys: "You sang a happy tune by the swings!", replies: ["La la la! Ang ganda ng boses natin haha!", "Mini concert sa Dojo Park!"] });
+      } else if (arch === "park_seesaw") {
+        list.push({ lbl: "🎉 Seesaw Turbo Boost", xp: 16, special: true, nr: "cheer", pr: "jump", emoji: "🎉", burst: 3, mood: "Hyped!", tone: [587, 880], sys: "You cheered on the seesaw duo!", onRun: function(){ parkSeesawBoost = 1.25; }, replies: ["WOOO ang bilis ng up-and-down! Hahaha!", "Tama yan! Boost pa!"] });
+      } else if (arch === "park_hop" || arch === "park_chase" || arch === "park_shuttle") {
+        list.push({ lbl: "✋ Epic High-Five!", xp: 15, special: true, nr: "jump", pr: "jump", emoji: "✋", burst: 3, mood: "Hyped!", tone: [659, 988], sys: "SLAP! Epic high-five!", replies: ["AWWW YEAH! Solid tunog ng apir natin!", "BOOM! +100 Energy agad!"] });
+        list.push({ lbl: "🏃 Play Tag!", xp: 16, special: true, nr: "spin", pr: "dance", emoji: "🏃", burst: 3, mood: "Playful", sys: "You shouted 'TAYA!' and bounced around!", replies: ["WAAAH ikaw taya! Di mo ko mahuhuli!", "Takbooo! Haha ang saya mo kalaro!"] });
+      } else if (arch === "court") {
+        list.push({ lbl: "🏀 Hype / Alley-Oop!", xp: 18, special: true, nr: "cheer", pr: "jump", emoji: "🏀", burst: 4, mood: "Pumped!", tone: [523, 784, 1046], sys: "You hyped the court for an alley-oop!", onRun: function(){
+          if (typeof courtPlayers !== "undefined") courtPlayers.forEach(function(cp){ cp.jumpY = 0.85; });
+          if (typeof courtState !== "undefined") courtState.timer = 0.05;
+        }, replies: ["BANG!! SWISH SA ISIP! Galing ng cheer mo pre!", "WOOO crowd went wild! Next possession, highlight reel na!"] });
+        list.push({ lbl: "🔥 Friendly Trash Talk", xp: 12, nr: "laugh", pr: "fistbump", emoji: "🔥", burst: 2, mood: "Pumped!", sys: "You challenged them to a 1v1!", replies: ["Nako matapang ah! Tara mamaya after shift—pusta kwek-kwek!", "HAHA sige ba! Paki-lock muna yung SEB bago laro!"] });
+      } else if (arch === "baywalk") {
+        list.push({ lbl: "🌅 Vibe at the Bay", xp: 15, special: true, nr: "wave", pr: "wave", emoji: "🌅", burst: 3, mood: "Cozy", tone: [392, 494, 587], sys: "You paused together to watch the bay waves.", replies: ["Relaxing noh? " + getNpcTimeVibe(), "Parang nawawala lahat ng pagod pag nakatanaw dito."] });
+      } else if (arch === "store") {
+        list.push({ lbl: "🥤 Share Slurpee", xp: 16, special: true, nr: "jump", pr: "wave", emoji: "🥤", burst: 3, mood: "Happy", tone: [587, 784], sys: "You shared a cold 7-Eleven Slurpee!", replies: ["BRAIN FREEZE pero sobrang sarap! Thanks " + getHeroNameSafe() + "!", "Uy solid combo sa init/puyat! Salamat lods!"] });
+        list.push({ lbl: "🍙 Give Hot Siopao", xp: 15, nr: "bow", pr: "bow", emoji: "🍙", burst: 2, mood: "Warm", sys: "You handed over a warm Asado Siopao.", replies: ["OMG sakto gutom ako! Best coworker vibe!", "UYYY libre siopao! Hulog ka ng langit!"] });
+      }
+      // Universal super-interactive actions for ALL NPCs!
+      list.push({ lbl: "👋 Friendly Wave", xp: 8, nr: "wave", pr: "wave", emoji: "👋", burst: 2, mood: "Happy", sys: "You waved enthusiastically!", replies: ["Heyyyy! 👋 Nice to see you " + getHeroNameSafe() + "!", "Yow! Energy check—passed!"] });
+      list.push({ lbl: "🤜 Fist Bump", xp: 12, nr: "jump", pr: "fistbump", emoji: "💥", burst: 3, mood: "Pumped!", tone: [440, 659], sys: "BOOM! Clean fist bump!", replies: ["Baaam! Solid bro/sis fist bump!", "Tropa handshake unlocked!"] });
+      list.push({ lbl: "💃 Vibe Dance", xp: 14, nr: "dance", pr: "dance", emoji: "🎶", burst: 4, mood: "Playful", tone: [523, 659, 587, 784], sys: "You & " + npc.name + " busted out dance moves!", replies: ["AYYEEE sayaw pa! TikTok worthy to sa Cyber-Edo!", "WHOAA smoothest footwork in Sector 09!"] });
+      list.push({ lbl: "📸 Take Selfie!", xp: 16, selfie: true, nr: "cheer", pr: "selfie", emoji: "📸", burst: 3, mood: "Starstruck", sys: "CLICK! Selfie snapped together!", replies: ["Say CHEEEESE! 📸 Ang ganda/pogi natin dito ah!", "Save ko 'to sa wallpaper ng proctor dashboard ko!"] });
+      list.push({ lbl: "🎁 Give Snack", xp: 14, nr: "bow", pr: "wave", emoji: "🍪", burst: 3, mood: "Warm", sys: "You gifted a sweet Sector 09 snack!", replies: ["Hala ang bait mo naman! Share tayo!", "OMG favorite ko 'to! Thank youuu!"] });
+      list.push({ lbl: "🙇 Polite Bow", xp: 10, nr: "bow", pr: "bow", emoji: "🙏", burst: 2, mood: "Warm", sys: "Mutual Cyber-Edo dojo bow!", replies: ["Otsukaresama desu! Good luck sa shift!", "Respeto! May your connections always stay green!"] });
+
+      rpgActGridEl.innerHTML = "";
+      list.forEach(function(act) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "npc-act-btn" + (act.special ? " special" : "");
+        btn.innerHTML = '<span>' + escNpcHtml(act.lbl) + '</span><span class="npc-act-xp">+' + act.xp + '</span>';
+        btn.onclick = function() { if (activeTalkingNpc) runNpcAction(activeTalkingNpc, act); };
+        rpgActGridEl.appendChild(btn);
+      });
+    }
+
+    var NPC_QUIZ_BANK = [
+      { q: "Candidate gets disconnected mid-exam. After how many minutes do you escalate to support if they can't reconnect?", opts: ["10 minutes", "30 minutes", "60 minutes"], ans: 1, okMsg: "TAMA! 30-min threshold tapos contact support!" },
+      { q: "Candidate's room scan is super fast and skips the desk. What should you do?", opts: ["Ignore it", "Politely request a slower 360° rescan", "Terminate immediately"], ans: 1, okMsg: "SOLID! Calmly ask for a clear slow 360° rescan!" },
+      { q: "What's the best vibe when calming down a nervous examinee?", opts: ["Warm & reassuring voice", "Ignore their chat", "All-caps warning"], ans: 0, okMsg: "YES! Warm voice + clear steps makes exam day lighter!" },
+      { q: "During check-in, what should you inspect in Task Manager / Activity Monitor?", opts: ["Desktop wallpaper", "Unauthorized screen-share / chat apps", "Battery % only"], ans: 1, okMsg: "BOOM! Spot those background screen-share or chat apps!" },
+      { q: "A sponsor exam runs 120+ minutes with no listed break rule. What courtesy applies?", opts: ["5-min courtesy break", "1-hour lunch", "No bathroom ever"], ans: 0, okMsg: "CORRECT! Check sponsor rule first; 120m+ gets a 5-min courtesy break!" }
+    ];
+    var NPC_WYR_BANK = [
+      { q: "Would you rather...", a: "☕ Unli Kape sa shift", b: "🥤 Unli Slurpee sa 7-11", ra: "Team Kape! Gising na gising hanggang huling submit!", rb: "Team Slurpee! Sarap habang sunset sa Baywalk!" },
+      { q: "Would you rather...", a: "🏀 2v2 sa Streetball Court", b: "🙌 Mag-duyan sa Dojo Park", ra: "G! Shoot mo na yan, MVP vibes!", rb: "Chill vibe! Push kita sa swing!" },
+      { q: "Would you rather...", a: "🌅 Sunrise patrol walk", b: "🌃 Neon night shift", ra: "Fresh air + golden hour, panalo!", rb: "Cyber-Edo neon lights hit different sa gabi!" },
+      { q: "Would you rather...", a: "🐾 May kasamang doggo", b: "🍜 Unli ramen sa alley", ra: "Arf arf! Best stress reliever ever!", rb: "Extra egg & nori please! Busog gaming!" }
+    ];
+    var NPC_JOKE_BANK = [
+      { q: "Bakit masaya ang camera ng proctor?", a: "Kasi lagi siyang naka-FOCUS sa'yo! 📸😂" },
+      { q: "Anong sabi ng mouse sa keyboard?", a: "Pahinga naman, click na click na tayo eh! 🖱️" },
+      { q: "Bakit nag-stretch yung swing?", a: "Kasi sabi ni Mina gusto niya ng higher balance! 🤸" },
+      { q: "Anong favorite sport ng Cyber-Edo proctor?", a: "Tab-le Tennis! Wag lang mag-Alt+Tab! 🏓" },
+      { q: "Anong oras laging masarap mag-siopao?", a: "Check-in, mid-shift, at pagka-log out! 🍙" }
+    ];
+    function renderNpcPlayArena(npc) {
+      var b = getNpcBond(npc);
+      if (npcPlayMode === "rps") {
+        rpgPlayArenaEl.innerHTML =
+          '<div class="npc-q-text" style="text-align:center;">✊✌️✋ Jack en Poy vs ' + escNpcHtml(npc.name) + ' · <span style="color:#7efae8;">W:' + (b.rpsWin || 0) + ' L:' + (b.rpsLoss || 0) + '</span></div>' +
+          '<div class="npc-rps-row">' +
+            '<button type="button" class="npc-rps-btn" data-mv="0"><span class="ico">✊</span>Bato</button>' +
+            '<button type="button" class="npc-rps-btn" data-mv="1"><span class="ico">✋</span>Papel</button>' +
+            '<button type="button" class="npc-rps-btn" data-mv="2"><span class="ico">✌️</span>Gunting</button>' +
+          '</div>' +
+          '<div class="npc-play-res" id="npcRpsRes">Pick your move!</div>';
+        var mvBtns = rpgPlayArenaEl.querySelectorAll(".npc-rps-btn");
+        for (var mi = 0; mi < mvBtns.length; mi++) {
+          mvBtns[mi].onclick = function() {
+            var pm = parseInt(this.getAttribute("data-mv"), 10);
+            var nm = Math.floor(Math.random() * 3);
+            var icons = ["✊", "✋", "✌️"];
+            var resEl = document.getElementById("npcRpsRes");
+            npc.talkTimer = 180;
+            if (pm === nm) {
+              resEl.textContent = "You " + icons[pm] + " vs " + icons[nm] + " — TIE! Isa pa!";
+              triggerMutualReaction(npc, "laugh", "wave", "🤝", 2);
+              addBondXp(npc, 8, "Playful");
+              if (sfxEnabled) playWoodTap(520, 0.04);
+            } else if ((pm === 0 && nm === 2) || (pm === 1 && nm === 0) || (pm === 2 && nm === 1)) {
+              b.rpsWin = (b.rpsWin || 0) + 1; saveNpcBonds();
+              resEl.textContent = "You " + icons[pm] + " vs " + icons[nm] + " — PANALO KA! 🎉 (+18 Bond)";
+              appendNpcMsg(npc, "npc", "Dayaaa! Natalo ako sa Jack en Poy! Rematch pre!");
+              triggerMutualReaction(npc, "bow", "cheer", "🏆", 4);
+              addBondXp(npc, 18, "Playful");
+              if (sfxEnabled) playMgTone([523, 659, 784], 0.14, 0.05);
+            } else {
+              b.rpsLoss = (b.rpsLoss || 0) + 1; saveNpcBonds();
+              resEl.textContent = "You " + icons[pm] + " vs " + icons[nm] + " — " + npc.name + " WINS! (+10 Bond)";
+              appendNpcMsg(npc, "npc", "BOOM! Panalo ako haha! Libre mo ba Siopao? 😎");
+              triggerMutualReaction(npc, "cheer", "laugh", "😎", 3);
+              addBondXp(npc, 10, "Hyped!");
+              if (sfxEnabled) playMgTone([330, 262], 0.14, 0.045);
+            }
+            var hdrTxt = rpgPlayArenaEl.querySelector(".npc-q-text");
+            if (hdrTxt) hdrTxt.innerHTML = '✊✌️✋ Jack en Poy vs ' + escNpcHtml(npc.name) + ' · <span style="color:#7efae8;">W:' + (b.rpsWin || 0) + ' L:' + (b.rpsLoss || 0) + '</span>';
+          };
+        }
+      } else if (npcPlayMode === "quiz") {
+        var qObj = pickRand(NPC_QUIZ_BANK);
+        var oHtml = "";
+        for (var qi = 0; qi < qObj.opts.length; qi++) oHtml += '<button type="button" class="npc-q-opt" data-qi="' + qi + '">' + String.fromCharCode(65 + qi) + '. ' + escNpcHtml(qObj.opts[qi]) + '</button>';
+        rpgPlayArenaEl.innerHTML = '<div class="npc-q-text">🧠 ' + escNpcHtml(qObj.q) + '</div><div class="npc-q-opts">' + oHtml + '</div><div class="npc-play-res" id="npcQuizRes"></div>';
+        var qBtns = rpgPlayArenaEl.querySelectorAll(".npc-q-opt");
+        for (var qb = 0; qb < qBtns.length; qb++) {
+          qBtns[qb].onclick = function() {
+            var chosen = parseInt(this.getAttribute("data-qi"), 10);
+            for (var k = 0; k < qBtns.length; k++) {
+              qBtns[k].disabled = true;
+              if (k === qObj.ans) qBtns[k].classList.add("ok");
+            }
+            var qr = document.getElementById("npcQuizRes");
+            if (chosen === qObj.ans) {
+              qr.textContent = "✅ " + qObj.okMsg + " (+20 Bond)";
+              triggerMutualReaction(npc, "cheer", "cheer", "🌟", 4);
+              addBondXp(npc, 20, "Hyped!");
+              if (sfxEnabled) playMgTone([587, 784, 1046], 0.16, 0.05);
+            } else {
+              this.classList.add("no");
+              qr.textContent = "Nice try! " + qObj.okMsg + " (+8 Bond)";
+              triggerMutualReaction(npc, "wave", "bow", "💡", 2);
+              addBondXp(npc, 8, "Focused");
+              if (sfxEnabled) playWoodTap(320, 0.04);
+            }
+            var nextB = document.createElement("button");
+            nextB.type = "button"; nextB.className = "npc-chip"; nextB.style.alignSelf = "center"; nextB.textContent = "Next Question ↻";
+            nextB.onclick = function() { renderNpcPlayArena(npc); };
+            rpgPlayArenaEl.appendChild(nextB);
+          };
+        }
+      } else if (npcPlayMode === "wyr") {
+        var w = pickRand(NPC_WYR_BANK);
+        rpgPlayArenaEl.innerHTML =
+          '<div class="npc-q-text">❓ ' + escNpcHtml(w.q) + '</div>' +
+          '<div class="npc-q-opts">' +
+            '<button type="button" class="npc-q-opt" data-ch="a">' + escNpcHtml(w.a) + '</button>' +
+            '<button type="button" class="npc-q-opt" data-ch="b">' + escNpcHtml(w.b) + '</button>' +
+          '</div>' +
+          '<div class="npc-play-res" id="npcWyrRes"></div>';
+        var wBtns = rpgPlayArenaEl.querySelectorAll(".npc-q-opt");
+        for (var wb = 0; wb < wBtns.length; wb++) {
+          wBtns[wb].onclick = function() {
+            var ch = this.getAttribute("data-ch");
+            var msg = ch === "a" ? w.ra : w.rb;
+            document.getElementById("npcWyrRes").textContent = npc.name + ": " + msg;
+            appendNpcMsg(npc, "npc", msg);
+            triggerMutualReaction(npc, "jump", "wave", ch === "a" ? "☕" : "✨", 3);
+            addBondXp(npc, 12, "Playful");
+            if (sfxEnabled) playWoodTap(660, 0.04);
+          };
+        }
+      } else {
+        var jk = pickRand(NPC_JOKE_BANK);
+        rpgPlayArenaEl.innerHTML =
+          '<div class="npc-q-text">😂 ' + escNpcHtml(jk.q) + '</div>' +
+          '<div class="npc-play-res" style="font-size:.78rem;color:#ffe5a8;display:none;" id="npcJokeAns">' + escNpcHtml(jk.a) + '</div>' +
+          '<div style="display:flex;gap:6px;justify-content:center;">' +
+            '<button type="button" class="npc-chip" id="npcRevealJoke">Reveal Punchline!</button>' +
+            '<button type="button" class="npc-chip" id="npcNextJoke">Another ↻</button>' +
+          '</div>';
+        document.getElementById("npcRevealJoke").onclick = function() {
+          document.getElementById("npcJokeAns").style.display = "block";
+          this.style.display = "none";
+          triggerMutualReaction(npc, "laugh", "laugh", "😂", 4);
+          appendNpcMsg(npc, "npc", jk.q + " " + jk.a);
+          addBondXp(npc, 12, "Laughing");
+          if (sfxEnabled) playMgTone([523, 659, 784], 0.12, 0.045);
+        };
+        document.getElementById("npcNextJoke").onclick = function() { renderNpcPlayArena(npc); };
+      }
+      updateRpgBubblePos();
+    }
+
+    document.getElementById("rpgNpcForm").addEventListener("submit", function(ev) {
+      ev.preventDefault();
+      if (!activeTalkingNpc) return;
+      var txt = rpgInputEl.value;
+      if (!txt.trim()) return;
+      rpgInputEl.value = "";
+      setNpcDialogTab("chat");
+      sendPlayerChat(activeTalkingNpc, txt);
+    });
+    rpgInputEl.addEventListener("input", function() { if (activeTalkingNpc) activeTalkingNpc.talkTimer = 180; });
+
     function updateRpgBubblePos() {
       if (!activeTalkingNpc || !isWorldMode || isPaused) { rpgDlg.style.display = "none"; return; }
       rpgDlg.style.display = "block";
@@ -1983,9 +2679,9 @@
       npcHeadProj.set(activeTalkingNpc.group.position.x, activeTalkingNpc.group.position.y + (activeTalkingNpc.bubbleYOffset || 4.35), activeTalkingNpc.group.position.z);
       npcHeadProj.project(camera);
       var vw = window.innerWidth, vh = window.innerHeight;
-      var bw = rpgDlg.offsetWidth || 320, bh = rpgDlg.offsetHeight || 110;
-      var pad = 16;
-      var safeBottom = Math.max(bh + pad, vh - (getWorldHudTopOffset() + 18));
+      var bw = rpgDlg.offsetWidth || 386, bh = rpgDlg.offsetHeight || 260;
+      var pad = 12;
+      var safeBottom = Math.max(bh + pad, vh - (getWorldHudTopOffset() + 14));
       if (npcHeadProj.z >= -1 && npcHeadProj.z <= 1) {
         var rawX = (npcHeadProj.x * 0.5 + 0.5) * vw;
         var rawY = (-npcHeadProj.y * 0.5 + 0.5) * vh - 14;
@@ -1994,7 +2690,7 @@
         rpgDlg.style.left = clampedX + "px";
         rpgDlg.style.top = clampedY + "px";
         rpgDlg.style.transform = "translate(-50%,-100%)";
-        var tailShift = Math.max(-(bw * 0.5 - 22), Math.min(bw * 0.5 - 22, rawX - clampedX));
+        var tailShift = Math.max(-(bw * 0.5 - 24), Math.min(bw * 0.5 - 24, rawX - clampedX));
         var tailLeft = (bw * 0.5 + tailShift) + "px";
         rpgTailEl.style.display = "block"; rpgTailInEl.style.display = "block";
         rpgTailEl.style.left = tailLeft; rpgTailInEl.style.left = tailLeft;
@@ -2006,16 +2702,35 @@
       }
     }
     function closeRpgDialog() {
+      if (npcTypingTimer) { clearTimeout(npcTypingTimer); npcTypingTimer = null; }
       rpgDlg.style.display = "none";
-      if (activeTalkingNpc) { activeTalkingNpc.talkTimer = 0; activeTalkingNpc = null; }
+      if (activeTalkingNpc) {
+        activeTalkingNpc.talkTimer = 0;
+        activeTalkingNpc.reactType = "";
+        activeTalkingNpc.reactTimer = 0;
+        activeTalkingNpc = null;
+      }
       if (typeof updateNpcPromptUI === "function") updateNpcPromptUI();
     }
-    document.getElementById("rpgNpcClose").onclick = closeRpgDialog;
+    document.getElementById("rpgNpcClose").onclick = function() {
+      if (activeTalkingNpc) spawnWorldEmote(activeTalkingNpc.group, "👋", false, 0, (activeTalkingNpc.bubbleYOffset || 4.1));
+      closeRpgDialog();
+    };
     function openNpcDialog(npc) {
-      if (activeTalkingNpc && activeTalkingNpc !== npc) activeTalkingNpc.talkTimer = 0;
-      activeTalkingNpc = npc; npc.talkTimer = 7.5;
-      document.getElementById("rpgNpcHeader").textContent = "⚔️ " + npc.name.toUpperCase() + " // " + npc.topic;
-      document.getElementById("rpgNpcText").textContent = '"' + npc.tip + '"';
+      if (activeTalkingNpc && activeTalkingNpc !== npc) { activeTalkingNpc.talkTimer = 0; activeTalkingNpc.reactTimer = 0; }
+      activeTalkingNpc = npc; npc.talkTimer = 180;
+      keysDown = {};
+      var key = npc.name || "Resident";
+      if (!npcChatHistory[key] || npcChatHistory[key].length === 0) {
+        npcChatHistory[key] = [{ who: "npc", text: npc.tip }];
+      }
+      rpgInputEl.placeholder = "Chat with " + npc.name + "...";
+      updateNpcHeaderMeta(npc);
+      renderNpcChatLog(npc);
+      renderNpcChips(npc);
+      renderNpcActions(npc);
+      setNpcDialogTab("chat");
+      triggerMutualReaction(npc, "wave", "wave", "👋", 1);
       updateRpgBubblePos();
       if (typeof updateNpcPromptUI === "function") updateNpcPromptUI();
       if (sfxEnabled) playWoodTap(580, 0.05);
@@ -7103,75 +7818,78 @@
         maxSpeed: cfg.maxSpeed, speed: cfg.maxSpeed, braking: false
       };
     }
-    // Build smooth closed-loop road circuits with true circular-arc U-turns (ZERO teleporting!)
-    function buildClosedUturnLoop(p0, p1, r, arcSteps) {
-      // Straight segment A -> semicircle U-turn -> straight segment B -> semicircle U-turn
-      // Horizontal (x-axis) if p0.z === p1.z, else Vertical (z-axis)
-      var pts = [];
+    // Build exact C1-continuous analytical stadium-loop road circuits (2 straights + 2 true semicircles — ZERO chord snaps!)
+    function buildClosedUturnLoop(p0, p1, r) {
       var horiz = Math.abs(p0.z - p1.z) < 0.1;
-      if (horiz) {
-        var xMin = Math.min(p0.x, p1.x), xMax = Math.max(p0.x, p1.x), cz = p0.z;
-        // Eastbound along z = cz + r
-        pts.push({ x: xMin, z: cz + r });
-        pts.push({ x: xMax, z: cz + r });
-        // East U-turn semicircle around (xMax, cz)
-        for (var i = 1; i <= arcSteps; i++) {
-          var a = Math.PI * 0.5 - (i / arcSteps) * Math.PI;
-          pts.push({ x: xMax + Math.cos(a) * r, z: cz + Math.sin(a) * r });
-        }
-        // Westbound along z = cz - r
-        pts.push({ x: xMin, z: cz - r });
-        // West U-turn semicircle around (xMin, cz)
-        for (var j = 1; j <= arcSteps; j++) {
-          var b = -Math.PI * 0.5 - (j / arcSteps) * Math.PI;
-          pts.push({ x: xMin + Math.cos(b) * r, z: cz + Math.sin(b) * r });
-        }
-      } else {
-        var zMin = Math.min(p0.z, p1.z), zMax = Math.max(p0.z, p1.z), cx = p0.x;
-        // Southbound along x = cx - r
-        pts.push({ x: cx - r, z: zMin });
-        pts.push({ x: cx - r, z: zMax });
-        // South U-turn semicircle around (cx, zMax)
-        for (var k = 1; k <= arcSteps; k++) {
-          var a2 = Math.PI - (k / arcSteps) * Math.PI;
-          pts.push({ x: cx + Math.cos(a2) * r, z: zMax + Math.sin(a2) * r });
-        }
-        // Northbound along x = cx + r
-        pts.push({ x: cx + r, z: zMin });
-        // North U-turn semicircle around (cx, zMin)
-        for (var m = 1; m <= arcSteps; m++) {
-          var b2 = -(m / arcSteps) * Math.PI;
-          pts.push({ x: cx + Math.cos(b2) * r, z: zMin + Math.sin(b2) * r });
-        }
-      }
-      var cum = [0], total = 0;
-      for (var q = 1; q < pts.length; q++) {
-        total += Math.hypot(pts[q].x - pts[q - 1].x, pts[q].z - pts[q - 1].z);
-        cum.push(total);
-      }
-      return { pts: pts, cum: cum, total: total, isHoriz: horiz, r: r };
+      var xMin = Math.min(p0.x, p1.x), xMax = Math.max(p0.x, p1.x);
+      var zMin = Math.min(p0.z, p1.z), zMax = Math.max(p0.z, p1.z);
+      var lenS = horiz ? (xMax - xMin) : (zMax - zMin);
+      var lenA = Math.PI * r;
+      var total = 2 * lenS + 2 * lenA;
+      return {
+        isHoriz: horiz, r: r,
+        xMin: xMin, xMax: xMax, zMin: zMin, zMax: zMax,
+        cx: horiz ? 0 : p0.x, cz: horiz ? p0.z : 0,
+        lenS: lenS, lenA: lenA, total: total
+      };
     }
 
-    function sampleLoop(loop, s) {
-      var L = loop.total;
-      s = ((s % L) + L) % L;
-      var cum = loop.cum, pts = loop.pts;
-      var lo = 0, hi = cum.length - 2;
-      while (lo < hi) {
-        var mid = (lo + hi + 1) >> 1;
-        if (cum[mid] <= s) lo = mid; else hi = mid - 1;
+    function sampleLoop(lp, s) {
+      var L = lp.total, s1 = lp.lenS, a1 = lp.lenA, r = lp.r;
+      var u = ((s % L) + L) % L;
+      var x, z, tx, tz, curv = 0, distToTurn = 999;
+      if (lp.isHoriz) {
+        if (u < s1) {
+          // Eastbound straight along z = cz + r
+          x = lp.xMin + u; z = lp.cz + r; tx = 1; tz = 0;
+          distToTurn = s1 - u;
+        } else if (u < s1 + a1) {
+          // East semicircle U-turn around (xMax, cz)
+          var thE = Math.PI * 0.5 - ((u - s1) / r);
+          x = lp.xMax + Math.cos(thE) * r; z = lp.cz + Math.sin(thE) * r;
+          tx = Math.sin(thE); tz = -Math.cos(thE);
+          curv = 1 / r; distToTurn = 0;
+        } else if (u < 2 * s1 + a1) {
+          // Westbound straight along z = cz - r
+          var uW = u - (s1 + a1);
+          x = lp.xMax - uW; z = lp.cz - r; tx = -1; tz = 0;
+          distToTurn = s1 - uW;
+        } else {
+          // West semicircle U-turn around (xMin, cz)
+          var thW = -Math.PI * 0.5 - ((u - (2 * s1 + a1)) / r);
+          x = lp.xMin + Math.cos(thW) * r; z = lp.cz + Math.sin(thW) * r;
+          tx = Math.sin(thW); tz = -Math.cos(thW);
+          curv = 1 / r; distToTurn = 0;
+        }
+      } else {
+        if (u < s1) {
+          // Southbound straight along x = cx - r
+          x = lp.cx - r; z = lp.zMin + u; tx = 0; tz = 1;
+          distToTurn = s1 - u;
+        } else if (u < s1 + a1) {
+          // South semicircle U-turn around (cx, zMax)
+          var thS = Math.PI - ((u - s1) / r);
+          x = lp.cx + Math.cos(thS) * r; z = lp.zMax + Math.sin(thS) * r;
+          tx = Math.sin(thS); tz = -Math.cos(thS);
+          curv = 1 / r; distToTurn = 0;
+        } else if (u < 2 * s1 + a1) {
+          // Northbound straight along x = cx + r
+          var uN = u - (s1 + a1);
+          x = lp.cx + r; z = lp.zMax - uN; tx = 0; tz = -1;
+          distToTurn = s1 - uN;
+        } else {
+          // North semicircle U-turn around (cx, zMin)
+          var thN = -((u - (2 * s1 + a1)) / r);
+          x = lp.cx + Math.cos(thN) * r; z = lp.zMin + Math.sin(thN) * r;
+          tx = Math.sin(thN); tz = -Math.cos(thN);
+          curv = 1 / r; distToTurn = 0;
+        }
       }
-      var segLen = Math.max(0.0001, cum[lo + 1] - cum[lo]);
-      var f = (s - cum[lo]) / segLen;
-      var pA = pts[lo], pB = pts[lo + 1];
-      var tx = (pB.x - pA.x) / segLen, tz = (pB.z - pA.z) / segLen;
-      // Estimate curvature ahead so cars naturally slow smoothly around U-turn arcs!
-      var nextIdx = (lo + 2) % pts.length;
-      var pC = pts[nextIdx], pNextA = pts[(lo + 1) % pts.length];
-      var nLen = Math.max(0.0001, Math.hypot(pC.x - pNextA.x, pC.z - pNextA.z));
-      var ntx = (pC.x - pNextA.x) / nLen, ntz = (pC.z - pNextA.z) / nLen;
-      var turnAmt = 1.0 - Math.max(-1, Math.min(1, tx * ntx + tz * ntz));
-      return { x: pA.x + (pB.x - pA.x) * f, z: pA.z + (pB.z - pA.z) * f, tx: tx, tz: tz, turnAmt: turnAmt };
+      // Smooth look-ahead factor so cars actually brake gently before entering the arc & stay steady on straights
+      var lookZone = Math.max(10.0, r * 2.2);
+      var turnFactor = distToTurn <= 0 ? 1.0 : (distToTurn < lookZone ? (1.0 - distToTurn / lookZone) : 0.0);
+      var signedCurv = curv;
+      return { x: x, z: z, tx: tx, tz: tz, curv: signedCurv, turnAmt: turnFactor * Math.min(1.0, 4.2 / Math.max(2.2, r)) };
     }
 
     // Paint clean asphalt turnaround aprons + landscaped/painted center islands at every U-turn end
@@ -8463,9 +9181,12 @@
     }, true);
 
     document.addEventListener("keydown",function(ev){
-      if (!isWorldMode || /INPUT|TEXTAREA|SELECT/i.test((ev.target&&ev.target.tagName)||"")) return;
+      if (!isWorldMode) return;
+      if (ev.target === rpgInputEl && ev.key === "Escape") { ev.preventDefault(); rpgInputEl.blur(); closeRpgDialog(); return; }
+      if (/INPUT|TEXTAREA|SELECT/i.test((ev.target&&ev.target.tagName)||"")) return;
       var k=ev.key.toLowerCase();
       if (ev.key==="Escape") {
+        if (activeTalkingNpc) { closeRpgDialog(); return; }
         if (activeShopOwner) { closeActiveShopDialog(false); return; }
         window.exitWorldView();
         return;
@@ -8781,6 +9502,25 @@
             } else if (!isFlying) {
               var lDec = Math.pow(0.8, dtScale);
               legL.rotation.x *= lDec; legR.rotation.x *= lDec; armL.rotation.x *= lDec; armR.rotation.x *= lDec; bodyRig.position.y *= lDec;
+              if (playerReactTimer > 0) {
+                playerReactTimer = Math.max(0, playerReactTimer - dt);
+                if (activeTalkingNpc && activeTalkingNpc.group) {
+                  var fNpc = Math.atan2(activeTalkingNpc.group.position.x - playerGroup.position.x, activeTalkingNpc.group.position.z - playerGroup.position.z);
+                  var fNd = ((fNpc - pRotY + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+                  pRotY += fNd * damp(0.22);
+                }
+                if (playerReactType === "wave") { armR.rotation.x = -2.25 + Math.sin(t * 15) * 0.42; }
+                else if (playerReactType === "cheer") { armL.rotation.x = -2.55 + Math.sin(t * 14) * 0.25; armR.rotation.x = -2.55 - Math.sin(t * 14) * 0.25; bodyRig.position.y = Math.abs(Math.sin(t * 11)) * 0.34; }
+                else if (playerReactType === "jump") { armL.rotation.x = -2.2; armR.rotation.x = -2.2; bodyRig.position.y = Math.abs(Math.sin(t * 9.5)) * 0.62; }
+                else if (playerReactType === "bow") { bodyRig.rotation.x = 0.28 * Math.sin(Math.min(1, playerReactTimer / 0.5) * Math.PI * 0.5); }
+                else if (playerReactType === "dance") { bodyRig.position.y = Math.abs(Math.sin(t * 13)) * 0.28; armL.rotation.x = -1.4 + Math.sin(t * 13) * 0.85; armR.rotation.x = -1.4 - Math.sin(t * 13) * 0.85; legL.rotation.x = Math.sin(t * 13) * 0.38; legR.rotation.x = -Math.sin(t * 13) * 0.38; }
+                else if (playerReactType === "fistbump") { armR.rotation.x = -1.55 + Math.sin(t * 16) * 0.16; bodyRig.position.y = Math.abs(Math.sin(t * 10)) * 0.14; }
+                else if (playerReactType === "selfie") { armR.rotation.x = -2.15; armL.rotation.x = -0.65; bodyRig.position.y = Math.abs(Math.sin(t * 8)) * 0.12; }
+                else if (playerReactType === "laugh") { bodyRig.position.y = Math.abs(Math.sin(t * 18)) * 0.14; armL.rotation.x = -0.45; armR.rotation.x = -0.45; }
+                if (playerReactTimer <= 0) { playerReactType = ""; bodyRig.rotation.x = 0; }
+              } else if (bodyRig.rotation.x !== 0) {
+                bodyRig.rotation.x *= lDec;
+              }
             }
           } else {
             var lDec2 = Math.pow(0.8, dtScale);
@@ -8908,7 +9648,19 @@
             cu.talkTimer -= dt;
             cu.group.rotation.y = Math.atan2(playerGroup.position.x - cu.group.position.x, playerGroup.position.z - cu.group.position.z);
             cu.lL.rotation.x *= cuDec; cu.lR.rotation.x *= cuDec; cu.aL.rotation.x *= cuDec; cu.aR.rotation.x *= cuDec;
-            if (cu === activeTalkingNpc && cu.talkTimer <= 0) closeRpgDialog();
+            if (cu.reactTimer > 0) {
+              cu.reactTimer = Math.max(0, cu.reactTimer - dt);
+              if (cu.reactType === "wave") cu.aR.rotation.x = -2.2 + Math.sin(t * 14) * 0.44;
+              else if (cu.reactType === "cheer") { cu.aL.rotation.x = -2.5 + Math.sin(t * 13) * 0.28; cu.aR.rotation.x = -2.5 - Math.sin(t * 13) * 0.28; }
+              else if (cu.reactType === "dance") { cu.aL.rotation.x = -1.4 + Math.sin(t * 12) * 0.8; cu.aR.rotation.x = -1.4 - Math.sin(t * 12) * 0.8; cu.lL.rotation.x = Math.sin(t * 12) * 0.35; cu.lR.rotation.x = -Math.sin(t * 12) * 0.35; }
+              else if (cu.reactType === "bow") cu.group.rotation.x = 0.24;
+              else if (cu.reactType === "laugh") { cu.aL.rotation.x = -0.5; cu.aR.rotation.x = -0.5; cu.group.rotation.x = Math.sin(t * 20) * 0.08; }
+              else if (cu.reactType === "jump") { cu.aL.rotation.x = -2.1; cu.aR.rotation.x = -2.1; }
+              else if (cu.reactType === "shy") { cu.aL.rotation.x = -0.9; cu.aR.rotation.x = -0.9; }
+              if (cu.reactTimer <= 0) { cu.reactType = ""; cu.group.rotation.x = 0; }
+            } else if (cu.group.rotation.x !== 0) { cu.group.rotation.x *= cuDec; }
+            var cuWalkDist = Math.hypot(cu.group.position.x - playerGroup.position.x, cu.group.position.z - playerGroup.position.z);
+            if (cu === activeTalkingNpc && (cu.talkTimer <= 0 || cuWalkDist > 26)) closeRpgDialog();
           } else if (cu.wait > 0) {
             cu.wait -= dt;
             cu.lL.rotation.x *= cuDec; cu.lR.rotation.x *= cuDec; cu.aL.rotation.x *= cuDec; cu.aR.rotation.x *= cuDec;
@@ -8961,16 +9713,61 @@
         if (!(isWorldMode && isPaused)) {
           if (np.talkTimer > 0) {
             np.talkTimer -= dt;
-            var tFace = Math.atan2(playerGroup.position.x - np.group.position.x, playerGroup.position.z - np.group.position.z);
-            var tDiff = ((tFace - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-            np.group.rotation.y += tDiff * damp(0.18);
-            np.curSpeed += (0 - (np.curSpeed || 0)) * damp(0.25);
-            if (np.group.rotation.x !== 0) np.group.rotation.x *= cuDec;
-            np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
-            if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; np.aL.rotation.z *= cuDec; np.aR.rotation.z *= cuDec; }
-            else if (np.kind === "cane") { np.aL.rotation.x *= cuDec; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * damp(0.2); if (np.cane) np.cane.rotation.x *= cuDec; }
-            if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 11 + iN) * 0.45;
-            if (np === activeTalkingNpc && np.talkTimer <= 0) closeRpgDialog();
+            if (np.managedByPark && np.parkCfg && np.parkCfg.mode === "swing") {
+              var kcT = np.parkCfg;
+              var swBstT = parkSwingBoost[kcT.swingIdx || 0] || 0;
+              var swAngT = Math.sin(t * (2.0 + swBstT * 0.35) + kcT.swPhase) * Math.min(0.86, kcT.swAmp + swBstT * 0.26);
+              var rOrigT = 2.97;
+              np.group.position.set(kcT.cx, 0.48 + 3.55 - rOrigT * Math.cos(swAngT), kcT.cz - rOrigT * Math.sin(swAngT));
+              np.group.rotation.order = "YXZ"; np.group.rotation.y = 0; np.group.rotation.x = swAngT;
+              var pumpT = Math.sin(t * (2.0 + swBstT * 0.35) + kcT.swPhase) * (0.40 + swBstT * 0.18);
+              np.lL.rotation.x = -1.35 + pumpT; np.lR.rotation.x = -1.35 + pumpT * 0.85;
+              if (np.reactTimer > 0 && np.reactType === "wave") { np.aR.rotation.x = -2.35 + Math.sin(t * 14) * 0.42; np.aL.rotation.x = -2.25; }
+              else if (np.reactTimer > 0 && (np.reactType === "cheer" || np.reactType === "jump")) { np.aL.rotation.x = -2.6 + Math.sin(t * 13) * 0.24; np.aR.rotation.x = -2.6 - Math.sin(t * 13) * 0.24; }
+              else { np.aL.rotation.x = -2.25; np.aR.rotation.x = -2.25; }
+              if (np.reactTimer > 0) np.reactTimer = Math.max(0, np.reactTimer - dt);
+              var swWalkDist = Math.hypot(np.group.position.x - playerGroup.position.x, np.group.position.z - playerGroup.position.z);
+              if (np === activeTalkingNpc && (np.talkTimer <= 0 || swWalkDist > 26)) closeRpgDialog();
+            } else if (np.managedByPark && np.parkCfg && np.parkCfg.mode === "seesaw") {
+              var kcS = np.parkCfg;
+              var ssSpdT = 2.1 + (parkSeesawBoost || 0) * 1.6;
+              var ssAngT = Math.sin(t * ssSpdT) * (0.24 + (parkSeesawBoost || 0) * 0.08);
+              np.group.position.y = (0.48 + 0.95 + Math.sin(ssAngT) * 2.35 * kcS.side + 0.20) - 0.65;
+              np.group.rotation.order = "YXZ"; np.group.rotation.x = 0.10;
+              var lKickT = Math.sin(t * (ssSpdT * 2.0) + kcS.side) * 0.14;
+              np.lL.rotation.x = -1.28 + lKickT; np.lR.rotation.x = -1.28 - lKickT;
+              if (np.reactTimer > 0 && (np.reactType === "wave" || np.reactType === "cheer" || np.reactType === "dance")) {
+                np.aR.rotation.x = -2.35 + Math.sin(t * 14) * 0.35; np.aL.rotation.x = np.reactType === "cheer" ? -2.35 : -0.92;
+              } else { np.aL.rotation.x = -0.92; np.aR.rotation.x = -0.92; }
+              if (np.reactTimer > 0) np.reactTimer = Math.max(0, np.reactTimer - dt);
+              var ssWalkDist = Math.hypot(np.group.position.x - playerGroup.position.x, np.group.position.z - playerGroup.position.z);
+              if (np === activeTalkingNpc && (np.talkTimer <= 0 || ssWalkDist > 26)) closeRpgDialog();
+            } else {
+              var tFace = Math.atan2(playerGroup.position.x - np.group.position.x, playerGroup.position.z - np.group.position.z);
+              var tDiff = ((tFace - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+              np.group.rotation.y += tDiff * damp(0.18);
+              np.curSpeed += (0 - (np.curSpeed || 0)) * damp(0.25);
+              if (np.group.rotation.x !== 0) np.group.rotation.x *= cuDec;
+              np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
+              if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; np.aL.rotation.z *= cuDec; np.aR.rotation.z *= cuDec; }
+              else if (np.kind === "cane") { np.aL.rotation.x *= cuDec; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * damp(0.2); if (np.cane) np.cane.rotation.x *= cuDec; }
+              if (np.reactTimer > 0) {
+                np.reactTimer = Math.max(0, np.reactTimer - dt);
+                if (np.reactType === "wave") { np.aR.rotation.x = -2.25 + Math.sin(t * 14.5) * 0.44; }
+                else if (np.reactType === "cheer") { np.aL.rotation.x = -2.55 + Math.sin(t * 13) * 0.28; np.aR.rotation.x = -2.55 - Math.sin(t * 13) * 0.28; if (np.managedByCourt) np.group.position.y = 0.48 + Math.abs(Math.sin(t * 10)) * 0.34; }
+                else if (np.reactType === "dance") { np.aL.rotation.x = -1.4 + Math.sin(t * 12) * 0.85; np.aR.rotation.x = -1.4 - Math.sin(t * 12) * 0.85; np.lL.rotation.x = Math.sin(t * 12) * 0.36; np.lR.rotation.x = -Math.sin(t * 12) * 0.36; }
+                else if (np.reactType === "bow") { np.group.rotation.x = 0.24; }
+                else if (np.reactType === "laugh") { np.aL.rotation.x = -0.5; np.aR.rotation.x = -0.5; np.group.rotation.x = Math.sin(t * 20) * 0.08; }
+                else if (np.reactType === "jump") { np.aL.rotation.x = -2.15; np.aR.rotation.x = -2.15; np.lL.rotation.x = -0.25; np.lR.rotation.x = 0.25; if (np.managedByCourt) np.group.position.y = 0.48 + Math.abs(Math.sin(t * 9.5)) * 0.56; }
+                else if (np.reactType === "spin") { np.group.rotation.y += dt * 11.0; np.aL.rotation.x = -1.8; np.aR.rotation.x = -1.8; }
+                else if (np.reactType === "shy") { np.aL.rotation.x = -1.0; np.aR.rotation.x = -1.0; np.group.rotation.x = 0.08; }
+                else if (np.reactType === "dog" && np.dogTail) { np.dogTail.rotation.z = Math.sin(t * 28 + iN) * 0.82; np.aR.rotation.x = -1.1 + Math.sin(t * 10) * 0.2; }
+                if (np.reactTimer <= 0) { np.reactType = ""; np.group.rotation.x = 0; if (np.managedByCourt) np.group.position.y = 0.48; }
+              }
+              if (np.dogTail && np.reactType !== "dog") np.dogTail.rotation.z = Math.sin(t * 11 + iN) * 0.45;
+              var npWalkDist = Math.hypot(np.group.position.x - playerGroup.position.x, np.group.position.z - playerGroup.position.z);
+              if (np === activeTalkingNpc && (np.talkTimer <= 0 || npWalkDist > 26)) closeRpgDialog();
+            }
           } else if (np.managedByBaywalk) {
             // Smooth Baywalk strolling with gentle end deceleration & smooth U-turn rotation
             np.group.position.x = np.baseX;
@@ -8996,16 +9793,18 @@
               np.aL.rotation.x = -0.45 - hop * 0.52;
               np.aR.rotation.x = -2.1 + Math.sin(t * 7.2) * 0.28;
             } else if (kc.mode === "seesaw") {
-              var ssAng = Math.sin(t * 2.1) * 0.24;
+              var ssSpd = 2.1 + (parkSeesawBoost || 0) * 1.6;
+              var ssAng = Math.sin(t * ssSpd) * (0.24 + (parkSeesawBoost || 0) * 0.08);
               var seatTopY = 0.48 + 0.95 + Math.sin(ssAng) * 2.35 * kc.side + 0.20;
               np.group.position.y = seatTopY - 0.65;
               np.group.rotation.order = "YXZ";
               np.group.rotation.x = 0.10;
-              var legKick = Math.sin(t * 4.2 + kc.side) * 0.12;
+              var legKick = Math.sin(t * (ssSpd * 2.0) + kc.side) * 0.12;
               np.lL.rotation.x = -1.28 + legKick; np.lR.rotation.x = -1.28 - legKick;
               np.aL.rotation.x = -0.92; np.aR.rotation.x = -0.92;
             } else if (kc.mode === "swing") {
-              var swAng = Math.sin(t * 2.0 + kc.swPhase) * kc.swAmp;
+              var swBst = parkSwingBoost[kc.swingIdx || 0] || 0;
+              var swAng = Math.sin(t * (2.0 + swBst * 0.35) + kc.swPhase) * Math.min(0.86, kc.swAmp + swBst * 0.26);
               var rOrigin = 2.97; // seat top at r=2.35, hip just above seat at r=2.29, origin 0.68 below hip
               np.group.position.set(
                 kc.cx,
@@ -9015,7 +9814,7 @@
               np.group.rotation.order = "YXZ";
               np.group.rotation.y = 0;
               np.group.rotation.x = swAng;
-              var pump = Math.sin(t * 2.0 + kc.swPhase) * 0.40;
+              var pump = Math.sin(t * (2.0 + swBst * 0.35) + kc.swPhase) * (0.40 + swBst * 0.18);
               np.lL.rotation.x = -1.35 + pump; np.lR.rotation.x = -1.35 + pump * 0.85;
               np.aL.rotation.x = -2.25; np.aR.rotation.x = -2.25;
               np.aL.rotation.z = 0.22; np.aR.rotation.z = -0.22;
@@ -9286,26 +10085,40 @@
             }
           }
 
-          // Gently decelerate around U-turn arcs for realistic weight & smoothness
-          var turnSlow = Math.max(0.46, 1.0 - smpNow.turnAmt * 6.5);
+          // Smooth look-ahead corner braking proportional to actual turn radius (tight U-turn = realistic slow down!)
+          var turnSlow = 1.0 - Math.min(0.62, smpNow.turnAmt * 0.62);
           var targetSpd = wantStop ? 0 : (rc.maxSpeed * turnSlow);
-          rc.speed += (targetSpd - rc.speed) * damp(wantStop ? 0.24 : 0.12);
+          var prevSpd = rc.speed;
+          rc.speed += (targetSpd - rc.speed) * damp(wantStop ? 0.24 : 0.11);
           if (rc.speed < 0.006 && wantStop) rc.speed = 0;
-          rc.braking = wantStop || rc.speed < rc.maxSpeed * 0.42;
+          var accel = (rc.speed - prevSpd) / Math.max(0.001, dtScale);
+          rc.braking = wantStop || accel < -0.008 || (smpNow.curv > 0.16 && rc.speed < rc.maxSpeed * 0.72);
           rc.tlL.material = rc.braking ? carTailBrakeMat : carTailDimMat;
           rc.tlR.material = rc.braking ? carTailBrakeMat : carTailDimMat;
 
           rc.s = (rc.s + rc.speed * dtScale) % L;
+          // Wheelbase-aligned front/rear axle sampling eliminates ALL chord snapping, lagging, and sideways crabbing!
+          var halfWb = Math.min(1.9, (rc.halfLen || 2.75) * 0.64);
+          var smpF = sampleLoop(lp, rc.s + halfWb);
+          var smpR = sampleLoop(lp, rc.s - halfWb);
           var smpNext = sampleLoop(lp, rc.s);
           rc._smp = smpNext;
-          rc.x = smpNext.x; rc.z = smpNext.z;
+          rc.x = (smpF.x + smpR.x) * 0.5;
+          rc.z = (smpF.z + smpR.z) * 0.5;
           rc.group.position.set(rc.x, 0.02, rc.z);
 
-          // Smooth heading interpolation so cornering feels buttery natural
-          var wantHeading = Math.atan2(smpNext.tx, smpNext.tz);
+          var wantHeading = Math.atan2(smpF.x - smpR.x, smpF.z - smpR.z);
           var hDiff = ((wantHeading - rc.heading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          rc.heading += hDiff * damp(0.28);
+          rc.heading = wantHeading;
+          // Subtle realistic chassis roll during turns & nose dive on braking (local YXZ order!)
+          var wantRoll = Math.max(-0.065, Math.min(0.065, hDiff * Math.max(0.5, rc.speed * 1.4)));
+          var wantPitch = Math.max(-0.028, Math.min(0.022, -accel * 0.65));
+          rc._roll = (rc._roll || 0) + (wantRoll - (rc._roll || 0)) * damp(0.18);
+          rc._pitch = (rc._pitch || 0) + (wantPitch - (rc._pitch || 0)) * damp(0.18);
+          rc.group.rotation.order = "YXZ";
           rc.group.rotation.y = rc.heading;
+          rc.group.rotation.x = rc._pitch;
+          rc.group.rotation.z = rc._roll;
 
           var wSpin = (rc.speed * dtScale) / Math.max(0.35, rc.wheelR || 0.44);
           for (var wki = 0; wki < rc.wheels.length; wki++) rc.wheels[wki].rotation.x += wSpin;
@@ -9324,11 +10137,14 @@
             eb.mR.color.setHex(!leftOn && flashHi ? 0xffffff : 0x94a3b8);
           }
         }
-        // Animate Park seesaw & swing set
-        if (parkSeesawPivot) parkSeesawPivot.rotation.z = Math.sin(t * 2.1) * 0.24;
+        // Animate Park seesaw & swing set (with live interactive push/boost decay!)
+        if (parkSeesawBoost > 0) parkSeesawBoost = Math.max(0, parkSeesawBoost - dt * 0.34);
+        if (parkSwingBoost[0] > 0) parkSwingBoost[0] = Math.max(0, parkSwingBoost[0] - dt * 0.26);
+        if (parkSwingBoost[1] > 0) parkSwingBoost[1] = Math.max(0, parkSwingBoost[1] - dt * 0.26);
+        if (parkSeesawPivot) parkSeesawPivot.rotation.z = Math.sin(t * (2.1 + parkSeesawBoost * 1.6)) * (0.24 + parkSeesawBoost * 0.08);
         if (parkSwingPivots.length === 2) {
-          parkSwingPivots[0].rotation.x = Math.sin(t * 2.0) * 0.42;
-          parkSwingPivots[1].rotation.x = Math.sin(t * 2.0 + 1.9) * 0.36;
+          parkSwingPivots[0].rotation.x = Math.sin(t * (2.0 + parkSwingBoost[0] * 0.35)) * Math.min(0.86, 0.42 + parkSwingBoost[0] * 0.26);
+          parkSwingPivots[1].rotation.x = Math.sin(t * (2.0 + parkSwingBoost[1] * 0.35) + 1.9) * Math.min(0.86, 0.36 + parkSwingBoost[1] * 0.26);
         }
         // Animate live 2v2 Streetball Basketball Game!
         if (courtBall && courtPlayers.length === 4) {
