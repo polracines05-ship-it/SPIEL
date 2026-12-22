@@ -1819,18 +1819,16 @@
     var scene = new THREE.Scene(); scene.background = new THREE.Color(0x142038); scene.fog = new THREE.FogExp2(0x17243d, 0.0034);
     var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 700); camera.position.set(0, 9.5, 22);
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.0));
     if (THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.38; }
 
     var ambLight = new THREE.AmbientLight(0x8ea8cc, 1.35); scene.add(ambLight);
     var hemiLight = new THREE.HemisphereLight(0xaad0ff, 0x453244, 1.22); scene.add(hemiLight);
     var moonLight = new THREE.DirectionalLight(0xffe9c4, 1.4); moonLight.position.set(30, 98, 26); scene.add(moonLight);
     var seStoreLight = null;
-    var sqGlow = new THREE.PointLight(0xfff4de, 2.8, 130); sqGlow.position.set(0, 26, 0); scene.add(sqGlow);
-    var lC1 = new THREE.PointLight(0x00e5cc, 2.0, 95); lC1.position.set(-20, 14, -20); scene.add(lC1);
-    var lC2 = new THREE.PointLight(0xff5288, 2.0, 95); lC2.position.set(20, 14, 20); scene.add(lC2);
-    var lC3 = new THREE.PointLight(0xffc054, 1.9, 95); lC3.position.set(20, 14, -20); scene.add(lC3);
-    var lC4 = new THREE.PointLight(0x549cff, 1.9, 95); lC4.position.set(-20, 14, 20); scene.add(lC4);
+    var sqGlow = new THREE.PointLight(0xfff4de, 2.8, 118); sqGlow.position.set(0, 26, 0); scene.add(sqGlow);
+    var lC1 = new THREE.PointLight(0x00e5cc, 2.1, 68); lC1.position.set(-20, 14, -20); scene.add(lC1);
+    var lC2 = new THREE.PointLight(0xff5288, 2.1, 68); lC2.position.set(20, 14, 20); scene.add(lC2);
 
     // Procedural Gradient Sky Dome (Three.js r128 GLSL 1.0) — natural tropical sunset & TOD transitions
     var skyUniforms = {
@@ -5395,21 +5393,22 @@
       se_mid:   { x:  45.5, z:  19.2, y: 0.45 },
       e_711_c:  { x:  70.8, z: -19.2, y: 0.45 },
       e_711_f:  { x:  70.8, z: -30.0, y: 0.45 },
-      n_bake_s: { x: -19.8, z: -69.0, y: 0.45 },
-      s_lech_s: { x:  19.8, z:  69.0, y: 0.45 },
-      // Real Building & Storefront Doorways
+      n_bake_s: { x: -17.1, z: -69.0, y: 0.45 },
+      s_lech_s: { x:  17.1, z:  69.0, y: 0.45 },
+      // Real Walk-In Building & Storefront Doorways (enter/exit)
       d_nw_lob: { x: -21.2, z: -30.0, y: 0.45, door: true, label: "NW Tower Lobby" },
       d_ne_lob: { x:  21.2, z: -30.0, y: 0.45, door: true, label: "NE Tower Lobby" },
       d_sw_lob: { x: -21.2, z:  30.0, y: 0.45, door: true, label: "SW Tower Lobby" },
       d_se_lob: { x:  21.2, z:  30.0, y: 0.45, door: true, label: "SE Tower Lobby" },
-      d_bida:   { x: -45.5, z: -22.2, y: 0.45, door: true, label: "BidaBee" },
-      d_sago:   { x:  45.5, z: -22.2, y: 0.45, door: true, label: "Sago Republic" },
-      d_pares:  { x: -45.5, z:  22.2, y: 0.45, door: true, label: "Pares ni Bossing" },
-      d_siomai: { x:  45.5, z:  22.2, y: 0.45, door: true, label: "Siomai Tambayan" },
       d_711:    { x:  66.6, z: -30.0, y: 0.48, door: true, label: "7-Eleven" },
-      d_bake:   { x: -20.6, z: -69.0, y: 0.45, door: true, label: "Tita Julie's" },
-      d_lech:   { x:  20.6, z:  69.0, y: 0.45, door: true, label: "Lechon ni Mang Boy" },
-      d_arcade: { x:  28.0, z: -18.2, y: 0.45, door: true, label: "Arcade Plaza" },
+      // Open-Air Food Stalls & Arcade Kiosk (stand visibly outside counter facing owner/kiosk!)
+      d_bida:   { x: -45.5, z: -20.6, y: 0.45, door: true, openAir: true, faceX: -45.5, faceZ: -24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "BidaBee" },
+      d_sago:   { x:  45.5, z: -20.6, y: 0.45, door: true, openAir: true, faceX:  45.5, faceZ: -24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Sago Republic" },
+      d_pares:  { x: -45.5, z:  20.6, y: 0.45, door: true, openAir: true, faceX: -45.5, faceZ:  24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Pares ni Bossing" },
+      d_siomai: { x:  45.5, z:  20.6, y: 0.45, door: true, openAir: true, faceX:  45.5, faceZ:  24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Siomai Tambayan" },
+      d_bake:   { x: -17.1, z: -69.0, y: 0.45, door: true, openAir: true, faceX: -20.8, faceZ: -69.0, hangSpreadX: 0.35, hangSpreadZ: 3.8, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Tita Julie's" },
+      d_lech:   { x:  17.1, z:  69.0, y: 0.45, door: true, openAir: true, faceX:  20.8, faceZ:  69.0, hangSpreadX: 0.35, hangSpreadZ: 3.8, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Lechon ni Mang Boy" },
+      d_arcade: { x:  28.0, z: -18.6, y: 0.45, door: true, openAir: true, faceX:  28.0, faceZ: -16.2, hangSpreadX: 2.0, hangSpreadZ: 0.35, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Arcade Plaza" },
       park_ent: { x: -61.5, z:  19.2, y: 0.45 },
       d_park:   { x: -61.5, z:  28.5, y: 0.48, door: true, openAir: true, faceX: -61.5, faceZ: 42.0, label: "Dojo Park" },
       court_ent:{ x:  62.5, z:  19.2, y: 0.45 },
@@ -6774,6 +6773,12 @@
     var roadCarGroup = new THREE.Group();
     scene.add(roadCarGroup);
 
+    var _carBoxGeoCache = {};
+    function _cBox(w, h, d) {
+      var k = w + "_" + h + "_" + d;
+      if (!_carBoxGeoCache[k]) _carBoxGeoCache[k] = new THREE.BoxGeometry(w, h, d);
+      return _carBoxGeoCache[k];
+    }
     function createRoadCar(cfg) {
       var cg = new THREE.Group();
       var st = cfg.style;
@@ -6803,18 +6808,18 @@
         // Tall rescue box ambulance (~4.05u tall + strobe 4.38u, 6.35u long, 2.60u wide)
         halfL = 3.18; halfW = 1.30; wheelZ = 1.94; headY = 1.06;
         // Front cab chassis & hood
-        var cabBase = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.18, 2.15), carWhiteMat); cabBase.position.set(0, 1.13, 2.08);
-        var cabTop = new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.12, 1.48), carWhiteMat); cabTop.position.set(0, 2.26, 1.56);
-        var cabWs = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.88, 0.10), carGlassMat); cabWs.position.set(0, 2.26, 2.34); cabWs.rotation.x = -0.22;
-        var cabSideW = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.72, 1.10), carGlassMat); cabSideW.position.set(0, 2.26, 1.58);
+        var cabBase = new THREE.Mesh(_cBox(2.44, 1.18, 2.15), carWhiteMat); cabBase.position.set(0, 1.13, 2.08);
+        var cabTop = new THREE.Mesh(_cBox(2.34, 1.12, 1.48), carWhiteMat); cabTop.position.set(0, 2.26, 1.56);
+        var cabWs = new THREE.Mesh(_cBox(2.18, 0.88, 0.10), carGlassMat); cabWs.position.set(0, 2.26, 2.34); cabWs.rotation.x = -0.22;
+        var cabSideW = new THREE.Mesh(_cBox(2.40, 0.72, 1.10), carGlassMat); cabSideW.position.set(0, 2.26, 1.58);
         // Tall medical box with canvas decals on sides & rear
         var boxMats = [carAmbSideMat, carAmbSideMat, carWhiteMat, carTrimMat, carWhiteMat, carAmbRearMat];
-        var medBox = new THREE.Mesh(new THREE.BoxGeometry(2.60, 2.94, 4.18), boxMats); medBox.position.set(0, 2.24, -1.04);
-        var redTrimF = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.24, 2.17), carRedAccMat); redTrimF.position.set(0, 1.10, 2.08);
-        var ambRoofSign = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.34, 0.24), carRedAccMat); ambRoofSign.position.set(0, 3.86, 1.04);
-        var stepRear = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.26, 0.42), carChromeMat); stepRear.position.set(0, 0.62, -3.22);
-        var bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.38, 0.30), carTrimMat); bumperF.position.set(0, 0.66, 3.16);
-        var grilleA = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.42, 0.08), carTrimMat); grilleA.position.set(0, 1.06, 3.16);
+        var medBox = new THREE.Mesh(_cBox(2.60, 2.94, 4.18), boxMats); medBox.position.set(0, 2.24, -1.04);
+        var redTrimF = new THREE.Mesh(_cBox(2.46, 0.24, 2.17), carRedAccMat); redTrimF.position.set(0, 1.10, 2.08);
+        var ambRoofSign = new THREE.Mesh(_cBox(1.42, 0.34, 0.24), carRedAccMat); ambRoofSign.position.set(0, 3.86, 1.04);
+        var stepRear = new THREE.Mesh(_cBox(2.62, 0.26, 0.42), carChromeMat); stepRear.position.set(0, 0.62, -3.22);
+        var bumperF = new THREE.Mesh(_cBox(2.50, 0.38, 0.30), carTrimMat); bumperF.position.set(0, 0.66, 3.16);
+        var grilleA = new THREE.Mesh(_cBox(1.26, 0.42, 0.08), carTrimMat); grilleA.position.set(0, 1.06, 3.16);
         cg.add(cabBase, cabTop, cabWs, cabSideW, medBox, redTrimF, ambRoofSign, stepRear, bumperF, grilleA);
         addPairMirrors(1.36, 2.02, 2.05, carTrimMat);
         // Animated Red/White Emergency Lightbar + Rear Corner Beacons
@@ -6824,29 +6829,29 @@
         barL = new THREE.Mesh(rCarGeo.strobe, lBarMatA); barL.position.set(-0.48, 3.82, 1.06);
         barR = new THREE.Mesh(rCarGeo.strobe, rBarMatA); barR.position.set( 0.48, 3.82, 1.06);
         var barMid = new THREE.Mesh(rCarGeo.strobeC, carChromeMat); barMid.position.set(0, 3.82, 1.06);
-        var rearBL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.14), lBarMatA); rearBL.position.set(-1.12, 3.55, -3.14);
-        var rearBR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.14), rBarMatA); rearBR.position.set( 1.12, 3.55, -3.14);
+        var rearBL = new THREE.Mesh(_cBox(0.26, 0.22, 0.14), lBarMatA); rearBL.position.set(-1.12, 3.55, -3.14);
+        var rearBR = new THREE.Mesh(_cBox(0.26, 0.22, 0.14), rBarMatA); rearBR.position.set( 1.12, 3.55, -3.14);
         cg.add(barL, barR, barMid, rearBL, rearBR);
         emergencyBeacons.push({ type: emType, mL: lBarMatA, mR: rBarMatA, phase: Math.random() * 10 });
       } else if (st === "police") {
         // Black & White Patrol Interceptor (~2.66u tall + lightbar 3.05u, 5.55u long, 2.38u wide)
         halfL = 2.78; halfW = 1.19; wheelZ = 1.68; headY = 0.94;
-        var pBody = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.96, 5.55), carBlackMat); pBody.position.y = 0.94;
+        var pBody = new THREE.Mesh(_cBox(2.38, 0.96, 5.55), carBlackMat); pBody.position.y = 0.94;
         var pDoorMats = [carPolSideMat, carPolSideMat, carWhiteMat, carBlackMat, carBlackMat, carBlackMat];
-        var pDoors = new THREE.Mesh(new THREE.BoxGeometry(2.41, 0.92, 2.68), pDoorMats); pDoors.position.set(0, 0.95, -0.06);
-        var pCab = new THREE.Mesh(new THREE.BoxGeometry(2.10, 1.04, 2.86), carWhiteMat); pCab.position.set(0, 1.92, -0.14);
-        var pWin = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.72, 2.52), carGlassMat); pWin.position.set(0, 1.94, -0.14);
-        var pWsF = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.84, 0.10), carGlassMat); pWsF.position.set(0, 1.88, 1.38); pWsF.rotation.x = -0.45;
-        var pWsR = new THREE.Mesh(new THREE.BoxGeometry(2.00, 0.78, 0.10), carGlassMat); pWsR.position.set(0, 1.88, -1.66); pWsR.rotation.x = 0.42;
-        var pGrille = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.34, 0.10), carTrimMat); pGrille.position.set(0, 0.94, 2.78);
+        var pDoors = new THREE.Mesh(_cBox(2.41, 0.92, 2.68), pDoorMats); pDoors.position.set(0, 0.95, -0.06);
+        var pCab = new THREE.Mesh(_cBox(2.10, 1.04, 2.86), carWhiteMat); pCab.position.set(0, 1.92, -0.14);
+        var pWin = new THREE.Mesh(_cBox(2.14, 0.72, 2.52), carGlassMat); pWin.position.set(0, 1.94, -0.14);
+        var pWsF = new THREE.Mesh(_cBox(2.04, 0.84, 0.10), carGlassMat); pWsF.position.set(0, 1.88, 1.38); pWsF.rotation.x = -0.45;
+        var pWsR = new THREE.Mesh(_cBox(2.00, 0.78, 0.10), carGlassMat); pWsR.position.set(0, 1.88, -1.66); pWsR.rotation.x = 0.42;
+        var pGrille = new THREE.Mesh(_cBox(1.12, 0.34, 0.10), carTrimMat); pGrille.position.set(0, 0.94, 2.78);
         // Steel Front Push Bull-Bar + Trunk Antenna
-        var bullL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.68, 0.24), carTrimMat); bullL.position.set(-0.46, 0.88, 2.94);
-        var bullR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.68, 0.24), carTrimMat); bullR.position.set( 0.46, 0.88, 2.94);
-        var bullT = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.10, 0.12), carChromeMat); bullT.position.set(0, 1.16, 2.99);
-        var bullM = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.10, 0.12), carTrimMat); bullM.position.set(0, 0.78, 2.99);
+        var bullL = new THREE.Mesh(_cBox(0.12, 0.68, 0.24), carTrimMat); bullL.position.set(-0.46, 0.88, 2.94);
+        var bullR = new THREE.Mesh(_cBox(0.12, 0.68, 0.24), carTrimMat); bullR.position.set( 0.46, 0.88, 2.94);
+        var bullT = new THREE.Mesh(_cBox(1.12, 0.10, 0.12), carChromeMat); bullT.position.set(0, 1.16, 2.99);
+        var bullM = new THREE.Mesh(_cBox(1.12, 0.10, 0.12), carTrimMat); bullM.position.set(0, 0.78, 2.99);
         var ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.15, 5), carTrimMat); ant.position.set(0.68, 1.98, -2.25); ant.rotation.x = -0.14;
-        var pBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.32, 0.28), carTrimMat); pBumpF.position.set(0, 0.56, 2.78);
-        var pBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.32, 0.28), carTrimMat); pBumpR.position.set(0, 0.56, -2.78);
+        var pBumpF = new THREE.Mesh(_cBox(2.44, 0.32, 0.28), carTrimMat); pBumpF.position.set(0, 0.56, 2.78);
+        var pBumpR = new THREE.Mesh(_cBox(2.44, 0.32, 0.28), carTrimMat); pBumpR.position.set(0, 0.56, -2.78);
         cg.add(pBody, pDoors, pCab, pWin, pWsF, pWsR, pGrille, bullL, bullR, bullT, bullM, ant, pBumpF, pBumpR);
         addPairMirrors(1.29, 1.56, 0.72, carBlackMat);
         // Animated Red/Blue Police Roof Strobe Lightbar
@@ -6861,77 +6866,77 @@
       } else if (st === "luxury") {
         // High-End Low-Slung Exotic Supercar (~2.12u tall, 5.70u long, 2.52u wide)
         halfL = 2.85; halfW = 1.26; wheelZ = 1.72; headY = 0.80;
-        var lxHull = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.72, 5.66), bodyMat); lxHull.position.y = 0.76;
-        var lxHood = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.28, 2.00), bodyMat); lxHood.position.set(0, 1.12, 1.52); lxHood.rotation.x = 0.14;
-        var lxCab = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.74, 2.48), carGlassMat); lxCab.position.set(0, 1.44, -0.10);
-        var lxRoof = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.12, 1.44), bodyMat); lxRoof.position.set(0, 1.84, -0.24);
-        var lxWsF = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.88, 0.10), carGlassMat); lxWsF.position.set(0, 1.44, 1.26); lxWsF.rotation.x = -0.82;
-        var lxFast = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.88, 0.10), carGlassMat); lxFast.position.set(0, 1.42, -1.48); lxFast.rotation.x = 0.78;
+        var lxHull = new THREE.Mesh(_cBox(2.52, 0.72, 5.66), bodyMat); lxHull.position.y = 0.76;
+        var lxHood = new THREE.Mesh(_cBox(2.26, 0.28, 2.00), bodyMat); lxHood.position.set(0, 1.12, 1.52); lxHood.rotation.x = 0.14;
+        var lxCab = new THREE.Mesh(_cBox(1.94, 0.74, 2.48), carGlassMat); lxCab.position.set(0, 1.44, -0.10);
+        var lxRoof = new THREE.Mesh(_cBox(1.78, 0.12, 1.44), bodyMat); lxRoof.position.set(0, 1.84, -0.24);
+        var lxWsF = new THREE.Mesh(_cBox(1.88, 0.88, 0.10), carGlassMat); lxWsF.position.set(0, 1.44, 1.26); lxWsF.rotation.x = -0.82;
+        var lxFast = new THREE.Mesh(_cBox(1.84, 0.88, 0.10), carGlassMat); lxFast.position.set(0, 1.42, -1.48); lxFast.rotation.x = 0.78;
         // Front carbon splitter & side air intakes
-        var lxSplit = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.14, 0.42), carTrimMat); lxSplit.position.set(0, 0.44, 2.82);
-        var lxInL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.40, 1.10), carTrimMat); lxInL.position.set(-1.28, 0.80, -0.78);
-        var lxInR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.40, 1.10), carTrimMat); lxInR.position.set( 1.28, 0.80, -0.78);
+        var lxSplit = new THREE.Mesh(_cBox(2.58, 0.14, 0.42), carTrimMat); lxSplit.position.set(0, 0.44, 2.82);
+        var lxInL = new THREE.Mesh(_cBox(0.18, 0.40, 1.10), carTrimMat); lxInL.position.set(-1.28, 0.80, -0.78);
+        var lxInR = new THREE.Mesh(_cBox(0.18, 0.40, 1.10), carTrimMat); lxInR.position.set( 1.28, 0.80, -0.78);
         // Sculpted GT Rear Wing Spoiler + Quad Chrome Exhausts
-        var wgStrL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.56, 0.24), carTrimMat); wgStrL.position.set(-0.82, 1.38, -2.52);
-        var wgStrR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.56, 0.24), carTrimMat); wgStrR.position.set( 0.82, 1.38, -2.52);
-        var wgBlade = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.09, 0.46), bodyMat); wgBlade.position.set(0, 1.66, -2.58); wgBlade.rotation.x = 0.10;
+        var wgStrL = new THREE.Mesh(_cBox(0.09, 0.56, 0.24), carTrimMat); wgStrL.position.set(-0.82, 1.38, -2.52);
+        var wgStrR = new THREE.Mesh(_cBox(0.09, 0.56, 0.24), carTrimMat); wgStrR.position.set( 0.82, 1.38, -2.52);
+        var wgBlade = new THREE.Mesh(_cBox(2.44, 0.09, 0.46), bodyMat); wgBlade.position.set(0, 1.66, -2.58); wgBlade.rotation.x = 0.10;
         [-0.78, -0.52, 0.52, 0.78].forEach(function(ex) {
           var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 8), carChromeMat);
           tip.rotation.x = Math.PI / 2; tip.position.set(ex, 0.56, -2.86); cg.add(tip);
         });
-        var lxDiff = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.30, 0.18), carTrimMat); lxDiff.position.set(0, 0.52, -2.82);
+        var lxDiff = new THREE.Mesh(_cBox(2.40, 0.30, 0.18), carTrimMat); lxDiff.position.set(0, 0.52, -2.82);
         cg.add(lxHull, lxHood, lxCab, lxRoof, lxWsF, lxFast, lxSplit, lxInL, lxInR, wgStrL, wgStrR, wgBlade, lxDiff);
         addPairMirrors(1.36, 1.24, 0.72, bodyMat);
       } else if (st === "van") {
         // Tall Passenger/Cargo Van (~3.52u tall, 6.05u long, 2.48u wide)
         halfL = 3.02; halfW = 1.24; wheelZ = 1.88; headY = 1.02;
-        var vBase = new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.24, 6.05), bodyMat); vBase.position.y = 1.14;
-        var vTop = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.66, 4.90), bodyMat); vTop.position.set(0, 2.54, -0.50);
-        var vHood = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.30, 1.12), bodyMat); vHood.position.set(0, 1.84, 2.40); vHood.rotation.x = 0.26;
-        var vWsF = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.96, 0.10), carGlassMat); vWsF.position.set(0, 2.38, 2.02); vWsF.rotation.x = -0.26;
-        var vWinS = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.76, 4.30), carGlassMat); vWinS.position.set(0, 2.44, -0.52);
-        var vStripe = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.16, 5.90), carChromeMat); vStripe.position.set(0, 1.44, -0.02);
-        var vAC = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 1.65), carWhiteMat); vAC.position.set(0, 3.48, -0.55);
-        var vGrille = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.42, 0.08), carTrimMat); vGrille.position.set(0, 1.02, 3.03);
-        var vBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.36, 0.28), carTrimMat); vBumpF.position.set(0, 0.64, 3.02);
-        var vBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.36, 0.28), carTrimMat); vBumpR.position.set(0, 0.64, -3.02);
+        var vBase = new THREE.Mesh(_cBox(2.48, 1.24, 6.05), bodyMat); vBase.position.y = 1.14;
+        var vTop = new THREE.Mesh(_cBox(2.42, 1.66, 4.90), bodyMat); vTop.position.set(0, 2.54, -0.50);
+        var vHood = new THREE.Mesh(_cBox(2.44, 0.30, 1.12), bodyMat); vHood.position.set(0, 1.84, 2.40); vHood.rotation.x = 0.26;
+        var vWsF = new THREE.Mesh(_cBox(2.26, 0.96, 0.10), carGlassMat); vWsF.position.set(0, 2.38, 2.02); vWsF.rotation.x = -0.26;
+        var vWinS = new THREE.Mesh(_cBox(2.46, 0.76, 4.30), carGlassMat); vWinS.position.set(0, 2.44, -0.52);
+        var vStripe = new THREE.Mesh(_cBox(2.50, 0.16, 5.90), carChromeMat); vStripe.position.set(0, 1.44, -0.02);
+        var vAC = new THREE.Mesh(_cBox(1.18, 0.28, 1.65), carWhiteMat); vAC.position.set(0, 3.48, -0.55);
+        var vGrille = new THREE.Mesh(_cBox(1.40, 0.42, 0.08), carTrimMat); vGrille.position.set(0, 1.02, 3.03);
+        var vBumpF = new THREE.Mesh(_cBox(2.52, 0.36, 0.28), carTrimMat); vBumpF.position.set(0, 0.64, 3.02);
+        var vBumpR = new THREE.Mesh(_cBox(2.52, 0.36, 0.28), carTrimMat); vBumpR.position.set(0, 0.64, -3.02);
         cg.add(vBase, vTop, vHood, vWsF, vWinS, vStripe, vAC, vGrille, vBumpF, vBumpR);
         addPairMirrors(1.36, 2.08, 1.68, carTrimMat);
       } else if (st === "suv") {
         // Tall Muscular SUV (~3.12u tall, 5.75u long, 2.48u wide)
         halfL = 2.88; halfW = 1.24; wheelZ = 1.76; headY = 1.08;
-        var sBase = new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.18, 5.75), bodyMat); sBase.position.y = 1.14;
-        var sTop = new THREE.Mesh(new THREE.BoxGeometry(2.28, 1.22, 3.72), bodyMat); sTop.position.set(0, 2.30, -0.44);
-        var sWin = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.78, 3.36), carGlassMat); sWin.position.set(0, 2.32, -0.44);
-        var sWsF = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.92, 0.10), carGlassMat); sWsF.position.set(0, 2.28, 1.50); sWsF.rotation.x = -0.32;
-        var sWsR = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.80, 0.10), carGlassMat); sWsR.position.set(0, 2.28, -2.32); sWsR.rotation.x = 0.14;
-        var sGrille = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.44, 0.10), carChromeMat); sGrille.position.set(0, 1.12, 2.88);
-        var sSkidF = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.24, 0.28), carChromeMat); sSkidF.position.set(0, 0.62, 2.88);
-        var sBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.34, 0.28), carTrimMat); sBumpF.position.set(0, 0.66, 2.86);
-        var sBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.34, 0.28), carTrimMat); sBumpR.position.set(0, 0.66, -2.86);
+        var sBase = new THREE.Mesh(_cBox(2.48, 1.18, 5.75), bodyMat); sBase.position.y = 1.14;
+        var sTop = new THREE.Mesh(_cBox(2.28, 1.22, 3.72), bodyMat); sTop.position.set(0, 2.30, -0.44);
+        var sWin = new THREE.Mesh(_cBox(2.32, 0.78, 3.36), carGlassMat); sWin.position.set(0, 2.32, -0.44);
+        var sWsF = new THREE.Mesh(_cBox(2.16, 0.92, 0.10), carGlassMat); sWsF.position.set(0, 2.28, 1.50); sWsF.rotation.x = -0.32;
+        var sWsR = new THREE.Mesh(_cBox(2.12, 0.80, 0.10), carGlassMat); sWsR.position.set(0, 2.28, -2.32); sWsR.rotation.x = 0.14;
+        var sGrille = new THREE.Mesh(_cBox(1.34, 0.44, 0.10), carChromeMat); sGrille.position.set(0, 1.12, 2.88);
+        var sSkidF = new THREE.Mesh(_cBox(1.64, 0.24, 0.28), carChromeMat); sSkidF.position.set(0, 0.62, 2.88);
+        var sBumpF = new THREE.Mesh(_cBox(2.54, 0.34, 0.28), carTrimMat); sBumpF.position.set(0, 0.66, 2.86);
+        var sBumpR = new THREE.Mesh(_cBox(2.54, 0.34, 0.28), carTrimMat); sBumpR.position.set(0, 0.66, -2.86);
         // Silver Roof Rails
         [-0.90, 0.90].forEach(function(rx) {
-          var rail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 3.25), carChromeMat);
+          var rail = new THREE.Mesh(_cBox(0.10, 0.14, 3.25), carChromeMat);
           rail.position.set(rx, 2.98, -0.44); cg.add(rail);
         });
-        var crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.08, 0.14), carTrimMat); crossbar.position.set(0, 3.04, -0.95);
+        var crossbar = new THREE.Mesh(_cBox(1.90, 0.08, 0.14), carTrimMat); crossbar.position.set(0, 3.04, -0.95);
         cg.add(sBase, sTop, sWin, sWsF, sWsR, sGrille, sSkidF, sBumpF, sBumpR, crossbar);
         addPairMirrors(1.34, 1.88, 1.05, bodyMat);
       } else {
         // Normal Sedan or Taxi (~2.62u tall + taxi sign 2.98u, 5.45u long, 2.34u wide)
         halfL = 2.72; halfW = 1.17; wheelZ = 1.66; headY = 0.94;
-        var nBase = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.94, 5.45), bodyMat); nBase.position.y = 0.92;
-        var nCab = new THREE.Mesh(new THREE.BoxGeometry(2.08, 1.06, 2.80), bodyMat); nCab.position.set(0, 1.88, -0.18);
-        var nWin = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.72, 2.46), carGlassMat); nWin.position.set(0, 1.90, -0.18);
-        var nWsF = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.84, 0.10), carGlassMat); nWsF.position.set(0, 1.86, 1.32); nWsF.rotation.x = -0.46;
-        var nWsR = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.78, 0.10), carGlassMat); nWsR.position.set(0, 1.86, -1.68); nWsR.rotation.x = 0.42;
-        var nGrille = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.34, 0.08), carTrimMat); nGrille.position.set(0, 0.92, 2.73);
-        var nBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.30, 0.26), carTrimMat); nBumpF.position.set(0, 0.56, 2.72);
-        var nBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.30, 0.26), carTrimMat); nBumpR.position.set(0, 0.56, -2.72);
+        var nBase = new THREE.Mesh(_cBox(2.34, 0.94, 5.45), bodyMat); nBase.position.y = 0.92;
+        var nCab = new THREE.Mesh(_cBox(2.08, 1.06, 2.80), bodyMat); nCab.position.set(0, 1.88, -0.18);
+        var nWin = new THREE.Mesh(_cBox(2.12, 0.72, 2.46), carGlassMat); nWin.position.set(0, 1.90, -0.18);
+        var nWsF = new THREE.Mesh(_cBox(2.02, 0.84, 0.10), carGlassMat); nWsF.position.set(0, 1.86, 1.32); nWsF.rotation.x = -0.46;
+        var nWsR = new THREE.Mesh(_cBox(1.98, 0.78, 0.10), carGlassMat); nWsR.position.set(0, 1.86, -1.68); nWsR.rotation.x = 0.42;
+        var nGrille = new THREE.Mesh(_cBox(1.16, 0.34, 0.08), carTrimMat); nGrille.position.set(0, 0.92, 2.73);
+        var nBumpF = new THREE.Mesh(_cBox(2.40, 0.30, 0.26), carTrimMat); nBumpF.position.set(0, 0.56, 2.72);
+        var nBumpR = new THREE.Mesh(_cBox(2.40, 0.30, 0.26), carTrimMat); nBumpR.position.set(0, 0.56, -2.72);
         cg.add(nBase, nCab, nWin, nWsF, nWsR, nGrille, nBumpF, nBumpR);
         addPairMirrors(1.26, 1.54, 0.72, bodyMat);
         if (st === "taxi") {
-          var tSign = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.30, 0.34), carTaxiSignMat); tSign.position.set(0, 2.56, -0.05);
+          var tSign = new THREE.Mesh(_cBox(0.92, 0.30, 0.34), carTaxiSignMat); tSign.position.set(0, 2.56, -0.05);
           var tDoorL = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.32), carTaxiDoorMat); tDoorL.rotation.y = -Math.PI/2; tDoorL.position.set(-1.18, 1.06, -0.08);
           var tDoorR = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.32), carTaxiDoorMat); tDoorR.rotation.y =  Math.PI/2; tDoorR.position.set( 1.18, 1.06, -0.08);
           cg.add(tSign, tDoorL, tDoorR);
@@ -6940,8 +6945,8 @@
 
       // Crisp Front Headlights, Rear Taillights & License Plates
       var hSpread = halfW * 0.68;
-      var hlGeo = st === "luxury" ? new THREE.BoxGeometry(0.68, 0.12, 0.10) : rCarGeo.headL;
-      var tlGeo = st === "luxury" ? new THREE.BoxGeometry(1.92, 0.12, 0.10) : rCarGeo.tailL;
+      var hlGeo = st === "luxury" ? _cBox(0.68, 0.12, 0.10) : rCarGeo.headL;
+      var tlGeo = st === "luxury" ? _cBox(1.92, 0.12, 0.10) : rCarGeo.tailL;
       var hlL = new THREE.Mesh(hlGeo, carHeadMat); hlL.position.set(-hSpread, headY, halfL + 0.02);
       var hlR = new THREE.Mesh(hlGeo, carHeadMat); hlR.position.set( hSpread, headY, halfL + 0.02);
       var tlL, tlR;
@@ -7125,6 +7130,7 @@
     // 11.2..19.2s: EW Green | 19.2..21.4s: EW Yellow | 21.4..22.4s: All Red
     // 22.4..26.8s: ALL-RED SCRAMBLE WALK (everyone crosses incl. diagonals!)
     var TRAFFIC_CYCLE = 26.8;
+    var _lastTrafficVisKey = "";
     var trafficState = { ns: "g", ew: "r", nsWalk: false, ewWalk: true, diagWalk: false, phase: "ns_g", timer: 0 };
     function updateTrafficLights(t) {
       var p = t % TRAFFIC_CYCLE;
@@ -7143,6 +7149,12 @@
       trafficState.ewWalk = (p < 8.0) || (p >= 22.4 && p < 26.2);
       trafficState.diagWalk = diagWalk;
 
+      var pedEwHex = (p < 8.0 || (p >= 22.4 && p < 25.6)) ? 0x00e5cc : ((ewWalk && flash) ? 0xfbbf24 : 0xe63b2e);
+      var pedNsHex = ((p >= 11.2 && p < 19.2) || (p >= 22.4 && p < 25.6)) ? 0x00e5cc : ((nsWalk && flash) ? 0xfbbf24 : 0xe63b2e);
+      var tlKey = ns + ew + pedEwHex + pedNsHex;
+      if (tlKey === _lastTrafficVisKey) return;
+      _lastTrafficVisKey = tlKey;
+
       // Update physical overhead vehicle signal lenses
       function paintAxis(axis, st) {
         var rC = st === "r" ? 0xff2b38 : 0x2a0f12;
@@ -7156,16 +7168,14 @@
       paintAxis("ns", ns); paintAxis("ew", ew);
 
       // Update dual pedestrian crosswalk signal globes
-      var pedEwHex = (p < 8.0 || (p >= 22.4 && p < 25.6)) ? 0x00e5cc : ((ewWalk && flash) ? 0xfbbf24 : 0xe63b2e);
-      var pedNsHex = ((p >= 11.2 && p < 19.2) || (p >= 22.4 && p < 25.6)) ? 0x00e5cc : ((nsWalk && flash) ? 0xfbbf24 : 0xe63b2e);
       for (var pe = 0; pe < pedLights.ew.length; pe++) pedLights.ew[pe].color.setHex(pedEwHex);
       for (var pn = 0; pn < pedLights.ns.length; pn++) pedLights.ns[pn].color.setHex(pedNsHex);
     }
 
-    var rainCount=140, rainGeo=new THREE.BufferGeometry(), rainPos=new Float32Array(rainCount*3);
+    var rainCount=96, rainGeo=new THREE.BufferGeometry(), rainPos=new Float32Array(rainCount*3);
     for (var rk=0;rk<rainCount;rk++){ rainPos[rk*3]=(Math.random()-0.5)*90; rainPos[rk*3+1]=Math.random()*68; rainPos[rk*3+2]=(Math.random()-0.5)*240; }
     rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3)); scene.add(new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x94e2f5,size:0.18,transparent:true,opacity:0.28})));
-    var sakuraCount=90, sakuraGeo=new THREE.BufferGeometry(), sakuraPos=new Float32Array(sakuraCount*3);
+    var sakuraCount=60, sakuraGeo=new THREE.BufferGeometry(), sakuraPos=new Float32Array(sakuraCount*3);
     for (var sk=0;sk<sakuraCount;sk++){ sakuraPos[sk*3]=(Math.random()-0.5)*85; sakuraPos[sk*3+1]=Math.random()*60; sakuraPos[sk*3+2]=(Math.random()-0.5)*240; }
     sakuraGeo.setAttribute("position",new THREE.BufferAttribute(sakuraPos,3)); scene.add(new THREE.Points(sakuraGeo,new THREE.PointsMaterial({color:0xff8cb5,size:0.35,transparent:true,opacity:0.65})));
 
@@ -8473,7 +8483,7 @@
     };
     var MANUAL_TOD_HOURS = { dawn: 6.05, morning: 8.5, noon: 12.0, afternoon: 17.30, night: 21.75 };
 
-    var clock = new THREE.Clock(), animId = null, lastRT = 0;
+    var clock = new THREE.Clock(), animId = null, lastRT = 0, _bgLastRender = 0, _ptcTick = 0, _mmLastDraw = 0;
     var lastTodStamp = "", lastTodKey = "night", lastTodCheckTick = -1, lastTodAppliedAt = -1;
     var currentPtMult = 1.0, currentNightGlow = 1.0;
 
@@ -8599,14 +8609,12 @@
       var sqI = _lerpNum(A.sqI, B.sqI, f);
       currentPtMult = ptMult;
       sqGlow.intensity = sqI; sqGlow.visible = sqI > 0.02;
-      lC1.intensity = 2.0 * ptMult; lC1.visible = lC1.intensity > 0.02;
-      lC2.intensity = 2.0 * ptMult; lC2.visible = lC2.intensity > 0.02;
-      lC3.intensity = 1.9 * ptMult; lC3.visible = lC3.intensity > 0.02;
-      lC4.intensity = 1.9 * ptMult; lC4.visible = lC4.intensity > 0.02;
+      lC1.intensity = 2.1 * ptMult; lC1.visible = lC1.intensity > 0.02;
+      lC2.intensity = 2.1 * ptMult; lC2.visible = lC2.intensity > 0.02;
       if (seStoreLight) {
-        var nearStore = Math.hypot(playerGroup.position.x - 60, playerGroup.position.z + 30) < 38;
+        var nearStore = Math.hypot(playerGroup.position.x - 60, playerGroup.position.z + 30) < 28;
         seStoreLight.intensity = ptMult > 0.15 ? 1.42 : 0.95;
-        seStoreLight.visible = ptMult > 0.05 || nearStore;
+        seStoreLight.visible = nearStore || (ptMult > 0.15 && Math.hypot(playerGroup.position.x - 60, playerGroup.position.z + 30) < 55);
       }
     }
     worldSceneHooks.applyTod = applyTimeOfDay;
@@ -8615,6 +8623,9 @@
     function animate(now) {
       if (document.hidden) { lastRT = 0; animId = null; return; }
       animId = requestAnimationFrame(animate);
+      // Throttle live 3D background to ~20 FPS behind 2D dashboard tabs
+      if (!isWorldMode && now - _bgLastRender < 48) return;
+      _bgLastRender = now;
       var dt = lastRT > 0 ? Math.min(0.05, Math.max(0.001, (now - lastRT) / 1000)) : (1 / 60);
       lastRT = now;
       var dtScale = dt * 30;
@@ -8676,8 +8687,9 @@
           if (femPonytail.visible) { femPonytail.rotation.x = (scarfBase * 0.45) + scWave * (scarfAmp * 0.65); }
           playerGroup.position.lerp(pTargetPos, damp(0.28)); playerGroup.rotation.y = pRotY;
 
-          if (seStoreLight && currentPtMult <= 0.05) {
-            seStoreLight.visible = Math.hypot(playerGroup.position.x - 60, playerGroup.position.z + 30) < 38;
+          if (seStoreLight) {
+            var _sd7 = Math.hypot(playerGroup.position.x - 60, playerGroup.position.z + 30);
+            seStoreLight.visible = _sd7 < 28 || (currentPtMult > 0.15 && _sd7 < 55);
           }
 
           if (activeShopOwner) {
@@ -8970,9 +8982,13 @@
               var arrNode = PED_NODES[np.curNode];
               if (arrNode && arrNode.openAir) {
                 np.pedState = "hangout";
-                np.stayTimer = 5.0 + Math.random() * 5.0;
-                np.hangTargetX = arrNode.x + (Math.random() - 0.5) * 4.2;
-                np.hangTargetZ = arrNode.z + Math.random() * 3.8;
+                var sMin = (arrNode.stayMin !== undefined) ? arrNode.stayMin : 5.0;
+                var sMax = (arrNode.stayMax !== undefined) ? arrNode.stayMax : 10.0;
+                np.stayTimer = sMin + Math.random() * Math.max(0.5, sMax - sMin);
+                var sx = (arrNode.hangSpreadX !== undefined) ? arrNode.hangSpreadX : 4.2;
+                var sz = (arrNode.hangSpreadZ !== undefined) ? arrNode.hangSpreadZ : 3.8;
+                np.hangTargetX = arrNode.x + (Math.random() - 0.5) * sx;
+                np.hangTargetZ = arrNode.z + (arrNode.hangZCenter ? (Math.random() - 0.5) * sz : Math.random() * sz);
               } else {
                 np.pedState = "entering";
               }
@@ -9005,7 +9021,10 @@
               np.group.position.y += (wantY - np.group.position.y) * damp(0.22);
 
               var spdRatio = np.speed > 0.001 ? Math.min(1, np.curSpeed / np.speed) : 0;
-              if (spdRatio < 0.06) {
+              var _farNpc = isWorldMode && (Math.abs(np.group.position.x - camera.position.x) > 95 || Math.abs(np.group.position.z - camera.position.z) > 95);
+              if (_farNpc) {
+                // Keep route movement silky smooth; skip tiny far-away limb trig
+              } else if (spdRatio < 0.06) {
                 np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
                 if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; }
                 else if (np.kind === "cane") { np.aL.rotation.x *= cuDec; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * damp(0.2); if (np.cane) np.cane.rotation.x *= cuDec; }
@@ -9087,7 +9106,7 @@
         for (var rci = 0; rci < roadCars.length; rci++) {
           var rc = roadCars[rci];
           var lp = rc.loop, L = lp.total;
-          var smpNow = sampleLoop(lp, rc.s);
+          var smpNow = rc._smp || sampleLoop(lp, rc.s);
           var wantStop = false;
 
           // Obey central intersection stop lines right before zebra crosswalks
@@ -9124,6 +9143,7 @@
 
           rc.s = (rc.s + rc.speed * dtScale) % L;
           var smpNext = sampleLoop(lp, rc.s);
+          rc._smp = smpNext;
           rc.x = smpNext.x; rc.z = smpNext.z;
           rc.group.position.set(rc.x, 0.02, rc.z);
 
@@ -9234,28 +9254,34 @@
         }
         heroTagSprite.visible = isWorldMode && !isPaused && !activeShopOwner;
         haloRing.rotation.z = t * 0.22; shHalo.rotation.z = -t * 0.25;
-        var rp = rainGeo.attributes.position.array;
-        for (var r = 0; r < rainCount; r++) {
-          rp[r * 3 + 1] -= 0.85 * dtScale; rp[r * 3] -= 0.06 * dtScale;
-          if (rp[r * 3 + 1] < 0) rp[r * 3 + 1] = 68;
-          if (rp[r * 3] < -45) rp[r * 3] = 45;
+        _ptcTick++;
+        if (_ptcTick % 2 === 0 || !isWorldMode) {
+          var pDtS = isWorldMode ? dtScale * 2 : dtScale;
+          var rp = rainGeo.attributes.position.array;
+          for (var r = 0; r < rainCount; r++) {
+            rp[r * 3 + 1] -= 0.85 * pDtS; rp[r * 3] -= 0.06 * pDtS;
+            if (rp[r * 3 + 1] < 0) rp[r * 3 + 1] = 68;
+            if (rp[r * 3] < -45) rp[r * 3] = 45;
+          }
+          rainGeo.attributes.position.needsUpdate = true;
+          var sp = sakuraGeo.attributes.position.array;
+          for (var s = 0; s < sakuraCount; s++) {
+            sp[s * 3 + 1] -= 0.06 * pDtS; sp[s * 3] += (Math.sin(t + s) * 0.05 + 0.025) * pDtS;
+            if (sp[s * 3 + 1] < 0) { sp[s * 3 + 1] = 60; sp[s * 3] = (Math.random() - 0.5) * 85; }
+          }
+          sakuraGeo.attributes.position.needsUpdate = true;
         }
-        rainGeo.attributes.position.needsUpdate = true;
-        var sp = sakuraGeo.attributes.position.array;
-        for (var s = 0; s < sakuraCount; s++) {
-          sp[s * 3 + 1] -= 0.06 * dtScale; sp[s * 3] += (Math.sin(t + s) * 0.05 + 0.025) * dtScale;
-          if (sp[s * 3 + 1] < 0) { sp[s * 3 + 1] = 60; sp[s * 3] = (Math.random() - 0.5) * 85; }
-        }
-        sakuraGeo.attributes.position.needsUpdate = true;
-        var bLerp = damp(0.18);
-        for (var b = 0; b < billboards.length; b++) {
-          var bb = billboards[b], isHov = hoveredObj && hoveredObj.userData && hoveredObj.userData.group === bb.group, ts = isHov ? 1.06 : 1.0;
-          bb.group.scale.x += (ts - bb.group.scale.x) * bLerp; bb.group.scale.y += (ts - bb.group.scale.y) * bLerp;
-          bb.mesh.material.opacity = isHov ? 1.0 : (0.92 + Math.sin(t * 3 + bb.phase) * 0.05);
+        if (isWorldMode) {
+          var bLerp = damp(0.18);
+          for (var b = 0; b < billboards.length; b++) {
+            var bb = billboards[b], isHov = hoveredObj && hoveredObj.userData && hoveredObj.userData.group === bb.group, ts = isHov ? 1.06 : 1.0;
+            bb.group.scale.x += (ts - bb.group.scale.x) * bLerp; bb.group.scale.y += (ts - bb.group.scale.y) * bLerp;
+            bb.mesh.material.opacity = isHov ? 1.0 : (0.92 + Math.sin(t * 3 + bb.phase) * 0.05);
+          }
         }
       }
       renderer.render(scene, camera);
-      if (isWorldMode && !isPaused) drawWorldMinimap(t);
+      if (isWorldMode && !isPaused && now - _mmLastDraw >= 66) { _mmLastDraw = now; drawWorldMinimap(t); }
       if (activeTalkingNpc) updateRpgBubblePos();
       else if (rpgDlg.style.display !== "none") rpgDlg.style.display = "none";
       if (activeShopOwner) updateShopBubblePos();
