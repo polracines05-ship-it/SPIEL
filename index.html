@@ -1982,7 +1982,7 @@
       if (!activeTalkingNpc || !isWorldMode || isPaused) { rpgDlg.style.display = "none"; return; }
       rpgDlg.style.display = "block";
       activeTalkingNpc.group.updateMatrixWorld(true);
-      npcHeadProj.set(activeTalkingNpc.group.position.x, activeTalkingNpc.group.position.y + 4.35, activeTalkingNpc.group.position.z);
+      npcHeadProj.set(activeTalkingNpc.group.position.x, activeTalkingNpc.group.position.y + (activeTalkingNpc.bubbleYOffset || 4.35), activeTalkingNpc.group.position.z);
       npcHeadProj.project(camera);
       var vw = window.innerWidth, vh = window.innerHeight;
       var bw = rpgDlg.offsetWidth || 320, bh = rpgDlg.offsetHeight || 110;
@@ -2043,12 +2043,12 @@
     var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 36), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadEWTex(), roughness: 0.74, metalness: 0.14 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
     var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.set(116, -0.12, 0); scene.add(groundSides);
 
-    var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.92 }), stripeGeo = new THREE.PlaneGeometry(1.2, 4.8), scrambleG = new THREE.Group(); scrambleG.position.y = 0.03;
+    var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.92 }), stripeGeo = new THREE.PlaneGeometry(1.1, 3.4), scrambleG = new THREE.Group(); scrambleG.position.y = 0.03;
     for (var sIdx = -12; sIdx <= 12; sIdx += 2.6) {
-      var stN = new THREE.Mesh(stripeGeo, stripeMat); stN.rotation.x = -Math.PI / 2; stN.position.set(sIdx, 0, -17.5);
-      var stS = new THREE.Mesh(stripeGeo, stripeMat); stS.rotation.x = -Math.PI / 2; stS.position.set(sIdx, 0, 17.5);
-      var stW = new THREE.Mesh(stripeGeo, stripeMat); stW.rotation.x = -Math.PI / 2; stW.rotation.z = Math.PI / 2; stW.position.set(-17.5, 0, sIdx);
-      var stE = new THREE.Mesh(stripeGeo, stripeMat); stE.rotation.x = -Math.PI / 2; stE.rotation.z = Math.PI / 2; stE.position.set(17.5, 0, sIdx);
+      var stN = new THREE.Mesh(stripeGeo, stripeMat); stN.rotation.x = -Math.PI / 2; stN.position.set(sIdx, 0, -13.3);
+      var stS = new THREE.Mesh(stripeGeo, stripeMat); stS.rotation.x = -Math.PI / 2; stS.position.set(sIdx, 0, 13.3);
+      var stW = new THREE.Mesh(stripeGeo, stripeMat); stW.rotation.x = -Math.PI / 2; stW.rotation.z = Math.PI / 2; stW.position.set(-13.3, 0, sIdx);
+      var stE = new THREE.Mesh(stripeGeo, stripeMat); stE.rotation.x = -Math.PI / 2; stE.rotation.z = Math.PI / 2; stE.position.set(13.3, 0, sIdx);
       scrambleG.add(stN, stS, stW, stE);
     }
     [-Math.PI / 4, Math.PI / 4].forEach(function(ang) {
@@ -2066,21 +2066,104 @@
       });
     }
     var sideMat = new THREE.MeshStandardMaterial({ color: 0x2c3847, roughness: 0.75, metalness: 0.22 }), walkSignals = [], storeCols = [0xffcf70, 0x4df2e0, 0xff7eb3, 0x6cb8ff];
+    var storeEdgeMats = [], storeFacadeMats = [];
+    var tlLampGeo = new THREE.SphereGeometry(0.28, 8, 8);
+    var tlHousingMat = new THREE.MeshStandardMaterial({ color: 0x1a222d, roughness: 0.5, metalness: 0.65 });
+    var vehLights = { ns: { r: [], y: [], g: [] }, ew: { r: [], y: [], g: [] } };
+    var pedLights = { ns: [], ew: [] };
+
+    function buildTrafficHead(group, x, y, z, ry, axis) {
+      var box = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.55, 0.78), tlHousingMat);
+      box.position.set(x, y, z); box.rotation.y = ry;
+      var rMat = new THREE.MeshBasicMaterial({ color: 0x3b1214 });
+      var yMat = new THREE.MeshBasicMaterial({ color: 0x3d2e0b });
+      var gMat = new THREE.MeshBasicMaterial({ color: 0x0a3829 });
+      var lR = new THREE.Mesh(tlLampGeo, rMat); lR.position.set(0, 0.76, 0.36);
+      var lY = new THREE.Mesh(tlLampGeo, yMat); lY.position.set(0, 0.0, 0.36);
+      var lG = new THREE.Mesh(tlLampGeo, gMat); lG.position.set(0, -0.76, 0.36);
+      box.add(lR, lY, lG);
+      // Visor hoods
+      var vGeo = new THREE.BoxGeometry(0.62, 0.10, 0.34);
+      [0.98, 0.22, -0.54].forEach(function(vy) {
+        var v = new THREE.Mesh(vGeo, tlHousingMat); v.position.set(0, vy, 0.48); box.add(v);
+      });
+      group.add(box);
+      vehLights[axis].r.push(rMat); vehLights[axis].y.push(yMat); vehLights[axis].g.push(gMat);
+    }
+
+    var tlGroup = new THREE.Group();
+    scene.add(tlGroup);
+    // 4 overhead cantilever traffic light gantries facing each oncoming lane group
+    var tlApproaches = [
+      { px:  16.0, pz:  18.8, armDx: -11.4, armDz:   0.0, ry:  0.0,        axis: "ns", headOffsets: [ 5.2,  10.4] }, // Faces Northbound (x=+5.2, +10.4)
+      { px: -16.0, pz: -18.8, armDx:  11.4, armDz:   0.0, ry:  Math.PI,    axis: "ns", headOffsets: [-5.2, -10.4] }, // Faces Southbound (x=-5.2, -10.4)
+      { px:  18.8, pz: -16.0, armDx:   0.0, armDz:  11.4, ry:  Math.PI/2,  axis: "ew", headOffsets: [-5.2, -10.4] }, // Faces Westbound (z=-5.2, -10.4)
+      { px: -18.8, pz:  16.0, armDx:   0.0, armDz: -11.4, ry: -Math.PI/2,  axis: "ew", headOffsets: [ 5.2,  10.4] }  // Faces Eastbound (z=+5.2, +10.4)
+    ];
+    tlApproaches.forEach(function(ap) {
+      var gPole = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 8.2, 8), tlHousingMat);
+      gPole.position.set(ap.px, 4.1, ap.pz); tlGroup.add(gPole);
+      var armLen = Math.hypot(ap.armDx, ap.armDz) + 1.2;
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(ap.armDx !== 0 ? armLen : 0.28, 0.28, ap.armDz !== 0 ? armLen : 0.28), tlHousingMat);
+      arm.position.set(ap.px + ap.armDx * 0.50, 7.65, ap.pz + ap.armDz * 0.50);
+      tlGroup.add(arm);
+      ap.headOffsets.forEach(function(off) {
+        if (ap.axis === "ns") buildTrafficHead(tlGroup, off, 7.15, ap.pz + (ap.pz > 0 ? 0.42 : -0.42), ap.ry, "ns");
+        else buildTrafficHead(tlGroup, ap.px + (ap.px > 0 ? 0.42 : -0.42), 7.15, off, ap.ry, "ew");
+      });
+      addCollider(ap.px, ap.pz, 0.9, 0.9, 0, 8.4);
+    });
+
     [[-1,-1,0],[1,-1,1],[-1,1,2],[1,1,3]].forEach(function(c) {
-      var pad = new THREE.Mesh(new THREE.BoxGeometry(62, 0.45, 62), sideMat); pad.position.set(c[0]*49, 0.22, c[1]*49); scene.add(pad);
-      var edgeZ = new THREE.Mesh(new THREE.BoxGeometry(28, 0.16, 0.26), new THREE.MeshBasicMaterial({ color: storeCols[c[2]] })); edgeZ.position.set(c[0]*34, 0.48, c[1]*18.1);
-      var edgeX = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 28), new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+1)%4] })); edgeX.position.set(c[0]*18.1, 0.48, c[1]*34);
-      var sf1 = new THREE.Mesh(new THREE.PlaneGeometry(15, 3.8), new THREE.MeshBasicMaterial({ color: storeCols[c[2]], transparent: true, opacity: 0.72 })); sf1.position.set(c[0]*30, 2.3, c[1]*20.8); if (c[1] > 0) sf1.rotation.y = Math.PI;
-      var sf2 = new THREE.Mesh(new THREE.PlaneGeometry(15, 3.8), new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+2)%4], transparent: true, opacity: 0.72 })); sf2.position.set(c[0]*20.8, 2.3, c[1]*30); sf2.rotation.y = c[0] < 0 ? Math.PI/2 : -Math.PI/2;
+      // Widened sidewalks: inner curb at ±15.2 (West edge flush with Roxas Blvd -74.5, East out to +82.0)
+      var padW = c[0] < 0 ? 59.3 : 66.8;
+      var padCX = c[0] < 0 ? -44.85 : 48.6;
+      var pad = new THREE.Mesh(new THREE.BoxGeometry(padW, 0.45, 64.8), sideMat); pad.position.set(padCX, 0.22, c[1]*47.6); scene.add(pad);
+      // Extended wide North/South avenue sidewalk aprons (z: ±80..±112, clear of ±90 roundabouts r=15)
+      var extPad = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 32.0), sideMat); extPad.position.set(c[0]*19.3, 0.22, c[1]*96.0); scene.add(extPad);
+      var eMatZ = new THREE.MeshBasicMaterial({ color: storeCols[c[2]], transparent: true, opacity: 0.92 });
+      var eMatX = new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+1)%4], transparent: true, opacity: 0.92 });
+      storeEdgeMats.push(eMatZ, eMatX);
+      var edgeZ = new THREE.Mesh(new THREE.BoxGeometry(30, 0.16, 0.26), eMatZ); edgeZ.position.set(c[0]*34, 0.48, c[1]*15.3);
+      var edgeX = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 30), eMatX); edgeX.position.set(c[0]*15.3, 0.48, c[1]*34);
+      var sfMat1 = new THREE.MeshBasicMaterial({ color: storeCols[c[2]], transparent: true, opacity: 0.72 });
+      var sfMat2 = new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+2)%4], transparent: true, opacity: 0.72 });
+      storeFacadeMats.push(sfMat1, sfMat2);
+      var sf1 = new THREE.Mesh(new THREE.PlaneGeometry(15, 3.8), sfMat1); sf1.position.set(c[0]*30, 2.3, c[1]*20.8); if (c[1] > 0) sf1.rotation.y = Math.PI;
+      var sf2 = new THREE.Mesh(new THREE.PlaneGeometry(15, 3.8), sfMat2); sf2.position.set(c[0]*20.8, 2.3, c[1]*30); sf2.rotation.y = c[0] < 0 ? Math.PI/2 : -Math.PI/2;
       scene.add(edgeZ, edgeX, sf1, sf2);
 
-      // Signal poles shifted slightly outward from diagonal corners so Scramble policy banners stay 100% unobstructed
-      var px = c[0]*18.4, pz = c[1]*15.4;
+      // Signal poles with dual pedestrian crosswalk heads (EW-cross vs NS-cross) on widened curb
+      var px = c[0]*15.9, pz = c[1]*15.9;
       var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 5.6, 8), sideMat); pole.position.set(px, 2.8, pz);
-      var sigBox = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.5, 0.8), sideMat); sigBox.position.set(px, 5.0, pz);
-      var sigGlow = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00e5cc })); sigGlow.position.set(px, 5.2, pz);
-      scene.add(pole, sigBox, sigGlow); walkSignals.push(sigGlow);
+      var sigBox = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.55, 0.84), sideMat); sigBox.position.set(px, 5.0, pz);
+      var pedEwGlow = new THREE.Mesh(new THREE.SphereGeometry(0.30, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00e5cc })); pedEwGlow.position.set(px, 5.38, pz);
+      var pedNsGlow = new THREE.Mesh(new THREE.SphereGeometry(0.30, 8, 8), new THREE.MeshBasicMaterial({ color: 0xe63b2e })); pedNsGlow.position.set(px, 4.72, pz);
+      scene.add(pole, sigBox, pedEwGlow, pedNsGlow);
+      walkSignals.push(pedEwGlow, pedNsGlow);
+      pedLights.ew.push(pedEwGlow.material);
+      pedLights.ns.push(pedNsGlow.material);
       addCollider(px, pz, 0.9, 0.9, 0, 5.8);
+    });
+
+    // Illuminated building lobby entrance portals (for pedestrian enter/exit!)
+    var lobbyDoorFrameMat = new THREE.MeshStandardMaterial({ color: 0x1c2533, roughness: 0.4, metalness: 0.72 });
+    var lobbyDoorGlassMat = new THREE.MeshBasicMaterial({ color: 0xffdf9a, transparent: true, opacity: 0.78 });
+    var lobbyCanopyMat = new THREE.MeshStandardMaterial({ color: 0x2a3647, roughness: 0.45, metalness: 0.65 });
+    var lobbyPortalMats = [lobbyDoorGlassMat];
+    [
+      { x: -21.0, z: -30.0, ry:  Math.PI / 2 }, // NW Tower East Lobby
+      { x: -21.0, z:  30.0, ry:  Math.PI / 2 }, // SW Tower East Lobby
+      { x:  21.0, z:  30.0, ry: -Math.PI / 2 }, // SE Tower West Lobby
+      { x:  21.0, z: -30.0, ry: -Math.PI / 2 }  // NE Tower West Lobby
+    ].forEach(function(lp) {
+      var dg = new THREE.Group(); dg.position.set(lp.x, 0.45, lp.z); dg.rotation.y = lp.ry;
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.4, 0.55), lobbyDoorFrameMat); frame.position.y = 2.2;
+      var glass = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.8), lobbyDoorGlassMat); glass.position.set(0, 1.9, 0.30);
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 2.2), lobbyCanopyMat); canopy.position.set(0, 4.45, 0.95);
+      var trim = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.12, 0.12), mWarm); trim.position.set(0, 4.30, 1.98);
+      dg.add(frame, glass, canopy, trim);
+      scene.add(dg);
     });
 
     function mkWinTex(a1, a2) {
@@ -2095,17 +2178,23 @@
     var mSteel = new THREE.MeshStandardMaterial({ color: 0x242e3b, roughness: 0.55, metalness: 0.58 });
     var mStone = new THREE.MeshStandardMaterial({ color: 0x3e4857, roughness: 0.86, metalness: 0.10 });
     var mWarm = new THREE.MeshBasicMaterial({ color: 0xffcc70 }), mRedCh = new THREE.MeshBasicMaterial({ color: 0xff5245 });
+    var bldgCrownGoldMat = new THREE.MeshBasicMaterial({ color: 0xffcb74, transparent: true, opacity: 0.92 });
+    var bldgCrownTealMat = new THREE.MeshBasicMaterial({ color: 0x3ef0dc, transparent: true, opacity: 0.92 });
+    var bldgBeaconMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
     var boxGeo = new THREE.BoxGeometry(1, 1, 1), roofGeo = new THREE.ConeGeometry(0.84, 0.34, 4), chGeo = new THREE.SphereGeometry(0.65, 10, 8);
-    var gM = [], tM = [], sM = [], rM = [], stM = [], lcM = [], chM = [], dummy = new THREE.Object3D();
+    var gM = [], tM = [], sM = [], rM = [], stM = [], lcM = [], chM = [], crownGM = [], crownTM = [], bcnM = [], dummy = new THREE.Object3D();
     function pushM(arr, px, py, pz, sx, sy, sz, rx, ry, rz) { dummy.position.set(px, py, pz); dummy.rotation.set(rx||0, ry||0, rz||0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); arr.push(dummy.matrix.clone()); }
 
     var CITY_TOWERS = [[-30,-30,18,46,18],[30,-30,18,48,18],[-30,30,18,46,18],[30,30,18,48,18],[-60,-28,16,38,16],[60,-28,16,40,16],[-60,28,16,40,16],[60,28,16,38,16],[-30,-56,16,42,16],[30,-56,16,44,16],[-32,-82,17,48,17],[32,-82,17,46,17],[-34,-108,18,52,18],[34,-108,18,50,18],[-30,56,16,42,16],[30,56,16,44,16],[-32,82,17,48,17],[32,82,17,46,17],[-34,108,18,52,18],[34,108,18,50,18]];
     CITY_TOWERS.forEach(function(sp, idx) {
-      if (idx === 5) return; // Replaced by CTP ASEAN Tower + Walk-In 7-Eleven!
+      if (idx === 5 || idx === 6 || idx === 7) return; // idx 5: CTP+7-Eleven, idx 6: Dojo Park & Playground, idx 7: Streetball Court!
       pushM(idx%2===0 ? gM : tM, sp[0], sp[3]/2, sp[1], sp[2], sp[3], sp[4]);
       pushM(sM, sp[0], sp[3]+0.6, sp[1], sp[2]*1.06, 1.2, sp[4]*1.06);
       pushM(rM, sp[0], sp[3]+3.2, sp[1], sp[2]*1.18, 5.2, sp[4]*1.18, 0, Math.PI/4, 0);
-      // Register exact building footprint (including upper roof overhang clearance)
+      // Glowing architectural crown LED ring & roof aviation beacon (auto-lit at dusk/night)
+      pushM(idx%2===0 ? crownGM : crownTM, sp[0], sp[3]-0.35, sp[1], sp[2]*1.04, 0.55, sp[4]*1.04);
+      pushM(idx%2===0 ? crownGM : crownTM, sp[0], sp[3]*0.55, sp[1], sp[2]*1.02, 0.32, sp[4]*1.02);
+      if (sp[3] >= 44) pushM(bcnM, sp[0], sp[3]+5.9, sp[1], 0.55, 0.55, 0.55);
       addCollider(sp[0], sp[1], sp[2], sp[4], 0, sp[3] + 6);
     });
     for (var m = 0; m < 10; m++) {
@@ -2130,6 +2219,10 @@
     });
     function addInst(geo, mat, arr) { if (!arr.length) return; var im = new THREE.InstancedMesh(geo, mat, arr.length); for (var k=0;k<arr.length;k++) im.setMatrixAt(k, arr[k]); im.instanceMatrix.needsUpdate=true; im.frustumCulled=false; scene.add(im); }
     addInst(boxGeo, mGold, gM); addInst(boxGeo, mTeal, tM); addInst(boxGeo, mSteel, sM); addInst(roofGeo, mSteel, rM); addInst(boxGeo, mStone, stM); addInst(boxGeo, mWarm, lcM); addInst(chGeo, mRedCh, chM);
+    var bldgCrownGoldIM = null, bldgCrownTealIM = null, bldgBeaconIM = null;
+    if (crownGM.length) { bldgCrownGoldIM = new THREE.InstancedMesh(boxGeo, bldgCrownGoldMat, crownGM.length); crownGM.forEach(function(m,k){ bldgCrownGoldIM.setMatrixAt(k,m); }); bldgCrownGoldIM.instanceMatrix.needsUpdate = true; bldgCrownGoldIM.frustumCulled = false; scene.add(bldgCrownGoldIM); }
+    if (crownTM.length) { bldgCrownTealIM = new THREE.InstancedMesh(boxGeo, bldgCrownTealMat, crownTM.length); crownTM.forEach(function(m,k){ bldgCrownTealIM.setMatrixAt(k,m); }); bldgCrownTealIM.instanceMatrix.needsUpdate = true; bldgCrownTealIM.frustumCulled = false; scene.add(bldgCrownTealIM); }
+    if (bcnM.length) { bldgBeaconIM = new THREE.InstancedMesh(chGeo, bldgBeaconMat, bcnM.length); bcnM.forEach(function(m,k){ bldgBeaconIM.setMatrixAt(k,m); }); bldgBeaconIM.instanceMatrix.needsUpdate = true; bldgBeaconIM.frustumCulled = false; scene.add(bldgBeaconIM); }
 
     var torii = new THREE.Group(), tRed = new THREE.MeshStandardMaterial({ color: 0xa6261f, emissive: 0x6b140f, emissiveIntensity: 0.58, roughness: 0.48, metalness: 0.35 }), tNeon = new THREE.MeshBasicMaterial({ color: 0xffcf75 });
     var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.9,17.5,10), tRed); lP.position.set(-14,8.75,0);
@@ -2911,8 +3004,6 @@
       {id:"rog",b:"ASUS ROG",p:"ROG STRIX OLED 480Hz",s:"REPUBLIC OF GAMERS",ac:"#ff2a55",bg:"#240a14",x:30,y:13.0,z:20.1,ry:Math.PI},
       {id:"samsung",b:"SAMSUNG",p:"ODYSSEY G9 // GALAXY AI",s:"CURVED QUANTUM OLED",ac:"#2979ff",bg:"#0b1833",x:-60,y:13.0,z:-19.2,ry:0},
       {id:"razer",b:"RAZER",p:"BLADE 16 // CHROMA RGB",s:"FOR GAMERS. BY GAMERS.",ac:"#44d62c",bg:"#0b2109",x:60,y:13.0,z:-19.2,ry:0},
-      {id:"intel",b:"INTEL",p:"CORE ULTRA // AI PC",s:"NEURAL COMPUTE ENGINE",ac:"#00c7fd",bg:"#081f30",x:-60,y:13.0,z:19.2,ry:Math.PI},
-      {id:"amd",b:"AMD RYZEN",p:"RYZEN 9 9950X // RADEON",s:"ZEN 5 ARCHITECTURE",ac:"#ff6b2b",bg:"#291208",x:60,y:13.0,z:19.2,ry:Math.PI},
       {id:"logitech",b:"LOGITECH G",p:"PRO X SUPERLIGHT 2",s:"LIGHTSPEED WIRELESS",ac:"#00b8fc",bg:"#0a1c2b",x:21.2,y:21.5,z:-56,ry:-Math.PI/2},
       {id:"lenovo",b:"LENOVO",p:"THINKPAD X1 CARBON",s:"ENTERPRISE TITANIUM",ac:"#e2231a",bg:"#1e2026",x:-21.2,y:21.5,z:56,ry:Math.PI/2}
     ];
@@ -2965,8 +3056,6 @@
       // East/West Side-Street Upper Commercial Row & North/South Hub Facades
       {n:"Tokyo Bites",sub:"BENTO, TEMPURA & RAMEN",ac:"#ff6e6e",bg:"#102542",ic:"wave",x:-60,y:22.5,z:-19.2,ry:0},
       {n:"Siomai Express",sub:"STEAMED SIOMAI & GULAMAN",ac:"#ffab40",bg:"#004d40",ic:"dumpling",x:60,y:22.5,z:-19.2,ry:0},
-      {n:"Siomai Tambayan",sub:"CHILI GARLIC KIOSK",ac:"#ffd740",bg:"#006064",ic:"dumpling",x:-60,y:22.5,z:19.2,ry:Math.PI},
-      {n:"Siomai Boss",sub:"STREET-STYLE STEAMER",ac:"#ffd54f",bg:"#7f1d1d",ic:"crown",x:60,y:22.5,z:19.2,ry:Math.PI},
       {n:"Sago Republic",sub:"MILK TEA & PEARL COOLERS",ac:"#ea80fc",bg:"#311b92",ic:"cup",x:-24.2,y:21.5,z:-108,ry:Math.PI/2},
       {n:"Fruity Tambayan",sub:"FRESH MANGO & SHAKE BAR",ac:"#ccff90",bg:"#e65100",ic:"cup",x:24.2,y:21.5,z:-108,ry:-Math.PI/2},
       {n:"Dumpling House",sub:"HANDMADE SIOPAO & DUMPLINGS",ac:"#fff3e0",bg:"#991b1b",ic:"dumpling",x:-24.2,y:21.5,z:108,ry:Math.PI/2},
@@ -5263,27 +5352,142 @@
       var indSprite = new THREE.Sprite(indMat); indSprite.position.set(0, 4.18, 0); indSprite.scale.set(0.52, 0.52, 1); indSprite.visible = false;
       ng.add(body, collar, headGrp, lL, lR, aL, aR, hit, indSprite);
 
-      var routeType = idx % 3, px = 0, pz = 0, dx = 0, dz = 0;
-      if (routeType === 0) {
-        var dA = (idx % 2 === 0 ? 1 : -1) * Math.PI / 4, posD = -14 + (idx % 10) * 3.1;
-        px = Math.sin(dA) * posD + (Math.random()-0.5)*3; pz = Math.cos(dA) * posD + (Math.random()-0.5)*3;
-        var dir = idx % 2 === 0 ? 1 : -1; dx = Math.sin(dA) * dir; dz = Math.cos(dA) * dir;
-      } else if (routeType === 1) {
-        px = -26 + Math.random() * 52; pz = (idx % 2 === 0 ? -1 : 1) * (10 + Math.random() * 7);
-        dx = idx % 2 === 0 ? 1 : -1; dz = 0;
-      } else {
-        px = (idx % 2 === 0 ? -1 : 1) * (8 + Math.random() * 7); pz = -72 + Math.random() * 144;
-        dx = 0; dz = idx % 2 === 0 ? 1 : -1;
-      }
-      ng.position.set(px, 0, pz); scene.add(ng);
-      var baseSpd = kind === "stroller" ? 0.065 : (kind === "cane" ? 0.062 : 0.085);
+      // Building-to-building sidewalk graph routing (assigned cleanly once PED_GRAPH is defined below)
+      ng.position.set(-20.2, 0.45, -18.0); scene.add(ng);
+      var baseSpd = kind === "stroller" ? 0.068 : (kind === "cane" ? 0.060 : 0.088);
       var npcObj = {
-        group:ng, lL:lL, lR:lR, aL:aL, aR:aR, kind:kind,
+        group:ng, lL:lL, lR:lR, aL:aL, aR:aR, kind:kind, routeType:0,
         strollerWheels:strollerWheels, dogLegs:dogLegs, dogTail:dogTail, cane:canePivot,
-        ind:indSprite, dx:dx, dz:dz, speed:baseSpd+Math.random()*0.045, phase:Math.random()*6, talkTimer:0,
+        ind:indSprite, dx:0, dz:1, speed:baseSpd+Math.random()*0.032, curSpeed:0, phase:Math.random()*6, talkTimer:0,
+        pedState:"walking", path:[], pathIdx:0, curNode:"", targetDoor:"", stayTimer:0, doorFade:1.0,
         name:td[0], topic:td[1], tip:td[2], role:"Samurai Proctor Mentor"
       };
       hit.userData = { kind:"npc", npc:npcObj }; clickableMeshes.push(hit); npcs.push(npcObj);
+    });
+
+    // Sidewalk & Zebra Crosswalk Pedestrian Graph (ZERO teleporting, real building enter/exit!)
+    var PED_NODES = {
+      nw:       { x: -17.4, z: -17.4, y: 0.45 },
+      ne:       { x:  17.4, z: -17.4, y: 0.45 },
+      sw:       { x: -17.4, z:  17.4, y: 0.45 },
+      se:       { x:  17.4, z:  17.4, y: 0.45 },
+      nw_s:     { x: -19.8, z: -30.0, y: 0.45 },
+      ne_s:     { x:  19.8, z: -30.0, y: 0.45 },
+      sw_s:     { x: -19.8, z:  30.0, y: 0.45 },
+      se_s:     { x:  19.8, z:  30.0, y: 0.45 },
+      nw_mid:   { x: -45.5, z: -19.2, y: 0.45 },
+      ne_mid:   { x:  45.5, z: -19.2, y: 0.45 },
+      sw_mid:   { x: -45.5, z:  19.2, y: 0.45 },
+      se_mid:   { x:  45.5, z:  19.2, y: 0.45 },
+      e_711_c:  { x:  70.8, z: -19.2, y: 0.45 },
+      e_711_f:  { x:  70.8, z: -30.0, y: 0.45 },
+      n_bake_s: { x: -19.8, z: -69.0, y: 0.45 },
+      s_lech_s: { x:  19.8, z:  69.0, y: 0.45 },
+      // Real Building & Storefront Doorways
+      d_nw_lob: { x: -21.2, z: -30.0, y: 0.45, door: true, label: "NW Tower Lobby" },
+      d_ne_lob: { x:  21.2, z: -30.0, y: 0.45, door: true, label: "NE Tower Lobby" },
+      d_sw_lob: { x: -21.2, z:  30.0, y: 0.45, door: true, label: "SW Tower Lobby" },
+      d_se_lob: { x:  21.2, z:  30.0, y: 0.45, door: true, label: "SE Tower Lobby" },
+      d_bida:   { x: -45.5, z: -22.2, y: 0.45, door: true, label: "BidaBee" },
+      d_sago:   { x:  45.5, z: -22.2, y: 0.45, door: true, label: "Sago Republic" },
+      d_pares:  { x: -45.5, z:  22.2, y: 0.45, door: true, label: "Pares ni Bossing" },
+      d_siomai: { x:  45.5, z:  22.2, y: 0.45, door: true, label: "Siomai Tambayan" },
+      d_711:    { x:  66.6, z: -30.0, y: 0.48, door: true, label: "7-Eleven" },
+      d_bake:   { x: -20.6, z: -69.0, y: 0.45, door: true, label: "Tita Julie's" },
+      d_lech:   { x:  20.6, z:  69.0, y: 0.45, door: true, label: "Lechon ni Mang Boy" },
+      d_arcade: { x:  28.0, z: -18.2, y: 0.45, door: true, label: "Arcade Plaza" },
+      park_ent: { x: -61.5, z:  19.2, y: 0.45 },
+      d_park:   { x: -61.5, z:  28.5, y: 0.48, door: true, openAir: true, faceX: -61.5, faceZ: 42.0, label: "Dojo Park" },
+      court_ent:{ x:  62.5, z:  19.2, y: 0.45 },
+      d_court:  { x:  62.5, z:  27.2, y: 0.48, door: true, openAir: true, faceX:  62.5, faceZ: 41.0, label: "Streetball Court" }
+    };
+    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court"];
+    var PED_ADJ = {};
+    function linkPed(a, b, crossType) {
+      if (!PED_ADJ[a]) PED_ADJ[a] = [];
+      if (!PED_ADJ[b]) PED_ADJ[b] = [];
+      PED_ADJ[a].push({ to: b, cross: crossType || "" });
+      PED_ADJ[b].push({ to: a, cross: crossType || "" });
+    }
+    // Zebra crosswalks obeying central traffic lights!
+    linkPed("nw", "ne", "nsWalk");
+    linkPed("sw", "se", "nsWalk");
+    linkPed("nw", "sw", "ewWalk");
+    linkPed("ne", "se", "ewWalk");
+    linkPed("nw", "se", "diagWalk");
+    linkPed("ne", "sw", "diagWalk");
+    // Pure sidewalk paths
+    linkPed("nw", "nw_s"); linkPed("nw_s", "d_nw_lob"); linkPed("nw_s", "n_bake_s"); linkPed("n_bake_s", "d_bake");
+    linkPed("ne", "ne_s"); linkPed("ne_s", "d_ne_lob");
+    linkPed("sw", "sw_s"); linkPed("sw_s", "d_sw_lob");
+    linkPed("se", "se_s"); linkPed("se_s", "d_se_lob"); linkPed("se_s", "s_lech_s"); linkPed("s_lech_s", "d_lech");
+    linkPed("nw", "nw_mid"); linkPed("nw_mid", "d_bida");
+    linkPed("ne", "d_arcade"); linkPed("d_arcade", "ne_mid"); linkPed("ne_mid", "d_sago");
+    linkPed("ne_mid", "e_711_c"); linkPed("e_711_c", "e_711_f"); linkPed("e_711_f", "d_711");
+    linkPed("sw", "sw_mid"); linkPed("sw_mid", "d_pares"); linkPed("sw_mid", "park_ent"); linkPed("park_ent", "d_park");
+    linkPed("se", "se_mid"); linkPed("se_mid", "d_siomai"); linkPed("se_mid", "court_ent"); linkPed("court_ent", "d_court");
+
+    function findPedPath(startId, goalId) {
+      if (startId === goalId) return [];
+      var q = [[startId]], seen = {}; seen[startId] = true;
+      while (q.length > 0) {
+        var cur = q.shift();
+        var last = cur[cur.length - 1];
+        var edges = PED_ADJ[last] || [];
+        for (var i = 0; i < edges.length; i++) {
+          var nxt = edges[i].to;
+          if (seen[nxt]) continue;
+          seen[nxt] = true;
+          var nextPath = cur.concat([nxt]);
+          if (nxt === goalId) {
+            var steps = [];
+            for (var k = 1; k < nextPath.length; k++) {
+              var prevId = nextPath[k - 1], toId = nextPath[k], cType = "";
+              var pe = PED_ADJ[prevId] || [];
+              for (var eIdx = 0; eIdx < pe.length; eIdx++) if (pe[eIdx].to === toId) { cType = pe[eIdx].cross; break; }
+              steps.push({ id: toId, cross: cType });
+            }
+            return steps;
+          }
+          q.push(nextPath);
+        }
+      }
+      return [];
+    }
+    function pickRandomOtherDoor(curId) {
+      var opts = PED_DOORS.filter(function(id) { return id !== curId; });
+      return opts[Math.floor(Math.random() * opts.length)];
+    }
+
+    // Spread all 28 street NPCs across real sidewalks & routes immediately
+    npcs.forEach(function(np, idx) {
+      var startDoor = PED_DOORS[idx % PED_DOORS.length];
+      var destDoor = PED_DOORS[(idx * 5 + 3) % PED_DOORS.length];
+      if (destDoor === startDoor) destDoor = pickRandomOtherDoor(startDoor);
+      var path = findPedPath(startDoor, destDoor);
+      np.curNode = startDoor; np.targetDoor = destDoor; np.path = path;
+      // Place smoothly along their initial path so the city is lively on frame 1!
+      if (path.length >= 2) {
+        var startIdx = idx % Math.min(path.length - 1, 3);
+        var fromId = startIdx === 0 ? startDoor : path[startIdx - 1].id;
+        var toId = path[startIdx].id;
+        var pA = PED_NODES[fromId], pB = PED_NODES[toId];
+        var frac = 0.25 + (idx % 4) * 0.16;
+        // Avoid spawning inside crosswalks
+        if (path[startIdx].cross) frac = 0.05;
+        np.group.position.set(pA.x + (pB.x - pA.x) * frac, pA.y, pA.z + (pB.z - pA.z) * frac);
+        np.pathIdx = startIdx;
+        np.dx = pB.x - pA.x; np.dz = pB.z - pA.z;
+        var dL = Math.hypot(np.dx, np.dz) || 1;
+        np.dx /= dL; np.dz /= dL;
+        np.group.rotation.y = Math.atan2(np.dx, np.dz);
+      } else {
+        var sd = PED_NODES[startDoor];
+        np.group.position.set(sd.x, sd.y, sd.z);
+        np.pathIdx = 0;
+      }
+      np.pedState = "walking";
+      np.doorFade = 1.0;
     });
 
     // =========================================================================
@@ -5733,7 +5937,705 @@
       });
     })();
 
-    // Flying cars & monorail trains removed per request (grounded parked cars remain in parking lot)
+    // =========================================================================
+    // AUTO-LIT CYBER-EDO STREET LAMPS (28 lamps along NS Ave & EW Blvd)
+    // Dim frosted heads in daytime; warm amber glow + soft ground pools at dusk/night!
+    // =========================================================================
+    var cityLampGlowMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1 });
+    var _poolTexCanvas = document.createElement("canvas");
+    _poolTexCanvas.width = 128; _poolTexCanvas.height = 128;
+    var _ptx = _poolTexCanvas.getContext("2d");
+    var _pGrad = _ptx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    _pGrad.addColorStop(0.0, "rgba(255,214,132,0.58)");
+    _pGrad.addColorStop(0.45, "rgba(255,194,102,0.22)");
+    _pGrad.addColorStop(1.0, "rgba(255,180,80,0.0)");
+    _ptx.fillStyle = _pGrad; _ptx.fillRect(0, 0, 128, 128);
+    var cityLampPoolTex = new THREE.CanvasTexture(_poolTexCanvas);
+    var cityLampPoolMat = new THREE.MeshBasicMaterial({ map: cityLampPoolTex, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending });
+    var lampPoleMat = new THREE.MeshStandardMaterial({ color: 0x263140, roughness: 0.45, metalness: 0.72 });
+    var slPoleGeo = new THREE.CylinderGeometry(0.11, 0.16, 7.2, 6);
+    var slArmGeo = new THREE.BoxGeometry(2.1, 0.14, 0.16);
+    var slHeadGeo = new THREE.BoxGeometry(0.95, 0.18, 0.46);
+    var slPoolGeo = new THREE.PlaneGeometry(14.5, 14.5);
+    var cityLampPools = [];
+
+    function placeStreetLamp(x, z, armDirX, armDirZ) {
+      var lg = new THREE.Group(); lg.position.set(x, 0.42, z);
+      var pole = new THREE.Mesh(slPoleGeo, lampPoleMat); pole.position.y = 3.6;
+      var isX = armDirX !== 0;
+      var arm = new THREE.Mesh(slArmGeo, lampPoleMat);
+      if (!isX) arm.rotation.y = Math.PI / 2;
+      arm.position.set(armDirX * 1.0, 7.12, armDirZ * 1.0);
+      var head = new THREE.Mesh(slHeadGeo, cityLampGlowMat);
+      if (!isX) head.rotation.y = Math.PI / 2;
+      head.position.set(armDirX * 1.9, 6.98, armDirZ * 1.9);
+      lg.add(pole, arm, head);
+      scene.add(lg);
+      var pool = new THREE.Mesh(slPoolGeo, cityLampPoolMat);
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(x + armDirX * 3.4, 0.055, z + armDirZ * 3.4);
+      pool.visible = false;
+      scene.add(pool);
+      cityLampPools.push(pool);
+    }
+    [-112, -88, -64, -40, 40, 64, 88, 112].forEach(function(lz) {
+      placeStreetLamp(-16.0, lz,  1, 0);
+      placeStreetLamp( 16.0, lz, -1, 0);
+    });
+    [-68, -52, -32, 32, 52, 68].forEach(function(lx) {
+      placeStreetLamp(lx, -16.0, 0,  1);
+      placeStreetLamp(lx,  16.0, 0, -1);
+    });
+    // =========================================================================
+    // COMMUNITY PARK & PLAYGROUND (SW Block, replaces CITY_TOWERS[6])
+    // Lawn, paved paths, benches, slide, animated seesaw, swings & 4 interactable kids!
+    // =========================================================================
+    var parkGroup = new THREE.Group(); scene.add(parkGroup);
+    var parkSeesawPivot = null, parkSwingPivots = [], parkKids = [];
+    (function buildCommunityPark() {
+      var pCX = -61.5, pCZ = 40.0, pW = 22.0, pD = 30.0, pY = 0.48;
+      var grassMat = new THREE.MeshStandardMaterial({ color: 0x3b8c47, roughness: 0.94, metalness: 0.02 });
+      var pathMat = new THREE.MeshStandardMaterial({ color: 0xcfc4ae, roughness: 0.88, metalness: 0.04 });
+      var curbMat = new THREE.MeshStandardMaterial({ color: 0x8f8779, roughness: 0.86, metalness: 0.06 });
+      var woodMat = new THREE.MeshStandardMaterial({ color: 0x9c6639, roughness: 0.80, metalness: 0.05 });
+      var woodDarkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.84, metalness: 0.05 });
+      var steelParkMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.42, metalness: 0.70 });
+      var slideRedMat = new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.34, metalness: 0.14 });
+      var slideYelMat = new THREE.MeshStandardMaterial({ color: 0xf4c430, roughness: 0.34, metalness: 0.14 });
+      var slideBluMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.36, metalness: 0.14 });
+      var sandMat = new THREE.MeshStandardMaterial({ color: 0xe8d09e, roughness: 0.95, metalness: 0.02 });
+      var canopyG1 = new THREE.MeshStandardMaterial({ color: 0x2d7a3e, roughness: 0.88 });
+      var canopyG2 = new THREE.MeshStandardMaterial({ color: 0x4ca656, roughness: 0.88 });
+
+      // Raised lawn + stone border curb
+      var lawn = new THREE.Mesh(new THREE.BoxGeometry(pW, 0.12, pD), grassMat);
+      lawn.position.set(pCX, pY - 0.03, pCZ); parkGroup.add(lawn);
+      var bS = new THREE.Mesh(new THREE.BoxGeometry(pW + 0.5, 0.24, 0.35), curbMat); bS.position.set(pCX, pY + 0.06, pCZ + pD/2);
+      var bW = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.24, pD + 0.4), curbMat); bW.position.set(pCX - pW/2, pY + 0.06, pCZ);
+      var bE = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.24, pD + 0.4), curbMat); bE.position.set(pCX + pW/2, pY + 0.06, pCZ);
+      var bNL = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.24, 0.35), curbMat); bNL.position.set(pCX - 6.9, pY + 0.06, pCZ - pD/2);
+      var bNR = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.24, 0.35), curbMat); bNR.position.set(pCX + 6.9, pY + 0.06, pCZ - pD/2);
+      parkGroup.add(bS, bW, bE, bNL, bNR);
+
+      // Paved entrance walkway & plaza circle
+      var mainPath = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.05, 19.0), pathMat); mainPath.position.set(pCX, pY + 0.04, pCZ - 5.5);
+      var midPlaza = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.05, 20), pathMat); midPlaza.position.set(pCX, pY + 0.04, pCZ + 1.5);
+      parkGroup.add(mainPath, midPlaza);
+
+      // Welcome Arch Sign ("DOJO PARK · PLAYGROUND")
+      var archG = new THREE.Group(); archG.position.set(pCX, pY, pCZ - pD/2 + 0.2);
+      var apL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 4.4, 8), steelParkMat); apL.position.set(-2.9, 2.2, 0);
+      var apR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 4.4, 8), steelParkMat); apR.position.set( 2.9, 2.2, 0);
+      var sCv = document.createElement("canvas"); sCv.width = 512; sCv.height = 112; var scx = sCv.getContext("2d");
+      scx.fillStyle = "#165c32"; scx.fillRect(0, 0, 512, 112);
+      scx.strokeStyle = "#fde047"; scx.lineWidth = 6; scx.strokeRect(6, 6, 500, 100);
+      scx.fillStyle = "#ffffff"; scx.font = "900 38px sans-serif"; scx.textAlign = "center"; scx.fillText("DOJO PARK", 256, 56);
+      scx.fillStyle = "#fde68a"; scx.font = "700 18px monospace"; scx.fillText("PLAYGROUND & HANGOUT", 256, 86);
+      var signM = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.35, 0.24), new THREE.MeshBasicMaterial({ map: prepSignTex(sCv) }));
+      signM.position.set(0, 4.35, 0);
+      archG.add(apL, apR, signM); parkGroup.add(archG);
+      addCollider(pCX - 2.9, pCZ - pD/2 + 0.2, 0.6, 0.6, 0, 4.5);
+      addCollider(pCX + 2.9, pCZ - pD/2 + 0.2, 0.6, 0.6, 0, 4.5);
+
+      // Soft sandbox safety pad under playground
+      var sandPad = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.06, 9.6), sandMat);
+      sandPad.position.set(pCX - 3.6, pY + 0.03, pCZ + 7.2); parkGroup.add(sandPad);
+
+      // --- COLORFUL PLAYGROUND SLIDE ---
+      var slG = new THREE.Group(); slG.position.set(pCX - 5.2, pY, pCZ + 6.8);
+      // 4 platform corner posts
+      [[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]].forEach(function(pt) {
+        var pst = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 4.2, 8), slideBluMat);
+        pst.position.set(pt[0], 2.1, pt[1]); slG.add(pst);
+      });
+      var deck = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.18, 2.5), woodMat); deck.position.set(0, 2.25, 0); slG.add(deck);
+      // Guard rails + cute pitched roof canopy
+      var rL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.72, 2.4), slideYelMat); rL.position.set(-1.15, 2.7, 0);
+      var rB = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.72, 0.12), slideYelMat); rB.position.set(0, 2.7, -1.15);
+      var roof = new THREE.Mesh(new THREE.ConeGeometry(2.25, 1.25, 4), slideRedMat); roof.rotation.y = Math.PI/4; roof.position.set(0, 4.7, 0);
+      slG.add(rL, rB, roof);
+      // Rear ladder steps facing -X
+      var ladG = new THREE.Group(); ladG.position.set(-1.85, 1.15, 0.0); ladG.rotation.z = -0.58;
+      var lRail1 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.8, 0.10), steelParkMat); lRail1.position.z = -0.55;
+      var lRail2 = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.8, 0.10), steelParkMat); lRail2.position.z =  0.55;
+      ladG.add(lRail1, lRail2);
+      for (var rg = -1.0; rg <= 1.0; rg += 0.45) {
+        var rung = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 1.12), slideYelMat); rung.position.y = rg; ladG.add(rung);
+      }
+      slG.add(ladG);
+      // Angled glossy red slide chute extending East (+X) toward plaza!
+      var chuteG = new THREE.Group(); chuteG.position.set(2.95, 1.18, 0.0); chuteG.rotation.z = 0.56;
+      var chFloor = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 1.15), slideRedMat);
+      var chSide1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.34, 0.10), slideYelMat); chSide1.position.set(0, 0.16, -0.56);
+      var chSide2 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.34, 0.10), slideYelMat); chSide2.position.set(0, 0.16,  0.56);
+      chuteG.add(chFloor, chSide1, chSide2);
+      slG.add(chuteG);
+      // Landing cushion mat
+      var lMat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.08, 1.6), slideBluMat); lMat.position.set(4.8, 0.06, 0); slG.add(lMat);
+      parkGroup.add(slG);
+      addCollider(pCX - 5.2, pCZ + 6.8, 2.6, 2.6, 0, 5.2);
+
+      // --- ANIMATED SEESAW ---
+      var ssX = pCX + 5.2, ssZ = pCZ + 4.8;
+      var ssBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.95, 8), steelParkMat);
+      ssBase.position.set(ssX, pY + 0.47, ssZ); parkGroup.add(ssBase);
+      parkSeesawPivot = new THREE.Group(); parkSeesawPivot.position.set(ssX, pY + 0.95, ssZ);
+      var plank = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.16, 0.60), slideYelMat);
+      var seatL = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.72), slideRedMat); seatL.position.set(-2.35, 0.14, 0);
+      var seatR = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.72), slideBluMat); seatR.position.set( 2.35, 0.14, 0);
+      var hdlL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.44), steelParkMat); hdlL.position.set(-1.68, 0.28, 0);
+      var hdlR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.44), steelParkMat); hdlR.position.set( 1.68, 0.28, 0);
+      parkSeesawPivot.add(plank, seatL, seatR, hdlL, hdlR);
+      parkGroup.add(parkSeesawPivot);
+      addCollider(ssX, ssZ, 1.0, 1.0, 0, 1.4);
+
+      // --- TWIN SWING SET ---
+      var swG = new THREE.Group(); swG.position.set(pCX + 4.8, pY, pCZ + 10.6);
+      var swTop = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 5.2, 8), slideRedMat); swTop.rotation.z = Math.PI/2; swTop.position.y = 3.6; swG.add(swTop);
+      [-2.5, 2.5].forEach(function(sx) {
+        [-0.9, 0.9].forEach(function(sz) {
+          var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 3.85, 6), steelParkMat);
+          leg.position.set(sx, 1.85, sz * 0.65); leg.rotation.x = sz > 0 ? -0.25 : 0.25; swG.add(leg);
+        });
+      });
+      [-1.0, 1.0].forEach(function(sx) {
+        var piv = new THREE.Group(); piv.position.set(sx, 3.55, 0);
+        var chL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.4, 4), steelParkMat); chL.position.set(-0.32, -1.2, 0);
+        var chR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.4, 4), steelParkMat); chR.position.set( 0.32, -1.2, 0);
+        var st = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.08, 0.36), slideYelMat); st.position.y = -2.4;
+        piv.add(chL, chR, st); swG.add(piv); parkSwingPivots.push(piv);
+      });
+      parkGroup.add(swG);
+
+      // --- 2 PARK BENCHES (where visiting street NPCs hang out!) ---
+      function addParkBench(bx, bz, ry) {
+        var bg = new THREE.Group(); bg.position.set(bx, pY, bz); bg.rotation.y = ry;
+        var bSeat = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.14, 0.72), woodMat); bSeat.position.y = 0.56;
+        var bBack = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.66, 0.12), woodMat); bBack.position.set(0, 0.98, -0.32); bBack.rotation.x = -0.14;
+        var bLeg1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.66), steelParkMat); bLeg1.position.set(-1.35, 0.28, 0);
+        var bLeg2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.56, 0.66), steelParkMat); bLeg2.position.set( 1.35, 0.28, 0);
+        bg.add(bSeat, bBack, bLeg1, bLeg2); parkGroup.add(bg);
+        addCollider(bx, bz, Math.abs(Math.sin(ry)) > 0.5 ? 0.9 : 3.5, Math.abs(Math.sin(ry)) > 0.5 ? 3.5 : 0.9, 0, 1.4);
+      }
+      addParkBench(pCX - 5.2, pCZ - 6.8, 0);
+      addParkBench(pCX + 5.2, pCZ - 6.8, 0);
+
+      // --- 3 SHADE TREES ---
+      [[-70.2, 30.2, 1.05], [-52.8, 30.2, 0.98], [-69.6, 52.2, 1.15]].forEach(function(tr, ti) {
+        var tg = new THREE.Group(); tg.position.set(tr[0], pY, tr[1]);
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.40, 3.6 * tr[2], 7), woodDarkMat); trunk.position.y = 1.8 * tr[2];
+        var c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.15 * tr[2], 0), ti % 2 === 0 ? canopyG1 : canopyG2); c1.position.y = 4.2 * tr[2];
+        var c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55 * tr[2], 0), canopyG2); c2.position.set(0.9, 3.6 * tr[2], 0.6);
+        tg.add(trunk, c1, c2); parkGroup.add(tg);
+        addCollider(tr[0], tr[1], 1.1, 1.1, 0, 6.0);
+      });
+
+      // --- 2 AUTO-LIT PARK LAMPS (linked to dusk/night system!) ---
+      [[-61.5 - 4.4, 38.0], [-61.5 + 4.4, 38.0]].forEach(function(lp) {
+        var lg = new THREE.Group(); lg.position.set(lp[0], pY, lp[1]);
+        var pPole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 5.2, 6), steelParkMat); pPole.position.y = 2.6;
+        var pBulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), cityLampGlowMat); pBulb.position.y = 5.35;
+        lg.add(pPole, pBulb); parkGroup.add(lg);
+        var pPool = new THREE.Mesh(slPoolGeo, cityLampPoolMat); pPool.rotation.x = -Math.PI/2; pPool.position.set(lp[0], pY + 0.08, lp[1]); pPool.visible = false;
+        parkGroup.add(pPool); cityLampPools.push(pPool);
+      });
+
+      // --- 4 INTERACTABLE KID NPCs (playing on slide, seesaw & lawn!) ---
+      var KID_PROFILES = [
+        { name: "Toto",  topic: "Slide Rule",    tip: "Yehey! Unli slide today! Just like candidate check-in, take it one smooth step at a time—no rushing!", shirt: 0xf97316, pants: 0x1d4ed8, hair: 0x1c1917, skin: 0xf1c29b, mode: "hop",    x: pCX - 0.1, z: pCZ + 6.8, ry: Math.PI/2 },
+        { name: "Nene",  topic: "Balance Tip",   tip: "Seesaw time! Balance is everything when proctoring: be warm and polite, but stay firm on exam rules.", shirt: 0xec4899, pants: 0x7e22ce, hair: 0x2b1810, skin: 0xf5c8a8, mode: "seesaw", side: -1, x: ssX - 2.35, z: ssZ, ry: Math.PI/2 },
+        { name: "Mikoy", topic: "Breaks Check",  tip: "Up and down! Remember: check each sponsor's break rules—some allow none, some allow 15 mins, and 120m+ gets a 5-min courtesy break!", shirt: 0x0ea5e9, pants: 0x334155, hair: 0x1e1b18, skin: 0xe3ac84, mode: "seesaw", side:  1, x: ssX + 2.35, z: ssZ, ry: -Math.PI/2 },
+        { name: "Lia",   topic: "Stay Alert",    tip: "Whee! Tag ka na! Keep your eyes moving around the whole session just like we watch the whole playground!", shirt: 0x22c55e, pants: 0xfacc15, hair: 0x3b2314, skin: 0xf3c6a5, mode: "circle", cx: pCX + 0.5, cz: pCZ + 1.8, r: 2.3 }
+      ];
+      var kidShoeMat = getCharMat("kid_shoe", function(){ return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 }); });
+      KID_PROFILES.forEach(function(kp, ki) {
+        var kg = new THREE.Group();
+        var shM = getCharMat("kid_sh_" + kp.shirt, function(){ return new THREE.MeshStandardMaterial({ color: kp.shirt, roughness: 0.65 }); });
+        var pnM = getCharMat("kid_pn_" + kp.pants, function(){ return new THREE.MeshStandardMaterial({ color: kp.pants, roughness: 0.72 }); });
+        var skM = getCharMat("kid_sk_" + kp.skin,  function(){ return new THREE.MeshStandardMaterial({ color: kp.skin,  roughness: 0.72 }); });
+        var hrM = getCharMat("kid_hr_" + kp.hair,  function(){ return new THREE.MeshStandardMaterial({ color: kp.hair,  roughness: 0.85 }); });
+        var body = new THREE.Mesh(npcGeoPool.torsoM, shM); body.position.y = 1.94;
+        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98; head.scale.setScalar(1.12);
+        var hair = new THREE.Mesh(npcGeoPool.hairTop, hrM); hair.position.set(0, 3.24, -0.02); hair.scale.setScalar(1.12);
+        var eL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eL.position.set(-0.14, 3.00, 0.34);
+        var eR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eR.position.set( 0.14, 3.00, 0.34);
+        var bL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); bL.position.set(-0.20, 2.90, 0.34);
+        var bR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); bR.position.set( 0.20, 2.90, 0.34);
+        var lL = new THREE.Group(); lL.position.set(-0.22, 1.28, 0);
+        var lLM = new THREE.Mesh(npcGeoPool.legM, pnM); lLM.position.y = -0.53;
+        var sLM = new THREE.Mesh(npcGeoPool.shoeM, kidShoeMat); sLM.position.set(0, -1.16, 0.05); lL.add(lLM, sLM);
+        var lR = new THREE.Group(); lR.position.set(0.22, 1.28, 0);
+        var lRM = new THREE.Mesh(npcGeoPool.legM, pnM); lRM.position.y = -0.53;
+        var sRM = new THREE.Mesh(npcGeoPool.shoeM, kidShoeMat); sRM.position.set(0, -1.16, 0.05); lR.add(lRM, sRM);
+        var aL = new THREE.Group(); aL.position.set(-0.60, 2.48, 0);
+        var aLM = new THREE.Mesh(npcGeoPool.armM, shM); aLM.position.y = -0.40;
+        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92; aL.add(aLM, hL);
+        var aR = new THREE.Group(); aR.position.set(0.60, 2.48, 0);
+        var aRM = new THREE.Mesh(npcGeoPool.armM, shM); aRM.position.y = -0.40;
+        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92; aR.add(aRM, hR);
+        var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.95;
+        var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: npcIndTex, transparent: true, opacity: 0.72, depthWrite: false }));
+        ind.position.set(0, 4.35, 0); ind.scale.set(0.85, 0.85, 1); ind.visible = false;
+        kg.add(body, head, hair, eL, eR, bL, bR, lL, lR, aL, aR, hit, ind);
+        kg.scale.setScalar(0.62);
+        kg.position.set(kp.x, pY, kp.z);
+        kg.rotation.y = kp.ry || 0;
+        parkGroup.add(kg);
+        var kObj = {
+          group: kg, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
+          indY: 4.35, bubbleYOffset: 2.95, managedByPark: true, parkCfg: kp,
+          phase: ki * 1.4, talkTimer: 0, curSpeed: 0,
+          name: kp.name, topic: kp.topic, tip: kp.tip, role: "Playground Kid"
+        };
+        hit.userData = { kind: "npc", npc: kObj };
+        clickableMeshes.push(hit);
+        parkKids.push(kObj);
+        npcs.push(kObj);
+      });
+    })();
+
+    // =========================================================================
+    // STREETBALL BASKETBALL COURT (SE Block, replaces CITY_TOWERS[7])
+    // Painted court, 2 hoops, chain-link fence, floodlights, live ball & 4 interactable 2v2 players!
+    // =========================================================================
+    var courtGroup = new THREE.Group(); scene.add(courtGroup);
+    var courtPlayers = [], courtBall = null, courtState = { holder: 0, phase: "dribble", timer: 2.0, ballFrom: new THREE.Vector3(), ballTo: new THREE.Vector3(), shotHoopZ: 52.8, shotArc: 0, passTarget: 1, t: 0, dur: 0.8 };
+    (function buildBasketballCourt() {
+      var cCX = 62.5, cCZ = 40.5, cW = 24.0, cD = 31.0, cY = 0.48;
+      var steelCMat = new THREE.MeshStandardMaterial({ color: 0x2a3441, roughness: 0.45, metalness: 0.72 });
+      var fenceMeshMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, wireframe: true });
+      var woodBenchMat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.78 });
+
+      // Painted outdoor court CanvasTexture (crisp lines, teal court, terracotta keys & circle)
+      var cv = document.createElement("canvas"); cv.width = 512; cv.height = 640; var cx = cv.getContext("2d");
+      cx.fillStyle = "#1e3a4c"; cx.fillRect(0, 0, 512, 640); // outer apron
+      cx.fillStyle = "#1a6e61"; cx.fillRect(42, 42, 428, 556); // inner court
+      // Terracotta paint keys
+      cx.fillStyle = "#c2593b";
+      cx.fillRect(178, 42, 156, 128);
+      cx.fillRect(178, 470, 156, 128);
+      // Center circle
+      cx.beginPath(); cx.arc(256, 320, 52, 0, Math.PI * 2); cx.fill();
+      // White crisp lines
+      cx.strokeStyle = "#f8fafc"; cx.lineWidth = 6;
+      cx.strokeRect(42, 42, 428, 556);
+      cx.beginPath(); cx.moveTo(42, 320); cx.lineTo(470, 320); cx.stroke();
+      cx.beginPath(); cx.arc(256, 320, 52, 0, Math.PI * 2); cx.stroke();
+      cx.beginPath(); cx.arc(256, 320, 12, 0, Math.PI * 2); cx.stroke();
+      // North & South keys + free-throw semicircles + 3-pt arcs
+      cx.strokeRect(178, 42, 156, 128);
+      cx.beginPath(); cx.arc(256, 170, 52, 0, Math.PI); cx.stroke();
+      cx.beginPath(); cx.arc(256, 86, 182, 0.14 * Math.PI, 0.86 * Math.PI); cx.stroke();
+      cx.strokeRect(178, 470, 156, 128);
+      cx.beginPath(); cx.arc(256, 470, 52, Math.PI, Math.PI * 2); cx.stroke();
+      cx.beginPath(); cx.arc(256, 554, 182, 1.14 * Math.PI, 1.86 * Math.PI); cx.stroke();
+      var courtTex = new THREE.CanvasTexture(cv); courtTex.anisotropy = maxAniso;
+      var courtSlab = new THREE.Mesh(new THREE.BoxGeometry(cW, 0.10, cD), new THREE.MeshStandardMaterial({ map: courtTex, roughness: 0.78, metalness: 0.08 }));
+      courtSlab.position.set(cCX, cY - 0.02, cCZ); courtGroup.add(courtSlab);
+
+      // Welcome Entrance Arch ("STREETBALL COURT")
+      var cArch = new THREE.Group(); cArch.position.set(cCX, cY, cCZ - cD/2 + 0.1);
+      var caL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 4.5, 8), steelCMat); caL.position.set(-3.1, 2.25, 0);
+      var caR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 4.5, 8), steelCMat); caR.position.set( 3.1, 2.25, 0);
+      var bCv = document.createElement("canvas"); bCv.width = 512; bCv.height = 112; var bcx = bCv.getContext("2d");
+      bcx.fillStyle = "#143038"; bcx.fillRect(0, 0, 512, 112);
+      bcx.strokeStyle = "#f97316"; bcx.lineWidth = 6; bcx.strokeRect(6, 6, 500, 100);
+      bcx.fillStyle = "#ffffff"; bcx.font = "900 34px sans-serif"; bcx.textAlign = "center"; bcx.fillText("STREETBALL COURT", 256, 56);
+      bcx.fillStyle = "#fdba74"; bcx.font = "700 18px monospace"; bcx.fillText("SECTOR 09 · 2v2 OPEN RUN", 256, 86);
+      var cSign = new THREE.Mesh(new THREE.BoxGeometry(6.6, 1.35, 0.24), new THREE.MeshBasicMaterial({ map: prepSignTex(bCv) }));
+      cSign.position.set(0, 4.4, 0);
+      cArch.add(caL, caR, cSign); courtGroup.add(cArch);
+
+      // 2 Detailed Basketball Hoops (North & South baselines)
+      var boardMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.48, roughness: 0.12, metalness: 0.3 });
+      var sqMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      var rimMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.35, metalness: 0.65 });
+      var netMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true, transparent: true, opacity: 0.85 });
+      function buildHoop(hz, dirZ) {
+        var hg = new THREE.Group(); hg.position.set(cCX, cY, hz);
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 5.2, 8), steelCMat); pole.position.set(0, 2.6, -dirZ * 0.7);
+        var pad = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 1.7, 8), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.6 })); pad.position.set(0, 0.85, -dirZ * 0.7);
+        var arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 1.6), steelCMat); arm.position.set(0, 4.55, 0);
+        var board = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.7, 0.10), boardMat); board.position.set(0, 4.85, dirZ * 0.85);
+        var sq = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.65, 0.12), sqMat); sq.position.set(0, 4.58, dirZ * 0.86);
+        var rim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.045, 8, 18), rimMat); rim.rotation.x = Math.PI/2; rim.position.set(0, 4.28, dirZ * 1.32);
+        var net = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.22, 0.72, 10, 3, true), netMat); net.position.set(0, 3.92, dirZ * 1.32);
+        hg.add(pole, pad, arm, board, sq, rim, net);
+        courtGroup.add(hg);
+        addCollider(cCX, hz - dirZ * 0.7, 0.9, 0.9, 0, 5.4);
+      }
+      buildHoop(cCZ - 13.6,  1); // North hoop facing South
+      buildHoop(cCZ + 13.6, -1); // South hoop facing North
+
+      // Low perimeter chain-link fencing (with wide North entrance gap)
+      function addFenceRun(x1, z1, x2, z2) {
+        var len = Math.hypot(x2 - x1, z2 - z1), mx = (x1 + x2)/2, mz = (z1 + z2)/2, ry = Math.atan2(x2 - x1, z2 - z1);
+        var fg = new THREE.Group(); fg.position.set(mx, cY, mz); fg.rotation.y = ry;
+        var railT = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, len), steelCMat); railT.position.y = 3.2;
+        var railM = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, len), steelCMat); railM.position.y = 1.6;
+        var panel = new THREE.Mesh(new THREE.PlaneGeometry(len, 3.1), fenceMeshMat); panel.rotation.y = Math.PI/2; panel.position.y = 1.6;
+        fg.add(railT, railM, panel); courtGroup.add(fg);
+        var nPosts = Math.max(2, Math.round(len / 5.5) + 1);
+        for (var pi = 0; pi < nPosts; pi++) {
+          var f = pi / (nPosts - 1);
+          var post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.3, 6), steelCMat);
+          post.position.set(x1 + (x2 - x1)*f, cY + 1.65, z1 + (z2 - z1)*f); courtGroup.add(post);
+        }
+      }
+      addFenceRun(cCX - cW/2, cCZ - cD/2, cCX - cW/2, cCZ + cD/2); // West fence
+      addFenceRun(cCX + cW/2, cCZ - cD/2, cCX + cW/2, cCZ + cD/2); // East fence
+      addFenceRun(cCX - cW/2, cCZ + cD/2, cCX + cW/2, cCZ + cD/2); // South fence
+      addFenceRun(cCX - cW/2, cCZ - cD/2, cCX - 3.1,  cCZ - cD/2); // North-left
+      addFenceRun(cCX + 3.1,  cCZ - cD/2, cCX + cW/2, cCZ - cD/2); // North-right
+      addCollider(cCX - cW/2, cCZ, 0.5, cD, 0, 3.4);
+      addCollider(cCX + cW/2, cCZ, 0.5, cD, 0, 3.4);
+      addCollider(cCX, cCZ + cD/2, cW, 0.5, 0, 3.4);
+
+      // Sideline player bench
+      var cbSeat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 5.2), woodBenchMat); cbSeat.position.set(cCX - 10.6, cY + 0.55, cCZ);
+      var cbLeg1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.16), steelCMat); cbLeg1.position.set(cCX - 10.6, cY + 0.27, cCZ - 2.1);
+      var cbLeg2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.16), steelCMat); cbLeg2.position.set(cCX - 10.6, cY + 0.27, cCZ + 2.1);
+      courtGroup.add(cbSeat, cbLeg1, cbLeg2);
+
+      // 4 Tall Auto-Lit Court Floodlights (synced to dusk/night system!)
+      [[cCX - 11.4, cCZ - 10.0, 1], [cCX - 11.4, cCZ + 10.0, 1], [cCX + 11.4, cCZ - 10.0, -1], [cCX + 11.4, cCZ + 10.0, -1]].forEach(function(fl) {
+        var fPole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 7.6, 6), steelCMat); fPole.position.set(fl[0], cY + 3.8, fl[1]);
+        var fHead = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 1.8), cityLampGlowMat); fHead.position.set(fl[0] + fl[2]*0.45, cY + 7.5, fl[1]);
+        courtGroup.add(fPole, fHead);
+        var fPool = new THREE.Mesh(slPoolGeo, cityLampPoolMat); fPool.rotation.x = -Math.PI/2; fPool.position.set(fl[0] + fl[2]*5.2, cY + 0.08, fl[1]); fPool.visible = false;
+        courtGroup.add(fPool); cityLampPools.push(fPool);
+      });
+
+      // --- LIVE ANIMATED BASKETBALL ---
+      var bbCv = document.createElement("canvas"); bbCv.width = 128; bbCv.height = 64; var bbx = bbCv.getContext("2d");
+      bbx.fillStyle = "#ea580c"; bbx.fillRect(0, 0, 128, 64);
+      bbx.strokeStyle = "#1c1917"; bbx.lineWidth = 3;
+      bbx.beginPath(); bbx.moveTo(0, 32); bbx.lineTo(128, 32); bbx.stroke();
+      bbx.beginPath(); bbx.moveTo(64, 0); bbx.lineTo(64, 64); bbx.stroke();
+      bbx.beginPath(); bbx.arc(32, 32, 22, 0, Math.PI*2); bbx.stroke();
+      bbx.beginPath(); bbx.arc(96, 32, 22, 0, Math.PI*2); bbx.stroke();
+      courtBall = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(bbCv), roughness: 0.65, metalness: 0.08 }));
+      courtBall.position.set(cCX, cY + 1.2, cCZ); courtGroup.add(courtBall);
+
+      // --- 4 INTERACTABLE 2v2 BASKETBALL PLAYERS ---
+      var PLAYERS = [
+        { name: "Marco #7",  topic: "Point Guard",   tip: "Game time! Like a good PG, scan the whole court—monitor candidate webcam, audio, and screen share smoothly.", jersey: 0xdc2626, shorts: 0x991b1b, skin: 0xe3ac84, hair: 0x1c1917, homeX: cCX - 2.6, homeZ: cCZ + 1.5, team: 0 },
+        { name: "Jolo #23",  topic: "Three-Point Tip",tip: "Swish! Always double-check the client matrix before making a call—no guessing on allowed aids or breaks!", jersey: 0xdc2626, shorts: 0x1e293b, skin: 0xf1c29b, hair: 0x18181b, homeX: cCX + 4.4, homeZ: cCZ + 5.8, team: 0 },
+        { name: "Ben #11",   topic: "Defense Win",   tip: "Solid defense! When a candidate disconnects, remember the 30-min rejoin rule and re-verify the room when they return.", jersey: 0x0d9488, shorts: 0x115e59, skin: 0xd49b72, hair: 0x261c15, homeX: cCX - 1.6, homeZ: cCZ - 1.8, team: 1 },
+        { name: "Carlo #34", topic: "Rebound Rule",  tip: "Got the board! If an issue goes beyond policy, stay cool and escalate cleanly to support@certiverse.com.", jersey: 0x0d9488, shorts: 0x0f172a, skin: 0xebba96, hair: 0x1f2937, homeX: cCX + 3.2, homeZ: cCZ + 8.6, team: 1 }
+      ];
+      var bbShoeMat = getCharMat("bb_shoe", function(){ return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 }); });
+      PLAYERS.forEach(function(pl, pi) {
+        var pg = new THREE.Group();
+        var jM = getCharMat("bb_j_" + pl.jersey, function(){ return new THREE.MeshStandardMaterial({ color: pl.jersey, roughness: 0.62 }); });
+        var shM = getCharMat("bb_s_" + pl.shorts, function(){ return new THREE.MeshStandardMaterial({ color: pl.shorts, roughness: 0.70 }); });
+        var skM = getCharMat("bb_sk_" + pl.skin, function(){ return new THREE.MeshStandardMaterial({ color: pl.skin, roughness: 0.72 }); });
+        var hrM = getCharMat("bb_hr_" + pl.hair, function(){ return new THREE.MeshStandardMaterial({ color: pl.hair, roughness: 0.85 }); });
+        var body = new THREE.Mesh(npcGeoPool.torsoM, jM); body.position.y = 1.98;
+        var band = new THREE.Mesh(sNpcGeo.hBand, getCharMat("bb_hb_" + pl.jersey, function(){ return new THREE.MeshBasicMaterial({ color: pl.team === 0 ? 0xfef08a : 0x5eead4 }); })); band.position.set(0, 3.16, 0);
+        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98;
+        var hair = new THREE.Mesh(npcGeoPool.hairTop, hrM); hair.position.set(0, 3.22, -0.02);
+        var eL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
+        var eR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eR.position.set( 0.13, 3.00, 0.30);
+        var lL = new THREE.Group(); lL.position.set(-0.24, 1.28, 0);
+        var lLM = new THREE.Mesh(npcGeoPool.legM, skM); lLM.position.y = -0.53;
+        var shL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), shM); shL.position.y = -0.18;
+        var sLM = new THREE.Mesh(npcGeoPool.shoeM, bbShoeMat); sLM.position.set(0, -1.16, 0.05); lL.add(lLM, shL, sLM);
+        var lR = new THREE.Group(); lR.position.set(0.24, 1.28, 0);
+        var lRM = new THREE.Mesh(npcGeoPool.legM, skM); lRM.position.y = -0.53;
+        var shR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), shM); shR.position.y = -0.18;
+        var sRM = new THREE.Mesh(npcGeoPool.shoeM, bbShoeMat); sRM.position.set(0, -1.16, 0.05); lR.add(lRM, shR, sRM);
+        var aL = new THREE.Group(); aL.position.set(-0.62, 2.48, 0);
+        var aLM = new THREE.Mesh(npcGeoPool.armM, skM); aLM.position.y = -0.40;
+        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92; aL.add(aLM, hL);
+        var aR = new THREE.Group(); aR.position.set(0.62, 2.48, 0);
+        var aRM = new THREE.Mesh(npcGeoPool.armM, skM); aRM.position.y = -0.40;
+        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92; aR.add(aRM, hR);
+        var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.95;
+        var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: npcIndTex, transparent: true, opacity: 0.72, depthWrite: false }));
+        ind.position.set(0, 4.25, 0); ind.scale.set(0.66, 0.66, 1); ind.visible = false;
+        pg.add(body, head, hair, band, eL, eR, lL, lR, aL, aR, hit, ind);
+        pg.position.set(pl.homeX, cY, pl.homeZ);
+        courtGroup.add(pg);
+        var pObj = {
+          group: pg, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
+          indY: 4.25, bubbleYOffset: 4.35, managedByCourt: true, courtIdx: pi, courtCfg: pl,
+          targetX: pl.homeX, targetZ: pl.homeZ, jumpY: 0, phase: pi * 1.5, talkTimer: 0, curSpeed: 0,
+          name: pl.name, topic: pl.topic, tip: pl.tip, role: pl.team === 0 ? "Team Crimson · Streetball" : "Team Teal · Streetball"
+        };
+        hit.userData = { kind: "npc", npc: pObj };
+        clickableMeshes.push(hit);
+        courtPlayers.push(pObj);
+        npcs.push(pObj);
+      });
+    })();
+
+
+    // =========================================================================
+    // GROUNDED ROAD TRAFFIC (24 pooled vehicles on NS Ave, EW Blvd & Roxas Blvd)
+    // Obey 4-way traffic lights, keep safe spacing, auto headlights at dusk/night!
+    // =========================================================================
+    var _beamC = document.createElement("canvas"); _beamC.width = 64; _beamC.height = 128;
+    var _btx = _beamC.getContext("2d");
+    var _bGrad = _btx.createLinearGradient(32, 4, 32, 124);
+    _bGrad.addColorStop(0.0, "rgba(255,244,205,0.52)");
+    _bGrad.addColorStop(0.55, "rgba(255,244,205,0.16)");
+    _bGrad.addColorStop(1.0, "rgba(255,244,205,0.0)");
+    _btx.fillStyle = _bGrad;
+    _btx.beginPath(); _btx.moveTo(16, 4); _btx.lineTo(48, 4); _btx.lineTo(62, 122); _btx.lineTo(2, 122); _btx.closePath(); _btx.fill();
+    var carBeamTex = new THREE.CanvasTexture(_beamC);
+    var carBeamMat = new THREE.MeshBasicMaterial({ map: carBeamTex, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending });
+    var carHeadMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+    var carGlassMat = new THREE.MeshStandardMaterial({ color: 0x0f1c2b, roughness: 0.16, metalness: 0.88 });
+    var carTireMat = new THREE.MeshStandardMaterial({ color: 0x161a20, roughness: 0.90, metalness: 0.08 });
+    var carRimMat = new THREE.MeshStandardMaterial({ color: 0xbac4cf, roughness: 0.35, metalness: 0.80 });
+    var carTailDimMat = new THREE.MeshBasicMaterial({ color: 0x6b141a });
+    var carTailBrakeMat = new THREE.MeshBasicMaterial({ color: 0xff2f45 });
+
+    var rCarGeo = {
+      chassis: new THREE.BoxGeometry(2.05, 0.72, 4.45),
+      cabin:   new THREE.BoxGeometry(1.78, 0.62, 2.25),
+      vanTop:  new THREE.BoxGeometry(1.94, 1.05, 3.30),
+      suvTop:  new THREE.BoxGeometry(1.86, 0.78, 2.85),
+      taxiTop: new THREE.BoxGeometry(0.68, 0.20, 0.28),
+      headL:   new THREE.BoxGeometry(0.42, 0.18, 0.10),
+      tailL:   new THREE.BoxGeometry(0.48, 0.18, 0.10),
+      wheel:   new THREE.CylinderGeometry(0.36, 0.36, 0.26, 10),
+      hub:     new THREE.CylinderGeometry(0.18, 0.18, 0.28, 8),
+      beam:    new THREE.PlaneGeometry(3.2, 6.2)
+    };
+    rCarGeo.wheel.rotateZ(Math.PI / 2);
+    rCarGeo.hub.rotateZ(Math.PI / 2);
+
+    var carColors = [0xd62828, 0xf5f5f5, 0x1d4ed8, 0xf4b400, 0x0f766e, 0x64748b, 0x1e293b, 0xea580c, 0x0284c7, 0xb91c1c];
+    var roadCars = [];
+    var carBeams = [];
+    var roadCarGroup = new THREE.Group();
+    scene.add(roadCarGroup);
+
+    function createRoadCar(cfg) {
+      var cg = new THREE.Group();
+      var bodyMat = getCharMat("rc_b_" + cfg.color, function(){ return new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.34, metalness: 0.60 }); });
+      var chassis = new THREE.Mesh(rCarGeo.chassis, bodyMat); chassis.position.y = 0.68; cg.add(chassis);
+      if (cfg.style === "van") {
+        var topV = new THREE.Mesh(rCarGeo.vanTop, bodyMat); topV.position.set(0, 1.48, -0.35); cg.add(topV);
+        var wsV = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.56, 0.12), carGlassMat); wsV.position.set(0, 1.48, 1.32); cg.add(wsV);
+      } else if (cfg.style === "suv") {
+        var topS = new THREE.Mesh(rCarGeo.suvTop, bodyMat); topS.position.set(0, 1.36, -0.25); cg.add(topS);
+        var winS = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.44, 2.55), carGlassMat); winS.position.set(0, 1.38, -0.25); cg.add(winS);
+      } else {
+        var cab = new THREE.Mesh(rCarGeo.cabin, bodyMat); cab.position.set(0, 1.28, -0.18); cg.add(cab);
+        var winC = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.40, 1.98), carGlassMat); winC.position.set(0, 1.29, -0.18); cg.add(winC);
+        if (cfg.style === "taxi") {
+          var tSign = new THREE.Mesh(rCarGeo.taxiTop, mWarm); tSign.position.set(0, 1.69, -0.05); cg.add(tSign);
+        }
+      }
+      var hlL = new THREE.Mesh(rCarGeo.headL, carHeadMat); hlL.position.set(-0.66, 0.72, 2.23);
+      var hlR = new THREE.Mesh(rCarGeo.headL, carHeadMat); hlR.position.set( 0.66, 0.72, 2.23);
+      var tlL = new THREE.Mesh(rCarGeo.tailL, carTailDimMat); tlL.position.set(-0.66, 0.74, -2.23);
+      var tlR = new THREE.Mesh(rCarGeo.tailL, carTailDimMat); tlR.position.set( 0.66, 0.74, -2.23);
+      cg.add(hlL, hlR, tlL, tlR);
+
+      var beam = new THREE.Mesh(rCarGeo.beam, carBeamMat);
+      beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.06, 5.2); beam.visible = false;
+      cg.add(beam); carBeams.push(beam);
+
+      var wheels = [];
+      [[-1.02,0.36,1.34],[1.02,0.36,1.34],[-1.02,0.36,-1.34],[1.02,0.36,-1.34]].forEach(function(wp) {
+        var wg = new THREE.Group(); wg.position.set(wp[0], wp[1], wp[2]);
+        wg.add(new THREE.Mesh(rCarGeo.wheel, carTireMat), new THREE.Mesh(rCarGeo.hub, carRimMat));
+        cg.add(wg); wheels.push(wg);
+      });
+
+      cg.position.set(cfg.x, 0.02, cfg.z);
+      if (cfg.axis === "z") cg.rotation.y = cfg.dir > 0 ? 0 : Math.PI;
+      else cg.rotation.y = cfg.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+      roadCarGroup.add(cg);
+
+      return {
+        group: cg, wheels: wheels, tlL: tlL, tlR: tlR,
+        axis: cfg.axis, laneId: cfg.laneId, dir: cfg.dir,
+        x: cfg.x, z: cfg.z, min: cfg.min, max: cfg.max,
+        obeysLight: cfg.obeysLight,
+        maxSpeed: cfg.maxSpeed, speed: cfg.maxSpeed, braking: false
+      };
+    }
+
+    var styles = ["sedan", "taxi", "suv", "van"];
+    // Build smooth closed-loop road circuits with true circular-arc U-turns (ZERO teleporting!)
+    function buildClosedUturnLoop(p0, p1, r, arcSteps) {
+      // Straight segment A -> semicircle U-turn -> straight segment B -> semicircle U-turn
+      // Horizontal (x-axis) if p0.z === p1.z, else Vertical (z-axis)
+      var pts = [];
+      var horiz = Math.abs(p0.z - p1.z) < 0.1;
+      if (horiz) {
+        var xMin = Math.min(p0.x, p1.x), xMax = Math.max(p0.x, p1.x), cz = p0.z;
+        // Eastbound along z = cz + r
+        pts.push({ x: xMin, z: cz + r });
+        pts.push({ x: xMax, z: cz + r });
+        // East U-turn semicircle around (xMax, cz)
+        for (var i = 1; i <= arcSteps; i++) {
+          var a = Math.PI * 0.5 - (i / arcSteps) * Math.PI;
+          pts.push({ x: xMax + Math.cos(a) * r, z: cz + Math.sin(a) * r });
+        }
+        // Westbound along z = cz - r
+        pts.push({ x: xMin, z: cz - r });
+        // West U-turn semicircle around (xMin, cz)
+        for (var j = 1; j <= arcSteps; j++) {
+          var b = -Math.PI * 0.5 - (j / arcSteps) * Math.PI;
+          pts.push({ x: xMin + Math.cos(b) * r, z: cz + Math.sin(b) * r });
+        }
+      } else {
+        var zMin = Math.min(p0.z, p1.z), zMax = Math.max(p0.z, p1.z), cx = p0.x;
+        // Southbound along x = cx - r
+        pts.push({ x: cx - r, z: zMin });
+        pts.push({ x: cx - r, z: zMax });
+        // South U-turn semicircle around (cx, zMax)
+        for (var k = 1; k <= arcSteps; k++) {
+          var a2 = Math.PI - (k / arcSteps) * Math.PI;
+          pts.push({ x: cx + Math.cos(a2) * r, z: zMax + Math.sin(a2) * r });
+        }
+        // Northbound along x = cx + r
+        pts.push({ x: cx + r, z: zMin });
+        // North U-turn semicircle around (cx, zMin)
+        for (var m = 1; m <= arcSteps; m++) {
+          var b2 = -(m / arcSteps) * Math.PI;
+          pts.push({ x: cx + Math.cos(b2) * r, z: zMin + Math.sin(b2) * r });
+        }
+      }
+      var cum = [0], total = 0;
+      for (var q = 1; q < pts.length; q++) {
+        total += Math.hypot(pts[q].x - pts[q - 1].x, pts[q].z - pts[q - 1].z);
+        cum.push(total);
+      }
+      return { pts: pts, cum: cum, total: total, isHoriz: horiz, r: r };
+    }
+
+    function sampleLoop(loop, s) {
+      var L = loop.total;
+      s = ((s % L) + L) % L;
+      var cum = loop.cum, pts = loop.pts;
+      var lo = 0, hi = cum.length - 2;
+      while (lo < hi) {
+        var mid = (lo + hi + 1) >> 1;
+        if (cum[mid] <= s) lo = mid; else hi = mid - 1;
+      }
+      var segLen = Math.max(0.0001, cum[lo + 1] - cum[lo]);
+      var f = (s - cum[lo]) / segLen;
+      var pA = pts[lo], pB = pts[lo + 1];
+      var tx = (pB.x - pA.x) / segLen, tz = (pB.z - pA.z) / segLen;
+      // Estimate curvature ahead so cars naturally slow smoothly around U-turn arcs!
+      var nextIdx = (lo + 2) % pts.length;
+      var pC = pts[nextIdx], pNextA = pts[(lo + 1) % pts.length];
+      var nLen = Math.max(0.0001, Math.hypot(pC.x - pNextA.x, pC.z - pNextA.z));
+      var ntx = (pC.x - pNextA.x) / nLen, ntz = (pC.z - pNextA.z) / nLen;
+      var turnAmt = 1.0 - Math.max(-1, Math.min(1, tx * ntx + tz * ntz));
+      return { x: pA.x + (pB.x - pA.x) * f, z: pA.z + (pB.z - pA.z) * f, tx: tx, tz: tz, turnAmt: turnAmt };
+    }
+
+    // Paint clean asphalt turnaround aprons + landscaped/painted center islands at every U-turn end
+    var taAsphaltMat = new THREE.MeshStandardMaterial({ color: 0x222936, roughness: 0.74, metalness: 0.14 });
+    var taCurbMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.8 });
+    var taGoldMat = new THREE.MeshBasicMaterial({ color: 0xf0bd75, transparent: true, opacity: 0.55 });
+    [
+      { x:   0.0, z:  -90.0, rOut: 15.0, rIsl: 2.6 }, // North Avenue Roundabout (clear of Pagoda!)
+      { x:   0.0, z:   90.0, rOut: 15.0, rIsl: 2.6 }, // South Avenue Roundabout (clear of South Gate!)
+      { x:  84.0, z:    0.0, rOut: 15.0, rIsl: 2.8 }, // Insular Life Corporate Drop-off Circle
+      { x: -62.0, z:    0.0, rOut: 14.5, rIsl: 2.2 }, // West Boulevard Turnaround at Roxas Blvd
+      { x: -80.42, z: -122.0, rOut: 6.2, rIsl: 0.9 }, // Roxas Blvd North U-turn
+      { x: -80.42, z:  122.0, rOut: 6.2, rIsl: 0.9 }  // Roxas Blvd South U-turn
+    ].forEach(function(ti) {
+      var apron = new THREE.Mesh(new THREE.CircleGeometry(ti.rOut, 28), taAsphaltMat);
+      apron.rotation.x = -Math.PI / 2; apron.position.set(ti.x, 0.015, ti.z);
+      var isl = new THREE.Mesh(new THREE.CylinderGeometry(ti.rIsl, ti.rIsl + 0.25, 0.34, 20), taCurbMat);
+      isl.position.set(ti.x, 0.17, ti.z);
+      var ring = new THREE.Mesh(new THREE.RingGeometry(ti.rIsl + 0.4, ti.rIsl + 0.72, 24), taGoldMat);
+      ring.rotation.x = -Math.PI / 2; ring.position.set(ti.x, 0.04, ti.z);
+      scene.add(apron, isl, ring);
+    });
+
+    // 5 Closed Continuous City Loops (ZERO popping, ZERO disappearing!)
+    var ROAD_LOOPS = {
+      ns_inner: buildClosedUturnLoop({ x:   0.0, z:  -90.0 }, { x:   0.0, z:  90.0 },  5.2, 16),
+      ns_outer: buildClosedUturnLoop({ x:   0.0, z:  -90.0 }, { x:   0.0, z:  90.0 }, 10.4, 18),
+      ew_inner: buildClosedUturnLoop({ x: -62.0, z:    0.0 }, { x:  84.0, z:   0.0 },  5.2, 16),
+      ew_outer: buildClosedUturnLoop({ x: -62.0, z:    0.0 }, { x:  84.0, z:   0.0 }, 10.4, 18),
+      roxas:    buildClosedUturnLoop({ x: -80.42, z: -122.0 }, { x: -80.42, z: 122.0 }, 2.92, 14)
+    };
+
+    var styles = ["sedan", "taxi", "suv", "van"];
+    var loopCarCounts = [
+      { loopId: "ns_inner", count: 4, obeysLight: true,  baseSpd: 0.40 },
+      { loopId: "ns_outer", count: 4, obeysLight: true,  baseSpd: 0.45 },
+      { loopId: "ew_inner", count: 4, obeysLight: true,  baseSpd: 0.39 },
+      { loopId: "ew_outer", count: 4, obeysLight: true,  baseSpd: 0.44 },
+      { loopId: "roxas",    count: 6, obeysLight: false, baseSpd: 0.47 }
+    ];
+    var rcIdx = 0;
+    loopCarCounts.forEach(function(lc) {
+      var lp = ROAD_LOOPS[lc.loopId];
+      for (var ciL = 0; ciL < lc.count; ciL++) {
+        var style = styles[rcIdx % styles.length];
+        var col = style === "taxi" ? 0xfacc15 : (style === "van" ? 0xf1f5f9 : carColors[rcIdx % carColors.length]);
+        var sInit = (ciL / lc.count) * lp.total + 12;
+        var smp = sampleLoop(lp, sInit);
+        var car = createRoadCar({
+          axis: lp.isHoriz ? "x" : "z", laneId: lc.loopId, dir: 1,
+          x: smp.x, z: smp.z, min: 0, max: lp.total,
+          obeysLight: lc.obeysLight, style: style, color: col,
+          maxSpeed: lc.baseSpd + (rcIdx % 3) * 0.035
+        });
+        car.loopId = lc.loopId;
+        car.loop = lp;
+        car.s = sInit % lp.total;
+        car.heading = Math.atan2(smp.tx, smp.tz);
+        car.group.rotation.y = car.heading;
+        roadCars.push(car);
+        rcIdx++;
+      }
+    });
+
+    // Traffic Signal Controller State Machine (26.8s Shibuya-style Scramble Cycle!)
+    // 0..8s: NS Green | 8..10.2s: NS Yellow | 10.2..11.2s: All Red
+    // 11.2..19.2s: EW Green | 19.2..21.4s: EW Yellow | 21.4..22.4s: All Red
+    // 22.4..26.8s: ALL-RED SCRAMBLE WALK (everyone crosses incl. diagonals!)
+    var TRAFFIC_CYCLE = 26.8;
+    var trafficState = { ns: "g", ew: "r", nsWalk: false, ewWalk: true, diagWalk: false, phase: "ns_g", timer: 0 };
+    function updateTrafficLights(t) {
+      var p = t % TRAFFIC_CYCLE;
+      trafficState.timer = p;
+      var ns = "r", ew = "r", nsWalk = false, ewWalk = false, diagWalk = false, flash = Math.floor(t * 4) % 2 === 0;
+      if (p < 8.0) { ns = "g"; ew = "r"; ewWalk = true; }
+      else if (p < 10.2) { ns = "y"; ew = "r"; ewWalk = flash; }
+      else if (p < 11.2) { ns = "r"; ew = "r"; }
+      else if (p < 19.2) { ns = "r"; ew = "g"; nsWalk = true; }
+      else if (p < 21.4) { ns = "r"; ew = "y"; nsWalk = flash; }
+      else if (p < 22.4) { ns = "r"; ew = "r"; }
+      else { ns = "r"; ew = "r"; nsWalk = p < 25.6 ? true : flash; ewWalk = p < 25.6 ? true : flash; diagWalk = true; }
+
+      trafficState.ns = ns; trafficState.ew = ew;
+      trafficState.nsWalk = (p < 19.2 && p >= 11.2) || (p >= 22.4 && p < 26.2);
+      trafficState.ewWalk = (p < 8.0) || (p >= 22.4 && p < 26.2);
+      trafficState.diagWalk = diagWalk;
+
+      // Update physical overhead vehicle signal lenses
+      function paintAxis(axis, st) {
+        var rC = st === "r" ? 0xff2b38 : 0x2a0f12;
+        var yC = st === "y" ? 0xffb703 : 0x2e230a;
+        var gC = st === "g" ? 0x10e58c : 0x0a2b1e;
+        var grp = vehLights[axis];
+        for (var i = 0; i < grp.r.length; i++) grp.r[i].color.setHex(rC);
+        for (var j = 0; j < grp.y.length; j++) grp.y[j].color.setHex(yC);
+        for (var k = 0; k < grp.g.length; k++) grp.g[k].color.setHex(gC);
+      }
+      paintAxis("ns", ns); paintAxis("ew", ew);
+
+      // Update dual pedestrian crosswalk signal globes
+      var pedEwHex = (p < 8.0 || (p >= 22.4 && p < 25.6)) ? 0x00e5cc : ((ewWalk && flash) ? 0xfbbf24 : 0xe63b2e);
+      var pedNsHex = ((p >= 11.2 && p < 19.2) || (p >= 22.4 && p < 25.6)) ? 0x00e5cc : ((nsWalk && flash) ? 0xfbbf24 : 0xe63b2e);
+      for (var pe = 0; pe < pedLights.ew.length; pe++) pedLights.ew[pe].color.setHex(pedEwHex);
+      for (var pn = 0; pn < pedLights.ns.length; pn++) pedLights.ns[pn].color.setHex(pedNsHex);
+    }
 
     var rainCount=140, rainGeo=new THREE.BufferGeometry(), rainPos=new Float32Array(rainCount*3);
     for (var rk=0;rk<rainCount;rk++){ rainPos[rk*3]=(Math.random()-0.5)*90; rainPos[rk*3+1]=Math.random()*68; rainPos[rk*3+2]=(Math.random()-0.5)*240; }
@@ -7047,12 +7949,13 @@
     var MANUAL_TOD_HOURS = { dawn: 6.05, morning: 8.5, noon: 12.0, afternoon: 17.30, night: 21.75 };
 
     var clock = new THREE.Clock(), animId = null, lastRT = 0;
-    var lastTodStamp = "", lastTodCheckTick = -1, lastTodAppliedAt = -1;
-    var currentPtMult = 1.0;
+    var lastTodStamp = "", lastTodKey = "night", lastTodCheckTick = -1, lastTodAppliedAt = -1;
+    var currentPtMult = 1.0, currentNightGlow = 1.0;
 
     function applyTimeOfDay(force) {
       var overrideH = (worldTodMode !== "auto" && typeof MANUAL_TOD_HOURS[worldTodMode] === "number") ? MANUAL_TOD_HOURS[worldTodMode] : null;
       var cel = computeManilaCelestial(overrideH);
+      lastTodKey = cel.key;
       var stamp = worldTodMode + "_" + Math.round(cel.elevDeg * 2) + "_" + Math.round(cel.mElevDeg);
       lastTodAppliedAt = clock ? clock.getElapsedTime() : 0;
       if (!force && stamp === lastTodStamp) return;
@@ -7131,7 +8034,40 @@
       var westFactor = cel.isWest ? (_smoothstep(-5, 2, e) * (1 - _smoothstep(6, 18, e))) : 0;
       if (baySunPathMat) baySunPathMat.opacity = westFactor * 0.56;
       if (westSunsetGlowMat) westSunsetGlowMat.opacity = westFactor * 0.38;
-      if (bayLampGlowMat) bayLampGlowMat.color.setHex(isWarmNight ? 0xffd27a : 0xe2e8f0);
+      // Smooth dusk-to-night factor (0.0 in bright daytime -> 1.0 at dusk/night/dawn)
+      var nightGlow = 1.0 - _smoothstep(-4, 11, e);
+      currentNightGlow = nightGlow;
+      var lightsOn = nightGlow > 0.04;
+
+      // Auto-lit street lamps (Baywalk, Avenue/Boulevard, Parking, Stone Lanterns)
+      if (bayLampGlowMat) _lerpHexColor(bayLampGlowMat.color, 0xcbd5e1, 0xffd27a, nightGlow);
+      if (inLifeLampGlowMat) _lerpHexColor(inLifeLampGlowMat.color, 0xcbd5e1, 0xfff3c4, nightGlow);
+      if (typeof cityLampGlowMat !== "undefined") {
+        _lerpHexColor(cityLampGlowMat.color, 0xcbd5e1, 0xffe094, nightGlow);
+        cityLampPoolMat.opacity = nightGlow * 0.62;
+        for (var lpI = 0; lpI < cityLampPools.length; lpI++) cityLampPools[lpI].visible = lightsOn;
+      }
+      if (mWarm) _lerpHexColor(mWarm.color, 0xa89268, 0xffcc70, nightGlow);
+
+      // Auto-lit building lights (windows, crown LED strips, storefront neons, roof beacons)
+      if (typeof bldgCrownGoldMat !== "undefined") {
+        bldgCrownGoldMat.opacity = _lerpNum(0.18, 0.95, nightGlow);
+        bldgCrownTealMat.opacity = _lerpNum(0.18, 0.95, nightGlow);
+      }
+      if (typeof bldgBeaconIM !== "undefined" && bldgBeaconIM) bldgBeaconIM.visible = lightsOn;
+      if (typeof lobbyDoorGlassMat !== "undefined") {
+        _lerpHexColor(lobbyDoorGlassMat.color, 0x8ea4ba, 0xffdf9a, nightGlow);
+        lobbyDoorGlassMat.opacity = _lerpNum(0.45, 0.88, nightGlow);
+      }
+      for (var seM = 0; seM < storeEdgeMats.length; seM++) storeEdgeMats[seM].opacity = _lerpNum(0.45, 0.96, nightGlow);
+      for (var sfM = 0; sfM < storeFacadeMats.length; sfM++) storeFacadeMats[sfM].opacity = _lerpNum(0.28, 0.76, nightGlow);
+
+      // Auto-lit car headlights & ground light beams
+      if (typeof carHeadMat !== "undefined") {
+        _lerpHexColor(carHeadMat.color, 0xd8dee6, 0xfff8d6, nightGlow);
+        carBeamMat.opacity = nightGlow * 0.68;
+        for (var cbI = 0; cbI < carBeams.length; cbI++) carBeams[cbI].visible = lightsOn;
+      }
 
       // Smart PointLight culling — truly OFF (visible=false) during bright daylight!
       var ptMult = _lerpNum(A.ptMult, B.ptMult, f);
@@ -7253,6 +8189,7 @@
               if (sd < 7.2 && sd < minD + 1.8) { minD = sd; nearestNpc = shopOwners[si]; }
             }
             for (var ni = 0; ni < npcs.length; ni++) {
+              if (!npcs[ni].group.visible || npcs[ni].pedState === "inside") continue;
               var nd = Math.hypot(npcs[ni].group.position.x - playerGroup.position.x, npcs[ni].group.position.z - playerGroup.position.z);
               if (nd < minD) { minD = nd; nearestNpc = npcs[ni]; }
             }
@@ -7298,6 +8235,13 @@
           for (var ci7 = 0; ci7 < seCustomers.length; ci7++) {
             var cgPos = seCustomers[ci7].group.position;
             if (Math.hypot(cgPos.x - 68.0, cgPos.z - (-30.0)) < 4.6) { openWant = true; break; }
+          }
+        }
+        if (!openWant) {
+          for (var ni7 = 0; ni7 < npcs.length; ni7++) {
+            var n7 = npcs[ni7];
+            if (n7.pedState === "inside") continue;
+            if (Math.hypot(n7.group.position.x - 68.0, n7.group.position.z - (-30.0)) < 4.6) { openWant = true; break; }
           }
         }
         seDoorOpen += ((openWant ? 1 : 0) - seDoorOpen) * damp(0.16);
@@ -7366,58 +8310,215 @@
         if (!(isWorldMode && isPaused)) {
           if (np.talkTimer > 0) {
             np.talkTimer -= dt;
-            np.group.rotation.y = Math.atan2(playerGroup.position.x - np.group.position.x, playerGroup.position.z - np.group.position.z);
+            var tFace = Math.atan2(playerGroup.position.x - np.group.position.x, playerGroup.position.z - np.group.position.z);
+            var tDiff = ((tFace - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            np.group.rotation.y += tDiff * damp(0.18);
+            np.curSpeed += (0 - (np.curSpeed || 0)) * damp(0.25);
             np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
             if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; }
             else if (np.kind === "cane") { np.aL.rotation.x *= cuDec; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * damp(0.2); if (np.cane) np.cane.rotation.x *= cuDec; }
             if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 11 + iN) * 0.45;
             if (np === activeTalkingNpc && np.talkTimer <= 0) closeRpgDialog();
           } else if (np.managedByBaywalk) {
+            // Smooth Baywalk strolling with gentle end deceleration & smooth U-turn rotation
             np.group.position.x = np.baseX;
-            np.group.position.z += np.dz * np.speed * dtScale;
-            if (np.group.position.z > 102) { np.group.position.z = 102; np.dz = -1; }
-            else if (np.group.position.z < -102) { np.group.position.z = -102; np.dz = 1; }
-            np.group.rotation.y = np.dz > 0 ? 0 : Math.PI;
-            np.phase += 0.20 * dtScale; var bwSw = Math.sin(np.phase) * 0.48;
+            var distEnd = np.dz > 0 ? (101 - np.group.position.z) : (np.group.position.z + 101);
+            var wantBwSpd = distEnd < 5.0 ? Math.max(0.015, np.speed * (distEnd / 5.0)) : np.speed;
+            np.curSpeed = (np.curSpeed || np.speed) + (wantBwSpd - (np.curSpeed || np.speed)) * damp(0.16);
+            np.group.position.z += np.dz * np.curSpeed * dtScale;
+            if (np.group.position.z > 101) { np.group.position.z = 101; np.dz = -1; }
+            else if (np.group.position.z < -101) { np.group.position.z = -101; np.dz = 1; }
+            var wantBwRy = np.dz > 0 ? 0 : Math.PI;
+            var bwDiff = ((wantBwRy - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+            np.group.rotation.y += bwDiff * damp(0.14);
+            var bwRatio = np.speed > 0.001 ? Math.min(1, np.curSpeed / np.speed) : 0;
+            np.phase += (0.20 * bwRatio) * dtScale; var bwSw = Math.sin(np.phase) * 0.48 * bwRatio;
             np.lL.rotation.x = bwSw; np.lR.rotation.x = -bwSw;
             np.aL.rotation.x = -bwSw * 0.65; np.aR.rotation.x = bwSw * 0.65;
-          } else {
-            np.group.position.x += np.dx * np.speed * dtScale; np.group.position.z += np.dz * np.speed * dtScale;
-            if (np.group.position.x > 34) np.group.position.x = -34; else if (np.group.position.x < -34) np.group.position.x = 34;
-            if (np.group.position.z > 88) np.group.position.z = -88; else if (np.group.position.z < -88) np.group.position.z = 88;
-            np.group.rotation.y = Math.atan2(np.dx, np.dz);
-            np.phase += 0.22 * dtScale; var nSw = Math.sin(np.phase) * 0.52;
-            np.lL.rotation.x = nSw; np.lR.rotation.x = -nSw;
-            if (np.kind === "walker") {
-              np.aL.rotation.x = -nSw * 0.7; np.aR.rotation.x = nSw * 0.7;
-            } else if (np.kind === "dog") {
-              np.aL.rotation.x = -nSw * 0.65;
-              var dSw = Math.sin(np.phase * 1.9) * 0.42;
-              if (np.dogLegs.length === 4) {
-                np.dogLegs[0].rotation.x = dSw; np.dogLegs[1].rotation.x = -dSw;
-                np.dogLegs[2].rotation.x = -dSw; np.dogLegs[3].rotation.x = dSw;
+          } else if (np.managedByPark) {
+            var kc = np.parkCfg;
+            if (kc.mode === "hop") {
+              var hop = Math.abs(Math.sin(t * 3.8 + np.phase));
+              np.group.position.y = 0.48 + hop * 0.42;
+              np.lL.rotation.x = -hop * 0.35; np.lR.rotation.x = hop * 0.35;
+              np.aL.rotation.x = -0.4 - hop * 0.5; np.aR.rotation.x = -0.4 - hop * 0.5;
+            } else if (kc.mode === "seesaw") {
+              var ssAng = Math.sin(t * 2.1) * 0.24;
+              np.group.position.y = 0.48 + 0.95 + Math.sin(ssAng) * 2.35 * kc.side - 0.50;
+              np.lL.rotation.x = -0.85; np.lR.rotation.x = -0.85;
+              np.aL.rotation.x = -0.55; np.aR.rotation.x = -0.55;
+            } else if (kc.mode === "circle") {
+              np.phase += dt * 1.45;
+              var nxK = kc.cx + Math.cos(np.phase) * kc.r, nzK = kc.cz + Math.sin(np.phase) * kc.r;
+              var dxK = -Math.sin(np.phase), dzK = Math.cos(np.phase);
+              np.group.position.set(nxK, 0.48 + Math.abs(Math.sin(t * 6.5)) * 0.14, nzK);
+              np.group.rotation.y = Math.atan2(dxK, dzK);
+              var swK = Math.sin(t * 9.0) * 0.55;
+              np.lL.rotation.x = swK; np.lR.rotation.x = -swK;
+              np.aL.rotation.x = -swK * 0.7; np.aR.rotation.x = swK * 0.7;
+            }
+          } else if (np.managedByCourt) {
+            var dxC = np.targetX - np.group.position.x, dzC = np.targetZ - np.group.position.z;
+            var dC = Math.hypot(dxC, dzC);
+            if (dC > 0.12) {
+              var mvC = Math.min(dC, dt * 4.2);
+              np.group.position.x += (dxC / dC) * mvC;
+              np.group.position.z += (dzC / dC) * mvC;
+              var cRy = Math.atan2(dxC, dzC), cdR = ((cRy - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+              np.group.rotation.y += cdR * damp(0.2);
+              np.phase += dt * 11.0; var cSw = Math.sin(np.phase) * 0.56;
+              np.lL.rotation.x = cSw; np.lR.rotation.x = -cSw;
+              np.aL.rotation.x = -cSw * 0.65;
+              if (courtState.holder !== np.courtIdx) np.aR.rotation.x = cSw * 0.65;
+            } else {
+              np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
+              if (courtState.holder !== np.courtIdx) { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; }
+              if (courtBall) {
+                var fbRy = Math.atan2(courtBall.position.x - np.group.position.x, courtBall.position.z - np.group.position.z);
+                var fbd = ((fbRy - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+                np.group.rotation.y += fbd * damp(0.18);
               }
-              if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 9 + iN) * 0.42;
-            } else if (np.kind === "stroller") {
-              for (var wi = 0; wi < np.strollerWheels.length; wi++) np.strollerWheels[wi].rotation.x += 0.22 * dtScale;
-            } else if (np.kind === "cane") {
-              var cSw = Math.sin(np.phase) * 0.06;
-              np.aL.rotation.x = -nSw * 0.55;
-              np.aR.rotation.x = -0.22 - cSw * 1.65;
-              if (np.cane) np.cane.rotation.x = cSw;
+            }
+            np.group.position.y = 0.48 + (np.jumpY || 0);
+            if (np.jumpY > 0) np.jumpY = Math.max(0, np.jumpY - dt * 2.8);
+          } else if (np.pedState === "hangout") {
+            // Visible open-air hangout inside Park or Basketball Court sideline!
+            np.stayTimer -= dt;
+            var hNode = PED_NODES[np.curNode];
+            if (np.hangTargetX !== undefined) {
+              np.group.position.x += (np.hangTargetX - np.group.position.x) * damp(0.06);
+              np.group.position.z += (np.hangTargetZ - np.group.position.z) * damp(0.06);
+            }
+            if (hNode && hNode.faceX !== undefined) {
+              var hRy = Math.atan2(hNode.faceX - np.group.position.x, hNode.faceZ - np.group.position.z);
+              var hDiff = ((hRy - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+              np.group.rotation.y += hDiff * damp(0.12);
+            }
+            np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
+            if (np.kind === "walker") { np.aL.rotation.x = Math.sin(t * 1.6 + iN) * 0.08; np.aR.rotation.x = -Math.sin(t * 1.6 + iN) * 0.08; }
+            if (np.stayTimer <= 0) {
+              var nxtH = pickRandomOtherDoor(np.curNode);
+              np.targetDoor = nxtH; np.path = findPedPath(np.curNode, nxtH); np.pathIdx = 0;
+              np.pedState = "walking";
+            }
+          } else if (np.pedState === "inside") {
+            // Smoothly inside a building lobby / shop for a few seconds before emerging
+            np.group.visible = false;
+            np.stayTimer -= dt;
+            if (np.stayTimer <= 0) {
+              var nextDest = pickRandomOtherDoor(np.curNode);
+              np.targetDoor = nextDest;
+              np.path = findPedPath(np.curNode, nextDest);
+              np.pathIdx = 0;
+              var dn = PED_NODES[np.curNode];
+              np.group.position.set(dn.x, dn.y, dn.z);
+              np.doorFade = 0.04;
+              np.group.scale.setScalar(np.doorFade);
+              np.group.visible = true;
+              np.pedState = "exiting";
+            }
+          } else if (np.pedState === "entering") {
+            // Walk smoothly into doorway & scale down neatly inside frame
+            np.doorFade = Math.max(0.01, np.doorFade - dt * 1.9);
+            np.group.scale.setScalar(np.doorFade);
+            np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
+            if (np.doorFade <= 0.02) {
+              np.group.visible = false;
+              np.pedState = "inside";
+              np.stayTimer = 2.8 + Math.random() * 4.5;
+            }
+          } else {
+            if (np.pedState === "exiting") {
+              np.doorFade = Math.min(1.0, np.doorFade + dt * 2.1);
+              np.group.scale.setScalar(np.doorFade);
+              if (np.doorFade >= 0.99) { np.doorFade = 1.0; np.group.scale.setScalar(1.0); np.pedState = "walking"; }
+            }
+            var step = np.path && np.path[np.pathIdx];
+            if (!step) {
+              // Arrived at building doorway or open-air park/court hangout!
+              np.curNode = np.targetDoor || np.curNode;
+              var arrNode = PED_NODES[np.curNode];
+              if (arrNode && arrNode.openAir) {
+                np.pedState = "hangout";
+                np.stayTimer = 5.0 + Math.random() * 5.0;
+                np.hangTargetX = arrNode.x + (Math.random() - 0.5) * 4.2;
+                np.hangTargetZ = arrNode.z + Math.random() * 3.8;
+              } else {
+                np.pedState = "entering";
+              }
+              np.curSpeed = 0;
+            } else {
+              var tgt = PED_NODES[step.id];
+              var pdx = tgt.x - np.group.position.x, pdz = tgt.z - np.group.position.z;
+              var pDist = Math.hypot(pdx, pdz);
+              var waitAtLight = false;
+              // Check crosswalk signal before stepping off the sidewalk curb
+              if (step.cross) {
+                var prevNode = np.pathIdx > 0 ? PED_NODES[np.path[np.pathIdx - 1].id] : PED_NODES[np.curNode];
+                var fromDist = Math.hypot(np.group.position.x - prevNode.x, np.group.position.z - prevNode.z);
+                if (fromDist < 4.0 && !trafficState[step.cross]) waitAtLight = true;
+              }
+              var wantSpd = waitAtLight ? 0 : (pDist < 1.8 ? Math.max(0.025, np.speed * (pDist / 1.8)) : np.speed);
+              np.curSpeed += (wantSpd - np.curSpeed) * damp(waitAtLight ? 0.24 : 0.16);
+              if (pDist > 0.05) {
+                np.dx = pdx / pDist; np.dz = pdz / pDist;
+                var wantRy = Math.atan2(np.dx, np.dz);
+                var rDiffN = ((wantRy - np.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+                np.group.rotation.y += rDiffN * damp(0.14);
+                var mv = Math.min(pDist, np.curSpeed * dtScale);
+                np.group.position.x += np.dx * mv;
+                np.group.position.z += np.dz * mv;
+              }
+              // Smooth curb step-down onto crosswalks (y=0.02) and step-up onto sidewalks (y=0.45)
+              var onRoad = Math.abs(np.group.position.x) < 15.2 || Math.abs(np.group.position.z) < 15.2;
+              var wantY = onRoad ? 0.02 : (tgt.y || 0.45);
+              np.group.position.y += (wantY - np.group.position.y) * damp(0.22);
+
+              var spdRatio = np.speed > 0.001 ? Math.min(1, np.curSpeed / np.speed) : 0;
+              if (spdRatio < 0.06) {
+                np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
+                if (np.kind === "walker") { np.aL.rotation.x *= cuDec; np.aR.rotation.x *= cuDec; }
+                else if (np.kind === "cane") { np.aL.rotation.x *= cuDec; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * damp(0.2); if (np.cane) np.cane.rotation.x *= cuDec; }
+                if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 7 + iN) * 0.28;
+              } else {
+                np.phase += (0.22 * spdRatio) * dtScale; var nSw = Math.sin(np.phase) * 0.52 * spdRatio;
+                np.lL.rotation.x = nSw; np.lR.rotation.x = -nSw;
+                if (np.kind === "walker") {
+                  np.aL.rotation.x = -nSw * 0.7; np.aR.rotation.x = nSw * 0.7;
+                } else if (np.kind === "dog") {
+                  np.aL.rotation.x = -nSw * 0.65;
+                  var dSw = Math.sin(np.phase * 1.9) * 0.42 * spdRatio;
+                  if (np.dogLegs.length === 4) {
+                    np.dogLegs[0].rotation.x = dSw; np.dogLegs[1].rotation.x = -dSw;
+                    np.dogLegs[2].rotation.x = -dSw; np.dogLegs[3].rotation.x = dSw;
+                  }
+                  if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 9 + iN) * 0.42;
+                } else if (np.kind === "stroller") {
+                  for (var wi = 0; wi < np.strollerWheels.length; wi++) np.strollerWheels[wi].rotation.x += 0.22 * spdRatio * dtScale;
+                } else if (np.kind === "cane") {
+                  var cSw = Math.sin(np.phase) * 0.06 * spdRatio;
+                  np.aL.rotation.x = -nSw * 0.55;
+                  np.aR.rotation.x = -0.22 - cSw * 1.65;
+                  if (np.cane) np.cane.rotation.x = cSw;
+                }
+              }
+              if (pDist < 0.45) {
+                np.curNode = step.id;
+                np.pathIdx++;
+              }
             }
           }
         }
-        if (isWorldMode && !isPaused && !isFlying && np !== activeTalkingNpc) {
+        if (np.group.visible && isWorldMode && !isPaused && !isFlying && np !== activeTalkingNpc) {
           var nDist = Math.hypot(np.group.position.x - playerGroup.position.x, np.group.position.z - playerGroup.position.z);
-          var baseIndY = 4.18;
+          var baseIndY = np.indY || 4.18;
           if (np === nearestNpc) {
             np.ind.visible = true;
             np.ind.material.opacity = 0.98;
             var scNear = 0.86 + Math.sin(t * 4.2) * 0.05;
             np.ind.scale.set(scNear, scNear, 1);
             np.ind.position.y = baseIndY + 0.14 + Math.sin(t * 3.8) * 0.10;
-          } else if (np.managedByBaywalk && nDist <= 48) {
+          } else if ((np.managedByBaywalk || np.managedByPark || np.managedByCourt) && nDist <= 48) {
             np.ind.visible = true;
             np.ind.material.opacity = 0.72;
             np.ind.scale.set(0.60, 0.60, 1);
@@ -7447,8 +8548,140 @@
           sh.group.rotation.z = Math.sin(t * sh.bobSpd * 0.72 + sh.phase) * 0.025;
           sh.group.rotation.y = (Math.cos(shArg) * sh.spd >= 0) ? 0 : Math.PI;
         }
-        var wG = Math.floor(t / 6) % 2 === 0;
-        for (var ws = 0; ws < walkSignals.length; ws++) walkSignals[ws].material.color.setHex(wG ? 0x00e5cc : 0xe63b2e);
+        updateTrafficLights(t);
+        if (typeof bldgBeaconIM !== "undefined" && bldgBeaconIM && bldgBeaconIM.visible) {
+          var bPulse = (Math.sin(t * 3.8) > 0.25) ? 0xff2f28 : 0x551210;
+          bldgBeaconMat.color.setHex(bPulse);
+        }
+        // Update grounded road cars along continuous closed arc-length loops (ZERO popping!)
+        for (var rci = 0; rci < roadCars.length; rci++) {
+          var rc = roadCars[rci];
+          var lp = rc.loop, L = lp.total;
+          var smpNow = sampleLoop(lp, rc.s);
+          var wantStop = false;
+
+          // Obey central intersection stop lines right before zebra crosswalks
+          if (rc.obeysLight) {
+            if (Math.abs(smpNow.tz) > 0.72 && Math.abs(smpNow.x) < 15.0 && trafficState.ns !== "g") {
+              if (smpNow.tz > 0 && smpNow.z <= -22.2 && smpNow.z >= -31.5) wantStop = true;
+              if (smpNow.tz < 0 && smpNow.z >=  22.2 && smpNow.z <=  31.5) wantStop = true;
+            } else if (Math.abs(smpNow.tx) > 0.72 && Math.abs(smpNow.z) < 15.0 && trafficState.ew !== "g") {
+              if (smpNow.tx > 0 && smpNow.x <= -22.2 && smpNow.x >= -31.5) wantStop = true;
+              if (smpNow.tx < 0 && smpNow.x >=  22.2 && smpNow.x <=  31.5) wantStop = true;
+            }
+          }
+
+          // Circular arc-length gap check against the car ahead on the same loop
+          if (!wantStop) {
+            for (var rcj = 0; rcj < roadCars.length; rcj++) {
+              if (rci === rcj) continue;
+              var other = roadCars[rcj];
+              if (other.loopId !== rc.loopId) continue;
+              var gap = ((other.s - rc.s) + L) % L;
+              if (gap > 0.01 && gap < 10.2) { wantStop = true; break; }
+            }
+          }
+
+          // Gently decelerate around U-turn arcs for realistic weight & smoothness
+          var turnSlow = Math.max(0.46, 1.0 - smpNow.turnAmt * 6.5);
+          var targetSpd = wantStop ? 0 : (rc.maxSpeed * turnSlow);
+          rc.speed += (targetSpd - rc.speed) * damp(wantStop ? 0.24 : 0.12);
+          if (rc.speed < 0.006 && wantStop) rc.speed = 0;
+          rc.braking = wantStop || rc.speed < rc.maxSpeed * 0.42;
+          rc.tlL.material = rc.braking ? carTailBrakeMat : carTailDimMat;
+          rc.tlR.material = rc.braking ? carTailBrakeMat : carTailDimMat;
+
+          rc.s = (rc.s + rc.speed * dtScale) % L;
+          var smpNext = sampleLoop(lp, rc.s);
+          rc.x = smpNext.x; rc.z = smpNext.z;
+          rc.group.position.set(rc.x, 0.02, rc.z);
+
+          // Smooth heading interpolation so cornering feels buttery natural
+          var wantHeading = Math.atan2(smpNext.tx, smpNext.tz);
+          var hDiff = ((wantHeading - rc.heading + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          rc.heading += hDiff * damp(0.28);
+          rc.group.rotation.y = rc.heading;
+
+          var wSpin = rc.speed * dtScale * 2.2;
+          for (var wki = 0; wki < rc.wheels.length; wki++) rc.wheels[wki].rotation.x += wSpin;
+        }
+        // Animate Park seesaw & swing set
+        if (parkSeesawPivot) parkSeesawPivot.rotation.z = Math.sin(t * 2.1) * 0.24;
+        if (parkSwingPivots.length === 2) {
+          parkSwingPivots[0].rotation.x = Math.sin(t * 2.0) * 0.34;
+          parkSwingPivots[1].rotation.x = Math.sin(t * 2.0 + 1.5) * 0.26;
+        }
+        // Animate live 2v2 Streetball Basketball Game!
+        if (courtBall && courtPlayers.length === 4) {
+          var cs = courtState;
+          var anyCourtTalking = courtPlayers.some(function(p){ return p.talkTimer > 0; });
+          if (!anyCourtTalking) {
+            cs.timer -= dt;
+            var hPl = courtPlayers[cs.holder];
+            if (cs.phase === "dribble") {
+              var bounce = Math.abs(Math.sin(t * 7.8));
+              var hAng = hPl.group.rotation.y;
+              courtBall.position.set(
+                hPl.group.position.x + Math.sin(hAng) * 0.72 + Math.cos(hAng) * 0.42,
+                0.76 + bounce * 1.15,
+                hPl.group.position.z + Math.cos(hAng) * 0.72 - Math.sin(hAng) * 0.42
+              );
+              hPl.aR.rotation.x = -0.85 + bounce * 0.38;
+              if (cs.timer <= 0) {
+                if (Math.random() < 0.46) {
+                  cs.phase = "shoot"; cs.t = 0; cs.dur = 1.05;
+                  cs.ballFrom.copy(courtBall.position);
+                  cs.shotHoopZ = hPl.courtCfg.team === 0 ? 52.8 : 28.2;
+                  cs.ballTo.set(62.5 + (Math.random() - 0.5) * 0.35, 4.78, cs.shotHoopZ);
+                  hPl.jumpY = 0.85;
+                } else {
+                  var mate = hPl.courtCfg.team === 0 ? (cs.holder === 0 ? 1 : 0) : (cs.holder === 2 ? 3 : 2);
+                  cs.phase = "pass"; cs.t = 0; cs.dur = 0.58; cs.passTarget = mate;
+                  cs.ballFrom.copy(courtBall.position);
+                }
+              }
+            } else if (cs.phase === "pass") {
+              cs.t += dt; var pf = Math.min(1, cs.t / cs.dur);
+              var tp = courtPlayers[cs.passTarget].group.position;
+              courtBall.position.set(
+                cs.ballFrom.x + (tp.x - cs.ballFrom.x) * pf,
+                cs.ballFrom.y + (2.0 - cs.ballFrom.y) * pf + Math.sin(pf * Math.PI) * 1.1,
+                cs.ballFrom.z + (tp.z - cs.ballFrom.z) * pf
+              );
+              if (pf >= 1) { cs.holder = cs.passTarget; cs.phase = "dribble"; cs.timer = 2.1 + Math.random() * 1.4; }
+            } else if (cs.phase === "shoot") {
+              cs.t += dt; var sf = Math.min(1, cs.t / cs.dur);
+              courtBall.position.set(
+                cs.ballFrom.x + (cs.ballTo.x - cs.ballFrom.x) * sf,
+                cs.ballFrom.y + (cs.ballTo.y - cs.ballFrom.y) * sf + Math.sin(sf * Math.PI) * 3.8,
+                cs.ballFrom.z + (cs.ballTo.z - cs.ballFrom.z) * sf
+              );
+              courtBall.rotation.x += dt * 9;
+              if (sf >= 1) {
+                cs.phase = "rebound"; cs.t = 0; cs.dur = 0.72;
+                cs.ballFrom.copy(courtBall.position);
+                var defTeam = courtPlayers[cs.holder].courtCfg.team === 0 ? [2, 3] : [0, 1];
+                cs.passTarget = defTeam[Math.floor(Math.random() * 2)];
+              }
+            } else if (cs.phase === "rebound") {
+              cs.t += dt; var rf = Math.min(1, cs.t / cs.dur);
+              var rp = courtPlayers[cs.passTarget].group.position;
+              courtBall.position.set(
+                cs.ballFrom.x + (rp.x - cs.ballFrom.x) * rf,
+                cs.ballFrom.y + (1.85 - cs.ballFrom.y) * rf + Math.abs(Math.sin(rf * Math.PI * 1.5)) * 0.8,
+                cs.ballFrom.z + (rp.z - cs.ballFrom.z) * rf
+              );
+              if (rf >= 1) {
+                cs.holder = cs.passTarget; cs.phase = "dribble"; cs.timer = 2.2 + Math.random() * 1.5;
+                var atkNorth = courtPlayers[cs.holder].courtCfg.team === 1;
+                courtPlayers[0].targetX = 57.5 + Math.random() * 5.0; courtPlayers[0].targetZ = (atkNorth ? 34.0 : 46.5) + (Math.random() - 0.5) * 4.0;
+                courtPlayers[1].targetX = 63.0 + Math.random() * 5.0; courtPlayers[1].targetZ = (atkNorth ? 38.0 : 49.0) + (Math.random() - 0.5) * 4.0;
+                courtPlayers[2].targetX = courtPlayers[0].targetX + (Math.random() < 0.5 ? 1.8 : -1.8); courtPlayers[2].targetZ = courtPlayers[0].targetZ + (atkNorth ? -2.2 : 2.2);
+                courtPlayers[3].targetX = courtPlayers[1].targetX + (Math.random() < 0.5 ? -1.8 : 1.8); courtPlayers[3].targetZ = courtPlayers[1].targetZ + (atkNorth ? -2.2 : 2.2);
+              }
+            }
+          }
+        }
         updateDigitalClockBillboard();
         if (Math.floor(t) !== lastTodCheckTick) {
           lastTodCheckTick = Math.floor(t);
@@ -7486,79 +8719,120 @@
     var mmWrap = document.getElementById("worldMinimapWrap"), mmCanvas = document.getElementById("worldMinimapCanvas");
     var mmCtx = mmCanvas ? mmCanvas.getContext("2d") : null;
     var mmDrawer = document.getElementById("worldPolicyDrawer");
+    // Cached static offscreen minimap (blitted in 1 drawImage call per frame + live entities!)
+    var MM_SCALE = 0.56, MM_WORLD_HALF = 148;
+    var MM_BUF_SIZE = Math.ceil(MM_WORLD_HALF * 2 * MM_SCALE);
+    var mmStaticCanvas = document.createElement("canvas");
+    mmStaticCanvas.width = MM_BUF_SIZE; mmStaticCanvas.height = MM_BUF_SIZE;
+    var mmStaticCtx = mmStaticCanvas.getContext("2d");
+    var mmStaticTod = "";
+    function rebuildMinimapStatic(todKey) {
+      mmStaticTod = todKey;
+      var sc = mmStaticCtx, S = MM_BUF_SIZE, mid = S / 2;
+      function bx(wx) { return mid + wx * MM_SCALE; }
+      function bz(wz) { return mid + wz * MM_SCALE; }
+      sc.fillStyle = "#0b121c"; sc.fillRect(0, 0, S, S);
+      // Manila Bay Ocean (West side)
+      var bayEdgeX = bx(-101.5);
+      sc.fillStyle = todKey === "afternoon" ? "#7a3e2e" : (todKey === "morning" || todKey === "noon" ? "#0d5c86" : "#0e2944");
+      sc.fillRect(0, 0, bayEdgeX, S);
+      // Dolomite Beach
+      sc.fillStyle = "#e6d3ad";
+      sc.fillRect(bx(-112), bz(-28), 10.5 * MM_SCALE, 56 * MM_SCALE);
+      // Roxas Blvd Baywalk promenade strip
+      sc.fillStyle = "#b89f8b";
+      sc.fillRect(bx(-101.5), 0, 13.5 * MM_SCALE, S);
+      // Roads (incl. Roxas Blvd N-S coastal road)
+      sc.fillStyle = "rgba(42,58,76,0.95)";
+      sc.fillRect(bx(-88.5), 0, 14 * MM_SCALE, S);
+      sc.fillRect(bx(-18), 0, 36 * MM_SCALE, S);
+      sc.fillRect(bx(-84), bz(-18), 182 * MM_SCALE, 36 * MM_SCALE);
+      // Turnaround roundabouts
+      sc.fillStyle = "rgba(42,58,76,0.95)";
+      [[0,-90,15],[0,90,15],[84,0,15],[-62,0,14.5],[-80.4,-122,6.2],[-80.4,122,6.2]].forEach(function(ra) {
+        sc.beginPath(); sc.arc(bx(ra[0]), bz(ra[1]), ra[2] * MM_SCALE, 0, Math.PI * 2); sc.fill();
+      });
+      // Scramble square outline (matches widened ±15.2 sidewalks)
+      sc.strokeStyle = "rgba(217,154,78,0.52)"; sc.lineWidth = 1;
+      sc.strokeRect(bx(-15.2), bz(-15.2), 30.4 * MM_SCALE, 30.4 * MM_SCALE);
+      // 16 Policy Billboards
+      sc.fillStyle = "#f0bd75";
+      for (var i = 0; i < CLIENT_BILLBOARDS.length; i++) {
+        var b = CLIENT_BILLBOARDS[i];
+        sc.fillRect(bx(b.x) - 1.5, bz(b.z) - 1.5, 3, 3);
+      }
+      // 6 Filipino Food Stalls
+      for (var f = 0; f < FOOD_STALLS.length; f++) {
+        var st = FOOD_STALLS[f];
+        sc.fillStyle = f === 1 ? "#ffd166" : "#ff914d";
+        sc.fillRect(bx(st.x) - (f === 1 ? 3 : 2), bz(st.z) - (f === 1 ? 3 : 2), f === 1 ? 6 : 4, f === 1 ? 6 : 4);
+      }
+      // Arcade Kiosk
+      sc.fillStyle = "#00e5cc";
+      sc.beginPath(); sc.arc(bx(ARCADE_POS.x), bz(ARCADE_POS.z), 3, 0, Math.PI * 2); sc.fill();
+      // Insular Life Corporate Centre
+      sc.fillStyle = "#4fa8c4"; sc.strokeStyle = "#f0bd75"; sc.lineWidth = 1;
+      sc.beginPath(); sc.ellipse(bx(114), bz(-11.4), 7 * MM_SCALE, 8 * MM_SCALE, 0, 0, Math.PI * 2); sc.fill(); sc.stroke();
+      sc.beginPath(); sc.ellipse(bx(114), bz(11.4), 7 * MM_SCALE, 8 * MM_SCALE, 0, 0, Math.PI * 2); sc.fill(); sc.stroke();
+      sc.fillStyle = "#d8a038"; sc.fillRect(bx(105) - 2, bz(0) - 3, 4, 6);
+      // East-Side Mini Parking Lot ("P")
+      sc.fillStyle = "rgba(55,65,81,0.92)"; sc.strokeStyle = "#60a5fa"; sc.lineWidth = 1;
+      sc.fillRect(bx(PARKING_BOUNDS.minX), bz(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * MM_SCALE, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * MM_SCALE);
+      sc.strokeRect(bx(PARKING_BOUNDS.minX), bz(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * MM_SCALE, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * MM_SCALE);
+      sc.fillStyle = "#facc15"; sc.font = "bold 8px Arial"; sc.textAlign = "center"; sc.textBaseline = "middle";
+      sc.fillText("P", bx((PARKING_BOUNDS.minX + PARKING_BOUNDS.maxX) * 0.5), bz((PARKING_BOUNDS.minZ + PARKING_BOUNDS.maxZ) * 0.5));
+      // Community Park & Playground (SW block)
+      sc.fillStyle = "#2d8a4e"; sc.strokeStyle = "#86efac"; sc.lineWidth = 1;
+      sc.fillRect(bx(-72.5), bz(25.0), 22.0 * MM_SCALE, 30.0 * MM_SCALE);
+      sc.strokeRect(bx(-72.5), bz(25.0), 22.0 * MM_SCALE, 30.0 * MM_SCALE);
+      sc.fillStyle = "#fde047"; sc.fillRect(bx(-67.5), bz(45.5), 3, 3);
+      // Streetball Basketball Court (SE block)
+      sc.fillStyle = "#1a6e61"; sc.strokeStyle = "#f97316"; sc.lineWidth = 1;
+      sc.fillRect(bx(50.5), bz(25.0), 24.0 * MM_SCALE, 31.0 * MM_SCALE);
+      sc.strokeRect(bx(50.5), bz(25.0), 24.0 * MM_SCALE, 31.0 * MM_SCALE);
+      sc.strokeStyle = "#f8fafc"; sc.beginPath(); sc.moveTo(bx(50.5), bz(40.5)); sc.lineTo(bx(74.5), bz(40.5)); sc.stroke();
+      sc.fillStyle = "#c2593b"; sc.beginPath(); sc.arc(bx(62.5), bz(40.5), 2.2, 0, Math.PI * 2); sc.fill();
+      // CTP ASEAN Tower + 7-Eleven marker
+      sc.fillStyle = "#e5e7eb"; sc.strokeStyle = "#dc2626"; sc.lineWidth = 1;
+      sc.fillRect(bx(51.5), bz(-38), 17 * MM_SCALE, 16 * MM_SCALE);
+      sc.strokeRect(bx(51.5), bz(-38), 17 * MM_SCALE, 16 * MM_SCALE);
+      sc.fillStyle = "#008060"; sc.font = "bold 7px Arial";
+      sc.fillText("7", bx(66.2), bz(-30));
+    }
+
     function drawWorldMinimap(t) {
       if (!mmCtx || !mmWrap) return;
       var drawerOpen = mmDrawer && mmDrawer.classList.contains("open");
       mmWrap.style.visibility = drawerOpen ? "hidden" : "visible";
       if (drawerOpen) return;
-      var W = 128, H = 128, cx = W / 2, cy = H / 2;
-      var scale = 0.56; // maps ~[-114, 114] nicely into 128px
+      if (mmStaticTod !== lastTodKey) rebuildMinimapStatic(lastTodKey);
+
+      var W = 128, H = 128, cx = W / 2, cy = H / 2, scale = MM_SCALE;
       function mx(wx) { return cx + (wx - playerGroup.position.x) * scale; }
       function my(wz) { return cy + (wz - playerGroup.position.z) * scale; }
-      mmCtx.clearRect(0, 0, W, H);
       mmCtx.fillStyle = "#0b121c"; mmCtx.fillRect(0, 0, W, H);
-      // Manila Bay Ocean (West side)
-      var bayEdgeX = mx(-101.5);
-      if (bayEdgeX > 0) {
-        mmCtx.fillStyle = lastTodKey === "afternoon" ? "#7a3e2e" : (lastTodKey === "morning" || lastTodKey === "noon" ? "#0d5c86" : "#0e2944");
-        mmCtx.fillRect(0, 0, bayEdgeX, H);
-        // Dolomite Beach sandy pocket (z: -28..28)
-        mmCtx.fillStyle = "#e6d3ad";
-        mmCtx.fillRect(mx(-112), my(-28), 10.5 * scale, 56 * scale);
-        // Moving ships (barko)
-        for (var smi = 0; smi < westShips.length; smi++) {
-          var sg = westShips[smi].group.position;
-          mmCtx.fillStyle = smi === 0 ? "#f97316" : (smi === 1 ? "#f8fafc" : "#facc15");
-          mmCtx.fillRect(mx(sg.x) - 2, my(sg.z) - (smi < 2 ? 4 : 2), 4, smi < 2 ? 8 : 4);
-        }
+      // 1-blit static map
+      var dx = cx - (MM_BUF_SIZE / 2 + playerGroup.position.x * scale);
+      var dy = cy - (MM_BUF_SIZE / 2 + playerGroup.position.z * scale);
+      mmCtx.drawImage(mmStaticCanvas, dx, dy);
+
+      // Moving ships (barko)
+      for (var smi = 0; smi < westShips.length; smi++) {
+        var sg = westShips[smi].group.position;
+        mmCtx.fillStyle = smi === 0 ? "#f97316" : (smi === 1 ? "#f8fafc" : "#facc15");
+        mmCtx.fillRect(mx(sg.x) - 2, my(sg.z) - (smi < 2 ? 4 : 2), 4, smi < 2 ? 8 : 4);
       }
-      // Roxas Blvd Baywalk promenade strip
-      mmCtx.fillStyle = "#b89f8b";
-      mmCtx.fillRect(mx(-101.5), 0, 13.5 * scale, H);
-      // Roads (incl. Roxas Blvd N-S coastal road)
-      mmCtx.fillStyle = "rgba(42,58,76,0.9)";
-      mmCtx.fillRect(mx(-88.5), 0, 14 * scale, H);
-      mmCtx.fillRect(mx(-14), 0, 28 * scale, H);
-      mmCtx.fillRect(mx(-84), my(-14), 182 * scale, 28 * scale);
-      // Scramble square outline
-      mmCtx.strokeStyle = "rgba(217,154,78,0.45)"; mmCtx.lineWidth = 1;
-      mmCtx.strokeRect(mx(-15), my(-15), 30 * scale, 30 * scale);
-      // 16 Policy Billboards (gold dots)
-      mmCtx.fillStyle = "#f0bd75";
-      for (var i = 0; i < CLIENT_BILLBOARDS.length; i++) {
-        var b = CLIENT_BILLBOARDS[i];
-        mmCtx.fillRect(mx(b.x) - 1.5, my(b.z) - 1.5, 3, 3);
+      // Moving road cars
+      for (var rcm = 0; rcm < roadCars.length; rcm++) {
+        var cr = roadCars[rcm];
+        mmCtx.fillStyle = cr.braking ? "#ff4d5a" : "#fde68a";
+        mmCtx.fillRect(mx(cr.x) - 1.2, my(cr.z) - 1.2, 2.4, 2.4);
       }
-      // 6 Filipino Food Stalls (amber squares) + Sensei highlight
-      for (var f = 0; f < FOOD_STALLS.length; f++) {
-        var st = FOOD_STALLS[f];
-        mmCtx.fillStyle = f === 1 ? "#ffd166" : "#ff914d";
-        mmCtx.fillRect(mx(st.x) - (f === 1 ? 3 : 2), my(st.z) - (f === 1 ? 3 : 2), f === 1 ? 6 : 4, f === 1 ? 6 : 4);
-      }
-      // Arcade Kiosk (glowing cyan dot)
-      mmCtx.fillStyle = "#00e5cc";
-      mmCtx.beginPath(); mmCtx.arc(mx(ARCADE_POS.x), my(ARCADE_POS.z), 3, 0, Math.PI * 2); mmCtx.fill();
-      // Insular Life Corporate Centre (East District twin oval landmark)
-      mmCtx.fillStyle = "#4fa8c4"; mmCtx.strokeStyle = "#f0bd75"; mmCtx.lineWidth = 1;
-      mmCtx.beginPath(); mmCtx.ellipse(mx(114), my(-11.4), 7 * scale, 8 * scale, 0, 0, Math.PI * 2); mmCtx.fill(); mmCtx.stroke();
-      mmCtx.beginPath(); mmCtx.ellipse(mx(114), my(11.4), 7 * scale, 8 * scale, 0, 0, Math.PI * 2); mmCtx.fill(); mmCtx.stroke();
-      mmCtx.fillStyle = "#d8a038"; mmCtx.fillRect(mx(105) - 2, my(0) - 3, 4, 6);
-      // East-Side Mini Parking Lot ("P" zone)
-      mmCtx.fillStyle = "rgba(55,65,81,0.92)"; mmCtx.strokeStyle = "#60a5fa"; mmCtx.lineWidth = 1;
-      mmCtx.fillRect(mx(PARKING_BOUNDS.minX), my(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * scale, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * scale);
-      mmCtx.strokeRect(mx(PARKING_BOUNDS.minX), my(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * scale, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * scale);
-      mmCtx.fillStyle = "#facc15"; mmCtx.font = "bold 8px Arial"; mmCtx.textAlign = "center"; mmCtx.textBaseline = "middle";
-      mmCtx.fillText("P", mx((PARKING_BOUNDS.minX + PARKING_BOUNDS.maxX) * 0.5), my((PARKING_BOUNDS.minZ + PARKING_BOUNDS.maxZ) * 0.5));
-      // CTP ASEAN Tower + 7-Eleven marker
-      mmCtx.fillStyle = "#e5e7eb"; mmCtx.strokeStyle = "#dc2626"; mmCtx.lineWidth = 1;
-      mmCtx.fillRect(mx(51.5), my(-38), 17 * scale, 16 * scale);
-      mmCtx.strokeRect(mx(51.5), my(-38), 17 * scale, 16 * scale);
-      mmCtx.fillStyle = "#008060"; mmCtx.font = "bold 7px Arial";
-      mmCtx.fillText("7", mx(66.2), my(-30));
-      // NPCs (soft teal dots — incl. Baywalk strollers & 7-Eleven shoppers)
-      mmCtx.fillStyle = "rgba(94,247,229,0.52)";
+      // NPCs & 7-Eleven shoppers (hide dots while inside buildings!)
+      mmCtx.fillStyle = "rgba(94,247,229,0.58)";
       for (var ni = 0; ni < npcs.length; ni++) {
         var np = npcs[ni];
+        if (!np.group.visible || np.pedState === "inside") continue;
         mmCtx.fillRect(mx(np.group.position.x) - 1, my(np.group.position.z) - 1, 2, 2);
       }
       mmCtx.fillStyle = "rgba(52,211,153,0.75)";
