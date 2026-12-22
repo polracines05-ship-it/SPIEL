@@ -2029,6 +2029,9 @@
     var npcBonds = {};
     try { var _nbRaw = localStorage.getItem(STORAGE_KEY_NPC_BONDS); if (_nbRaw) npcBonds = JSON.parse(_nbRaw) || {}; } catch (e) { npcBonds = {}; }
     var npcChatHistory = {};
+    var npcJokeDecks = {};
+    var npcQuizDeck = {};
+    var npcWyrDeck = {};
     var npcDialogTab = "chat";
     var npcPlayMode = "rps";
     var npcTypingTimer = null;
@@ -2298,112 +2301,527 @@
       return "Late night vibes sa Cyber-Edo—ingat sa antok at inom tubig!";
     }
     function pickRand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    // Per-character unique personality voice, greeting, banter & quick chips (ALL 51 NPCs!)
+    var NPC_PERSONAS = {
+      // --- 28 Street NPCs ---
+      "Kenji": { g: "Yo {hn}, ID check patrol na naman. Ready na ba laser eyes mo today?", s: "Sharp eyes lang.", b: ["Malinis yan {hn}, parang sharp government ID scan.", "Noted yan! Parang unexpired passport, pasado ka sakin."], c: [["🪪 ID stories?", "May funny ID story ka ba?"], ["⚡ Shift check", "Kumusta patrol mo Kenji?"]] },
+      "Aiko": { g: "Ohayo {hn}! Nag-360° room scan na ako sa kanto—clear naman!", s: "Slow pan, clear view.", b: ["Uy check mo rin ilalim ng mesa mo ha, baka may nakatagong chika!", "Ganda ng angle mo today {hn}, walang blind spot!"], c: [["🎥 Scan tips", "Paano proper room scan?"], ["🌸 Vibe check", "Kumusta araw mo Aiko?"]] },
+      "Ryo": { g: "Psst {hn}, naka-airplane mode ba relo mo? Watch out sa smart gadgets!", s: "Phones away, mind sharp.", b: ["Solid take {hn}! Basta wag lang mag-ring phone mid-exam.", "Low-key agree ako dyan, zero distractions mode!"], c: [["📵 Gadget fail", "Anong wildest gadget catch mo?"], ["😎 Chill ka?", "Pagod ka ba Ryo?"]] },
+      "Mika": { g: "Hi {hn}! Isang screen lang focus ko ngayon—sa'yo lang muna. Char!", s: "One monitor rule!", b: ["Dalawang monitor? Ekis yan! Isang legit kwento lang sapat na.", "Uy bet ko yang sinabi mo {hn}, crisp parang 4K display!"], c: [["🖥️ Dual screen?", "May tip ka sa monitors?"], ["☕ Coffee?", "Tara kape Mika!"]] },
+      "Takeshi": { g: "Yow {hn}! Sakto lighting dito ah, walang backlighting silhouette!", s: "Good light, good shift.", b: ["Maliwanag pa sa desk lamp yang point mo {hn}!", "Totoo yan! Wag lang mag-exam nang nakatalikod sa bintana."], c: [["💡 Lighting tip", "Anong tip mo sa lighting?"], ["🌅 Sunset?", "Ganda ng langit noh?"]] },
+      "Hana": { g: "Hey {hn}! Mic test, one two—loud and clear ka ba today?", s: "Audio crystal clear.", b: ["Rinig na rinig ko energy mo {hn}, walang static!", "Smooth voice! Walang virtual cam drama dito."], c: [["🎤 Mic check", "Paano i-check audio/mic?"], ["🎵 Music vibe?", "Kumusta shift mo Hana?"]] },
+      "Sora": { g: "Hi {hn}! Kaka-scroll ko lang ng Task Manager vibe ko—all clean!", s: "Scroll slow, stay safe.", b: ["Chineck ko background processes ko, 100% good vibes lang!", "Legit yan {hn}, close muna mga unneeded tabs!"], c: [["💻 Task Mgr", "Anong che-check sa processes?"], ["😴 Antok?", "Inaantok ka ba Sora?"]] },
+      "Kaito": { g: "Yo {hn}, private corner check! Safe tayo makipagkwentuhan dito.", s: "Private room, peace of mind.", b: ["Lowkey usap lang tayo {hn}, walang sisingit sa background!", "Respect sa privacy—ganda ng boundaries mo."], c: [["🚪 Privacy rule", "Ano rule sa private room?"], ["🤝 Tropa check", "Kumusta patrol Kaito?"]] },
+      "Yumi": { g: "Hiya {hn}! Break check muna—may 5-min courtesy stretch ka na ba?", s: "Check matrix first!", b: ["Tama! Baka kailangan mo rin ng quick water break {hn}.", "Depende sa client yan, pero laging check policy bago sagot!"], c: [["⏱️ Break rules", "Paano breaks policy?"], ["🍵 Tea break?", "Tara snack muna Yumi!"]] },
+      "Ren": { g: "Oy {hn}! Wait—nickname mo ba yan o nasa ID mo talaga? Haha!", s: "Names matter.", b: ["Cool ng pangalan mo {hn}! Approved yan sa Docusign Energy.", "Match na match yang point mo sa roster ko."], c: [["📝 Name rules", "Sino pwede nicknames?"], ["😄 Kumusta?", "Uy Ren, kamusta?"]] },
+      "Natsuki": { g: "Hello {hn}! May baon ka bang textbook o chika lang today?", s: "Read the allowed aids.", b: ["Naka-bookmark na yang sinabi mo sa memory ko {hn}!", "Smart point! Pang-open-book level yang wisdom mo."], c: [["📚 Books rule", "Sino pwede textbooks?"], ["✨ Energy check", "Kamusta shift Natsuki?"]] },
+      "Daichi": { g: "Sup {hn}! Full-screen mode ba tayo today o chill walk lang?", s: "Full screen, full focus.", b: ["Lock-in lang pre! Wag kalimutan i-hide yung chat bago release.", "Solid! Pang-smooth Non-SEB launch yang mindset mo."], c: [["🔒 SEB vs Non-SEB", "Ano diff ng SEB at Non-SEB?"], ["🎮 Game?", "Laro tayo Daichi!"]] },
+      "Emi": { g: "Uy {hn}! Wag ka mag-alala, di ako magdi-disconnect ng 30 minutes haha!", s: "Reconnect & re-verify.", b: ["Kung mawala man signal ng shift, balik lang tayo stronger!", "Clear copy {hn}! Re-verify always pag nag-rejoin."], c: [["📡 30-Min rule", "Ano yung 30-min rule?"], ["🥺 Mood check", "Kumusta ka Emi?"]] },
+      "Haru": { g: "Hi {hn}. Calm lang tayo ha—zero red flags today sa kanto ko.", s: "Firm but fair.", b: ["Fair take yan {hn}. Basta zero abusive energy, all goods tayo.", "Walang AnyDesk sa puso ko—100% genuine lang!"], c: [["🚨 Red flags", "Kailan immediate terminate?"], ["💖 Chill chat", "Kamusta araw Haru?"]] },
+      "Saki": { g: "Hey {hn}! Head and shoulders check—perfect framing ka today!", s: "Stay centered in frame.", b: ["Ayos posture mo {hn}, pang-ideal examinee angle!", "Gentle reminder lang: relax shoulders habang nagbabantay!"], c: [["📐 Camera angle", "Tip sa camera framing?"], ["😊 Smile!", "Kumusta ka Saki?"]] },
+      "Taro": { g: "Pre {hn}! Nag-CR ka na ba bago shift? Classic proctor move yun!", s: "Bio break early.", b: ["Wise move yan {hn}! Prevention beats mid-exam panic.", "Agree! 2-minute prep saves 2 hours of stress."], c: [["🚻 Bio break", "Paano pag no-break exam?"], ["🍜 Kain?", "Gutom ka na ba Taro?"]] },
+      "Mei": { g: "Hi {hn}! Sana personal wifi yan at di corporate VPN haha!", s: "Skip the VPN blockers.", b: ["No blockers here—direct connection sa good vibes mo {hn}!", "Tama yan, iwas ZScaler headaches sa exam day."], c: [["🌐 VPN issue", "Bakit problema ang VPN?"], ["💻 Tech talk", "Kamusta shift Mei?"]] },
+      "Kuro": { g: "Shhh... {hn}, bawal bumulong sa exam, pero dito pwede mag-chika!", s: "Quiet room, clear mind.", b: ["Hinaan lang natin nang konti boses—joke! Kwento pa {hn}!", "Heard you loud and clear (pero di ako magfa-flag promise)."], c: [["🤫 Whisper rule", "Pwede ba magbasa malakas?"], ["🌙 Night walk?", "Kamusta Kuro?"]] },
+      "Akira": { g: "Otsukare, {hn}. Kalmado lang ang lakad ng tunay na Samurai Proctor.", s: "Calm tone wins.", b: ["Salute sa mindset mo {hn}. Polite at steady palagi.", "Ganyan ang tunay na proctor—composed kahit hectic."], c: [["⚔️ Calm tone", "Paano mag-stay calm?"], ["🙏 Dojo bow", "Kamusta Sensei vibes Akira?"]] },
+      "Rei": { g: "Hey {hn}! Di naman nag-freeze brain ko today—sharp pa sa SEB!", s: "Power icon trick.", b: ["Pag na-stuck ang araw, reset lang tapos relaunch ng energy!", "Clean logic {hn}, parang fresh browser relaunch."], c: [["🔄 SEB freeze", "Ano gawin pag nag-freeze SEB?"], ["⚡ Reset?", "Pagod ka na Rei?"]] },
+      "Jin": { g: "Yo {hn}! Clear tumbler check—water ka muna, walang label!", s: "Hydrate clean.", b: ["Bawal chips sa desk, pero sa kwentuhan unlimited flavor tayo!", "Approve! Water muna bago kape number 3."], c: [["💧 Drink rule", "Ano allowed sa desk?"], ["🧋 Cravings?", "Anong snack trip mo Jin?"]] },
+      "Yuki": { g: "Hello {hn}! Cool outfit—basta walang surprise hoodie mid-exam ha!", s: "Check accommodations.", b: ["Ganda ng style mo {hn}! Approved yan sa runway ng Sector 09.", "Fair always! Check accommodations muna bago mag-remind."], c: [["🧢 Hat rule", "Pwede ba cap o hoodie?"], ["❄️ Vibe check", "Kamusta ka Yuki?"]] },
+      "Shin": { g: "Sup {hn}! Naka-flag na ba mga tasks mo? Review natin mamaya!", s: "Flag, review, submit.", b: ["Bookmark ko yang advice mo {hn}, solid reminder!", "Step by step lang—review flagged items pag ready na."], c: [["🚩 Flagged?", "Paano review flagged items?"], ["🎲 Play?", "Laro tayo Shin!"]] },
+      "Nao": { g: "Hi {hn}! Chrome or Edge energy ka today? Updated ka naman?", s: "Switch browser first.", b: ["Quick refresh lang minsan katapat ng lahat {hn}!", "Updated vibe! Zero lag, 100% smooth chat."], c: [["🌐 Browser tip", "Chrome o Edge mas ok?"], ["😅 Tech fail", "Kamusta Nao?"]] },
+      "Goro": { g: "Hmph, {hn}! Malinis ba whiteboard sa utak mo? Ready for fresh notes?", s: "Wipe it clean.", b: ["Tama yan! Linisin muna kalat bago sumabak sa bagong shift.", "Classic Goro approval—straightforward at walang paligoy!"], c: [["🧼 Whiteboard", "Ano gawin sa whiteboard?"], ["☕ Break?", "Kamusta Goro?"]] },
+      "Kana": { g: "Hi {hn}! Pasok ka pa sa 30-min grace period ko—tara chika!", s: "On time, zero panic.", b: ["Sakto ka lagi {hn}, parang clockwork ng Sector 09!", "Pag scheduling chaos, escalate cleanly sa support."], c: [["⏰ Grace rule", "Ano yung grace period?"], ["🌸 Chika?", "Kamusta Kana?"]] },
+      "Leo": { g: "Yow {hn}! Warning meter ko today: 0 out of 4! Clean record tayo.", s: "Count warnings right.", b: ["Solid awareness {hn}! Wag lang mag-overlook ng minor limits.", "Sharp ka today—10/10 proctor instincts."], c: [["📊 Warning count", "Ilang warnings sa Minor?"], ["🔥 Hype!", "Kamusta patrol Leo?"]] },
+      "Zane": { g: "Hey {hn}! Remember: we proctor, we don't answer exam questions!", s: "Escalate cleanly.", b: ["Clean boundary {hn}! Focus tayo sa fairness, hindi sa content.", "Direct to support pag platform crash—less stress!"], c: [["📧 Escalation", "Kailan email support?"], ["😎 Chill?", "Kamusta Zane?"]] },
+
+      // --- 8 Baywalk Strollers ---
+      "Ate Clara": { g: "Huy {hn}! Ang sarap ng hangin dito sa Baywalk. Kamusta mata mo sa shift?", s: "Gentle eye-line checks.", b: ["Nako {hn}, natural lang minsan tumingin sa malayo—tignan mo na lang yung Manila Bay!", "Sweet mo naman dumaan! Relax ka muna ng konti bago next session."], c: [["🌅 Sunset?", "Ganda ng view Ate Clara!"], ["👀 Eye-line", "Tip sa eye-line check?"]] },
+      "Kuya Noel": { g: "Magandang araw {hn}! Parang 360° sea view dito—clear lahat!", s: "Slow pan, zero rush.", b: ["Tama yan {hn}, wag magmadali sa life—pati na sa room scan!", "Panalo talaga simoy dito sa Roxas Blvd."], c: [["🌊 Bay vibe", "Kamusta lakad Kuya Noel?"], ["📷 Room scan", "Tip sa 360° scan?"]] },
+      "Ate Trixie": { g: "Hi {hn}! Hinga malalim—parang alon lang yan, tatahan din ang stress.", s: "Steady voice wins.", b: ["Lagi kong sinasabi {hn}, kalmadong boses ang pinakamabisang tool.", "Aww salamat sa kwento! Nakakagaan ng loob kausap ka."], c: [["💗 Burnout?", "Stress ako sa shift eh."], ["😌 De-escalate", "Paano kumalma examinee?"]] },
+      "Kuya Rico": { g: "Oy {hn}! Rinig mo ba hampas ng alon? Sharp ears mode dito sa seaside!", s: "Listen carefully.", b: ["Solid talaga instinct mo {hn}, parang may surround sound!", "Pati huni ng hangin clear dito—ingat lang sa second voices sa exam."], c: [["🎧 Audio tips", "Ano bantayan sa audio?"], ["🚢 Mga barko?", "Tingnan mo yung barko!"]] },
+      "Ate Maya": { g: "Hello {hn}! Nagre-refresh ako ng policy vibe habang sunset patrol.", s: "Verify before replying.", b: ["Agree ako dyan {hn}! Better sure kaysa manghula.", "Ganda ng dolomite cove ngayon noh? Perfect pang-reset!"], c: [["📋 Policy tip", "Paano iwas hula sa rules?"], ["🌅 View?", "Kamusta Ate Maya?"]] },
+      "Kuya Dan": { g: "Kumusta {hn}! Pantay ang horizon, pantay din dapat ang rules natin.", s: "Fair to everyone.", b: ["Salute sa fairness mo {hn}! Yan ang tunay na proctor honor.", "Walang VIP treatment sa dagat—at sa exam room din!"], c: [["⚖️ Fairness", "Tip sa unbiased proctoring?"], ["🚶 Lakad?", "Kamusta Baywalk Kuya Dan?"]] },
+      "Ate Joy": { g: "Uy {hn}! Ang ganda ng sunset—dapat may timestamped selfie ka dyan!", s: "Short, factual logs.", b: ["Lagi kong ni-nonote ang good moments {hn}, kasama na tong chat natin!", "Factual at clear—mas madali buhay ng QA reviewer pag ganun!"], c: [["📝 Logs tip", "Paano magandang incident log?"], ["📸 Selfie?", "Picture tayo Ate Joy!"]] },
+      "Kuya Ben": { g: "Tara pahinga sandali {hn}. Dito sa Baywalk bumabalik ang linaw ng isip.", s: "Rested mind sees more.", b: ["Sabi nila best sunset in the world dito—at deserved mo manood {hn}!", "Alagaan ang mata at tulog pre. Sharp eyes come from rest."], c: [["🌇 Sunset tip", "Bakit reset sa sunset?"], ["😌 Relax", "Kamusta Kuya Ben?"]] },
+
+      // --- 3 7-Eleven Shoppers ---
+      "Kuya Mark": { g: "Uy {hn}! Bibili lang ng iced coffee—habang pila, check Task Manager vibe!", s: "No hidden apps.", b: ["Nako {hn}, 24/7 bukas 7-Eleven pero kailangan ko rin ng sleep!", "Solid combo: kape + malinis na Activity Monitor."], c: [["☕ Kape?", "Anong kape mo Kuya Mark?"], ["💻 Check-in", "Tip sa Task Manager?"]] },
+      "Ate Bea": { g: "Hi {hn}! Siopao break muna—pero pag exam, clear desk talaga ha!", s: "Hands off phones.", b: ["Ang bango ng toasted siopao diba {hn}? Pero focus tayo mamaya!", "Tama yan, clear clutter para clear din ang isipan!"], c: [["🍙 Siopao!", "Asado o Bola-bola?"], ["🧹 Clear desk", "Tip sa clear desk policy?"]] },
+      "Kuya Jun": { g: "Oy {hn}! Slurpee weather—objective logs lang tayo, no drama!", s: "Stick to facts.", b: ["Malamig na Slurpee + kalmadong incident report = panalo {hn}!", "Totoo yan! Facts lang lagi, walang haka-haka."], c: [["🥤 Slurpee?", "Anong flavor trip mo?"], ["📄 Logs", "Tip sa incident reports?"]] },
+
+      // --- 8 Playground Kids ---
+      "Toto": { g: "YEHEY {hn}! Unli slide ako today! Gusto mo ba sumali? One step at a time!", s: "Zoom zoom!", b: ["Hihi astig ng armor mo {hn}! Parang superhero ng playground!", "Bilis ng slide pero safe ako! Parang smooth check-in!"], c: [["🛝 Slide!", "Masaya ba sa slide Toto?"], ["✨ Superhero!", "Astig ba suit ko?"]] },
+      "Nene": { g: "Hi {hn}! Look oh, up and down sa seesaw! Balance lang tayo palagi!", s: "Keep it balanced!", b: ["Cute mo kausap {hn}! Cheer mo naman kami ni Mikoy!", "Polite + firm daw sabi ni Ate, parang seesaw na pantay!"], c: [["⚖️ Seesaw!", "Gusto mo turbo boost?"], ["🎀 Hi Nene!", "Sino mas mabigat sa seesaw?"]] },
+      "Mikoy": { g: "WOOO {hn}! Taas baba na naman! Nag-check ka na ba ng break rules?", s: "Up, down, fair!", b: ["Galing mo mag-cheer {hn}! Lakas na ng sipa ko sa seesaw!", "Sabi nila 120m+ exam may 5-min courtesy break—share ko lang!"], c: [["⏱️ Break tip", "Ano break tip mo Mikoy?"], ["🙌 Cheer!", "Mas mataas pa Mikoy!"]] },
+      "Lia": { g: "HAAAY {hn}! Taya ako maya-maya—stay alert ka rin ah!", s: "Eyes on the move!", b: ["Waaah di ako papahuli kay Bong! Ganda ng kwento mo {hn}!", "Laging ikutin tingin sa buong palaro—at sa buong screen!"], c: [["🏃 Taya!", "Sino taya ngayon Lia?"], ["👀 Alert?", "Paano stay alert?"]] },
+      "Bong": { g: "HINGAL {hn}! Hinahabol ko pa si Lia—mabilis ako parang incident log!", s: "Fast & sharp!", b: ["BOOM! Konting bilis pa mahahabol ko na siya!", "Pag may flag, sulat agad exact time sabi ni Kuya!"], c: [["⏱️ Timestamp", "Bakit mahalaga timestamp?"], ["💨 Takbo!", "Kaya mo yan Bong!"]] },
+      "Pia": { g: "Hi {hn}! Nagjo-jogging laps ako sa park path—patrol routine vibes!", s: "Keep doing laps.", b: ["1, 2, 3, 4! Healthy body, sharp proctor eyes {hn}!", "Sama ka mag-laps minsan para hindi puro nakaupo!"], c: [["🏃 Patrol?", "Ilang laps ka na Pia?"], ["😊 Energy!", "Ang energetic mo Pia!"]] },
+      "Kiko": { g: "WHOA {hn}! Push mo ko higher sa swing! Steady rhythm lang!", s: "Steady swing!", b: ["Kita ko na hanggang Baywalk pag mataas! Solid mo {hn}!", "Steady lang parang pendulum—calm from start to submit!"], c: [["🙌 Push!", "Higher pa sa swing!"], ["🌅 View?", "Kita mo ba dagat?"]] },
+      "Mina": { g: "Hihi {hn}! Ang saya dito sa swing! Cheer natin lahat ng kinakabahan!", s: "Kind voice matters!", b: ["Yiee! Mas lumiliwanag araw ko pag may kumakausap sakin {hn}!", "A warm voice makes exams less scary—promise!"], c: [["💖 Cheer!", "Paano pakalmahin examinee?"], ["🎵 Swing!", "Masaya ba swing Mina?"]] },
+
+      // --- 4 Streetball Players ---
+      "Marco #7": { g: "YOW {hn}! PG duty sa court—kita ko lahat ng passing lanes dito!", s: "Court vision!", b: ["Facts pre! Parang point guard lang, scan mo buong cam at audio!", "Ganda ng handles natin today—no turnovers, no missed flags!"], c: [["🏀 Next game?", "Puwede sumali Marco?"], ["👀 PG tip", "Ano tip ng Point Guard?"]] },
+      "Jolo #23": { g: "SWISH {hn}! Wag kang manghula sa 3-pt line—o sa client matrix!", s: "Check before shooting.", b: ["Kailangan high percentage shots lang {hn}, zero guessing!", "Bet ko yan! Double-check rules bago tumira ng call."], c: [["🔥 3-Pointer", "Mainit ba kamay mo Jolo?"], ["📋 Matrix tip", "Tip sa client matrix?"]] },
+      "Ben #11": { g: "Yo {hn}! Defense wins championships—re-verify lagi pagbalik!", s: "Lockdown D!", b: ["Solid depensa pre! 30-min rejoin rule, parang shot clock lang!", "Keep hands up at calm mind kahit tight yung laro!"], c: [["🛡️ Defense", "Anong depensa tip mo Ben?"], ["⏱️ Rejoin", "Ano yung 30-min rule?"]] },
+      "Carlo #34": { g: "AYY {hn}! Box out sa paint—at escalate cleanly pag labas sa scope!", s: "Secure the board.", b: ["Rebound mode {hn}! Catch every rebound, log every fact!", "Cool head lang sa ilalim ng ring—support na bahala sa tech crash."], c: [["💪 Rebound", "Tip sa rebound Carlo?"], ["📧 Escalate", "Kailan tatawag support?"]] }
+    };
+
+    // 4 UNIQUE, NON-REPEATING JOKES PER NPC (51 NPCs × 4 = 204 distinct jokes!)
+    var NPC_JOKES_BY_CHAR = {
+      "Kenji": [
+        ["Bakit malungkot yung expired na ID?", "Kasi wala na siyang date!"],
+        ["Anong tawag sa ID picture na ang ganda ng lighting?", "Miracle of check-in!"],
+        ["Bakit nag-apply ng gym ang passport?", "Para daw solid yung cover!"],
+        ["Anong sinabi ng blurred ID sa scanner?", "Wait lang, kaka-gising ko pa!"]
+      ],
+      "Aiko": [
+        ["Bakit nahilo yung webcam habang 360° room scan?", "Masyadong mabilis magpaikot si kuya!"],
+        ["Anong paboritong sayaw ng room scan?", "Ikot-ikot lang, parang Sarah G!"],
+        ["Bakit nagtago yung charger sa ilalim ng mesa?", "Kala niya di ko sisilipin sa scan!"],
+        ["Anong tawag sa sulok ng kwarto na laging skip?", "The Bermuda Triangle of Exam Prep!"]
+      ],
+      "Ryo": [
+        ["Bakit tinanggal ng smartwatch yung strap niya?", "Para mag-unwind bago exam!"],
+        ["Anong tawag sa phone na tahimik pero nasa desk?", "Suspiciously quiet!"],
+        ["Bakit nag-airplane mode yung bata?", "Kala niya lilipad na yung tablet!"],
+        ["Anong sabi ng earbud nang tinabi sa drawer?", "At least may peace and quiet ako!"]
+      ],
+      "Mika": [
+        ["Bakit selosa yung main monitor?", "Kasi naka-plug pa rin si second screen!"],
+        ["Anong tawag sa TV na tinakpan ng kumot?", "Stealth mode—pero approved!"],
+        ["Bakit nag-breakup yung HDMI cable at laptop?", "Wala na raw silang connection!"],
+        ["Anong favorite song ng dual-monitor user?", "Two is better than one—pero ekis sa exam!"]
+      ],
+      "Takeshi": [
+        ["Bakit mukhang superhero silhouette si examinee?", "Nasa likod niya yung tirik na araw!"],
+        ["Anong paboritong kanta ng bright lamp?", "Blinding Lights!"],
+        ["Bakit natakot yung window blinds sa proctor?", "Kasi laging sinasabing 'pull it down please!'"],
+        ["Anong tawag sa exam na sobrang dilim?", "Dark Mode Extreme Edition!"]
+      ],
+      "Hana": [
+        ["Bakit pumasok sa therapy yung microphone?", "Laging pinapakinggan pero never tinatanong 'kumusta ka?'"],
+        ["Anong sabi ng webcam nang mag-lag?", "Wait lang, buffering pa yung beauty ko!"],
+        ["Bakit na-ban yung virtual camera app?", "Masyado raw mapagpanggap!"],
+        ["Anong joke ng feedback loop?", "Eeeeee—sorry masakit sa tenga!"]
+      ],
+      "Sora": [
+        ["Bakit hiningal yung Task Manager?", "Sobrang daming browser tabs ni candidate!"],
+        ["Anong favorite workout ng Mac user?", "Activity Monitor scrolling!"],
+        ["Bakit nag-crash yung 42 open Chrome tabs?", "Nakalimutan na niya kung nasaan yung music!"],
+        ["Anong tawag sa background app na nagtatago?", "Ninja process—pero huli ka pa rin!"]
+      ],
+      "Kaito": [
+        ["Bakit nag-knock yung pusa sa pinto ng exam room?", "Alam niyang strictly private room!"],
+        ["Anong sabi ng kapatid nang dumaan sa likod?", "'Lods, asan yung ulam?'—patay!"],
+        ["Bakit bumili ng sign na 'DO NOT ENTER'?", "Para di ma-star sa exam recording si Tito!"],
+        ["Anong tawag sa tahimik na kwarto sa Pilipinas?", "Rare legendary drop!"]
+      ],
+      "Yumi": [
+        ["Bakit umalis sandali si examinee sa 2-hour exam?", "Nag-5-min courtesy break na siya sa isip niya!"],
+        ["Anong favorite song ng bio break?", "I will survive—120 minutes!"],
+        ["Bakit nag-review ng matrix ang kape?", "Para alam niya kung unlimited ang refill!"],
+        ["Anong tawag sa exam na zero breaks?", "Iron Bladder Championship!"]
+      ],
+      "Ren": [
+        ["Bakit nagtampo si nickname sa reservation?", "Di raw siya sinama sa legal ID!"],
+        ["Anong tawag kay candidate na 'Jr.' pero nakalimutan?", "Mystery Heir!"],
+        ["Bakit masaya si Docusign today?", "Welcome daw lahat ng cute nicknames!"],
+        ["Anong sabi ng middle name?", "Lagi na lang akong skipped!"]
+      ],
+      "Natsuki": [
+        ["Bakit nag-smile yung textbook sa desk?", "WellSky exam pala—pwede siya!"],
+        ["Anong tawag sa makapal na notes na bawal?", "Decorative wall art sa labas ng kwarto!"],
+        ["Bakit nag-diet yung binder?", "Para hindi maging bulky sa desk check!"],
+        ["Anong favorite book ng proctor?", "The Client Policy Matrix, Volume 1–10!"]
+      ],
+      "Daichi": [
+        ["Bakit na-trap yung browser sa full-screen?", "Sabi kasi ng proctor wag daw mag-Alt+Tab!"],
+        ["Anong favorite snack ng Non-SEB?", "Hidden chat box flakes!"],
+        ["Bakit nag-panic si Escape key?", "Akala niya matatapos yung exam!"],
+        ["Anong tawag sa browser na palaging naka-lock in?", "Loyal Browser—sana all!"]
+      ],
+      "Emi": [
+        ["Bakit tumingin lagi sa router si candidate?", "Praying na hindi bumitaw sa 30-min rule!"],
+        ["Anong love song ng Wi-Fi?", "Come back to me within 30 minutes!"],
+        ["Bakit nag-re-verify ulit pagbalik?", "Trust issues? No, exam integrity!"],
+        ["Anong tawag sa internet na parang ex?", "Nag-ghost bigla tapos babalik din!"]
+      ],
+      "Haru": [
+        ["Bakit kinakabahan si TeamViewer?", "Alam niyang auto-terminate pag nakita!"],
+        ["Anong tawag sa keyboard warrior na nagmumura?", "Terminated keyboard warrior!"],
+        ["Bakit nag-uninstall si AnyDesk?", "Ayaw niya ma-call out sa Sector 09!"],
+        ["Anong sabi ng polite proctor?", "'Thank you, session ended!' — classy!"]
+      ],
+      "Saki": [
+        ["Bakit noo lang nakikita sa camera?", "Feeling mystery detective si candidate!"],
+        ["Anong tawag sa taong kalahati lang ng ilong ang nasa cam?", "Stealth Examinee 50%!"],
+        ["Bakit sumakit leeg ng webcam?", "Kaka-tilt pataas para sa framing!"],
+        ["Anong pose ang best sa exam?", "Head & shoulders—hindi lang pang-shampoo!"]
+      ],
+      "Taro": [
+        ["Bakit mahalaga ang pre-check-in CR?", "Kasi bawal mag-teleport sa washroom!"],
+        ["Anong tawag sa 2-minute bathroom dash?", "Olympic Sprint of Sector 09!"],
+        ["Bakit sumaya yung electric fan?", "Pinakalma niya yung kinakabahang mag-exam!"],
+        ["Anong advice bago zero-break exam?", "Drink smart, pee earlier, win peacefully!"]
+      ],
+      "Mei": [
+        ["Bakit ayaw ng webcam sa corporate laptop?", "Sobrang strict daw ng security guard niya!"],
+        ["Anong tawag sa VPN na laging harang?", "The Firewall of Doom!"],
+        ["Bakit nag-switch sa personal PC?", "Freedom tastes like working camera!"],
+        ["Anong sabi ng ZScaler sa Zoom?", "You shall not pass!"]
+      ],
+      "Kuro": [
+        ["Bakit nag-whisper yung question sa sarili?", "Ayaw niyang marinig ni mic!"],
+        ["Anong tawag sa examinee na nagra-rap ng choices?", "Accidental Freestyle!"],
+        ["Bakit bumulong si candidate ng 'Letter B'?", "Akala niya ASMR exam!"],
+        ["Anong pinakatahimik na tunog sa shift?", "Hiningang maluwag pagkatapos mag-submit!"]
+      ],
+      "Akira": [
+        ["Bakit hindi nagalit yung Samurai Proctor?", "Naka-canned scroll yung inner peace niya!"],
+        ["Anong martial art ng calm reply?", "Polite-Do!"],
+        ["Bakit sumasayaw yung bamboo sa hangin?", "Marunong mag-adjust nang walang drama!"],
+        ["Anong motto ni Akira?", "Breathe in, paste polite macro, breathe out!"]
+      ],
+      "Rei": [
+        ["Bakit nag-freeze yung SEB sa gitna?", "Nag-ice bucket challenge siguro yung RAM!"],
+        ["Anong shortcut ng calm restart?", "Bottom-right power icon, zero panic!"],
+        ["Bakit ngumiti yung laptop after reboot?", "Masarap daw yung 10-second nap!"],
+        ["Anong tawag sa PC na bagong relaunch?", "Character development arc!"]
+      ],
+      "Jin": [
+        ["Bakit binaklas yung label ng water bottle?", "Para certified invisible sa cheats!"],
+        ["Anong tawag sa kape na may secret mug?", "Contraband Caffeine!"],
+        ["Bakit nalungkot yung chichirya?", "Na-evict sa desk bago check-in!"],
+        ["Anong best drink sa shift?", "Clear tubig—o clear iced matcha pag tapos na!"]
+      ],
+      "Yuki": [
+        ["Bakit nagsuot ng hoodie sa mainit na hapon?", "Estetik daw, pero bawal sa check-in!"],
+        ["Anong tawag sa cap na pilit pinapasok?", "Undercover Roof!"],
+        ["Bakit bumilib yung beanie?", "Ang bilis daw maging polite ng reminder!"],
+        ["Anong hairdo na 100% approved?", "Full confidence, ears visible!"]
+      ],
+      "Shin": [
+        ["Bakit puno ng yellow flags yung question list?", "Feeling referee sa World Cup si examinee!"],
+        ["Anong sabi ng Review Page?", "'Finally, pinansin mo rin ako!'"],
+        ["Bakit masaya yung last question?", "Kasama na siya sa finish line!"],
+        ["Anong tawag sa question na di sure?", "Flag now, shine later!"]
+      ],
+      "Nao": [
+        ["Bakit nag-away si Chrome at Edge?", "Pareho nilang gustong maging default!"],
+        ["Anong tawag sa lumang browser version?", "Dinosaur Mode!"],
+        ["Bakit bumilis bigla nung nag-clear cache?", "Nag-Marie Kondo yung computer!"],
+        ["Anong pickup line ni Edge?", "Try mo naman ako, di na ako Explorer!"]
+      ],
+      "Goro": [
+        ["Bakit umiyak yung whiteboard?", "Binura lahat ng pinaghirapan niyang doodles!"],
+        ["Anong tawag sa bulletin board na may sticky notes?", "Evidence Exhibit A!"],
+        ["Bakit pinatakpan yung calendar sa likod?", "Baka may spoiler sa exam date!"],
+        ["Anong pinaka-clean na board?", "Blank board, sharp mind!"]
+      ],
+      "Kana": [
+        ["Bakit tumatakbo si examinee sa 29th minute?", "Naglalaro ng beat the grace period!"],
+        ["Anong tawag sa email na lifesaver?", "support@certiverse.com!"],
+        ["Bakit nakahinga nang maluwag sa check-in?", "Nakapasok with 12 seconds left!"],
+        ["Anong slogan ng maaga?", "Early bird catches the smooth webcam check!"]
+      ],
+      "Leo": [
+        ["Bakit nag-level up yung warning counter?", "Apat na beses tumingin sa kisame!"],
+        ["Anong tawag sa one-warning infraction?", "No second chances club!"],
+        ["Bakit kumurap lang si Leo?", "Checking thresholds—always sharp!"],
+        ["Anong score ng perfect candidate?", "Zero flags, all vibes!"]
+      ],
+      "Zane": [
+        ["Bakit di ko sinagot yung math question sa chat?", "Proctor ako, hindi calculator!"],
+        ["Anong tawag sa prompt na 'Kuya ano sagot?'", "Nice try, good luck po!"],
+        ["Bakit paborito ko si Support team?", "Sila taga-rescue pag crashed ang platform!"],
+        ["Anong rule ni Zane sa tech panic?", "Calm reply, clear email, done!"]
+      ],
+      "Ate Clara": [
+        ["Bakit kumindat yung Manila Bay?", "Akala niya nag-eye-line check ako!"],
+        ["Anong sabi ng seagull sa Baywalk?", "Look straight at the sunset, Wag sa cheat sheet!"],
+        ["Bakit malinaw ang tingin sa dapit-hapon?", "Hindi naka-focus sa problema—sa view lang!"],
+        ["Anong tawag sa quick glance sa horizon?", "Creative thinking pause!"]
+      ],
+      "Kuya Noel": [
+        ["Bakit umikot nang dahan-dahan yung lighthouse?", "Nagpa-practice ng 360° room scan!"],
+        ["Anong tawag sa turistang sobrang bilis mag-video?", "Blurred Panorama!"],
+        ["Bakit clear yung photo ko sa Baywalk?", "Pause at every corner daw sabi ng proctor!"],
+        ["Anong favorite lens ni Kuya Noel?", "Wide-angle truth!"]
+      ],
+      "Ate Trixie": [
+        ["Bakit di natakot yung bangka sa alon?", "May calm captain siya!"],
+        ["Anong tawag sa all-caps warning?", "Bad idea sa stressed examinee!"],
+        ["Bakit ngumiti yung candidate after disconnect?", "Kalmado raw kasi boses ng ate!"],
+        ["Anong secret potion ni Trixie?", "Warm tone + deep breath!"]
+      ],
+      "Kuya Rico": [
+        ["Bakit nagtaka yung isda sa tunog ng tsinelas?", "Akala niya may second voice sa ilalim!"],
+        ["Anong tawag sa tunog ng hanging dagat?", "Approved ambient white noise!"],
+        ["Bakit nag-listen closely sa seaside?", "Masarap yung chime ng evening breeze!"],
+        ["Anong paboritong sound ng proctor?", "Tahimik na success click!"]
+      ],
+      "Ate Maya": [
+        ["Bakit may Dalang notepad yung coconut tree?", "Para i-verify muna yung break policy!"],
+        ["Anong tawag sa taong laging sigurado?", "Policy Board Reader!"],
+        ["Bakit di nagmememorize ng lahat si Maya?", "Iba-iba sponsor, laging check muna!"],
+        ["Anong favorite fruit sa Baywalk?", "Buko—lalo na pag verified fresh!"]
+      ],
+      "Kuya Dan": [
+        ["Bakit pantay yung seawall?", "Symbol daw ng consistent fairness!"],
+        ["Anong tawag sa proctor na may favoritism?", "Mythical Bad Example!"],
+        ["Bakit nag-share ng fries sa Baywalk?", "Pantay-pantay ang hati, walang lamangan!"],
+        ["Anong motto ni Kuya Dan?", "Same rule, same respect, every shift!"]
+      ],
+      "Ate Joy": [
+        ["Bakit laging may oras sa notebook ni Joy?", "Time-stamped memories daw!"],
+        ["Anong tawag sa log na puro 'parang'?", "Chismis report—ekis sa QA!"],
+        ["Bakit maganda yung Golden Hour picture?", "Perfect evidence na best sunset dito!"],
+        ["Anong signature ng magaling na log?", "Short, clear, exact time!"]
+      ],
+      "Kuya Ben": [
+        ["Bakit bumagal lakad ni Kuya Ben sa sunset?", "Para mag-load yung battery ng utak!"],
+        ["Anong tawag sa taong walang tulog pero nagbabantay?", "Zombie Proctor!"],
+        ["Bakit best medicine ang sea breeze?", "Zero side effects, free refill!"],
+        ["Anong bedtime tip ni Ben?", "Close laptop, open sky!"]
+      ],
+      "Kuya Mark": [
+        ["Bakit pumila ng dalawang beses sa kape?", "May nakitang duplicate background process!"],
+        ["Anong tawag sa 7-Eleven pag hatinggabi?", "Night Shift Headquarters!"],
+        ["Bakit masarap iced coffee habang patrol?", "Auto-refresh sa antok!"],
+        ["Anong joke ng cash register?", "Beep! No unauthorized apps detected!"]
+      ],
+      "Ate Bea": [
+        ["Bakit malinis yung counter ng siopao?", "Sinunod daw nila Clear Desk Policy!"],
+        ["Anong pinaka-dangerous na distraction sa 7-11?", "Dalawang toasted asado sa promo!"],
+        ["Bakit wala sa mesa ang phone ni Bea?", "Nasa bag—ready for exam vibe!"],
+        ["Anong pickup line ng steamer?", "Hot and ready, clear desk baby!"]
+      ],
+      "Kuya Jun": [
+        ["Bakit nag-log si Jun ng flavor ng Slurpee?", "Objective documentation daw: 50% cola, 50% cherry!"],
+        ["Anong tawag sa brain freeze?", "Temporary system lag!"],
+        ["Bakit cool na cool si Kuya Jun?", "Literal—may hawak siyang large Slurpee!"],
+        ["Anong verdict ng QA sa report ni Jun?", "100% factual, 100% refreshing!"]
+      ],
+      "Toto": [
+        ["Bakit nag-slide nang dahan-dahan si Toto?", "Para smooth daw parang check-in!"],
+        ["Anong tawag sa langgam na nag-slide?", "Tiny Thrill Seeker!"],
+        ["Bakit matawa si Toto sa sapatos niya?", "Squeaky squeaky daw pag tumakbo!"],
+        ["Anong rule sa playground?", "No pushing—smile lang!"]
+      ],
+      "Nene": [
+        ["Bakit fair yung seesaw?", "Kapag parehong mabait, pantay sa gitna!"],
+        ["Anong tawag sa giraffe sa seesaw?", "Auto-win sa taas!"],
+        ["Bakit nag-stretch si Nene bago sumakay?", "Balance check muna!"],
+        ["Anong favorite color ng seesaw?", "Up-and-Down Yellow!"]
+      ],
+      "Mikoy": [
+        ["Bakit tinawag na break time sa playground?", "Recess ang OG courtesy break!"],
+        ["Anong tawag sa bata na di bumababa sa seesaw?", "Perma-Floating Champion!"],
+        ["Bakit malakas tawa ni Mikoy pag bumagsak?", "Boing bounce effect daw!"],
+        ["Anong dream job ni Mikoy?", "Professional Swing Tester!"]
+      ],
+      "Lia": [
+        ["Bakit laging lumilingon si Lia sa tag?", "Practice daw ng 360° awareness!"],
+        ["Anong tawag sa batang sobrang bilis?", "Wi-Fi Speed Runner!"],
+        ["Bakit di nahuli si Lia?", "Nag-dodge siya parang ninja!"],
+        ["Anong cheat code sa habulan?", "Good shoes at big smile!"]
+      ],
+      "Bong": [
+        ["Bakit may imaginary stopwatch si Bong?", "Para timestamped daw pag nataya niya si Lia!"],
+        ["Anong tawag sa nadapa sa damuhan?", "Soft Landing Achievement!"],
+        ["Bakit di sumusuko si Bong?", "100% cardio, 100% determination!"],
+        ["Anong secret move niya?", "Turbo zig-zag run!"]
+      ],
+      "Pia": [
+        ["Bakit nagbilang ng steps si Pia sa park?", "Patrol routine daw para healthy!"],
+        ["Anong tawag sa jogger na kumakaway?", "Friendly Neighborhood Runner!"],
+        ["Bakit laging fresh si Pia?", "Tubig muna bago 2nd lap!"],
+        ["Anong theme song ng laps niya?", "Run, smile, repeat!"]
+      ],
+      "Kiko": [
+        ["Bakit parang rocket yung swing ni Kiko?", "May turbo push ng Kage!"],
+        ["Anong tawag sa view sa tuktok ng swing?", "VIP Baywalk Balcony!"],
+        ["Bakit steady yung rhythm ni Kiko?", "One, two, wheee—zero drama!"],
+        ["Anong pangarap ng swing?", "Maka-touch ng clouds!"]
+      ],
+      "Mina": [
+        ["Bakit mas masaya yung swing pag may kasama?", "Double the giggle power!"],
+        ["Anong tawag sa malakas na cheer ni Mina?", "Instant Confidence Boost!"],
+        ["Bakit hindi takot yung ulap sa kanya?", "Warm daw kasi boses ni Mina!"],
+        ["Anong secret sa good mood?", "Ngumiti ka lang habang lumulutang!"]
+      ],
+      "Marco #7": [
+        ["Bakit magaling sa proctoring yung point guard?", "Sanay magbantay ng no-look passes!"],
+        ["Anong tawag sa assist na malinis?", "Smooth Candidate Check-In!"],
+        ["Bakit nag-call ng timeout si Marco?", "Para uminom ng tubig yung team!"],
+        ["Anong favorite crossover niya?", "Left to right room scan!"]
+      ],
+      "Jolo #23": [
+        ["Bakit pasok yung tres ni Jolo?", "Verified niya muna yung distance sa matrix!"],
+        ["Anong tawag sa shot na chamba?", "Guessing game—ekis sa rules!"],
+        ["Bakit nag-celebrate bago bumaba bola?", "Confidence from preparation!"],
+        ["Anong secret ng shooter?", "Follow through, zero panic!"]
+      ],
+      "Ben #11": [
+        ["Bakit parang shot clock yung 30-min rule?", "Parehong kailangan calm defense pag bumalik!"],
+        ["Anong tawag sa block ni Ben?", "Denied Unauthorized App!"],
+        ["Bakit pawis na pawis si Ben?", "Full-court pressure on fairness!"],
+        ["Anong favorite cheer ng defense?", "Not in my exam room!"]
+      ],
+      "Carlo #34": [
+        ["Bakit magaling sa rebound si Carlo?", "Lagi siyang nasa tamang spot at tamang oras!"],
+        ["Anong tawag sa foul na grabe?", "Escalation straight to support!"],
+        ["Bakit nag-high-five kay Marco?", "Teamwork makes the win clean!"],
+        ["Anong slogan ni Carlo?", "Box out distractions, secure the pass!"]
+      ]
+    };
+
+    function getNpcPersona(npc) {
+      var k = (npc && npc.name) || "";
+      return NPC_PERSONAS[k] || {
+        g: "Uy {hn}! Kamusta lakad mo sa Sector 09 today?",
+        s: "Stay sharp!",
+        b: ["Solid yan {hn}! Kwento ka pa!", "Bet ko energy mo today {hn}!"],
+        c: [["💬 Kumusta?", "Kumusta pre!"], ["🎲 Play?", "Laro tayo!"]]
+      };
+    }
+    function fmtPersonaLine(txt, npc) {
+      return String(txt || "").replace(/\{hn\}/g, getHeroNameSafe()).replace(/\{name\}/g, (npc && npc.name) || "Resident");
+    }
+    function getNpcJokeList(npc) {
+      var k = (npc && npc.name) || "";
+      if (NPC_JOKES_BY_CHAR[k] && NPC_JOKES_BY_CHAR[k].length === 4) return NPC_JOKES_BY_CHAR[k];
+      return [
+        ["Bakit masaya yung scanner ni " + k + "?", "Kasi clear ka lagi!"],
+        ["Anong snack ni " + k + " pag shift?", "Peace of mind at kape!"],
+        ["Bakit laging kalmado si " + k + "?", "Check muna bago panic!"],
+        ["Anong paboritong sound ni " + k + "?", "Click ng successful check-in!"]
+      ];
+    }
+    function _shuffleIdx(n, avoidFirst) {
+      var arr = []; for (var i = 0; i < n; i++) arr.push(i);
+      for (var j = n - 1; j > 0; j--) {
+        var r = Math.floor(Math.random() * (j + 1));
+        var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+      }
+      if (n > 1 && avoidFirst !== undefined && arr[0] === avoidFirst) {
+        var sw = arr[0]; arr[0] = arr[1]; arr[1] = sw;
+      }
+      return arr;
+    }
+    function nextNpcJoke(npc) {
+      var key = (npc && npc.name) || "Resident";
+      var list = getNpcJokeList(npc);
+      var st = npcJokeDecks[key];
+      if (!st) {
+        st = { order: _shuffleIdx(list.length), pos: 0, round: 1, lastIdx: -1 };
+        npcJokeDecks[key] = st;
+      } else if (st.pos >= st.order.length) {
+        st.order = _shuffleIdx(list.length, st.lastIdx);
+        st.pos = 0;
+        st.round++;
+      }
+      var idx = st.order[st.pos];
+      var num = st.pos + 1;
+      st.pos++;
+      st.lastIdx = idx;
+      var pair = list[idx];
+      return { q: pair[0], a: pair[1], num: num, total: list.length, round: st.round };
+    }
+    function nextDeckItem(store, key, arr) {
+      var st = store[key];
+      if (!st) {
+        st = { order: _shuffleIdx(arr.length), pos: 0, lastIdx: -1 };
+        store[key] = st;
+      } else if (st.pos >= st.order.length) {
+        st.order = _shuffleIdx(arr.length, st.lastIdx);
+        st.pos = 0;
+      }
+      var idx = st.order[st.pos++];
+      st.lastIdx = idx;
+      return arr[idx];
+    }
+
     function buildNpcReply(npc, rawMsg) {
       var m = String(rawMsg || "").toLowerCase();
       var hn = getHeroNameSafe();
       var arch = getNpcArchetype(npc);
-      if (/\b(hi|hello|hey|yo|uy|oy|kumusta|kamusta|musta|pre|tol|lods|lodz|bro|sis)\b/.test(m)) {
-        triggerMutualReaction(npc, "wave", "wave", "👋", 2);
-        return { text: pickRand([
-          "Uy " + hn + "! Kumusta shift? " + getNpcTimeVibe(),
-          "Yow " + hn + "! Sakto dumaan ka—gusto mo mag-chat o mag-Jack en Poy?",
-          "Hello " + hn + "! Ang astig ng lakad mo today ah! Ano chika?"
-        ]), xp: 6, mood: "Happy" };
+      var ps = getNpcPersona(npc);
+      var nm = (npc && npc.name) || "Resident";
+      if (/\b(joke|tawa|haha|hahaha|funny|banat|patawa|corny|knock)\b/.test(m)) {
+        var jk = nextNpcJoke(npc);
+        triggerMutualReaction(npc, "laugh", "laugh", "😂", 3);
+        return { text: "Banat #" + jk.num + "/" + jk.total + ": " + jk.q + " — " + jk.a + " 😂", xp: 8, mood: "Laughing" };
       }
-      if (/\b(tip|advice|proctor|rule|break|id|cam|camera|mic|scan|seb|disconnect|30|phone|support|email|exam|cheat|flag)\b/.test(m)) {
+      if (/\b(tip|advice|proctor|rule|break|id|cam|camera|mic|scan|seb|disconnect|30|phone|support|email|exam|cheat|flag|matrix|desk|board|vpn|browser|grace|drink|hat|hood|rebound|defense|eye|audio|log|policy|alert|timestamp)\b/.test(m)) {
         triggerMutualReaction(npc, "bow", "bow", "📚", 2);
-        return { text: "Eto solid tip para sa'yo: " + npc.tip, xp: 10, mood: "Focused" };
+        return { text: ps.s + " Eto advice ko sa'yo " + hn + ": " + npc.tip, xp: 10, mood: "Focused" };
+      }
+      if (/\b(hi|hello|hey|yo|uy|oy|kumusta|kamusta|musta|pre|tol|lods|lodz|bro|sis|ohayo)\b/.test(m)) {
+        triggerMutualReaction(npc, "wave", "wave", "👋", 2);
+        return { text: fmtPersonaLine(ps.g, npc) + " (" + getNpcTimeVibe() + ")", xp: 6, mood: "Happy" };
       }
       if (/\b(dog|aso|puppy|pet|arf|woof|cute ng aso)\b/.test(m)) {
         triggerMutualReaction(npc, arch === "dog" ? "dog" : "jump", "wave", "🐾", 3);
         return { text: arch === "dog"
-          ? "Arf arf! Ang saya niya! Sobrang behave yan habang nagpapatrol kami."
-          : "Sana all may kasamang doggo dito sa park at sidewalks noh? Ang cute nila!", xp: 9, mood: "Playful" };
+          ? "Arf arf! Ang saya niya! Sabi ni " + nm + ", best hooman ka daw " + hn + "!"
+          : "Sana all may doggo kasama sa shift noh? " + ps.s, xp: 9, mood: "Playful" };
       }
       if (/\b(swing|duyan|higher|push|tulak)\b/.test(m)) {
         if (arch === "park_swing" && npc.parkCfg) parkSwingBoost[npc.parkCfg.swingIdx || 0] = 1.0;
         triggerMutualReaction(npc, "jump", "cheer", "🙌", 3);
         return { text: arch === "park_swing"
-          ? "WEEE! Mas mataas pa " + hn + "! Click mo 'Push Higher!' sa Actions tab!"
-          : "Sarap talaga mag-duyan sa park pagkatapos ng mahabang exam shift!", xp: 10, mood: "Hyped!" };
+          ? "WEEE! Mas mataas pa " + hn + "! Try 'Push Swing Higher!' sa Actions tab!"
+          : "Sarap mag-duyan after shift! " + ps.s, xp: 10, mood: "Hyped!" };
       }
-      if (/\b(slide|seesaw|tag|habol|takbo|park)\b/.test(m)) {
+      if (/\b(slide|seesaw|tag|habol|takbo|park|taya|laps)\b/.test(m)) {
+        if (arch === "park_seesaw") parkSeesawBoost = 1.25;
         triggerMutualReaction(npc, "jump", "wave", "🎉", 2);
-        return { text: "Sobrang saya sa Dojo Park ngayon! Puwede ka ring makipaglaro sa Actions o Play tab!", xp: 8, mood: "Playful" };
+        return { text: fmtPersonaLine(pickRand(ps.b), npc) + " Check mo rin Actions tab kung gusto mo makipaglaro!", xp: 8, mood: "Playful" };
       }
-      if (/\b(ball|basketball|hoop|shoot|dribble|court|3pt|three)\b/.test(m)) {
+      if (/\b(ball|basketball|hoop|shoot|dribble|court|3pt|three|rebound|defense|game|pointer|tres)\b/.test(m)) {
         triggerMutualReaction(npc, "cheer", "jump", "🏀", 3);
         if (arch === "court" && typeof courtState !== "undefined" && courtPlayers.length === 4) {
           courtPlayers.forEach(function(cp){ cp.jumpY = 0.65; });
         }
         return { text: arch === "court"
-          ? "HOY! G ka next game? Click 'Pass / Cheer!' sa Actions para mag-hype sa court!"
-          : "Grabe yung 2v2 dun sa court! Laging intense laro ng Crimson vs Teal!", xp: 9, mood: "Pumped!" };
+          ? "BOOM! " + fmtPersonaLine(pickRand(ps.b), npc) + " Click 'Hype / Alley-Oop!' sa Actions!"
+          : "Grabe yung laro sa court noh? " + ps.s, xp: 9, mood: "Pumped!" };
       }
-      if (/\b(joke|tawa|haha|hahaha|funny|banat|patawa|corny)\b/.test(m)) {
-        triggerMutualReaction(npc, "laugh", "laugh", "😂", 3);
-        return { text: pickRand([
-          "Bakit ayaw mag-exam ng computer? Kasi natatakot ma-crash! HAHAHA!",
-          "Anong favorite drink ng proctor? *SEB*-en Up! Corny pero benta!",
-          "Knock knock! Who's there? Check-in! Check-in who? Check-in your ID please~ haha!"
-        ]), xp: 8, mood: "Laughing" };
-      }
-      if (/\b(food|kain|gutom|snack|711|7-eleven|siopao|slurpee|ramen|kape|coffee|milk tea|libre)\b/.test(m)) {
+      if (/\b(food|kain|gutom|snack|711|7-eleven|siopao|slurpee|ramen|kape|coffee|milk tea|libre|tubig|tea|matcha)\b/.test(m)) {
         triggerMutualReaction(npc, "wave", "wave", "🍜", 2);
-        return { text: pickRand([
-          "Uy tara sa 7-Eleven! Solid yung Slurpee + toasted Siopao pag gabi!",
-          "Kape muna " + hn + "! Mahaba pa shift, bawal ma-lowbatt!",
-          "Libre mo ba? Haha joke! Kain ka ng masarap sa stalls malapit sa crossing!"
-        ]), xp: 8, mood: "Chill" };
+        return { text: arch === "store"
+          ? "Sakto nasa 7-Eleven tayo " + hn + "! " + fmtPersonaLine(pickRand(ps.b), npc)
+          : "Tara break muna sa 7-Eleven o stalls " + hn + "! " + ps.s, xp: 8, mood: "Chill" };
       }
-      if (/\b(sunset|bay|dagat|tubig|view|sky|gabi|umaga|ulan|init)\b/.test(m)) {
+      if (/\b(sunset|bay|dagat|tubig|view|sky|gabi|umaga|ulan|init|barko|alon)\b/.test(m)) {
         triggerMutualReaction(npc, "wave", "wave", "🌅", 2);
-        return { text: getNpcTimeVibe() + " Best spot dito sa Sector 09 yung Baywalk sa sunset!", xp: 7, mood: "Cozy" };
+        return { text: arch === "baywalk"
+          ? getNpcTimeVibe() + " " + fmtPersonaLine(pickRand(ps.b), npc)
+          : getNpcTimeVibe() + " Daan ka minsan sa Baywalk—solid dun!", xp: 7, mood: "Cozy" };
       }
       if (/\b(pagod|stress|antok|sleep|hirap|burnout|sad|lungkot|iyak)\b/.test(m)) {
         triggerMutualReaction(npc, "bow", "bow", "💖", 3);
-        return { text: "Hinga malalim " + hn + ". Proud kami sa'yo! Inom tubig, stretch sandali, tapos balik ulit pag ready ka. Fighting! 💪", xp: 10, mood: "Warm" };
+        return { text: "Hinga malalim " + hn + ". Sabi ko nga sa'yo: " + ps.s + " Inom tubig, stretch sandali, kaya mo yan! 💪", xp: 10, mood: "Warm" };
       }
-      if (/\b(cute|ganda|pogi|gwapo|crush|love|mahal|labyu|astig|galing|idol)\b/.test(m)) {
+      if (/\b(cute|ganda|pogi|gwapo|crush|love|mahal|labyu|astig|galing|idol|superhero|smile)\b/.test(m)) {
         triggerMutualReaction(npc, "shy", "wave", "💖", 3);
-        return { text: pickRand([
-          "Hala wag ganun " + hn + ", kinikilig ako eh! Haha!",
-          "Uyy! Ang smooth mo ah—pero ikaw mas astig sa outfit mo!",
-          "Ayyy! +1000 aura points para sa'yo!"
-        ]), xp: 10, mood: "Warm" };
+        return { text: "Hala " + hn + ", kinikilig naman si " + nm + "! " + ps.s + " +1000 aura para sa'yo!", xp: 10, mood: "Warm" };
       }
       if (/\b(salamat|thank|thanks|ty|thx)\b/.test(m)) {
         triggerMutualReaction(npc, "bow", "bow", "✨", 2);
-        return { text: "Walang anuman " + hn + "! Anytime pwedeng-pwede kang dumaan at makipagkwentuhan!", xp: 7, mood: "Warm" };
+        return { text: "Anytime " + hn + "! Balik ka lang kay " + nm + " pag gusto mo ng fresh chika o banat!", xp: 7, mood: "Warm" };
       }
       if (/\b(bye|alis|later|cya|paalam|ingat|brb)\b/.test(m)) {
         triggerMutualReaction(npc, "wave", "wave", "👋", 2);
-        return { text: "Ingat sa shift " + hn + "! Balik ka soon ha—maglalaro pa tayo!", xp: 6, mood: "Happy", closeSoon: true };
+        return { text: "Ingat " + hn + "! " + ps.s + " Fresh convo ulit tayo pagbalik mo!", xp: 6, mood: "Happy", closeSoon: true };
       }
-      if (/\b(game|laro|rps|jack|quiz|play|bored|boring)\b/.test(m)) {
+      if (/\b(laro|rps|jack|quiz|play|bored|boring|cheer|push|selfie)\b/.test(m)) {
         triggerMutualReaction(npc, "jump", "cheer", "🎲", 2);
-        return { text: "TARA! Buksan mo yung 🎲 Play tab dyan—Jack en Poy, Quiz, Would You Rather, o Banat Battle!", xp: 7, mood: "Playful" };
+        return { text: "G! Buksan mo yung 🎲 Play tab—try mo Jack en Poy o yung 4 unique banat ko!", xp: 7, mood: "Playful" };
       }
       triggerMutualReaction(npc, "wave", "wave", "✨", 1);
-      var archFallbacks = {
-        park_swing: ["Wee! Habang nag-uusap tayo, tulak mo naman ako sa Actions tab!", "Haha totoo ba yan " + hn + "? Mas masaya magkwentuhan habang nakaduyan!"],
-        park_seesaw: ["Up and down! Ang solid mo kausap " + hn + "!", "Uy tama ka dyan! Cheer mo kami sa seesaw ah!"],
-        park_hop: ["Boing boing! Kwento ka pa " + hn + "!", "Astig! Gusto mo ba mag-high-five? Check Actions tab!"],
-        park_chase: ["Hingal ako haha! Wait lang bago ako habulin ulit—ano pa?", "Grabe bilis natin noh! Sama ka sa tag next round?"],
-        park_shuttle: ["Whew! Laps pa more! Solid energy mo " + hn + "!", "Tama yan! Rest sandali habang nagchichika!"],
-        court: ["Facts yan pre! Basta focus sa court at sa exam monitoring!", "Solid take! Tignan natin kung maka-shoot sila habang chill tayo!"],
-        baywalk: ["Sarap pakinggan kwento mo habang nakatingin sa Manila Bay.", "True yan " + hn + ". Nakakarelax talaga dito!"],
-        store: ["Nako agree ako dyan! Bili na rin tayo Slurpee mamaya!", "Totoo! Minsan kailangan lang ng good chat habang nasa pila."],
-        dog: ["Arf! Mukhang agree din yung doggo sa sinabi mo " + hn + "!", "Good point! I-pet mo naman siya sa Actions tab!"],
-        stroller: ["Shh haha agree si baby! Ngumingiti siya sa'yo oh!", "Tama yan " + hn + ", nakakagaan ng loob kausap ka."],
-        cane: ["Mabuting pananaw yan, anak. Laging alagaan ang kapwa at sarili.", "Haha naaalala ko nung bago pa lang ako—tama yang sinabi mo!"]
-      };
-      var pool = archFallbacks[arch] || [
-        "Ooh interesting yan " + hn + "! Sabihin mo pa!",
-        "Totoo ba? Solid ka talaga kausap dito sa Sector 09!",
-        "Bet ko yung energy mo today! Try mo din Actions o Play tab!"
-      ];
-      return { text: pickRand(pool), xp: 6, mood: "Happy" };
+      return { text: fmtPersonaLine(pickRand(ps.b), npc) + " — " + ps.s, xp: 6, mood: "Happy" };
     }
 
     function sendPlayerChat(npc, text) {
@@ -2432,18 +2850,16 @@
     }
 
     function renderNpcChips(npc) {
-      var arch = getNpcArchetype(npc);
+      var ps = getNpcPersona(npc);
+      var key = (npc && npc.name) || "Resident";
+      var st = npcJokeDecks[key];
+      var nextNum = st ? ((st.pos % 4) + 1) : 1;
       var chips = [
-        { lbl: "💬 Kumusta?", msg: "Kumusta pre!" },
+        { lbl: ps.c[0][0], msg: ps.c[0][1] },
         { lbl: "📚 Proctor Tip", msg: "May tip ka ba para sa exam?" },
-        { lbl: "😂 Joke!", msg: "Mag-joke ka naman!" }
+        { lbl: "😂 Banat " + nextNum + "/4", msg: "Mag-joke ka naman!", refreshJokeChip: true },
+        { lbl: ps.c[1][0], msg: ps.c[1][1] }
       ];
-      if (arch === "dog") chips.push({ lbl: "🐾 Cute dog!", msg: "Ang cute ng aso mo!" });
-      else if (arch === "park_swing") chips.push({ lbl: "🙌 Higher!", msg: "Higher pa sa swing!" });
-      else if (arch === "court") chips.push({ lbl: "🏀 G game?", msg: "Basketball tayo!" });
-      else if (arch === "baywalk") chips.push({ lbl: "🌅 Sunset!", msg: "Ang ganda ng sunset!" });
-      else if (arch === "store") chips.push({ lbl: "🥤 Slurpee!", msg: "Tara kain at Slurpee!" });
-      else chips.push({ lbl: "🎲 Play?", msg: "Laro tayo!" });
       rpgChipsEl.innerHTML = "";
       chips.forEach(function(ch) {
         var btn = document.createElement("button");
@@ -2451,6 +2867,7 @@
         btn.onclick = function() {
           if (!activeTalkingNpc) return;
           sendPlayerChat(activeTalkingNpc, ch.msg);
+          if (ch.refreshJokeChip) setTimeout(function() { if (activeTalkingNpc === npc) renderNpcChips(npc); }, 280);
         };
         rpgChipsEl.appendChild(btn);
       });
@@ -2587,7 +3004,7 @@
           };
         }
       } else if (npcPlayMode === "quiz") {
-        var qObj = pickRand(NPC_QUIZ_BANK);
+        var qObj = nextDeckItem(npcQuizDeck, (npc && npc.name) || "Resident", NPC_QUIZ_BANK);
         var oHtml = "";
         for (var qi = 0; qi < qObj.opts.length; qi++) oHtml += '<button type="button" class="npc-q-opt" data-qi="' + qi + '">' + String.fromCharCode(65 + qi) + '. ' + escNpcHtml(qObj.opts[qi]) + '</button>';
         rpgPlayArenaEl.innerHTML = '<div class="npc-q-text">🧠 ' + escNpcHtml(qObj.q) + '</div><div class="npc-q-opts">' + oHtml + '</div><div class="npc-play-res" id="npcQuizRes"></div>';
@@ -2619,7 +3036,7 @@
           };
         }
       } else if (npcPlayMode === "wyr") {
-        var w = pickRand(NPC_WYR_BANK);
+        var w = nextDeckItem(npcWyrDeck, (npc && npc.name) || "Resident", NPC_WYR_BANK);
         rpgPlayArenaEl.innerHTML =
           '<div class="npc-q-text">❓ ' + escNpcHtml(w.q) + '</div>' +
           '<div class="npc-q-opts">' +
@@ -2640,23 +3057,25 @@
           };
         }
       } else {
-        var jk = pickRand(NPC_JOKE_BANK);
+        var jk = nextNpcJoke(npc);
+        var nextLabel = jk.num < jk.total ? ("Next (" + (jk.num + 1) + "/" + jk.total + ") ↻") : "Shuffle New Set ↻";
         rpgPlayArenaEl.innerHTML =
+          '<div style="font-size:.66rem;color:#7efae8;text-align:center;letter-spacing:.06em;margin-bottom:2px;">' + escNpcHtml(npc.name.toUpperCase()) + ' · BANAT ' + jk.num + '/' + jk.total + (jk.round > 1 ? (' · SET #' + jk.round) : '') + '</div>' +
           '<div class="npc-q-text">😂 ' + escNpcHtml(jk.q) + '</div>' +
           '<div class="npc-play-res" style="font-size:.78rem;color:#ffe5a8;display:none;" id="npcJokeAns">' + escNpcHtml(jk.a) + '</div>' +
           '<div style="display:flex;gap:6px;justify-content:center;">' +
             '<button type="button" class="npc-chip" id="npcRevealJoke">Reveal Punchline!</button>' +
-            '<button type="button" class="npc-chip" id="npcNextJoke">Another ↻</button>' +
+            '<button type="button" class="npc-chip" id="npcNextJoke">' + nextLabel + '</button>' +
           '</div>';
         document.getElementById("npcRevealJoke").onclick = function() {
           document.getElementById("npcJokeAns").style.display = "block";
           this.style.display = "none";
           triggerMutualReaction(npc, "laugh", "laugh", "😂", 4);
-          appendNpcMsg(npc, "npc", jk.q + " " + jk.a);
+          appendNpcMsg(npc, "npc", "Banat #" + jk.num + "/" + jk.total + ": " + jk.q + " " + jk.a);
           addBondXp(npc, 12, "Laughing");
           if (sfxEnabled) playMgTone([523, 659, 784], 0.12, 0.045);
         };
-        document.getElementById("npcNextJoke").onclick = function() { renderNpcPlayArena(npc); };
+        document.getElementById("npcNextJoke").onclick = function() { renderNpcPlayArena(npc); renderNpcChips(npc); };
       }
       updateRpgBubblePos();
     }
@@ -2704,7 +3123,10 @@
     function closeRpgDialog() {
       if (npcTypingTimer) { clearTimeout(npcTypingTimer); npcTypingTimer = null; }
       rpgDlg.style.display = "none";
+      rpgInputEl.value = "";
       if (activeTalkingNpc) {
+        var closingKey = activeTalkingNpc.name || "Resident";
+        delete npcChatHistory[closingKey]; // Auto-restart conversation fresh on next visit!
         activeTalkingNpc.talkTimer = 0;
         activeTalkingNpc.reactType = "";
         activeTalkingNpc.reactTimer = 0;
@@ -2717,13 +3139,27 @@
       closeRpgDialog();
     };
     function openNpcDialog(npc) {
-      if (activeTalkingNpc && activeTalkingNpc !== npc) { activeTalkingNpc.talkTimer = 0; activeTalkingNpc.reactTimer = 0; }
+      if (npcTypingTimer) { clearTimeout(npcTypingTimer); npcTypingTimer = null; }
+      if (activeTalkingNpc && activeTalkingNpc !== npc) {
+        delete npcChatHistory[activeTalkingNpc.name || "Resident"];
+        activeTalkingNpc.talkTimer = 0;
+        activeTalkingNpc.reactTimer = 0;
+      }
       activeTalkingNpc = npc; npc.talkTimer = 180;
       keysDown = {};
+      rpgInputEl.value = "";
       var key = npc.name || "Resident";
-      if (!npcChatHistory[key] || npcChatHistory[key].length === 0) {
-        npcChatHistory[key] = [{ who: "npc", text: npc.tip }];
-      }
+      var ps = getNpcPersona(npc);
+      var b = getNpcBond(npc);
+      var greetLine = fmtPersonaLine(ps.g, npc);
+      if (b.lvl >= 3) greetLine = "Bestie " + getHeroNameSafe() + "! " + greetLine;
+      // Always auto-restart fresh per character with their unique greeting & specialty intro
+      npcChatHistory[key] = [
+        { who: "sys", text: "New conversation with " + npc.name + " · " + getNpcStatusLabel(npc) },
+        { who: "npc", text: greetLine }
+      ];
+      npcPlayMode = "rps";
+      for (var pmiR = 0; pmiR < pmEls.length; pmiR++) pmEls[pmiR].classList.toggle("active", pmEls[pmiR].getAttribute("data-pm") === "rps");
       rpgInputEl.placeholder = "Chat with " + npc.name + "...";
       updateNpcHeaderMeta(npc);
       renderNpcChatLog(npc);
@@ -2745,7 +3181,7 @@
     }
     var maxAniso = 1; try { maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
     var roadNSTex = mkRoadTex(); roadNSTex.anisotropy = maxAniso;
-    var roadNS = new THREE.Mesh(new THREE.PlaneGeometry(36, 360), new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadNSTex, roughness: 0.72, metalness: 0.14 })); roadNS.rotation.x = -Math.PI / 2; scene.add(roadNS);
+    var roadNS = new THREE.Mesh(new THREE.PlaneGeometry(40, 360), new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadNSTex, roughness: 0.72, metalness: 0.14 })); roadNS.rotation.x = -Math.PI / 2; scene.add(roadNS);
     function mkRoadEWTex() {
       var c = document.createElement("canvas"); c.width = 512; c.height = 256; var cx = c.getContext("2d");
       cx.fillStyle = "#242c3a"; cx.fillRect(0, 0, 512, 256);
@@ -2753,19 +3189,19 @@
       cx.fillStyle = "rgba(240,189,117,0.34)"; for (var d = 0; d < 512; d += 96) cx.fillRect(d, 125, 46, 5);
       var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 1); t.anisotropy = maxAniso; return t;
     }
-    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 36), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadEWTex(), roughness: 0.74, metalness: 0.14 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
+    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 40), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadEWTex(), roughness: 0.74, metalness: 0.14 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
     var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.set(116, -0.12, 0); scene.add(groundSides);
 
     var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.92 }), stripeGeo = new THREE.PlaneGeometry(1.1, 3.4), scrambleG = new THREE.Group(); scrambleG.position.y = 0.03;
-    for (var sIdx = -12; sIdx <= 12; sIdx += 2.6) {
-      var stN = new THREE.Mesh(stripeGeo, stripeMat); stN.rotation.x = -Math.PI / 2; stN.position.set(sIdx, 0, -13.3);
-      var stS = new THREE.Mesh(stripeGeo, stripeMat); stS.rotation.x = -Math.PI / 2; stS.position.set(sIdx, 0, 13.3);
-      var stW = new THREE.Mesh(stripeGeo, stripeMat); stW.rotation.x = -Math.PI / 2; stW.rotation.z = Math.PI / 2; stW.position.set(-13.3, 0, sIdx);
-      var stE = new THREE.Mesh(stripeGeo, stripeMat); stE.rotation.x = -Math.PI / 2; stE.rotation.z = Math.PI / 2; stE.position.set(13.3, 0, sIdx);
+    for (var sIdx = -14; sIdx <= 14; sIdx += 2.8) {
+      var stN = new THREE.Mesh(stripeGeo, stripeMat); stN.rotation.x = -Math.PI / 2; stN.position.set(sIdx, 0, -15.3);
+      var stS = new THREE.Mesh(stripeGeo, stripeMat); stS.rotation.x = -Math.PI / 2; stS.position.set(sIdx, 0, 15.3);
+      var stW = new THREE.Mesh(stripeGeo, stripeMat); stW.rotation.x = -Math.PI / 2; stW.rotation.z = Math.PI / 2; stW.position.set(-15.3, 0, sIdx);
+      var stE = new THREE.Mesh(stripeGeo, stripeMat); stE.rotation.x = -Math.PI / 2; stE.rotation.z = Math.PI / 2; stE.position.set(15.3, 0, sIdx);
       scrambleG.add(stN, stS, stW, stE);
     }
     [-Math.PI / 4, Math.PI / 4].forEach(function(ang) {
-      for (var d = -16; d <= 16; d += 2.8) { var diag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.8), stripeMat); diag.rotation.x = -Math.PI / 2; diag.rotation.z = ang; diag.position.set(Math.sin(ang) * d, 0, Math.cos(ang) * d); scrambleG.add(diag); }
+      for (var d = -19; d <= 19; d += 3.0) { var diag = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 3.8), stripeMat); diag.rotation.x = -Math.PI / 2; diag.rotation.z = ang; diag.position.set(Math.sin(ang) * d, 0, Math.cos(ang) * d); scrambleG.add(diag); }
     });
     scene.add(scrambleG);
 
@@ -2808,10 +3244,10 @@
     scene.add(tlGroup);
     // 4 overhead cantilever traffic light gantries facing each oncoming lane group
     var tlApproaches = [
-      { px:  16.0, pz:  18.8, armDx: -11.4, armDz:   0.0, ry:  0.0,        axis: "ns", headOffsets: [ 5.2,  10.4] }, // Faces Northbound (x=+5.2, +10.4)
-      { px: -16.0, pz: -18.8, armDx:  11.4, armDz:   0.0, ry:  Math.PI,    axis: "ns", headOffsets: [-5.2, -10.4] }, // Faces Southbound (x=-5.2, -10.4)
-      { px:  18.8, pz: -16.0, armDx:   0.0, armDz:  11.4, ry:  Math.PI/2,  axis: "ew", headOffsets: [-5.2, -10.4] }, // Faces Westbound (z=-5.2, -10.4)
-      { px: -18.8, pz:  16.0, armDx:   0.0, armDz: -11.4, ry: -Math.PI/2,  axis: "ew", headOffsets: [ 5.2,  10.4] }  // Faces Eastbound (z=+5.2, +10.4)
+      { px:  17.8, pz:  22.4, armDx: -13.0, armDz:   0.0, ry:  0.0,        axis: "ns", headOffsets: [ 5.5,  11.8] }, // Faces Northbound (x=+5.5, +11.8)
+      { px: -17.8, pz: -22.4, armDx:  13.0, armDz:   0.0, ry:  Math.PI,    axis: "ns", headOffsets: [-5.5, -11.8] }, // Faces Southbound (x=-5.5, -11.8)
+      { px:  22.4, pz: -17.8, armDx:   0.0, armDz:  13.0, ry:  Math.PI/2,  axis: "ew", headOffsets: [-5.5, -11.8] }, // Faces Westbound (z=-5.5, -11.8)
+      { px: -22.4, pz:  17.8, armDx:   0.0, armDz: -13.0, ry: -Math.PI/2,  axis: "ew", headOffsets: [ 5.5,  11.8] }  // Faces Eastbound (z=+5.5, +11.8)
     ];
     tlApproaches.forEach(function(ap) {
       var gPole = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 8.2, 8), tlHousingMat);
@@ -2828,17 +3264,17 @@
     });
 
     [[-1,-1,0],[1,-1,1],[-1,1,2],[1,1,3]].forEach(function(c) {
-      // Widened sidewalks: inner curb at ±15.2 (West edge flush with Roxas Blvd -74.5, East out to +82.0)
-      var padW = c[0] < 0 ? 59.3 : 66.8;
-      var padCX = c[0] < 0 ? -44.85 : 48.6;
-      var pad = new THREE.Mesh(new THREE.BoxGeometry(padW, 0.45, 64.8), sideMat); pad.position.set(padCX, 0.22, c[1]*47.6); scene.add(pad);
-      // Extended wide North/South avenue sidewalk aprons (z: ±80..±112, clear of ±90 roundabouts r=15)
-      var extPad = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.45, 32.0), sideMat); extPad.position.set(c[0]*19.3, 0.22, c[1]*96.0); scene.add(extPad);
+      // Widened roads: inner curb at ±17.2 (West edge flush with Roxas Blvd -74.5, East out to +82.0)
+      var padW = c[0] < 0 ? 57.3 : 64.8;
+      var padCX = c[0] < 0 ? -45.85 : 49.6;
+      var pad = new THREE.Mesh(new THREE.BoxGeometry(padW, 0.45, 62.8), sideMat); pad.position.set(padCX, 0.22, c[1]*48.6); scene.add(pad);
+      // Extended North/South avenue sidewalk aprons (z: ±80..±112, clear of ±90 roundabouts)
+      var extPad = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.45, 32.0), sideMat); extPad.position.set(c[0]*20.3, 0.22, c[1]*96.0); scene.add(extPad);
       var eMatZ = new THREE.MeshBasicMaterial({ color: storeCols[c[2]], transparent: true, opacity: 0.92 });
       var eMatX = new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+1)%4], transparent: true, opacity: 0.92 });
       storeEdgeMats.push(eMatZ, eMatX);
-      var edgeZ = new THREE.Mesh(new THREE.BoxGeometry(30, 0.16, 0.26), eMatZ); edgeZ.position.set(c[0]*34, 0.48, c[1]*15.3);
-      var edgeX = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 30), eMatX); edgeX.position.set(c[0]*15.3, 0.48, c[1]*34);
+      var edgeZ = new THREE.Mesh(new THREE.BoxGeometry(30, 0.16, 0.26), eMatZ); edgeZ.position.set(c[0]*35, 0.48, c[1]*17.3);
+      var edgeX = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.16, 30), eMatX); edgeX.position.set(c[0]*17.3, 0.48, c[1]*35);
       var sfMat1 = new THREE.MeshBasicMaterial({ color: storeCols[c[2]], transparent: true, opacity: 0.72 });
       var sfMat2 = new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+2)%4], transparent: true, opacity: 0.72 });
       storeFacadeMats.push(sfMat1, sfMat2);
@@ -2847,7 +3283,7 @@
       scene.add(edgeZ, edgeX, sf1, sf2);
 
       // Signal poles with dual pedestrian crosswalk heads (EW-cross vs NS-cross) on widened curb
-      var px = c[0]*15.9, pz = c[1]*15.9;
+      var px = c[0]*17.9, pz = c[1]*17.9;
       var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 5.6, 8), sideMat); pole.position.set(px, 2.8, pz);
       var sigBox = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.55, 0.84), sideMat); sigBox.position.set(px, 5.0, pz);
       var pedEwGlow = new THREE.Mesh(new THREE.SphereGeometry(0.30, 8, 8), new THREE.MeshBasicMaterial({ color: 0x00e5cc })); pedEwGlow.position.set(px, 5.38, pz);
@@ -2923,7 +3359,7 @@
     // Stone lanterns positioned cleanly between policy billboards and clear of all shop fronts
     [-101, -76.5, -49, -28, 28, 49, 76.5, 101].forEach(function(lz) {
       for (var ls = -1; ls <= 1; ls += 2) {
-        var lxP = ls*16.2;
+        var lxP = ls*18.2;
         pushM(stM, lxP, 1.4, lz, 0.82, 2.8, 0.82);
         pushM(lcM, lxP, 3.25, lz, 0.70, 0.9, 0.70);
         pushM(rM, lxP, 4.10, lz, 2.0, 2.4, 2.0, 0, Math.PI/4, 0);
@@ -2938,15 +3374,15 @@
     if (bcnM.length) { bldgBeaconIM = new THREE.InstancedMesh(chGeo, bldgBeaconMat, bcnM.length); bcnM.forEach(function(m,k){ bldgBeaconIM.setMatrixAt(k,m); }); bldgBeaconIM.instanceMatrix.needsUpdate = true; bldgBeaconIM.frustumCulled = false; scene.add(bldgBeaconIM); }
 
     var torii = new THREE.Group(), tRed = new THREE.MeshStandardMaterial({ color: 0xa6261f, emissive: 0x6b140f, emissiveIntensity: 0.58, roughness: 0.48, metalness: 0.35 }), tNeon = new THREE.MeshBasicMaterial({ color: 0xffcf75 });
-    var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.9,17.5,10), tRed); lP.position.set(-14,8.75,0);
-    var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.9,17.5,10), tRed); rP.position.set(14,8.75,0);
-    var topB = new THREE.Mesh(new THREE.BoxGeometry(36,1.6,2.0), tRed); topB.position.set(0,16.8,0);
-    var trimB = new THREE.Mesh(new THREE.BoxGeometry(34,0.26,2.1), tNeon); trimB.position.set(0,16.0,0);
-    var midB = new THREE.Mesh(new THREE.BoxGeometry(29,0.95,1.3), mSteel); midB.position.set(0,12.8,0);
+    var lP = new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.9,17.5,10), tRed); lP.position.set(-18.2,8.75,0);
+    var rP = new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.9,17.5,10), tRed); rP.position.set(18.2,8.75,0);
+    var topB = new THREE.Mesh(new THREE.BoxGeometry(44,1.6,2.0), tRed); topB.position.set(0,16.8,0);
+    var trimB = new THREE.Mesh(new THREE.BoxGeometry(42,0.26,2.1), tNeon); trimB.position.set(0,16.0,0);
+    var midB = new THREE.Mesh(new THREE.BoxGeometry(37,0.95,1.3), mSteel); midB.position.set(0,12.8,0);
     torii.add(lP,rP,topB,trimB,midB); torii.position.set(0,0,-34); scene.add(torii);
-    addCollider(-14, -34, 2.0, 2.0, 0, 17.6);
-    addCollider(14, -34, 2.0, 2.0, 0, 17.6);
-    addCollider(0, -34, 36, 2.1, 12.1, 17.8);
+    addCollider(-18.2, -34, 2.0, 2.0, 0, 17.6);
+    addCollider(18.2, -34, 2.0, 2.0, 0, 17.6);
+    addCollider(0, -34, 44, 2.1, 12.1, 17.8);
 
     var pagoda = new THREE.Group(); pagoda.position.set(0,0,-118);
     for (var p=0;p<5;p++) { var pw=24-p*3.2, tr=new THREE.Mesh(boxGeo, p%2===0?mGold:mTeal); tr.scale.set(pw,8.4,pw); tr.position.y=p*8.6+4.2; var ev=new THREE.Mesh(roofGeo,mSteel); ev.scale.set(pw*1.36,9.2,pw*1.36); ev.rotation.y=Math.PI/4; ev.position.y=p*8.6+9.0; pagoda.add(tr,ev); }
@@ -2955,14 +3391,14 @@
     var haloRing = new THREE.Mesh(new THREE.TorusGeometry(17,0.3,8,48), new THREE.MeshBasicMaterial({color:0xf0bd75,transparent:true,opacity:0.85})); haloRing.position.set(0,38,-118); scene.add(haloRing);
 
     var southGate = new THREE.Group(), sCyan = new THREE.MeshBasicMaterial({ color: 0x00e5cc });
-    var sgL = new THREE.Mesh(new THREE.BoxGeometry(2,17,2), mSteel); sgL.position.set(-14.5,8.5,0);
-    var sgR = new THREE.Mesh(new THREE.BoxGeometry(2,17,2), mSteel); sgR.position.set(14.5,8.5,0);
-    var sgTop = new THREE.Mesh(new THREE.BoxGeometry(35,2.2,2.4), mSteel); sgTop.position.set(0,17.5,0);
-    var sgNeon = new THREE.Mesh(new THREE.BoxGeometry(32,0.32,2.55), sCyan); sgNeon.position.set(0,16.4,0);
+    var sgL = new THREE.Mesh(new THREE.BoxGeometry(2,17,2), mSteel); sgL.position.set(-18.2,8.5,0);
+    var sgR = new THREE.Mesh(new THREE.BoxGeometry(2,17,2), mSteel); sgR.position.set(18.2,8.5,0);
+    var sgTop = new THREE.Mesh(new THREE.BoxGeometry(43,2.2,2.4), mSteel); sgTop.position.set(0,17.5,0);
+    var sgNeon = new THREE.Mesh(new THREE.BoxGeometry(40,0.32,2.55), sCyan); sgNeon.position.set(0,16.4,0);
     southGate.add(sgL,sgR,sgTop,sgNeon); southGate.position.set(0,0,34); scene.add(southGate);
-    addCollider(-14.5, 34, 2.2, 2.2, 0, 18);
-    addCollider(14.5, 34, 2.2, 2.2, 0, 18);
-    addCollider(0, 34, 35, 2.5, 16.0, 19);
+    addCollider(-18.2, 34, 2.2, 2.2, 0, 18);
+    addCollider(18.2, 34, 2.2, 2.2, 0, 18);
+    addCollider(0, 34, 43, 2.5, 16.0, 19);
 
     var southHub = new THREE.Group(); southHub.position.set(0,0,118);
     [-12,12].forEach(function(sx){ var tw=new THREE.Mesh(boxGeo,mTeal); tw.scale.set(12,42,12); tw.position.set(sx,21,0); var rf=new THREE.Mesh(roofGeo,mSteel); rf.scale.set(16,10,16); rf.rotation.y=Math.PI/4; rf.position.set(sx,43.5,0); southHub.add(tw,rf); addCollider(sx, 118, 12.4, 12.4, 0, 48); });
@@ -3579,10 +4015,12 @@
           rim.rotation.z = Math.PI / 2; rim.position.set(wp[0], wR, wp[1]);
           cg.add(tire, rim);
         });
+        var pkScale = isSuv ? 1.24 : 1.20;
+        cg.scale.set(pkScale, pkScale, pkScale);
         cg.userData = { kind: "parking", title: isSuv ? "Parked SUV" : "Parked Sedan", desc: "InLife Mini Parking Lot" };
         chassis.userData = cg.userData; clickableMeshes.push(chassis);
         scene.add(cg);
-        addCollider(cx, cz, bodyW + 0.25, bodyL + 0.25, 0, isSuv ? 3.05 : 2.55);
+        addCollider(cx, cz, bodyW * pkScale + 0.18, bodyL * pkScale + 0.18, 0, (isSuv ? 2.86 : 2.30) * pkScale);
       }
 
       // 6 Parked Cars across North & South rows (leaves blue PWD bay North #0 open!)
@@ -3605,6 +4043,7 @@
         var hbar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.08), mSilver); hbar.position.set(0, 1.32, 0.40);
         var hl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.08), mHeadL); hl.position.set(0, 1.08, 0.55);
         mg.add(wF, wR, body, seat, stem, hbar, hl);
+        mg.scale.set(1.22, 1.22, 1.22);
         body.userData = { kind: "parking", title: "Parked Scooter", desc: "InLife Motorcycle Bay" };
         clickableMeshes.push(body);
         scene.add(mg);
@@ -3612,7 +4051,7 @@
       addParkedScooter(115.6, -26.4, Math.PI + 0.08, 0x1e293b);
       addParkedScooter(116.9, -26.3, Math.PI, 0x2563eb);
       addParkedScooter(118.2, -26.5, Math.PI - 0.12, 0xdc2626);
-      addCollider(116.9, -26.4, 3.6, 1.8, 0, 1.4);
+      addCollider(116.9, -26.4, 4.0, 2.1, 0, 1.75);
 
       // 4 Sleek LED Parking Lamp Posts along outer perimeter (never blocking drive lanes)
       inLifeLampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3d0 });
@@ -5482,7 +5921,7 @@
     var bollardMat = new THREE.MeshStandardMaterial({ color: 0x263140, roughness: 0.38, metalness: 0.72 });
     var bollardGlowCyan = new THREE.MeshBasicMaterial({ color: 0x00e5cc });
     var bollardGlowGold = new THREE.MeshBasicMaterial({ color: 0xf0bd75 });
-    [[-18.3,-24.0],[-18.3,-21.4],[18.3,-24.0],[18.3,-21.4],[-18.3,21.4],[-18.3,24.0],[18.3,21.4],[18.3,24.0]].forEach(function(bp, bi) {
+    [[-18.6,-24.0],[-18.6,-21.4],[18.6,-24.0],[18.6,-21.4],[-18.6,21.4],[-18.6,24.0],[18.6,21.4],[18.6,24.0]].forEach(function(bp, bi) {
       var bg = new THREE.Group(); bg.position.set(bp[0], 0.45, bp[1]);
       var post = new THREE.Mesh(bollardGeo, bollardMat); post.position.y = 0.56;
       var glow = new THREE.Mesh(bollardCapGeo, bi % 2 === 0 ? bollardGlowCyan : bollardGlowGold); glow.position.y = 1.02;
@@ -6240,22 +6679,22 @@
 
     // Sidewalk & Zebra Crosswalk Pedestrian Graph (ZERO teleporting, real building enter/exit!)
     var PED_NODES = {
-      nw:       { x: -17.4, z: -17.4, y: 0.45 },
-      ne:       { x:  17.4, z: -17.4, y: 0.45 },
-      sw:       { x: -17.4, z:  17.4, y: 0.45 },
-      se:       { x:  17.4, z:  17.4, y: 0.45 },
+      nw:       { x: -18.6, z: -18.6, y: 0.45 },
+      ne:       { x:  18.6, z: -18.6, y: 0.45 },
+      sw:       { x: -18.6, z:  18.6, y: 0.45 },
+      se:       { x:  18.6, z:  18.6, y: 0.45 },
       nw_s:     { x: -19.8, z: -30.0, y: 0.45 },
       ne_s:     { x:  19.8, z: -30.0, y: 0.45 },
       sw_s:     { x: -19.8, z:  30.0, y: 0.45 },
       se_s:     { x:  19.8, z:  30.0, y: 0.45 },
-      nw_mid:   { x: -45.5, z: -19.2, y: 0.45 },
-      ne_mid:   { x:  45.5, z: -19.2, y: 0.45 },
-      sw_mid:   { x: -45.5, z:  19.2, y: 0.45 },
-      se_mid:   { x:  45.5, z:  19.2, y: 0.45 },
-      e_711_c:  { x:  70.8, z: -19.2, y: 0.45 },
+      nw_mid:   { x: -45.5, z: -19.8, y: 0.45 },
+      ne_mid:   { x:  45.5, z: -19.8, y: 0.45 },
+      sw_mid:   { x: -45.5, z:  19.8, y: 0.45 },
+      se_mid:   { x:  45.5, z:  19.8, y: 0.45 },
+      e_711_c:  { x:  70.8, z: -19.8, y: 0.45 },
       e_711_f:  { x:  70.8, z: -30.0, y: 0.45 },
-      n_bake_s: { x: -17.1, z: -69.0, y: 0.45 },
-      s_lech_s: { x:  17.1, z:  69.0, y: 0.45 },
+      n_bake_s: { x: -18.1, z: -69.0, y: 0.45 },
+      s_lech_s: { x:  18.1, z:  69.0, y: 0.45 },
       // Real Walk-In Building & Storefront Doorways (enter/exit)
       d_nw_lob: { x: -21.2, z: -30.0, y: 0.45, door: true, label: "NW Tower Lobby" },
       d_ne_lob: { x:  21.2, z: -30.0, y: 0.45, door: true, label: "NE Tower Lobby" },
@@ -6267,12 +6706,12 @@
       d_sago:   { x:  45.5, z: -20.6, y: 0.45, door: true, openAir: true, faceX:  45.5, faceZ: -24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Sago Republic" },
       d_pares:  { x: -45.5, z:  20.6, y: 0.45, door: true, openAir: true, faceX: -45.5, faceZ:  24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Pares ni Bossing" },
       d_siomai: { x:  45.5, z:  20.6, y: 0.45, door: true, openAir: true, faceX:  45.5, faceZ:  24.5, hangSpreadX: 4.2, hangSpreadZ: 0.4, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Siomai Tambayan" },
-      d_bake:   { x: -17.1, z: -69.0, y: 0.45, door: true, openAir: true, faceX: -20.8, faceZ: -69.0, hangSpreadX: 0.35, hangSpreadZ: 3.8, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Tita Julie's" },
-      d_lech:   { x:  17.1, z:  69.0, y: 0.45, door: true, openAir: true, faceX:  20.8, faceZ:  69.0, hangSpreadX: 0.35, hangSpreadZ: 3.8, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Lechon ni Mang Boy" },
-      d_arcade: { x:  28.0, z: -18.6, y: 0.45, door: true, openAir: true, faceX:  28.0, faceZ: -16.2, hangSpreadX: 2.0, hangSpreadZ: 0.35, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Arcade Plaza" },
-      park_ent: { x: -61.5, z:  19.2, y: 0.45 },
+      d_bake:   { x: -18.1, z: -69.0, y: 0.45, door: true, openAir: true, faceX: -20.8, faceZ: -69.0, hangSpreadX: 0.35, hangSpreadZ: 3.8, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Tita Julie's" },
+      d_lech:   { x:  18.1, z:  69.0, y: 0.45, door: true, openAir: true, faceX:  20.8, faceZ:  69.0, hangSpreadX: 0.35, hangSpreadZ: 3.8, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Lechon ni Mang Boy" },
+      d_arcade: { x:  28.0, z: -20.8, y: 0.45, door: true, openAir: true, faceX:  28.0, faceZ: -18.8, hangSpreadX: 2.0, hangSpreadZ: 0.35, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Arcade Plaza" },
+      park_ent: { x: -61.5, z:  19.8, y: 0.45 },
       d_park:   { x: -61.5, z:  28.5, y: 0.48, door: true, openAir: true, faceX: -61.5, faceZ: 42.0, label: "Dojo Park" },
-      court_ent:{ x:  62.5, z:  19.2, y: 0.45 },
+      court_ent:{ x:  62.5, z:  19.8, y: 0.45 },
       d_court:  { x:  62.5, z:  27.2, y: 0.48, door: true, openAir: true, faceX:  62.5, faceZ: 41.0, label: "Streetball Court" }
     };
     var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court"];
@@ -6387,14 +6826,14 @@
         var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 9); t.anisotropy = maxAniso; return t;
       }
       var roxasRoad = new THREE.Mesh(
-        new THREE.PlaneGeometry(14, 290),
+        new THREE.PlaneGeometry(17.5, 290),
         new THREE.MeshStandardMaterial({ map: mkRoxasTex(), roughness: 0.72, metalness: 0.14 })
       );
       roxasRoad.rotation.x = -Math.PI / 2;
-      roxasRoad.position.set(-81.5, 0.04, 0);
+      roxasRoad.position.set(-83.25, 0.04, 0);
       scene.add(roxasRoad);
 
-      // 2) Wide Paved Baywalk Promenade (x: -101..-88, z: -138..138, Photo 1 & Photo 5!)
+      // 2) Wide Paved Baywalk Promenade (shifted -3.5m West for wider Roxas Blvd!)
       function mkBaywalkTex() {
         var c = document.createElement("canvas"); c.width = 256; c.height = 256; var cx = c.getContext("2d");
         cx.fillStyle = "#b8a898"; cx.fillRect(0, 0, 256, 256);
@@ -6413,31 +6852,31 @@
         new THREE.BoxGeometry(13.5, 0.44, 276),
         new THREE.MeshStandardMaterial({ map: mkBaywalkTex(), roughness: 0.80, metalness: 0.08 })
       );
-      baywalkPad.position.set(-94.8, 0.14, 0);
+      baywalkPad.position.set(-98.3, 0.14, 0);
       baywalkPad.userData = { kind: "landmark", title: "Roxas Blvd Baywalk", desc: "Manila Bay Seaside Promenade — Best Sunset in the World" };
       clickableMeshes.push(baywalkPad);
       scene.add(baywalkPad);
 
-      // Low Concrete Seawall Parapet along West edge (x = -101.6, walkable safe edge!)
+      // Low Concrete Seawall Parapet along West edge (x = -105.0, walkable safe edge!)
       var mSeawall = new THREE.MeshStandardMaterial({ color: 0xbcb6ac, roughness: 0.84, metalness: 0.06 });
       var seawall = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 276), mSeawall);
-      seawall.position.set(-101.5, 0.56, 0);
+      seawall.position.set(-105.0, 0.56, 0);
       var seawallCap = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 276), new THREE.MeshStandardMaterial({ color: 0xd6d0c6, roughness: 0.78 }));
-      seawallCap.position.set(-101.5, 1.15, 0);
+      seawallCap.position.set(-105.0, 1.15, 0);
       scene.add(seawall, seawallCap);
-      addCollider(-101.5, 0, 1.2, 276, 0, 1.35);
+      addCollider(-105.0, 0, 1.2, 276, 0, 1.35);
 
       // 3) Dolomite Sandy Beach Cove Pocket (z: -28..28, Photo 3!)
       var dSand = new THREE.Mesh(
         new THREE.BoxGeometry(10.5, 0.26, 56),
         new THREE.MeshStandardMaterial({ color: 0xf2e4c9, roughness: 0.94, metalness: 0.02 })
       );
-      dSand.position.set(-106.8, 0.06, 0);
+      dSand.position.set(-110.3, 0.06, 0);
       var dFoam = new THREE.Mesh(
         new THREE.PlaneGeometry(1.8, 56),
         new THREE.MeshBasicMaterial({ color: 0xe6f7ff, transparent: true, opacity: 0.58 })
       );
-      dFoam.rotation.x = -Math.PI / 2; dFoam.position.set(-112.0, 0.09, 0);
+      dFoam.rotation.x = -Math.PI / 2; dFoam.position.set(-115.5, 0.09, 0);
       dSand.userData = { kind: "landmark", title: "Manila Bay Dolomite Beach", desc: "Seaside viewing shore along Roxas Blvd" };
       clickableMeshes.push(dSand);
       scene.add(dSand, dFoam);
@@ -6449,12 +6888,12 @@
         if (Math.abs(rz) < 30) continue; // Keep dolomite cove sandy & clear!
         var rk = new THREE.Mesh(rockGeo, mRock);
         rk.scale.set(1.1 + (Math.abs(rz) % 5) * 0.14, 0.58 + (Math.abs(rz) % 3) * 0.15, 1.2 + (Math.abs(rz) % 4) * 0.12);
-        rk.position.set(-103.8 - (Math.abs(rz) % 3) * 0.55, 0.12, rz);
+        rk.position.set(-107.3 - (Math.abs(rz) % 3) * 0.55, 0.12, rz);
         rk.rotation.set(rz * 0.13, rz * 0.37, 0);
         scene.add(rk);
       }
 
-      // 4) Manila Bay Ocean Surface (x: -310..-101, z: -220..220) with animated waves!
+      // 4) Manila Bay Ocean Surface (x: -314..-104.5, z: -220..220) with animated waves!
       bayWaterTex = (function() {
         var c = document.createElement("canvas"); c.width = 512; c.height = 512; var cx = c.getContext("2d");
         cx.fillStyle = "#1d5d7a"; cx.fillRect(0, 0, 512, 512);
@@ -6471,7 +6910,7 @@
       });
       var bayWater = new THREE.Mesh(new THREE.PlaneGeometry(210, 440), bayWaterMat);
       bayWater.rotation.x = -Math.PI / 2;
-      bayWater.position.set(-206, 0.04, 0);
+      bayWater.position.set(-209.5, 0.04, 0);
       bayWater.userData = { kind: "landmark", title: "Manila Bay", desc: "Historic seaside bay — watch the sunset due West!" };
       clickableMeshes.push(bayWater);
       scene.add(bayWater);
@@ -6491,10 +6930,10 @@
       })();
       baySunPathMat.map = sunPathTex;
       var sunPath = new THREE.Mesh(new THREE.PlaneGeometry(185, 58), baySunPathMat);
-      sunPath.rotation.x = -Math.PI / 2; sunPath.position.set(-194, 0.12, 0);
+      sunPath.rotation.x = -Math.PI / 2; sunPath.position.set(-197.5, 0.12, 0);
       scene.add(sunPath);
 
-      // Dedicated West Horizon Sunset Glow Backdrop (huge soft golden-peach aura at x=-272!)
+      // Dedicated West Horizon Sunset Glow Backdrop (huge soft golden-peach aura at x=-271.5!)
       westSunsetGlowMat = new THREE.SpriteMaterial({
         map: (function() {
           var c = document.createElement("canvas"); c.width = 256; c.height = 256; var cx = c.getContext("2d");
@@ -6506,7 +6945,7 @@
         transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending
       });
       var westGlow = new THREE.Sprite(westSunsetGlowMat);
-      westGlow.position.set(-268, 24, 0); westGlow.scale.set(115, 68, 1);
+      westGlow.position.set(-271.5, 24, 0); westGlow.scale.set(115, 68, 1);
       scene.add(westGlow);
 
       // 5) 12 Instanced Organic Curved Coconut Palm Trees lining the Baywalk (3 draw calls!)
@@ -6589,7 +7028,7 @@
       palmZList.forEach(function(pz, pi) {
         var rotY = ((pi % 2 === 0) ? 0.14 : -0.18) + (pi % 3 - 1) * 0.10;
         var hScale = 0.94 + (pi % 3) * 0.06;
-        palmDummy.position.set(-96.8, 0.36, pz);
+        palmDummy.position.set(-100.3, 0.36, pz);
         palmDummy.rotation.set(0, rotY, 0);
         palmDummy.scale.set(1, hScale, 1);
         palmDummy.updateMatrix();
@@ -6598,7 +7037,7 @@
         // Crown tip in world space
         var tipOffX = -1.42 * Math.cos(rotY);
         var tipOffZ =  1.42 * Math.sin(rotY);
-        var tipX = -96.8 + tipOffX;
+        var tipX = -100.3 + tipOffX;
         var tipY = 0.36 + 10.12 * hScale;
         var tipZ = pz + tipOffZ;
 
@@ -6625,7 +7064,7 @@
           palmCocoIM.setMatrixAt(ciCursor++, palmDummy.matrix);
         }
 
-        addCollider(-96.8, pz, 0.85, 0.85, 0, 9.0);
+        addCollider(-100.3, pz, 0.85, 0.85, 0, 9.0);
       });
       palmTrunkIM.instanceMatrix.needsUpdate = true;
       palmFrondIM.instanceMatrix.needsUpdate = true;
@@ -6637,20 +7076,20 @@
       var mLampPost = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.45, metalness: 0.65 });
       bayLampGlowMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
       [-104, -82, -60, -38, -16, 6, 28, 50, 72, 94].forEach(function(lz) {
-        var lg = new THREE.Group(); lg.position.set(-88.8, 0.36, lz);
+        var lg = new THREE.Group(); lg.position.set(-92.3, 0.36, lz);
         var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 7.6, 8), mLampPost); pole.position.y = 3.8;
         var halo = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 14), mLampPost); halo.position.y = 8.1; halo.rotation.y = Math.PI / 2;
         var orb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 8), bayLampGlowMat); orb.position.y = 8.1;
         lg.add(pole, halo, orb); scene.add(lg);
-        addCollider(-88.8, lz, 0.65, 0.65, 0, 8.2);
+        addCollider(-92.3, lz, 0.65, 0.65, 0, 8.2);
       });
 
       // 7) 6 Concrete Coastal Viewing Benches facing West toward the sunset!
       var mBench = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.82 });
       [-64, -40, -18, 12, 36, 60].forEach(function(bz) {
         var b = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 3.0), mBench);
-        b.position.set(-99.6, 0.64, bz); scene.add(b);
-        addCollider(-99.6, bz, 1.0, 3.0, 0, 0.9);
+        b.position.set(-103.1, 0.64, bz); scene.add(b);
+        addCollider(-103.1, bz, 1.0, 3.0, 0, 0.9);
       });
 
       // 8) 4 Sailing / Anchored Ships (barko!) in Manila Bay
@@ -6699,19 +7138,19 @@
       var bBeam2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.10, 0.14), mTrunk); bBeam2.position.set(0, 0.48, 1.5);
       var bCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 3.2), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.7 })); bCanopy.position.set(0, 1.55, 0);
       bangka.add(bHull, bOutL, bOutR, bBeam1, bBeam2, bCanopy);
-      bangka.position.set(-121, 0.12, 16); scene.add(bangka);
+      bangka.position.set(-124.5, 0.12, 16); scene.add(bangka);
       westShips.push({ group: bangka, baseZ: 16, rangeZ: 14, spd: -0.06, bobSpd: 2.3, phase: 4.5 });
 
       // 9) 8 Walking Baywalk Strollers — ALL with overhead bubble heads & real proctor advice!
       var BAYWALK_STROLLERS = [
-        ["Ate Clara", "Eye-Line Discipline", "Watch natural eye movement over time—a quick glance while thinking is normal, while repeated off-screen focus deserves a polite check.", 0xe11d48, 0x1e293b, true, -93.8, -42],
-        ["Kuya Noel", "360° Room Scan", "Ask candidates to pan their webcam slowly and pause at corners, under the desk, and on walls so you catch hidden notes or devices clearly.", 0x0284c7, 0x334155, false, -91.4, -22],
-        ["Ate Trixie", "Calm De-Escalation", "When a candidate panics over a disconnect, stay calm and reassuring. A steady voice helps them reconnect without losing exam focus.", 0xf59e0b, 0x1f2937, true, -94.6, -4],
-        ["Kuya Rico", "Audio Awareness", "Listen closely for whispering, tapping, or second voices. If you hear something unclear, calmly ask the candidate to show their room again.", 0x10b981, 0x1e293b, false, -92.0, 18],
-        ["Ate Maya", "Policy First", "Never rely on memory for break rules or scratch paper—always verify the client's policy board before answering a candidate's question.", 0x8b5cf6, 0x334155, true, -94.2, 38],
-        ["Kuya Dan", "Consistent Fairness", "Apply every rule equally to every candidate. Consistent, unbiased proctoring protects the credibility of the entire exam.", 0x0f766e, 0x1f2937, false, -91.8, 56],
-        ["Ate Joy", "Time-Stamped Notes", "Write short, factual, timestamped logs during live incidents. Clear evidence helps QA reviewers make fair decisions quickly.", 0xec4899, 0x1e293b, true, -93.2, -62],
-        ["Kuya Ben", "Sunset Reset", "Between tough proctor shifts, breathe deep and rest your eyes. Sharp observation comes from a rested, composed mind.", 0xd97706, 0x334155, false, -91.6, 76]
+        ["Ate Clara", "Eye-Line Discipline", "Watch natural eye movement over time—a quick glance while thinking is normal, while repeated off-screen focus deserves a polite check.", 0xe11d48, 0x1e293b, true, -97.3, -42],
+        ["Kuya Noel", "360° Room Scan", "Ask candidates to pan their webcam slowly and pause at corners, under the desk, and on walls so you catch hidden notes or devices clearly.", 0x0284c7, 0x334155, false, -94.9, -22],
+        ["Ate Trixie", "Calm De-Escalation", "When a candidate panics over a disconnect, stay calm and reassuring. A steady voice helps them reconnect without losing exam focus.", 0xf59e0b, 0x1f2937, true, -98.1, -4],
+        ["Kuya Rico", "Audio Awareness", "Listen closely for whispering, tapping, or second voices. If you hear something unclear, calmly ask the candidate to show their room again.", 0x10b981, 0x1e293b, false, -95.5, 18],
+        ["Ate Maya", "Policy First", "Never rely on memory for break rules or scratch paper—always verify the client's policy board before answering a candidate's question.", 0x8b5cf6, 0x334155, true, -97.7, 38],
+        ["Kuya Dan", "Consistent Fairness", "Apply every rule equally to every candidate. Consistent, unbiased proctoring protects the credibility of the entire exam.", 0x0f766e, 0x1f2937, false, -95.3, 56],
+        ["Ate Joy", "Time-Stamped Notes", "Write short, factual, timestamped logs during live incidents. Clear evidence helps QA reviewers make fair decisions quickly.", 0xec4899, 0x1e293b, true, -96.7, -62],
+        ["Kuya Ben", "Sunset Reset", "Between tough proctor shifts, breathe deep and rest your eyes. Sharp observation comes from a rested, composed mind.", 0xd97706, 0x334155, false, -95.1, 76]
       ];
       var bwIndTex = (function(){
         var c=document.createElement("canvas"); c.width=64; c.height=64; var cx=c.getContext("2d");
@@ -6843,12 +7282,12 @@
       cityLampPools.push(pool);
     }
     [-112, -88, -64, -40, 40, 64, 88, 112].forEach(function(lz) {
-      placeStreetLamp(-16.0, lz,  1, 0);
-      placeStreetLamp( 16.0, lz, -1, 0);
+      placeStreetLamp(-18.1, lz,  1, 0);
+      placeStreetLamp( 18.1, lz, -1, 0);
     });
     [-68, -52, -32, 32, 52, 68].forEach(function(lx) {
-      placeStreetLamp(lx, -16.0, 0,  1);
-      placeStreetLamp(lx,  16.0, 0, -1);
+      placeStreetLamp(lx, -18.1, 0,  1);
+      placeStreetLamp(lx,  18.1, 0, -1);
     });
     // =========================================================================
     // COMMUNITY PARK & PLAYGROUND (SW Block, replaces CITY_TOWERS[6])
@@ -7822,9 +8261,15 @@
       var pR = new THREE.Mesh(rCarGeo.plate, carPlateMat); pR.position.set(0, 0.62, -(halfL + 0.06));
       cg.add(pF, pR);
 
-      // Nighttime ground headlight cone aligned right in front of the front bumper
+      // Proportional vehicle scale vs 3.28u adult MC/NPCs (tires stay flush at y=0.02!)
+      var vScale = st === "ambulance" ? 1.22
+        : (st === "luxury" ? 1.22
+        : (st === "police" ? 1.19
+        : 1.18)); // sedan/taxi (~2.84u), police (~2.90u), luxury (~2.32u), suv (~3.43u), van (~3.98u), ambulance (~4.53u)
+
+      // Nighttime ground headlight cone aligned right in front of the front bumper (flat on road surface)
       var beam = new THREE.Mesh(rCarGeo.beam, carBeamMat);
-      beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.06, halfL + 3.45); beam.visible = false;
+      beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.06 / vScale, halfL + 3.45); beam.visible = false;
       cg.add(beam); carBeams.push(beam);
 
       var wheels = [];
@@ -7834,13 +8279,14 @@
         cg.add(wg); wheels.push(wg);
       });
 
+      cg.scale.set(vScale, vScale, vScale);
       cg.position.set(cfg.x, 0.02, cfg.z);
       if (cfg.axis === "z") cg.rotation.y = cfg.dir > 0 ? 0 : Math.PI;
       else cg.rotation.y = cfg.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       roadCarGroup.add(cg);
 
       return {
-        group: cg, wheels: wheels, wheelR: wR, halfLen: halfL, tlL: tlL, tlR: tlR,
+        group: cg, wheels: wheels, wheelR: wR * vScale, halfLen: halfL * vScale, tlL: tlL, tlR: tlR,
         style: st, emType: emType,
         axis: cfg.axis, laneId: cfg.laneId, dir: cfg.dir,
         x: cfg.x, z: cfg.z, min: cfg.min, max: cfg.max,
@@ -7927,12 +8373,12 @@
     var taCurbMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.8 });
     var taGoldMat = new THREE.MeshBasicMaterial({ color: 0xf0bd75, transparent: true, opacity: 0.55 });
     [
-      { x:   0.0, z:  -90.0, rOut: 15.0, rIsl: 2.6 }, // North Avenue Roundabout (clear of Pagoda!)
-      { x:   0.0, z:   90.0, rOut: 15.0, rIsl: 2.6 }, // South Avenue Roundabout (clear of South Gate!)
-      { x:  84.0, z:    0.0, rOut: 15.0, rIsl: 2.8 }, // Insular Life Corporate Drop-off Circle
-      { x: -62.0, z:    0.0, rOut: 14.5, rIsl: 2.2 }, // West Boulevard Turnaround at Roxas Blvd
-      { x: -80.42, z: -122.0, rOut: 6.2, rIsl: 0.9 }, // Roxas Blvd North U-turn
-      { x: -80.42, z:  122.0, rOut: 6.2, rIsl: 0.9 }  // Roxas Blvd South U-turn
+      { x:   0.0, z:  -90.0, rOut: 16.8, rIsl: 2.5 }, // North Avenue Roundabout (clear of Pagoda!)
+      { x:   0.0, z:   90.0, rOut: 16.8, rIsl: 2.5 }, // South Avenue Roundabout (clear of South Gate!)
+      { x:  84.0, z:    0.0, rOut: 16.8, rIsl: 2.7 }, // Insular Life Corporate Drop-off Circle
+      { x: -62.0, z:    0.0, rOut: 16.0, rIsl: 2.2 }, // West Boulevard Turnaround at Roxas Blvd
+      { x: -82.0, z: -122.0, rOut:  8.2, rIsl: 1.5 }, // Roxas Blvd North U-turn
+      { x: -82.0, z:  122.0, rOut:  8.2, rIsl: 1.5 }  // Roxas Blvd South U-turn
     ].forEach(function(ti) {
       var apron = new THREE.Mesh(new THREE.CircleGeometry(ti.rOut, 28), taAsphaltMat);
       apron.rotation.x = -Math.PI / 2; apron.position.set(ti.x, 0.015, ti.z);
@@ -7943,13 +8389,13 @@
       scene.add(apron, isl, ring);
     });
 
-    // 5 Closed Continuous City Loops (ZERO popping, ZERO disappearing!)
+    // 5 Closed Continuous City Loops (widened lane spacing — spacious, zero crowding!)
     var ROAD_LOOPS = {
-      ns_inner: buildClosedUturnLoop({ x:   0.0, z:  -90.0 }, { x:   0.0, z:  90.0 },  5.2, 16),
-      ns_outer: buildClosedUturnLoop({ x:   0.0, z:  -90.0 }, { x:   0.0, z:  90.0 }, 10.4, 18),
-      ew_inner: buildClosedUturnLoop({ x: -62.0, z:    0.0 }, { x:  84.0, z:   0.0 },  5.2, 16),
-      ew_outer: buildClosedUturnLoop({ x: -62.0, z:    0.0 }, { x:  84.0, z:   0.0 }, 10.4, 18),
-      roxas:    buildClosedUturnLoop({ x: -80.42, z: -122.0 }, { x: -80.42, z: 122.0 }, 2.92, 14)
+      ns_inner: buildClosedUturnLoop({ x:   0.0, z:  -90.0 }, { x:   0.0, z:  90.0 },  5.5, 16),
+      ns_outer: buildClosedUturnLoop({ x:   0.0, z:  -90.0 }, { x:   0.0, z:  90.0 }, 11.8, 18),
+      ew_inner: buildClosedUturnLoop({ x: -62.0, z:    0.0 }, { x:  84.0, z:   0.0 },  5.5, 16),
+      ew_outer: buildClosedUturnLoop({ x: -62.0, z:    0.0 }, { x:  84.0, z:   0.0 }, 11.8, 18),
+      roxas:    buildClosedUturnLoop({ x: -82.0, z: -122.0 }, { x: -82.0, z: 122.0 },  4.0, 14)
     };
 
     var loopCarCounts = [
@@ -8095,13 +8541,13 @@
             moved = true;
           }
         }
-        pos.x = Math.max(maxX > 100 ? (isFlying ? -178 : -100) : -maxX, Math.min(maxX, pos.x));
+        pos.x = Math.max(maxX > 100 ? (isFlying ? -182 : -103.5) : -maxX, Math.min(maxX, pos.x));
         pos.z = Math.max(-maxZ, Math.min(maxZ, pos.z));
         if (!moved) break;
       }
     }
     function resolveHorizontalMove(pos, targetX, targetZ, radius, halfH, maxX, maxZ) {
-      var minX = maxX > 100 ? (isFlying ? -178 : -100) : -maxX;
+      var minX = maxX > 100 ? (isFlying ? -182 : -103.5) : -maxX;
       var sx = pos.x, sz = pos.z;
       var clampedTX = Math.max(minX, Math.min(maxX, targetX));
       var clampedTZ = Math.max(-maxZ, Math.min(maxZ, targetZ));
@@ -8500,7 +8946,7 @@
     // CYBER-EDO SECTOR 09 — CITY MINI-GAMES (All 6 Integrated Modes)
     // =========================================================================
     var MG_STORE_KEY = "dojo_city_minigames_v1";
-    var ARCADE_POS = { x: 28.0, z: -16.2 };
+    var ARCADE_POS = { x: 28.0, z: -18.8 };
     var mgBest = (function(){
       try { var d = JSON.parse(localStorage.getItem(MG_STORE_KEY) || "{}"); return d && typeof d === "object" ? d : {}; } catch (e) { return {}; }
     })();
@@ -9999,7 +10445,7 @@
                 np.group.position.z += np.dz * mv;
               }
               // Smooth curb step-down onto crosswalks (y=0.02) and step-up onto sidewalks (y=0.45)
-              var onRoad = Math.abs(np.group.position.x) < 15.2 || Math.abs(np.group.position.z) < 15.2;
+              var onRoad = Math.abs(np.group.position.x) < 17.2 || Math.abs(np.group.position.z) < 17.2;
               var wantY = onRoad ? 0.02 : (tgt.y || 0.45);
               np.group.position.y += (wantY - np.group.position.y) * damp(0.22);
 
@@ -10092,14 +10538,14 @@
           var smpNow = rc._smp || sampleLoop(lp, rc.s);
           var wantStop = false;
 
-          // Obey central intersection stop lines right before zebra crosswalks
+          // Obey central intersection stop lines right before widened zebra crosswalks
           if (rc.obeysLight) {
-            if (Math.abs(smpNow.tz) > 0.72 && Math.abs(smpNow.x) < 15.0 && trafficState.ns !== "g") {
-              if (smpNow.tz > 0 && smpNow.z <= -22.2 && smpNow.z >= -31.5) wantStop = true;
-              if (smpNow.tz < 0 && smpNow.z >=  22.2 && smpNow.z <=  31.5) wantStop = true;
-            } else if (Math.abs(smpNow.tx) > 0.72 && Math.abs(smpNow.z) < 15.0 && trafficState.ew !== "g") {
-              if (smpNow.tx > 0 && smpNow.x <= -22.2 && smpNow.x >= -31.5) wantStop = true;
-              if (smpNow.tx < 0 && smpNow.x >=  22.2 && smpNow.x <=  31.5) wantStop = true;
+            if (Math.abs(smpNow.tz) > 0.72 && Math.abs(smpNow.x) < 17.0 && trafficState.ns !== "g") {
+              if (smpNow.tz > 0 && smpNow.z <= -23.8 && smpNow.z >= -33.0) wantStop = true;
+              if (smpNow.tz < 0 && smpNow.z >=  23.8 && smpNow.z <=  33.0) wantStop = true;
+            } else if (Math.abs(smpNow.tx) > 0.72 && Math.abs(smpNow.z) < 17.0 && trafficState.ew !== "g") {
+              if (smpNow.tx > 0 && smpNow.x <= -23.8 && smpNow.x >= -33.0) wantStop = true;
+              if (smpNow.tx < 0 && smpNow.x >=  23.8 && smpNow.x <=  33.0) wantStop = true;
             }
           }
 
@@ -10110,7 +10556,7 @@
               var other = roadCars[rcj];
               if (other.loopId !== rc.loopId) continue;
               var gap = ((other.s - rc.s) + L) % L;
-              var safeGap = (rc.halfLen || 2.75) + (other.halfLen || 2.75) + 6.6;
+              var safeGap = (rc.halfLen || 3.25) + (other.halfLen || 3.25) + 6.8;
               if (gap > 0.01 && gap < safeGap) { wantStop = true; break; }
             }
           }
@@ -10128,7 +10574,7 @@
 
           rc.s = (rc.s + rc.speed * dtScale) % L;
           // Wheelbase-aligned front/rear axle sampling eliminates ALL chord snapping, lagging, and sideways crabbing!
-          var halfWb = Math.min(1.9, (rc.halfLen || 2.75) * 0.64);
+          var halfWb = Math.min(2.5, (rc.halfLen || 3.25) * 0.64);
           var smpF = sampleLoop(lp, rc.s + halfWb);
           var smpR = sampleLoop(lp, rc.s - halfWb);
           var smpNext = sampleLoop(lp, rc.s);
@@ -10304,28 +10750,28 @@
       function bz(wz) { return mid + wz * MM_SCALE; }
       sc.fillStyle = "#0b121c"; sc.fillRect(0, 0, S, S);
       // Manila Bay Ocean (West side)
-      var bayEdgeX = bx(-101.5);
+      var bayEdgeX = bx(-105.0);
       sc.fillStyle = todKey === "afternoon" ? "#7a3e2e" : (todKey === "morning" || todKey === "noon" ? "#0d5c86" : "#0e2944");
       sc.fillRect(0, 0, bayEdgeX, S);
       // Dolomite Beach
       sc.fillStyle = "#e6d3ad";
-      sc.fillRect(bx(-112), bz(-28), 10.5 * MM_SCALE, 56 * MM_SCALE);
+      sc.fillRect(bx(-115.5), bz(-28), 10.5 * MM_SCALE, 56 * MM_SCALE);
       // Roxas Blvd Baywalk promenade strip
       sc.fillStyle = "#b89f8b";
-      sc.fillRect(bx(-101.5), 0, 13.5 * MM_SCALE, S);
-      // Roads (incl. Roxas Blvd N-S coastal road)
+      sc.fillRect(bx(-105.0), 0, 13.5 * MM_SCALE, S);
+      // Roads (widened NS/EW + Roxas Blvd N-S coastal road)
       sc.fillStyle = "rgba(42,58,76,0.95)";
-      sc.fillRect(bx(-88.5), 0, 14 * MM_SCALE, S);
-      sc.fillRect(bx(-18), 0, 36 * MM_SCALE, S);
-      sc.fillRect(bx(-84), bz(-18), 182 * MM_SCALE, 36 * MM_SCALE);
+      sc.fillRect(bx(-92.0), 0, 17.5 * MM_SCALE, S);
+      sc.fillRect(bx(-20), 0, 40 * MM_SCALE, S);
+      sc.fillRect(bx(-84), bz(-20), 182 * MM_SCALE, 40 * MM_SCALE);
       // Turnaround roundabouts
       sc.fillStyle = "rgba(42,58,76,0.95)";
-      [[0,-90,15],[0,90,15],[84,0,15],[-62,0,14.5],[-80.4,-122,6.2],[-80.4,122,6.2]].forEach(function(ra) {
+      [[0,-90,16.8],[0,90,16.8],[84,0,16.8],[-62,0,16.0],[-82.0,-122,8.2],[-82.0,122,8.2]].forEach(function(ra) {
         sc.beginPath(); sc.arc(bx(ra[0]), bz(ra[1]), ra[2] * MM_SCALE, 0, Math.PI * 2); sc.fill();
       });
-      // Scramble square outline (matches widened ±15.2 sidewalks)
+      // Scramble square outline (matches widened ±17.2 sidewalks)
       sc.strokeStyle = "rgba(217,154,78,0.52)"; sc.lineWidth = 1;
-      sc.strokeRect(bx(-15.2), bz(-15.2), 30.4 * MM_SCALE, 30.4 * MM_SCALE);
+      sc.strokeRect(bx(-17.2), bz(-17.2), 34.4 * MM_SCALE, 34.4 * MM_SCALE);
       // 16 Policy Billboards
       sc.fillStyle = "#f0bd75";
       for (var i = 0; i < CLIENT_BILLBOARDS.length; i++) {
