@@ -2859,12 +2859,13 @@
       addCollider(px, pz, 0.9, 0.9, 0, 5.8);
     });
 
+    var mWarm = new THREE.MeshBasicMaterial({ color: 0xffcc70 }), mRedCh = new THREE.MeshBasicMaterial({ color: 0xff5245 });
     // Illuminated building lobby entrance portals (for pedestrian enter/exit!)
     var lobbyDoorFrameMat = new THREE.MeshStandardMaterial({ color: 0x1c2533, roughness: 0.4, metalness: 0.72 });
     var lobbyDoorGlassMat = new THREE.MeshBasicMaterial({ color: 0xffdf9a, transparent: true, opacity: 0.78 });
     var lobbyCanopyMat = new THREE.MeshStandardMaterial({ color: 0x2a3647, roughness: 0.45, metalness: 0.65 });
     var lobbyPortalMats = [lobbyDoorGlassMat];
-    var mWarm = new THREE.MeshBasicMaterial({ color: 0xffcc70 });
+    [
       { x: -21.0, z: -30.0, ry:  Math.PI / 2 }, // NW Tower East Lobby
       { x: -21.0, z:  30.0, ry:  Math.PI / 2 }, // SW Tower East Lobby
       { x:  21.0, z:  30.0, ry: -Math.PI / 2 }, // SE Tower West Lobby
@@ -2890,7 +2891,6 @@
     var mTeal = new THREE.MeshStandardMaterial({ color: 0x22303e, map: tT, emissiveMap: tT, emissive: 0x2bd6d6, emissiveIntensity: 0.92, roughness: 0.60, metalness: 0.38 });
     var mSteel = new THREE.MeshStandardMaterial({ color: 0x242e3b, roughness: 0.55, metalness: 0.58 });
     var mStone = new THREE.MeshStandardMaterial({ color: 0x3e4857, roughness: 0.86, metalness: 0.10 });
-var mRedCh = new THREE.MeshBasicMaterial({ color: 0xff5245 });
     var bldgCrownGoldMat = new THREE.MeshBasicMaterial({ color: 0xffcb74, transparent: true, opacity: 0.92 });
     var bldgCrownTealMat = new THREE.MeshBasicMaterial({ color: 0x3ef0dc, transparent: true, opacity: 0.92 });
     var bldgBeaconMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
@@ -4060,10 +4060,10 @@ var mRedCh = new THREE.MeshBasicMaterial({ color: 0xff5245 });
     // Shared Adult Character Materials & Low-Poly Geometry Pool (fixes hoisted npcEyeMat bug!)
     var npcBlushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.55 });
     var npcEyeMat = new THREE.MeshBasicMaterial({ color: 0x18181b });
-var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     var npcGoldPinMat = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.28, metalness: 0.85 });
     var npcFrameMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.26, metalness: 0.72 });
     var npcGlassLensMat = new THREE.MeshBasicMaterial({ color: 0x9ed8f5, transparent: true, opacity: 0.42 });
+    var npcHitMat = new THREE.MeshBasicMaterial({ visible: false }); // hoisted above shop owners & 7-Eleven!
     var _charMatCache = {};
     function getCharMat(key, factory) {
       if (!_charMatCache[key]) _charMatCache[key] = factory();
@@ -4076,6 +4076,10 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       hairBack:  new THREE.BoxGeometry(0.64, 0.42, 0.22),
       eyeM:      new THREE.BoxGeometry(0.08, 0.06, 0.04),
       eyeF:      new THREE.BoxGeometry(0.08, 0.09, 0.04),
+      lashF:     new THREE.BoxGeometry(0.11, 0.025, 0.042),
+      earring:   new THREE.BoxGeometry(0.045, 0.045, 0.045),
+      watchDial: new THREE.BoxGeometry(0.08, 0.055, 0.03),
+      laceBar:   new THREE.BoxGeometry(0.16, 0.028, 0.14),
       brow:      new THREE.BoxGeometry(0.11, 0.03, 0.04),
       blush:     new THREE.BoxGeometry(0.10, 0.05, 0.03),
       nose:      new THREE.BoxGeometry(0.06, 0.09, 0.06),
@@ -4146,6 +4150,7 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       clerkApron:   new THREE.BoxGeometry(0.70, 0.90, 0.50),
       clerkBadge:   new THREE.BoxGeometry(0.16, 0.08, 0.04),
       clerkStripe:  new THREE.BoxGeometry(0.80, 0.15, 0.50),
+      lanyardStr:   new THREE.BoxGeometry(0.055, 0.34, 0.03),
       backpack:     new THREE.BoxGeometry(0.66, 0.84, 0.28),
       cuTote:       new THREE.BoxGeometry(0.16, 0.36, 0.42),
       skirtM:       new THREE.CylinderGeometry(0.36, 0.56, 0.78, 10),
@@ -4183,6 +4188,13 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       var bR = new THREE.Mesh(npcGeoPool.brow, hrM); bR.position.set( 0.13, yOff + (isF ? 0.11 : 0.12), 0.305); bR.rotation.z = isF ? -0.06 : -0.04;
       var nose = new THREE.Mesh(npcGeoPool.nose, skM); nose.position.set(0, yOff - 0.05, 0.312);
       parent.add(neck, head, earL, earR, eL, eR, shL, shR, bL, bR, nose);
+      if (isF) {
+        var lashL = new THREE.Mesh(npcGeoPool.lashF, npcEyeMat); lashL.position.set(-0.135, yOff + eY + 0.048, 0.309); lashL.rotation.z = 0.08;
+        var lashR = new THREE.Mesh(npcGeoPool.lashF, npcEyeMat); lashR.position.set( 0.135, yOff + eY + 0.048, 0.309); lashR.rotation.z = -0.08;
+        var erL = new THREE.Mesh(npcGeoPool.earring, npcGoldPinMat); erL.position.set(-0.335, yOff - 0.075, -0.01);
+        var erR = new THREE.Mesh(npcGeoPool.earring, npcGoldPinMat); erR.position.set( 0.335, yOff - 0.075, -0.01);
+        parent.add(lashL, lashR, erL, erR);
+      }
       if (withBlush) {
         var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.19, yOff - 0.075, 0.306);
         var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set( 0.19, yOff - 0.075, 0.306);
@@ -4206,7 +4218,8 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       if (!isShortSleeve) ag.add(cuff);
       if (hasWatch && sideX < 0) {
         var wt = new THREE.Mesh(npcGeoPool.watch, npcWatchMat); wt.position.y = -0.78;
-        ag.add(wt);
+        var wDial = new THREE.Mesh(npcGeoPool.watchDial, npcGoldPinMat); wDial.position.set(-0.095, -0.78, 0.04);
+        ag.add(wt, wDial);
       }
       return ag;
     }
@@ -4215,10 +4228,11 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       var lM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, legMat); lM.position.y = -0.53;
       var sock = new THREE.Mesh(isF ? npcGeoPool.sockF : npcGeoPool.sockM, npcWhiteMat); sock.position.y = -0.98;
       var shUp = new THREE.Mesh(isF ? npcGeoPool.shoeUpperF : npcGeoPool.shoeUpperM, shoeUpperMat); shUp.position.set(0, -1.125, 0.055);
+      var laces = new THREE.Mesh(npcGeoPool.laceBar, npcWhiteMat); laces.position.set(0, -1.045, 0.13); laces.rotation.x = 0.25;
       var toe = new THREE.Mesh(isF ? npcGeoPool.toeCapF : npcGeoPool.toeCapM, npcWhiteMat); toe.position.set(0, -1.155, isF ? 0.215 : 0.225);
       var sole = new THREE.Mesh(isF ? npcGeoPool.shoeSoleF : npcGeoPool.shoeSoleM, npcWhiteMat); sole.position.set(0, -1.225, 0.055);
       var tread = new THREE.Mesh(isF ? npcGeoPool.shoeTreadF : npcGeoPool.shoeTreadM, npcSoleMat); tread.position.set(0, -1.265, 0.055);
-      lg.add(lM, sock, shUp, toe, sole, tread);
+      lg.add(lM, sock, shUp, laces, toe, sole, tread);
       if (!isBareCalf && cuffMat) {
         var cf = new THREE.Mesh(isF ? npcGeoPool.cuffF : npcGeoPool.cuffM, cuffMat); cf.position.y = -0.90;
         lg.add(cf);
@@ -4655,14 +4669,14 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       floor711.position.set(cx0, fy - 0.02, cz0);
       scene.add(floor711);
 
-      // High bright interior ceiling (clear height ~7.93 units!) + 6 glowing LED panel strips
-      var ceil711 = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.50, 15.4), mWhiteInt);
-      ceil711.position.set(cx0, 8.65, cz0);
+      // High bright interior ceiling (clear height ~7.90 units, sealed flush up to podium y=9.15!) + 6 glowing LED panel strips
+      var ceil711 = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.76, 15.6), mWhiteInt);
+      ceil711.position.set(cx0, 8.77, cz0);
       scene.add(ceil711);
       [55.6, 60.0, 64.4].forEach(function(lx) {
         [-33.6, -26.4].forEach(function(lz) {
           var led = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 3.8), mLedStrip);
-          led.position.set(lx, 8.38, lz);
+          led.position.set(lx, 8.37, lz);
           scene.add(led);
         });
       });
@@ -4673,10 +4687,10 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       scene.add(seStoreLight);
 
       // Solid Back West wall (x = 52.0) & North wall (z = -37.5)
-      var wallW = new THREE.Mesh(new THREE.BoxGeometry(0.65, 8.15, 15.6), mCream);
-      wallW.position.set(52.0, 4.52, cz0); scene.add(wallW); tag711(wallW);
-      var wallN = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.15, 0.65), mCream);
-      wallN.position.set(cx0, 4.52, -37.5); scene.add(wallN); tag711(wallN);
+      var wallW = new THREE.Mesh(new THREE.BoxGeometry(0.65, 8.22, 15.6), mCream);
+      wallW.position.set(52.0, 4.55, cz0); scene.add(wallW); tag711(wallW);
+      var wallN = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.22, 0.65), mCream);
+      wallN.position.set(cx0, 4.55, -37.5); scene.add(wallN); tag711(wallN);
 
       // South Boulevard wall (z = -22.5): kickplate + knee wall + tall display glass + transom bar + mullions!
       var southKick = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.14, 0.60), mMetalFrame);
@@ -4700,11 +4714,11 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       // Left bay (z: -37.5..-32.5) + Right bay (z: -27.5..-22.5) — 5.0m OPEN DOORWAY in center!
       var eastKickL = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.14, 5.25), mMetalFrame); eastKickL.position.set(68.0, 0.52, -35.0);
       var eastKneeL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.90, 5.2), mCream); eastKneeL.position.set(68.0, 1.04, -35.0);
-      var eastGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.32, 4.8), mClearGlass); eastGlassL.position.set(68.0, 4.15, -35.0);
+      var eastGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.44, 4.8), mClearGlass); eastGlassL.position.set(68.0, 4.21, -35.0);
       var eastTransL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 5.0), mMetalFrame); eastTransL.position.set(68.0, 5.46, -35.0);
       var eastKickR = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.14, 5.25), mMetalFrame); eastKickR.position.set(68.0, 0.52, -25.0);
       var eastKneeR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.90, 5.2), mCream); eastKneeR.position.set(68.0, 1.04, -25.0);
-      var eastGlassR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.32, 4.8), mClearGlass); eastGlassR.position.set(68.0, 4.15, -25.0);
+      var eastGlassR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.44, 4.8), mClearGlass); eastGlassR.position.set(68.0, 4.21, -25.0);
       var eastTransR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 5.0), mMetalFrame); eastTransR.position.set(68.0, 5.46, -25.0);
       // Center vertical framing mullions + tall doorway posts
       var mullL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 6.70, 0.36), mMetalFrame); mullL.position.set(68.0, 3.80, -32.45);
@@ -4716,27 +4730,29 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       scene.add(eastKickL, eastKneeL, eastGlassL, eastTransL, eastKickR, eastKneeR, eastGlassR, eastTransR, mullL, mullR, midMullL, midMullR, doorSensor, doorHeader);
       tag711(eastGlassL); tag711(eastGlassR);
 
-      // Animated Automatic Sliding Glass Doors (tall 4.88m clear height — easily clears MC + kabuto horns!)
-      seDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.85, 2.35), mClearGlass);
-      seDoorLeft.position.set(68.0, 2.90, -31.18);
+      // Animated Automatic Sliding Glass Doors (tall 4.90m clear height — easily clears MC + kabuto horns!)
+      seDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.90, 2.35), mClearGlass);
+      seDoorLeft.position.set(68.0, 2.93, -31.18);
       var dBarL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 0.08), mMetalFrame); dBarL.position.set(0.08, -0.35, 0.82); seDoorLeft.add(dBarL);
-      var dFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.36), mMetalFrame); dFrameL.position.set(0, -2.36, 0); seDoorLeft.add(dFrameL);
-      seDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.85, 2.35), mClearGlass);
-      seDoorRight.position.set(68.0, 2.90, -28.82);
+      var dFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.36), mMetalFrame); dFrameL.position.set(0, -2.38, 0); seDoorLeft.add(dFrameL);
+      seDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.90, 2.35), mClearGlass);
+      seDoorRight.position.set(68.0, 2.93, -28.82);
       var dBarR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 0.08), mMetalFrame); dBarR.position.set(0.08, -0.35, -0.82); seDoorRight.add(dBarR);
-      var dFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.36), mMetalFrame); dFrameR.position.set(0, -2.36, 0); seDoorRight.add(dFrameR);
+      var dFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.36), mMetalFrame); dFrameR.position.set(0, -2.38, 0); seDoorRight.add(dFrameR);
       scene.add(seDoorLeft, seDoorRight);
 
-      // Iconic 7-Eleven Orange / Green / Red Canopy Fascia (tall proportional band!)
+      // Iconic 7-Eleven Orange / Green / Red Canopy Fascia (tall proportional band sealed to podium!)
       var canLogoTex = mk711CanopyTex(true), canBandTex = mk711CanopyTex(false);
-      var canEast = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.02, 16.0), new THREE.MeshStandardMaterial({ map: canLogoTex, emissive: 0xffffff, emissiveMap: canLogoTex, emissiveIntensity: 0.28, roughness: 0.30 }));
-      canEast.position.set(68.42, 7.98, cz0); scene.add(canEast); tag711(canEast);
-      var canSouth = new THREE.Mesh(new THREE.BoxGeometry(16.6, 2.02, 0.48), new THREE.MeshStandardMaterial({ map: canBandTex, emissive: 0xffffff, emissiveMap: canBandTex, emissiveIntensity: 0.24, roughness: 0.30 }));
-      canSouth.position.set(cx0, 7.98, -22.06); scene.add(canSouth); tag711(canSouth);
-      // Crisp parapet trim line along top & bottom of canopy band
+      var canEast = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.18, 16.0), new THREE.MeshStandardMaterial({ map: canLogoTex, emissive: 0xffffff, emissiveMap: canLogoTex, emissiveIntensity: 0.28, roughness: 0.30 }));
+      canEast.position.set(68.42, 8.06, cz0); scene.add(canEast); tag711(canEast);
+      var canSouth = new THREE.Mesh(new THREE.BoxGeometry(16.6, 2.18, 0.48), new THREE.MeshStandardMaterial({ map: canBandTex, emissive: 0xffffff, emissiveMap: canBandTex, emissiveIntensity: 0.24, roughness: 0.30 }));
+      canSouth.position.set(cx0, 8.06, -22.06); scene.add(canSouth); tag711(canSouth);
+      // Crisp parapet trim line along top & bottom of canopy band (seals flush with upper tower podium at y=9.15)
       var trimBotE = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 16.2), mDarkCharcoal); trimBotE.position.set(68.42, 6.94, cz0);
       var trimBotS = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.14, 0.56), mDarkCharcoal); trimBotS.position.set(cx0, 6.94, -22.06);
-      scene.add(trimBotE, trimBotS);
+      var trimTopE = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.16, 16.2), mDarkCharcoal); trimTopE.position.set(68.42, 9.12, cz0);
+      var trimTopS = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.16, 0.58), mDarkCharcoal); trimTopS.position.set(cx0, 9.12, -22.06);
+      scene.add(trimBotE, trimBotS, trimTopE, trimTopS);
       // Projecting Vertical Corner "7-ELEVEN" Blade Sign (SE corner)
       var bladeTex = mkMiniSignTex("7-ELEVEN", "#008060", "#facc15");
       var bladeMat = new THREE.MeshStandardMaterial({ map: bladeTex, emissive: 0xffffff, emissiveMap: bladeTex, emissiveIntensity: 0.26, roughness: 0.32 });
@@ -4867,6 +4883,8 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
         var cBelt = new THREE.Mesh(npcGeoPool.beltF, npcBeltMat); cBelt.position.set(0, 1.56, 0);
         var cBkl = new THREE.Mesh(npcGeoPool.buckle, npcGoldPinMat); cBkl.position.set(0, 1.56, 0.265);
         var badge = new THREE.Mesh(npcGeoPool.clerkBadge, npcGoldPinMat); badge.position.set(0.20, 2.26, 0.27);
+        var lanL = new THREE.Mesh(npcGeoPool.lanyardStr, trimMat); lanL.position.set(-0.10, 2.40, 0.262); lanL.rotation.z = -0.32;
+        var lanR = new THREE.Mesh(npcGeoPool.lanyardStr, trimMat); lanR.position.set( 0.10, 2.40, 0.262); lanR.rotation.z =  0.32;
 
         var hair = new THREE.Mesh(npcGeoPool.hairTop, hairMat); hair.position.set(0, 3.22, -0.02);
         var hairB = new THREE.Mesh(npcGeoPool.hairBack, hairMat); hairB.position.set(0, 3.04, -0.25);
@@ -4878,7 +4896,7 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
         var armL = buildAdultArm(-0.54, true, poloMat, skinMat, true, true);
         var armR = buildAdultArm( 0.54, true, poloMat, skinMat, true, false);
 
-        cg.add(torso, collar, stripe, apron, cBelt, cBkl, badge, hair, hairB, bangsJ, cap, capBtn, pony, armL, armR, legL, legR);
+        cg.add(torso, collar, stripe, apron, cBelt, cBkl, badge, lanL, lanR, hair, hairB, bangsJ, cap, capBtn, pony, armL, armR, legL, legR);
         addAdultFace(cg, 2.98, true, skinMat, hairMat, true, false);
 
         var tagCanvas = document.createElement("canvas"); tagCanvas.width = 256; tagCanvas.height = 56;
@@ -5516,157 +5534,168 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       return k;
     }
 
-    // Torso: shinobi undersuit + lacquered lamellar cuirass (do) + additive samurai plating
-    // Normalized to shared adult skeleton (feet y=0, hips y=1.28, shoulders y=2.52, head y=3.00)
-    var torso=new THREE.Mesh(new THREE.BoxGeometry(0.94,1.28,0.54),pUndersuit); torso.position.y=1.94;
-    var chest=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.82,0.64),pLacquer); chest.position.y=2.16;
-    var chestBack=new THREE.Mesh(new THREE.BoxGeometry(1.00,0.72,0.16),pArmor); chestBack.position.set(0,2.18,-0.28);
+    // Torso: sleek shinobi undersuit + lacquered lamellar cuirass (do) + crisp samurai plating
+    // EXACT shared adult height baseline: feet y=0, hips y=1.28, shoulders y=2.48, head y=2.98, bare top 3.28!
+    var mcRivetGeo = new THREE.BoxGeometry(0.04, 0.04, 0.04);
+    var torso=new THREE.Mesh(new THREE.BoxGeometry(0.86,1.28,0.50),pUndersuit); torso.position.y=1.92;
+    var chest=new THREE.Mesh(new THREE.BoxGeometry(0.98,0.78,0.56),pLacquer); chest.position.y=2.14;
+    var chestBack=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.70,0.14),pArmor); chestBack.position.set(0,2.16,-0.25);
     // Additive layered kimono/haori collar lapels (eri) framing the throat guard
-    var eriL=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.58,0.10),pCoat); eriL.position.set(-0.18,2.40,0.32); eriL.rotation.z=-0.34;
-    var eriR=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.58,0.10),pCoat); eriR.position.set( 0.18,2.40,0.32); eriR.rotation.z= 0.34;
+    var eriL=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.54,0.09),pCoat); eriL.position.set(-0.16,2.38,0.28); eriL.rotation.z=-0.34;
+    var eriR=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.54,0.09),pCoat); eriR.position.set( 0.16,2.38,0.28); eriR.rotation.z= 0.34;
     bodyRig.add(torso,chest,chestBack,eriL,eriR);
     for (var rb=0; rb<3; rb++) {
-      var ribY = 1.88 + rb * 0.24;
-      var rib = new THREE.Mesh(new THREE.BoxGeometry(1.16,0.10,0.68),pArmor); rib.position.y=ribY;
-      var ribTrim = new THREE.Mesh(new THREE.BoxGeometry(1.18,0.025,0.70),pGold); ribTrim.position.y=ribY-0.055;
+      var ribY = 1.86 + rb * 0.23;
+      var rib = new THREE.Mesh(new THREE.BoxGeometry(1.01,0.09,0.59),pArmor); rib.position.y=ribY;
+      var ribTrim = new THREE.Mesh(new THREE.BoxGeometry(1.03,0.022,0.61),pGold); ribTrim.position.y=ribY-0.05;
       bodyRig.add(rib, ribTrim);
     }
-    // Side odoshi lacing accent cords
-    var sideLaceL=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.52,0.16),pLacquer); sideLaceL.position.set(-0.56,1.98,0);
-    var sideLaceR=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.52,0.16),pLacquer); sideLaceR.position.set( 0.56,1.98,0);
+    // Side odoshi lacing accent cords + crisp gold chest rivets
+    var sideLaceL=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.48,0.14),pLacquer); sideLaceL.position.set(-0.50,1.96,0);
+    var sideLaceR=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.48,0.14),pLacquer); sideLaceR.position.set( 0.50,1.96,0);
+    [[-0.36,2.40],[0.36,2.40],[-0.36,1.88],[0.36,1.88]].forEach(function(rv) {
+      var rvt = new THREE.Mesh(mcRivetGeo, pGold); rvt.position.set(rv[0], rv[1], 0.302); bodyRig.add(rvt);
+    });
     // Gold clan mon emblem on chest + throat guard (nodowa)
-    var monRim=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.05,8),pGold); monRim.rotation.x=Math.PI/2; monRim.position.set(0,2.28,0.345);
-    var monIn=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.06,8),pUndersuit); monIn.rotation.x=Math.PI/2; monIn.position.set(0,2.28,0.352);
-    var monDot=new THREE.Mesh(new THREE.CylinderGeometry(0.042,0.042,0.07,6),pVisor); monDot.rotation.x=Math.PI/2; monDot.position.set(0,2.28,0.358);
-    var nodowa=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.18,0.54),pArmor); nodowa.position.y=2.66;
-    var nodowaTrim=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.045,0.58),pGold); nodowaTrim.position.y=2.58;
-    var strapL=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.08,0.72),pLeather); strapL.position.set(-0.21,2.14,0); strapL.rotation.z=0.38;
-    var strapR=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.08,0.72),pLeather); strapR.position.set(0.21,2.14,0); strapR.rotation.z=-0.38;
+    var monRim=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.045,8),pGold); monRim.rotation.x=Math.PI/2; monRim.position.set(0,2.24,0.302);
+    var monIn=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.055,8),pUndersuit); monIn.rotation.x=Math.PI/2; monIn.position.set(0,2.24,0.308);
+    var monDot=new THREE.Mesh(new THREE.CylinderGeometry(0.038,0.038,0.065,6),pVisor); monDot.rotation.x=Math.PI/2; monDot.position.set(0,2.24,0.314);
+    var nodowa=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.16,0.48),pArmor); nodowa.position.y=2.62;
+    var nodowaTrim=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.04,0.52),pGold); nodowaTrim.position.y=2.55;
+    var strapL=new THREE.Mesh(new THREE.BoxGeometry(0.085,1.02,0.63),pLeather); strapL.position.set(-0.19,2.10,0); strapL.rotation.z=0.36;
+    var strapR=new THREE.Mesh(new THREE.BoxGeometry(0.085,1.02,0.63),pLeather); strapR.position.set(0.19,2.10,0); strapR.rotation.z=-0.36;
     bodyRig.add(sideLaceL,sideLaceR,monRim,monIn,monDot,nodowa,nodowaTrim,strapL,strapR);
 
-    // Wide obi sash + obijime gold cord + front knot + inro waist pouch + tanto dagger
-    var sash=new THREE.Mesh(new THREE.BoxGeometry(1.10,0.22,0.66),pCoat); sash.position.y=1.54;
-    var obiCord=new THREE.Mesh(new THREE.BoxGeometry(1.14,0.055,0.70),pGold); obiCord.position.y=1.54;
-    var obiKnot=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.15,0.15),pGold); obiKnot.position.set(0,1.54,0.36);
-    var inro=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.24,0.10),pLacquer); inro.position.set(0.46,1.38,0.28);
-    var inroBead=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,6),pVisor); inroBead.position.set(0.46,1.54,0.30);
-    var tantoGrp=new THREE.Group(); tantoGrp.position.set(-0.58,1.50,0.18); tantoGrp.rotation.x=-1.18; tantoGrp.rotation.z=0.18;
-    var tSaya=new THREE.Mesh(new THREE.BoxGeometry(0.068,0.64,0.105),pArmor);
-    var tGuard=new THREE.Mesh(new THREE.BoxGeometry(0.135,0.04,0.155),pGold); tGuard.position.y=0.34;
-    var tHilt=new THREE.Mesh(new THREE.BoxGeometry(0.062,0.24,0.092),pLeather); tHilt.position.y=0.47;
+    // Wide obi sash + obijime gold cord + front/back knot + inro waist pouch + tanto dagger
+    var sash=new THREE.Mesh(new THREE.BoxGeometry(0.96,0.20,0.58),pCoat); sash.position.y=1.52;
+    var obiCord=new THREE.Mesh(new THREE.BoxGeometry(1.00,0.05,0.62),pGold); obiCord.position.y=1.52;
+    var obiKnot=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.14,0.14),pGold); obiKnot.position.set(0,1.52,0.32);
+    var obiBack=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.18,0.12),pLacquer); obiBack.position.set(0,1.52,-0.32);
+    var inro=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.22,0.09),pLacquer); inro.position.set(0.40,1.36,0.24);
+    var inroBead=new THREE.Mesh(new THREE.SphereGeometry(0.04,6,6),pVisor); inroBead.position.set(0.40,1.51,0.26);
+    var tantoGrp=new THREE.Group(); tantoGrp.position.set(-0.52,1.48,0.16); tantoGrp.rotation.x=-1.18; tantoGrp.rotation.z=0.18;
+    var tSaya=new THREE.Mesh(new THREE.BoxGeometry(0.062,0.58,0.095),pArmor);
+    var tGuard=new THREE.Mesh(new THREE.BoxGeometry(0.125,0.036,0.145),pGold); tGuard.position.y=0.31;
+    var tHilt=new THREE.Mesh(new THREE.BoxGeometry(0.056,0.22,0.086),pLeather); tHilt.position.y=0.43;
     tantoGrp.add(tSaya,tGuard,tHilt);
-    bodyRig.add(sash,obiCord,obiKnot,inro,inroBead,tantoGrp);
+    bodyRig.add(sash,obiCord,obiKnot,obiBack,inro,inroBead,tantoGrp);
 
-    // Segmented kusazuri armor tassets
+    // Segmented kusazuri armor tassets (trimmed proportional to adult hip width)
     var kusConfigs = [
-      {x:-0.28, y:1.22, z:0.37, rx:-0.16, rz:0, w:0.44, d:0.075},
-      {x: 0.28, y:1.22, z:0.37, rx:-0.16, rz:0, w:0.44, d:0.075},
-      {x: 0.00, y:1.20, z:0.39, rx:-0.14, rz:0, w:0.26, d:0.068},
-      {x: 0.00, y:1.22, z:-0.37, rx:0.18, rz:0, w:0.90, d:0.075},
-      {x:-0.58, y:1.22, z:0.00, rx:0, rz:-0.20, w:0.075, d:0.58},
-      {x: 0.58, y:1.22, z:0.00, rx:0, rz: 0.20, w:0.075, d:0.58}
+      {x:-0.25, y:1.21, z:0.33, rx:-0.16, rz:0, w:0.39, d:0.068},
+      {x: 0.25, y:1.21, z:0.33, rx:-0.16, rz:0, w:0.39, d:0.068},
+      {x: 0.00, y:1.19, z:0.35, rx:-0.14, rz:0, w:0.23, d:0.062},
+      {x: 0.00, y:1.21, z:-0.33, rx:0.18, rz:0, w:0.80, d:0.068},
+      {x:-0.51, y:1.21, z:0.00, rx:0, rz:-0.20, w:0.068, d:0.52},
+      {x: 0.51, y:1.21, z:0.00, rx:0, rz: 0.20, w:0.068, d:0.52}
     ];
     kusConfigs.forEach(function(kc){
       var kp=new THREE.Group(); kp.position.set(kc.x,kc.y,kc.z); kp.rotation.x=kc.rx; kp.rotation.z=kc.rz;
-      var pl=new THREE.Mesh(new THREE.BoxGeometry(kc.w,0.48,kc.d),pArmor);
-      var midBand=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.02,0.10,kc.d+0.02),pLacquer); midBand.position.y=-0.04;
-      var botTrim=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.03,0.055,kc.d+0.03),pGold); botTrim.position.y=-0.22;
+      var pl=new THREE.Mesh(new THREE.BoxGeometry(kc.w,0.44,kc.d),pArmor);
+      var midBand=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.02,0.09,kc.d+0.02),pLacquer); midBand.position.y=-0.04;
+      var botTrim=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.03,0.05,kc.d+0.03),pGold); botTrim.position.y=-0.20;
       kp.add(pl,midBand,botTrim); bodyRig.add(kp);
     });
 
-    // Head aligned to shared adult height (center y=3.00, bare top ~3.32)
-    var headGrp=new THREE.Group(); headGrp.position.y=3.00;
-    var hood=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.64,0.64),pUndersuit);
-    var menpo=new THREE.Mesh(new THREE.BoxGeometry(0.60,0.26,0.32),pArmor); menpo.position.set(0,-0.14,0.19);
-    var menpoRidge=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.13,0.09),pLacquer); menpoRidge.position.set(0,-0.09,0.36);
-    var menpoChin=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.065,0.11),pGold); menpoChin.position.set(0,-0.23,0.32);
-    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.095,0.08),pVisor); visor.position.set(0,0.05,0.31);
-    var visorFrame=new THREE.Mesh(new THREE.BoxGeometry(0.54,0.04,0.06),pArmor); visorFrame.position.set(0,0.115,0.32);
-    var kabutoDome=new THREE.Mesh(new THREE.SphereGeometry(0.43,12,8,0,Math.PI*2,0,Math.PI*0.60),pArmor);
-    kabutoDome.scale.set(1.04,0.92,1.08); kabutoDome.position.set(0,0.15,-0.02);
-    var mabizashi=new THREE.Mesh(new THREE.BoxGeometry(0.80,0.065,0.32),pLacquer); mabizashi.position.set(0,0.18,0.26); mabizashi.rotation.x=0.22;
-    var mabizashiRim=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.03,0.34),pGold); mabizashiRim.position.set(0,0.15,0.27); mabizashiRim.rotation.x=0.22;
-    headGrp.add(hood,menpo,menpoRidge,menpoChin,visor,visorFrame,kabutoDome,mabizashi,mabizashiRim);
+    // Head EXACTLY aligned to shared adult NPC height (center y=2.98, 0.60 cube -> bare top 3.28!)
+    var headGrp=new THREE.Group(); headGrp.position.y=2.98;
+    var mcNeck=new THREE.Mesh(npcGeoPool.neck,pUndersuit); mcNeck.position.y=-0.34;
+    var hood=new THREE.Mesh(npcGeoPool.head,pUndersuit);
+    var menpo=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.24,0.30),pArmor); menpo.position.set(0,-0.13,0.18);
+    var menpoRidge=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.085),pLacquer); menpoRidge.position.set(0,-0.085,0.34);
+    var menpoChin=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.06,0.10),pGold); menpoChin.position.set(0,-0.22,0.30);
+    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.088,0.075),pVisor); visor.position.set(0,0.045,0.295);
+    var visorFrame=new THREE.Mesh(new THREE.BoxGeometry(0.50,0.036,0.055),pArmor); visorFrame.position.set(0,0.105,0.305);
+    var browStudL=new THREE.Mesh(mcRivetGeo,pGold); browStudL.position.set(-0.23,0.105,0.325);
+    var browStudR=new THREE.Mesh(mcRivetGeo,pGold); browStudR.position.set( 0.23,0.105,0.325);
+    var kabutoDome=new THREE.Mesh(new THREE.SphereGeometry(0.39,12,8,0,Math.PI*2,0,Math.PI*0.60),pArmor);
+    kabutoDome.scale.set(1.04,0.88,1.06); kabutoDome.position.set(0,0.15,-0.02);
+    var mabizashi=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.058,0.29),pLacquer); mabizashi.position.set(0,0.17,0.24); mabizashi.rotation.x=0.22;
+    var mabizashiRim=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.026,0.31),pGold); mabizashiRim.position.set(0,0.145,0.25); mabizashiRim.rotation.x=0.22;
+    headGrp.add(mcNeck,hood,menpo,menpoRidge,menpoChin,visor,visorFrame,browStudL,browStudR,kabutoDome,mabizashi,mabizashiRim);
     for (var sr=-1; sr<=1; sr++) {
-      var suji=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.15,0.68),pGold);
-      suji.position.set(sr*0.19,0.49,-0.02); suji.rotation.y=sr*0.22; headGrp.add(suji);
+      var suji=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.13,0.62),pGold);
+      suji.position.set(sr*0.17,0.45,-0.02); suji.rotation.y=sr*0.22; headGrp.add(suji);
     }
-    var shBack=new THREE.Mesh(new THREE.BoxGeometry(0.88,0.32,0.095),pArmor); shBack.position.set(0,0.02,-0.40); shBack.rotation.x=0.38;
-    var shBackTrim=new THREE.Mesh(new THREE.BoxGeometry(0.90,0.065,0.11),pLacquer); shBackTrim.position.set(0,-0.08,-0.46); shBackTrim.rotation.x=0.38;
-    var shL=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.30,0.52),pArmor); shL.position.set(-0.43,0.04,-0.08); shL.rotation.z=-0.34;
-    var shLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.065,0.54),pGold); shLTrim.position.set(-0.49,-0.06,-0.08); shLTrim.rotation.z=-0.34;
-    var shR=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.30,0.52),pArmor); shR.position.set(0.43,0.04,-0.08); shR.rotation.z=0.34;
-    var shRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.065,0.54),pGold); shRTrim.position.set(0.49,-0.06,-0.08); shRTrim.rotation.z=0.34;
+    var shBack=new THREE.Mesh(new THREE.BoxGeometry(0.80,0.28,0.088),pArmor); shBack.position.set(0,0.01,-0.37); shBack.rotation.x=0.38;
+    var shBackTrim=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.058,0.10),pLacquer); shBackTrim.position.set(0,-0.08,-0.43); shBackTrim.rotation.x=0.38;
+    var shL=new THREE.Mesh(new THREE.BoxGeometry(0.085,0.27,0.47),pArmor); shL.position.set(-0.39,0.03,-0.07); shL.rotation.z=-0.34;
+    var shLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.058,0.49),pGold); shLTrim.position.set(-0.44,-0.06,-0.07); shLTrim.rotation.z=-0.34;
+    var shR=new THREE.Mesh(new THREE.BoxGeometry(0.085,0.27,0.47),pArmor); shR.position.set(0.39,0.03,-0.07); shR.rotation.z=0.34;
+    var shRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.058,0.49),pGold); shRTrim.position.set(0.44,-0.06,-0.07); shRTrim.rotation.z=0.34;
     headGrp.add(shBack,shBackTrim,shL,shLTrim,shR,shRTrim);
-    // Maedate sweeping crescent gold horns + forehead emblem
-    var maeBase=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.075,8),pGold); maeBase.rotation.x=Math.PI/2; maeBase.position.set(0,0.32,0.42);
-    var maeCore=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.052,0.085,6),pVisor); maeCore.rotation.x=Math.PI/2; maeCore.position.set(0,0.32,0.43);
-    var hornL=new THREE.Mesh(new THREE.BoxGeometry(0.105,0.62,0.065),pGold); hornL.position.set(-0.28,0.60,0.40); hornL.rotation.z=0.58; hornL.rotation.x=0.10;
-    var hornR=new THREE.Mesh(new THREE.BoxGeometry(0.105,0.62,0.065),pGold); hornR.position.set(0.28,0.60,0.40); hornR.rotation.z=-0.58; hornR.rotation.x=0.10;
-    var hornTipL=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.25,4),pSteel); hornTipL.position.set(-0.52,0.86,0.42); hornTipL.rotation.z=0.30;
-    var hornTipR=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.25,4),pSteel); hornTipR.position.set(0.52,0.86,0.42); hornTipR.rotation.z=-0.30;
+    // Maedate sweeping crescent gold horns (proportional to adult silhouette!)
+    var maeBase=new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.068,8),pGold); maeBase.rotation.x=Math.PI/2; maeBase.position.set(0,0.30,0.38);
+    var maeCore=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.048,0.078,6),pVisor); maeCore.rotation.x=Math.PI/2; maeCore.position.set(0,0.30,0.39);
+    var hornL=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.52,0.056),pGold); hornL.position.set(-0.24,0.54,0.36); hornL.rotation.z=0.58; hornL.rotation.x=0.10;
+    var hornR=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.52,0.056),pGold); hornR.position.set(0.24,0.54,0.36); hornR.rotation.z=-0.58; hornR.rotation.x=0.10;
+    var hornTipL=new THREE.Mesh(new THREE.ConeGeometry(0.048,0.22,4),pSteel); hornTipL.position.set(-0.44,0.76,0.38); hornTipL.rotation.z=0.30;
+    var hornTipR=new THREE.Mesh(new THREE.ConeGeometry(0.048,0.22,4),pSteel); hornTipR.position.set(0.44,0.76,0.38); hornTipR.rotation.z=-0.30;
     headGrp.add(maeBase,maeCore,hornL,hornR,hornTipL,hornTipR);
     // Twin fluttering hachimaki scarf tails at back of neck
-    var scarfKnot=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.15,0.15),pLacquer); scarfKnot.position.set(0,0.08,-0.47); headGrp.add(scarfKnot);
-    var scarfTailL=new THREE.Group(); scarfTailL.position.set(-0.08,0.04,-0.51);
-    var stL1=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.54,0.038),pLacquer); stL1.position.set(0,-0.26,-0.02);
-    var scarfTipL=new THREE.Group(); scarfTipL.position.set(0,-0.52,-0.02);
-    var stL2=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.50,0.034),pCoat); stL2.position.set(0,-0.24,0);
-    var stLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.055,0.038),pGold); stLTrim.position.set(0,-0.46,0);
+    var scarfKnot=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.14,0.14),pLacquer); scarfKnot.position.set(0,0.07,-0.43); headGrp.add(scarfKnot);
+    var scarfTailL=new THREE.Group(); scarfTailL.position.set(-0.07,0.03,-0.47);
+    var stL1=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.50,0.036),pLacquer); stL1.position.set(0,-0.24,-0.02);
+    var scarfTipL=new THREE.Group(); scarfTipL.position.set(0,-0.48,-0.02);
+    var stL2=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.46,0.032),pCoat); stL2.position.set(0,-0.22,0);
+    var stLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.05,0.036),pGold); stLTrim.position.set(0,-0.43,0);
     scarfTipL.add(stL2,stLTrim); scarfTailL.add(stL1,scarfTipL); headGrp.add(scarfTailL);
-    var scarfTailR=new THREE.Group(); scarfTailR.position.set(0.08,0.04,-0.51);
-    var stR1=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.46,0.038),pLacquer); stR1.position.set(0,-0.22,-0.02);
-    var scarfTipR=new THREE.Group(); scarfTipR.position.set(0,-0.44,-0.02);
-    var stR2=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.44,0.034),pCoat); stR2.position.set(0,-0.21,0);
-    var stRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.055,0.038),pGold); stRTrim.position.set(0,-0.40,0);
+    var scarfTailR=new THREE.Group(); scarfTailR.position.set(0.07,0.03,-0.47);
+    var stR1=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.44,0.036),pLacquer); stR1.position.set(0,-0.21,-0.02);
+    var scarfTipR=new THREE.Group(); scarfTipR.position.set(0,-0.42,-0.02);
+    var stR2=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.42,0.032),pCoat); stR2.position.set(0,-0.20,0);
+    var stRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.05,0.036),pGold); stRTrim.position.set(0,-0.38,0);
     scarfTipR.add(stR2,stRTrim); scarfTailR.add(stR1,scarfTipR); headGrp.add(scarfTailR);
     bodyRig.add(headGrp);
 
     // Dual crossed back katanas
-    var katMount=new THREE.Mesh(new THREE.BoxGeometry(0.40,0.32,0.11),pLeather); katMount.position.set(0,2.20,-0.38);
-    var katana1=buildSamuraiKatana(1.86,false); katana1.position.set(-0.14,2.26,-0.45); katana1.rotation.z=0.56;
-    var katana2=buildSamuraiKatana(1.74,true);  katana2.position.set( 0.14,2.18,-0.52); katana2.rotation.z=-0.56;
+    var katMount=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.28,0.10),pLeather); katMount.position.set(0,2.16,-0.34);
+    var katana1=buildSamuraiKatana(1.74,false); katana1.position.set(-0.12,2.22,-0.40); katana1.rotation.z=0.56;
+    var katana2=buildSamuraiKatana(1.64,true);  katana2.position.set( 0.12,2.14,-0.46); katana2.rotation.z=-0.56;
     bodyRig.add(katMount,katana1,katana2);
 
-    // Articulated arms with tiered sode pauldrons, elbow hijigane, kote bracers & gloved hands
+    // Articulated arms aligned to shared NPC shoulder pivot y=2.48 & proportional armX ±0.64!
     function buildSamuraiArm(side) {
-      var ag=new THREE.Group(); ag.position.set(side*0.72,2.52,0);
-      var sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.48,0.30),pUndersuit); sleeve.position.y=-0.22;
-      var hiji=new THREE.Mesh(new THREE.BoxGeometry(0.33,0.11,0.33),pGold); hiji.position.y=-0.46;
-      var kote=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.42,0.33),pArmor); kote.position.y=-0.68;
-      var koteTrim=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.06,0.35),pGold); koteTrim.position.y=-0.86;
-      var koteGlow=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.30,0.045),pVisor); koteGlow.position.set(side*0.165,-0.68,0.11);
-      var glove=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.22,0.24),pLeather); glove.position.y=-0.98;
-      var knuckle=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.06,0.09),pSteel); knuckle.position.set(0,-1.00,0.09);
-      ag.add(sleeve,hiji,kote,koteTrim,koteGlow,glove,knuckle);
+      var ag=new THREE.Group(); ag.position.set(side*0.64,2.48,0);
+      var sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.44,0.26),pUndersuit); sleeve.position.y=-0.20;
+      var hiji=new THREE.Mesh(new THREE.BoxGeometry(0.29,0.095,0.29),pGold); hiji.position.y=-0.43;
+      var kote=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.40,0.29),pArmor); kote.position.y=-0.64;
+      var koteWrap=new THREE.Mesh(new THREE.BoxGeometry(0.295,0.055,0.305),pLeather); koteWrap.position.y=-0.56;
+      var koteTrim=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.055,0.31),pGold); koteTrim.position.y=-0.82;
+      var koteGlow=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.28,0.04),pVisor); koteGlow.position.set(side*0.145,-0.64,0.095);
+      var glove=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.20,0.21),pLeather); glove.position.y=-0.94;
+      var knuckle=new THREE.Mesh(new THREE.BoxGeometry(0.23,0.055,0.08),pSteel); knuckle.position.set(0,-0.96,0.08);
+      ag.add(sleeve,hiji,kote,koteWrap,koteTrim,koteGlow,glove,knuckle);
       for (var sp=0; sp<3; sp++) {
-        var plate=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.54-sp*0.04), sp===1 ? pLacquer : pArmor);
-        plate.position.set(side*(0.13+sp*0.045), 0.13-sp*0.15, 0);
+        var plate=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.125,0.48-sp*0.04), sp===1 ? pLacquer : pArmor);
+        plate.position.set(side*(0.11+sp*0.04), 0.11-sp*0.135, 0);
         plate.rotation.z = side * (-0.30 - sp*0.06);
-        var pEdge=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.032,0.56-sp*0.04),pGold);
-        pEdge.position.set(side*(0.13+sp*0.045), 0.065-sp*0.15, 0);
+        var pEdge=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.028,0.50-sp*0.04),pGold);
+        pEdge.position.set(side*(0.11+sp*0.04), 0.052-sp*0.135, 0);
         pEdge.rotation.z = side * (-0.30 - sp*0.06);
-        ag.add(plate,pEdge);
+        var pRiv=new THREE.Mesh(mcRivetGeo,pGold); pRiv.position.set(side*(0.14+sp*0.04), 0.12-sp*0.135, 0.22-sp*0.02);
+        ag.add(plate,pEdge,pRiv);
       }
       return ag;
     }
     var armL=buildSamuraiArm(-1), armR=buildSamuraiArm(1);
 
-    // Articulated legs with haidate thigh plates, knee poleyns, suneate & tabi boot gaiter straps
+    // Articulated legs aligned to shared NPC hips y=1.28, feet y=0.00!
     function buildSamuraiLeg(side) {
-      var lg=new THREE.Group(); lg.position.set(side*0.29,1.28,0);
-      var thigh=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.54,0.40),pUndersuit); thigh.position.y=-0.27;
-      var haidate=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.28,0.09),pArmor); haidate.position.set(0,-0.28,0.21);
-      var tStrap=new THREE.Mesh(new THREE.BoxGeometry(0.41,0.08,0.43),pLeather); tStrap.position.y=-0.42;
-      var knee=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.20,0.13),pLacquer); knee.position.set(0,-0.56,0.22);
-      var kneeCap=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.11,0.07),pGold); kneeCap.position.set(0,-0.56,0.27);
-      var suneate=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.50,0.34),pArmor); suneate.position.y=-0.86;
-      var shinBar=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.44,0.055),pSteel); shinBar.position.set(0,-0.86,0.19);
-      var gaiter=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.07,0.37),pLeather); gaiter.position.y=-1.00;
-      var ankleBand=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.065,0.38),pGold); ankleBand.position.y=-1.08;
-      var boot=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.19,0.48),pLeather); boot.position.set(0,-1.185,0.06);
-      var toeCap=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.11,0.17),pArmor); toeCap.position.set(0,-1.215,0.25);
-      lg.add(thigh,haidate,tStrap,knee,kneeCap,suneate,shinBar,gaiter,ankleBand,boot,toeCap);
+      var lg=new THREE.Group(); lg.position.set(side*0.25,1.28,0);
+      var thigh=new THREE.Mesh(new THREE.BoxGeometry(0.33,0.54,0.35),pUndersuit); thigh.position.y=-0.27;
+      var haidate=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.26,0.08),pArmor); haidate.position.set(0,-0.28,0.185);
+      var tStrap=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.075,0.38),pLeather); tStrap.position.y=-0.42;
+      var knee=new THREE.Mesh(new THREE.BoxGeometry(0.27,0.19,0.12),pLacquer); knee.position.set(0,-0.56,0.195);
+      var kneeCap=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.10,0.065),pGold); kneeCap.position.set(0,-0.56,0.24);
+      var suneate=new THREE.Mesh(new THREE.BoxGeometry(0.29,0.50,0.31),pArmor); suneate.position.y=-0.86;
+      var shinBar=new THREE.Mesh(new THREE.BoxGeometry(0.068,0.44,0.05),pSteel); shinBar.position.set(0,-0.86,0.17);
+      var gaiter=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.065,0.34),pLeather); gaiter.position.y=-1.00;
+      var ankleBand=new THREE.Mesh(new THREE.BoxGeometry(0.33,0.06,0.35),pGold); ankleBand.position.y=-1.08;
+      var boot=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.17,0.44),pLeather); boot.position.set(0,-1.165,0.055);
+      var bSole=new THREE.Mesh(new THREE.BoxGeometry(0.33,0.04,0.45),pArmor); bSole.position.set(0,-1.26,0.055);
+      var toeCap=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.10,0.15),pArmor); toeCap.position.set(0,-1.195,0.23);
+      lg.add(thigh,haidate,tStrap,knee,kneeCap,suneate,shinBar,gaiter,ankleBand,boot,bSole,toeCap);
       return lg;
     }
     var legL=buildSamuraiLeg(-1), legR=buildSamuraiLeg(1);
@@ -5675,23 +5704,23 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     // Feminine Character Variant Parts
     var pHairMat = new THREE.MeshStandardMaterial({ color: 0x1c1412, roughness: 0.72, metalness: 0.12 });
     var femGroupHead = new THREE.Group();
-    var femBangsL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.36, 0.095), pHairMat); femBangsL.position.set(-0.28, -0.02, 0.26); femBangsL.rotation.z = 0.08;
-    var femBangsR = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.36, 0.095), pHairMat); femBangsR.position.set( 0.28, -0.02, 0.26); femBangsR.rotation.z = -0.08;
-    var femPonytail = new THREE.Group(); femPonytail.position.set(0, 0.26, -0.42);
-    var femTie = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.11, 8), pLacquer); femTie.rotation.x = Math.PI/2;
-    var femPin = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.048, 0.048), pGold); femPin.position.set(0, 0.04, 0.02); femPin.rotation.z = 0.24;
-    var femTailBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.19), pHairMat); femTailBody.position.set(0, -0.34, -0.10); femTailBody.rotation.x = 0.22;
-    var femTailTip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 4), pHairMat); femTailTip.position.set(0, -0.78, -0.22); femTailTip.rotation.x = Math.PI + 0.22;
+    var femBangsL = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.34, 0.088), pHairMat); femBangsL.position.set(-0.26, -0.02, 0.24); femBangsL.rotation.z = 0.08;
+    var femBangsR = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.34, 0.088), pHairMat); femBangsR.position.set( 0.26, -0.02, 0.24); femBangsR.rotation.z = -0.08;
+    var femPonytail = new THREE.Group(); femPonytail.position.set(0, 0.24, -0.39);
+    var femTie = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.10, 8), pLacquer); femTie.rotation.x = Math.PI/2;
+    var femPin = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.044, 0.044), pGold); femPin.position.set(0, 0.04, 0.02); femPin.rotation.z = 0.24;
+    var femTailBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.17), pHairMat); femTailBody.position.set(0, -0.32, -0.09); femTailBody.rotation.x = 0.22;
+    var femTailTip = new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.32, 4), pHairMat); femTailTip.position.set(0, -0.74, -0.20); femTailTip.rotation.x = Math.PI + 0.22;
     femPonytail.add(femTie, femPin, femTailBody, femTailTip);
     femGroupHead.add(femBangsL, femBangsR, femPonytail);
     headGrp.add(femGroupHead);
 
     var femGroupBody = new THREE.Group();
-    var femObiBowL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.17, 0.095), pLacquer); femObiBowL.position.set(-0.14, 1.54, -0.38); femObiBowL.rotation.z = 0.26;
-    var femObiBowR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.17, 0.095), pLacquer); femObiBowR.position.set( 0.14, 1.54, -0.38); femObiBowR.rotation.z = -0.26;
-    var femSkirtL = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.52, 0.62), pCoat); femSkirtL.position.set(-0.54, 1.18, 0); femSkirtL.rotation.z = -0.28;
-    var femSkirtR = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.52, 0.62), pCoat); femSkirtR.position.set( 0.54, 1.18, 0); femSkirtR.rotation.z = 0.28;
-    var femSkirtTrim = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.055, 0.68), pGold); femSkirtTrim.position.set(0, 0.94, 0);
+    var femObiBowL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.155, 0.088), pLacquer); femObiBowL.position.set(-0.13, 1.52, -0.34); femObiBowL.rotation.z = 0.26;
+    var femObiBowR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.155, 0.088), pLacquer); femObiBowR.position.set( 0.13, 1.52, -0.34); femObiBowR.rotation.z = -0.26;
+    var femSkirtL = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.48, 0.56), pCoat); femSkirtL.position.set(-0.48, 1.17, 0); femSkirtL.rotation.z = -0.28;
+    var femSkirtR = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.48, 0.56), pCoat); femSkirtR.position.set( 0.48, 1.17, 0); femSkirtR.rotation.z = 0.28;
+    var femSkirtTrim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.05, 0.60), pGold); femSkirtTrim.position.set(0, 0.94, 0);
     femGroupBody.add(femObiBowL, femObiBowR, femSkirtL, femSkirtR, femSkirtTrim);
     bodyRig.add(femGroupBody);
 
@@ -5709,7 +5738,7 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     var heroTagCtx = heroTagCanvas.getContext("2d");
     var heroTagTex = new THREE.CanvasTexture(heroTagCanvas);
     var heroTagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: heroTagTex, transparent: true, depthTest: false }));
-    heroTagSprite.position.set(0, 4.22, 0); heroTagSprite.scale.set(2.05, 0.45, 1); heroTagSprite.visible = false;
+    heroTagSprite.position.set(0, 4.08, 0); heroTagSprite.scale.set(2.05, 0.45, 1); heroTagSprite.visible = false;
     function refreshHeroNameplate() {
       var nm = (heroCustom.name || "Kage").trim() || "Kage";
       var set = getActiveArmorSet(heroCustom.preset);
@@ -5738,32 +5767,32 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
       pHairMat.color.set(set.hair);
       groundRingMat.color.set(set.glow);
 
-      // Male vs Female silhouette scaling (keeps identical controls, speed & animations!)
-      torso.scale.set(isFem ? 0.86 : 1.0, 1.0, isFem ? 0.90 : 1.0);
+      // Male vs Female silhouette scaling (matches adult NPC male/female widths & identical height!)
+      torso.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.90 : 1.0);
       chest.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, isFem ? 0.94 : 1.0);
       chestBack.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, 1.0);
-      sash.scale.set(isFem ? 0.86 : 1.0, 1.0, isFem ? 0.90 : 1.0);
-      armL.position.x = isFem ? -0.64 : -0.72;
-      armR.position.x = isFem ?  0.64 :  0.72;
-      armL.scale.set(isFem ? 0.84 : 1.0, isFem ? 0.98 : 1.0, isFem ? 0.86 : 1.0);
-      armR.scale.set(isFem ? 0.84 : 1.0, isFem ? 0.98 : 1.0, isFem ? 0.86 : 1.0);
-      legL.position.x = isFem ? -0.25 : -0.29;
-      legR.position.x = isFem ?  0.25 :  0.29;
+      sash.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.90 : 1.0);
+      armL.position.x = isFem ? -0.56 : -0.64;
+      armR.position.x = isFem ?  0.56 :  0.64;
+      armL.scale.set(isFem ? 0.86 : 1.0, isFem ? 0.99 : 1.0, isFem ? 0.88 : 1.0);
+      armR.scale.set(isFem ? 0.86 : 1.0, isFem ? 0.99 : 1.0, isFem ? 0.88 : 1.0);
+      legL.position.x = isFem ? -0.21 : -0.25;
+      legR.position.x = isFem ?  0.21 :  0.25;
       legL.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
       legR.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
       femGroupHead.visible = isFem;
       femGroupBody.visible = isFem;
-      scarfTailL.position.x = isFem ? -0.14 : -0.08;
-      scarfTailR.position.x = isFem ?  0.14 :  0.08;
+      scarfTailL.position.x = isFem ? -0.12 : -0.07;
+      scarfTailR.position.x = isFem ?  0.12 :  0.07;
 
-      // Distinctive crest / horn silhouettes across the 4 armor sets
+      // Distinctive crest / horn silhouettes across the 4 armor sets (sleek adult scale)
       var hs = set.hornStyle;
-      var hScaleY = hs === "sleek" ? 0.78 : (hs === "mystic" ? 1.22 : (hs === "modern" ? 0.96 : 1.05));
-      var hRotZ = hs === "modern" ? 0.78 : (hs === "sleek" ? 0.44 : (hs === "mystic" ? 0.36 : 0.58));
+      var hScaleY = hs === "sleek" ? 0.78 : (hs === "mystic" ? 1.14 : (hs === "modern" ? 0.94 : 1.02));
+      var hRotZ = hs === "modern" ? 0.76 : (hs === "sleek" ? 0.44 : (hs === "mystic" ? 0.36 : 0.58));
       hornL.scale.set(1, hScaleY, 1); hornR.scale.set(1, hScaleY, 1);
       hornL.rotation.z = hRotZ; hornR.rotation.z = -hRotZ;
-      hornTipL.position.set(hs === "modern" ? -0.66 : -0.56, 0.72 + 0.22 * hScaleY, 0.44);
-      hornTipR.position.set(hs === "modern" ?  0.66 :  0.56, 0.72 + 0.22 * hScaleY, 0.44);
+      hornTipL.position.set(hs === "modern" ? -0.56 : -0.46, 0.64 + 0.19 * hScaleY, 0.40);
+      hornTipR.position.set(hs === "modern" ?  0.56 :  0.46, 0.64 + 0.19 * hScaleY, 0.40);
       hornTipL.rotation.z = hs === "mystic" ? 0.14 : 0.30;
       hornTipR.rotation.z = hs === "mystic" ? -0.14 : -0.30;
 
@@ -5872,6 +5901,7 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     var caneBrassMat = new THREE.MeshStandardMaterial({ color: 0xd9a75a, roughness: 0.30, metalness: 0.85 });
     var caneTipMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.90, metalness: 0.05 });
     var leashMat = new THREE.MeshBasicMaterial({ color: 0xe5c17d });
+    // (npcHitMat hoisted above buildShopOwnerMesh so shop owners & 7-Eleven hitboxes stay invisible!)
     var npcCushionMat = new THREE.MeshStandardMaterial({ color: 0xfef9f2, roughness: 0.9 });
     var npcBabyCapMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
     var npcBasketMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
@@ -7334,10 +7364,10 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
         return jTex;
       }
       var PLAYERS = [
-        { name: "Marco #7",  num: 7,  surname: "MARCO", topic: "Point Guard",     tip: "Game time! Like a good PG, scan the whole court—monitor candidate webcam, audio, and screen share smoothly.", jersey: 0xdc2626, jHex: "#dc2626", trimHex: "#facc15", shorts: 0x991b1b, stripe: 0xfacc15, skin: 0xe3ac84, hair: 0x1c1917, shoeCol: 0xdc2626, bandCol: 0xfef08a, hairStyle: "fade",    armSleeve: "L", kneeSleeve: "none", beard: false, scale: 0.99, homeX: cCX - 2.6, homeZ: cCZ + 1.5, team: 0 },
-        { name: "Jolo #23",  num: 23, surname: "JOLO",  topic: "Three-Point Tip", tip: "Swish! Always double-check the client matrix before making a call—no guessing on allowed aids or breaks!", jersey: 0xdc2626, jHex: "#dc2626", trimHex: "#facc15", shorts: 0x1e293b, stripe: 0xdc2626, skin: 0xf1c29b, hair: 0x18181b, shoeCol: 0x18181b, bandCol: 0x000000, hairStyle: "spiky",   armSleeve: "none", kneeSleeve: "R", beard: false, scale: 1.02, homeX: cCX + 4.4, homeZ: cCZ + 5.8, team: 0 },
-        { name: "Ben #11",   num: 11, surname: "BEN",   topic: "Defense Win",     tip: "Solid defense! When a candidate disconnects, remember the 30-min rejoin rule and re-verify the room when they return.", jersey: 0x0d9488, jHex: "#0d9488", trimHex: "#5eead4", shorts: 0x115e59, stripe: 0x5eead4, skin: 0xd49b72, hair: 0x261c15, shoeCol: 0x0f766e, bandCol: 0x5eead4, hairStyle: "bun",     armSleeve: "R", kneeSleeve: "none", beard: "goatee", scale: 1.01, homeX: cCX - 1.6, homeZ: cCZ - 1.8, team: 1 },
-        { name: "Carlo #34", num: 34, surname: "CARLO", topic: "Rebound Rule",    tip: "Got the board! If an issue goes beyond policy, stay cool and escalate cleanly to support@certiverse.com.", jersey: 0x0d9488, jHex: "#0d9488", trimHex: "#5eead4", shorts: 0x0f172a, stripe: 0x14b8a6, skin: 0xebba96, hair: 0x1f2937, shoeCol: 0x0f172a, bandCol: 0x000000, hairStyle: "buzz",    armSleeve: "none", kneeSleeve: "both", beard: "full", scale: 1.07, homeX: cCX + 3.2, homeZ: cCZ + 8.6, team: 1 }
+        { name: "Marco #7",  num: 7,  surname: "MARCO", topic: "Point Guard",     tip: "Game time! Like a good PG, scan the whole court—monitor candidate webcam, audio, and screen share smoothly.", jersey: 0xdc2626, jHex: "#dc2626", trimHex: "#facc15", shorts: 0x991b1b, stripe: 0xfacc15, skin: 0xe3ac84, hair: 0x1c1917, shoeCol: 0xdc2626, bandCol: 0xfef08a, hairStyle: "fade",    armSleeve: "L", kneeSleeve: "none", beard: false, scale: 1.0, homeX: cCX - 2.6, homeZ: cCZ + 1.5, team: 0 },
+        { name: "Jolo #23",  num: 23, surname: "JOLO",  topic: "Three-Point Tip", tip: "Swish! Always double-check the client matrix before making a call—no guessing on allowed aids or breaks!", jersey: 0xdc2626, jHex: "#dc2626", trimHex: "#facc15", shorts: 0x1e293b, stripe: 0xdc2626, skin: 0xf1c29b, hair: 0x18181b, shoeCol: 0x18181b, bandCol: 0x000000, hairStyle: "spiky",   armSleeve: "none", kneeSleeve: "R", beard: false, scale: 1.0, homeX: cCX + 4.4, homeZ: cCZ + 5.8, team: 0 },
+        { name: "Ben #11",   num: 11, surname: "BEN",   topic: "Defense Win",     tip: "Solid defense! When a candidate disconnects, remember the 30-min rejoin rule and re-verify the room when they return.", jersey: 0x0d9488, jHex: "#0d9488", trimHex: "#5eead4", shorts: 0x115e59, stripe: 0x5eead4, skin: 0xd49b72, hair: 0x261c15, shoeCol: 0x0f766e, bandCol: 0x5eead4, hairStyle: "bun",     armSleeve: "R", kneeSleeve: "none", beard: "goatee", scale: 1.0, homeX: cCX - 1.6, homeZ: cCZ - 1.8, team: 1 },
+        { name: "Carlo #34", num: 34, surname: "CARLO", topic: "Rebound Rule",    tip: "Got the board! If an issue goes beyond policy, stay cool and escalate cleanly to support@certiverse.com.", jersey: 0x0d9488, jHex: "#0d9488", trimHex: "#5eead4", shorts: 0x0f172a, stripe: 0x14b8a6, skin: 0xebba96, hair: 0x1f2937, shoeCol: 0x0f172a, bandCol: 0x000000, hairStyle: "buzz",    armSleeve: "none", kneeSleeve: "both", beard: "full", scale: 1.0, homeX: cCX + 3.2, homeZ: cCZ + 8.6, team: 1 }
       ];
       var bbGeo = {
         torso:     new THREE.BoxGeometry(0.86, 1.24, 0.50),
@@ -7466,14 +7496,14 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
 
         var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.95;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: npcIndTex, transparent: true, opacity: 0.72, depthWrite: false }));
-        ind.position.set(0, 4.35, 0); ind.scale.set(0.66, 0.66, 1); ind.visible = false;
+        ind.position.set(0, 4.18, 0); ind.scale.set(0.66, 0.66, 1); ind.visible = false;
         pg.add(lL, lR, aL, aR, hit, ind);
         pg.scale.setScalar(pl.scale || 1.0);
         pg.position.set(pl.homeX, cY, pl.homeZ);
         courtGroup.add(pg);
         var pObj = {
           group: pg, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
-          indY: 4.35, bubbleYOffset: 4.45, managedByCourt: true, courtIdx: pi, courtCfg: pl,
+          indY: 4.18, bubbleYOffset: 4.30, managedByCourt: true, courtIdx: pi, courtCfg: pl,
           targetX: pl.homeX, targetZ: pl.homeZ, jumpY: 0, phase: pi * 1.5, talkTimer: 0, curSpeed: 0,
           name: pl.name, topic: pl.topic, tip: pl.tip, role: pl.team === 0 ? "Team Crimson · Streetball" : "Team Teal · Streetball"
         };
@@ -8026,7 +8056,7 @@ var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     var flyBtnUp=false, flyBtnDown=false, lastAltTxt="";
 
     // Solid circle-vs-AABB collision solver shared by hoverbike and walking modes
-    var PLAYER_HALF_H = 3.6, BIKE_HALF_H = 2.0;
+    var PLAYER_HALF_H = 3.35, BIKE_HALF_H = 2.0;
     function hitsColliderAt(x, z, y, halfH, radius) {
       var bot = y, top = y + halfH;
       for (var i = 0; i < SOLID_COLLIDERS.length; i++) {
