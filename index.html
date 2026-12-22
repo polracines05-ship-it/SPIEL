@@ -2832,30 +2832,44 @@
       var mTailL = new THREE.MeshBasicMaterial({ color: 0xef4444 });
       function addParkedCar(cx, cz, ry, colorHex, isSuv) {
         var cg = new THREE.Group(); cg.position.set(cx, 0.05, cz); cg.rotation.y = ry;
-        var bMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.30, metalness: 0.48 });
-        var bodyH = isSuv ? 0.88 : 0.70, cabH = isSuv ? 0.76 : 0.62, cabLen = isSuv ? 2.55 : 2.05;
-        var chassis = new THREE.Mesh(new THREE.BoxGeometry(2.0, bodyH, 4.35), bMat); chassis.position.y = 0.42 + bodyH * 0.5;
-        var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, cabH, cabLen), bMat); cabin.position.set(0, 0.42 + bodyH + cabH * 0.48, isSuv ? -0.32 : -0.18);
-        var glass = new THREE.Mesh(new THREE.BoxGeometry(1.80, cabH * 0.68, cabLen - 0.18), mCarGlass); glass.position.copy(cabin.position); glass.position.y += 0.02;
-        var bumpF = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 0.24), mDarkStone); bumpF.position.set(0, 0.44, 2.15);
-        var bumpR = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 0.24), mDarkStone); bumpR.position.set(0, 0.44, -2.15);
-        cg.add(chassis, cabin, glass, bumpF, bumpR);
-        [-0.72, 0.72].forEach(function(lx) {
-          var hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.1), mHeadL); hl.position.set(lx, 0.82, 2.18);
-          var tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.1), mTailL); tl.position.set(lx, 0.82, -2.18);
+        var bMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.28, metalness: 0.56 });
+        var bodyW = isSuv ? 2.40 : 2.28, bodyL = isSuv ? 5.20 : 5.05;
+        var bodyH = isSuv ? 1.12 : 0.90, cabH = isSuv ? 1.12 : 0.96, cabLen = isSuv ? 3.25 : 2.62;
+        var wR = isSuv ? 0.52 : 0.44, baseY = isSuv ? 0.52 : 0.44;
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyL), bMat); chassis.position.y = baseY + bodyH * 0.5;
+        var cabY = baseY + bodyH + cabH * 0.48, cabZ = isSuv ? -0.34 : -0.22;
+        var cabin = new THREE.Mesh(new THREE.BoxGeometry(bodyW - 0.22, cabH, cabLen), bMat); cabin.position.set(0, cabY, cabZ);
+        var glass = new THREE.Mesh(new THREE.BoxGeometry(bodyW - 0.16, cabH * 0.66, cabLen - 0.22), mCarGlass); glass.position.set(0, cabY + 0.02, cabZ);
+        var wsF = new THREE.Mesh(new THREE.BoxGeometry(bodyW - 0.28, cabH * 0.80, 0.10), mCarGlass); wsF.position.set(0, cabY - 0.02, cabZ + cabLen * 0.5 + 0.10); wsF.rotation.x = isSuv ? -0.28 : -0.46;
+        var wsR = new THREE.Mesh(new THREE.BoxGeometry(bodyW - 0.30, cabH * 0.72, 0.10), mCarGlass); wsR.position.set(0, cabY - 0.02, cabZ - cabLen * 0.5 - 0.08); wsR.rotation.x = isSuv ? 0.16 : 0.42;
+        var bumpF = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.06, 0.32, 0.28), mDarkStone); bumpF.position.set(0, baseY + 0.08, bodyL * 0.5 + 0.02);
+        var bumpR = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.06, 0.32, 0.28), mDarkStone); bumpR.position.set(0, baseY + 0.08, -bodyL * 0.5 - 0.02);
+        var grille = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.46, 0.32, 0.08), mDarkStone); grille.position.set(0, baseY + 0.38, bodyL * 0.5 + 0.02);
+        var mL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.18), bMat); mL.position.set(-(bodyW * 0.5 + 0.10), baseY + bodyH + 0.18, cabZ + cabLen * 0.32);
+        var mR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.18), bMat); mR.position.set( (bodyW * 0.5 + 0.10), baseY + bodyH + 0.18, cabZ + cabLen * 0.32);
+        cg.add(chassis, cabin, glass, wsF, wsR, bumpF, bumpR, grille, mL, mR);
+        if (isSuv) {
+          [-0.86, 0.86].forEach(function(rx) {
+            var rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.10, 2.85), mRim);
+            rail.position.set(rx, baseY + bodyH + cabH + 0.04, cabZ - 0.05); cg.add(rail);
+          });
+        }
+        [-0.78, 0.78].forEach(function(lx) {
+          var hl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.10), mHeadL); hl.position.set(lx, baseY + 0.48, bodyL * 0.5 + 0.03);
+          var tl = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.18, 0.10), mTailL); tl.position.set(lx, baseY + 0.50, -bodyL * 0.5 - 0.03);
           cg.add(hl, tl);
         });
-        [[-0.96, 1.32], [0.96, 1.32], [-0.96, -1.32], [0.96, -1.32]].forEach(function(wp) {
-          var tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.28, 12), mTire);
-          tire.rotation.z = Math.PI / 2; tire.position.set(wp[0], 0.38, wp[1]);
-          var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.30, 8), mRim);
-          rim.rotation.z = Math.PI / 2; rim.position.set(wp[0], 0.38, wp[1]);
+        [[-bodyW * 0.5 + 0.04, 1.56], [bodyW * 0.5 - 0.04, 1.56], [-bodyW * 0.5 + 0.04, -1.56], [bodyW * 0.5 - 0.04, -1.56]].forEach(function(wp) {
+          var tire = new THREE.Mesh(new THREE.CylinderGeometry(wR, wR, 0.32, 12), mTire);
+          tire.rotation.z = Math.PI / 2; tire.position.set(wp[0], wR, wp[1]);
+          var rim = new THREE.Mesh(new THREE.CylinderGeometry(wR * 0.56, wR * 0.56, 0.34, 8), mRim);
+          rim.rotation.z = Math.PI / 2; rim.position.set(wp[0], wR, wp[1]);
           cg.add(tire, rim);
         });
-        cg.userData = { kind: "parking", title: "Parked Vehicle", desc: "InLife Mini Parking Lot" };
+        cg.userData = { kind: "parking", title: isSuv ? "Parked SUV" : "Parked Sedan", desc: "InLife Mini Parking Lot" };
         chassis.userData = cg.userData; clickableMeshes.push(chassis);
         scene.add(cg);
-        addCollider(cx, cz, 2.25, 4.5, 0, isSuv ? 2.15 : 1.85);
+        addCollider(cx, cz, bodyW + 0.25, bodyL + 0.25, 0, isSuv ? 3.05 : 2.55);
       }
 
       // 6 Parked Cars across North & South rows (leaves blue PWD bay North #0 open!)
@@ -6140,50 +6154,193 @@
         parkGroup.add(pPool); cityLampPools.push(pPool);
       });
 
-      // --- 4 INTERACTABLE KID NPCs (playing on slide, seesaw & lawn!) ---
+      // --- 4 INTERACTABLE KID NPCs (detailed outfits, hair, faces, accessories!) ---
       var KID_PROFILES = [
-        { name: "Toto",  topic: "Slide Rule",    tip: "Yehey! Unli slide today! Just like candidate check-in, take it one smooth step at a time—no rushing!", shirt: 0xf97316, pants: 0x1d4ed8, hair: 0x1c1917, skin: 0xf1c29b, mode: "hop",    x: pCX - 0.1, z: pCZ + 6.8, ry: Math.PI/2 },
-        { name: "Nene",  topic: "Balance Tip",   tip: "Seesaw time! Balance is everything when proctoring: be warm and polite, but stay firm on exam rules.", shirt: 0xec4899, pants: 0x7e22ce, hair: 0x2b1810, skin: 0xf5c8a8, mode: "seesaw", side: -1, x: ssX - 2.35, z: ssZ, ry: Math.PI/2 },
-        { name: "Mikoy", topic: "Breaks Check",  tip: "Up and down! Remember: check each sponsor's break rules—some allow none, some allow 15 mins, and 120m+ gets a 5-min courtesy break!", shirt: 0x0ea5e9, pants: 0x334155, hair: 0x1e1b18, skin: 0xe3ac84, mode: "seesaw", side:  1, x: ssX + 2.35, z: ssZ, ry: -Math.PI/2 },
-        { name: "Lia",   topic: "Stay Alert",    tip: "Whee! Tag ka na! Keep your eyes moving around the whole session just like we watch the whole playground!", shirt: 0x22c55e, pants: 0xfacc15, hair: 0x3b2314, skin: 0xf3c6a5, mode: "circle", cx: pCX + 0.5, cz: pCZ + 1.8, r: 2.3 }
+        { name: "Toto",  topic: "Slide Rule",   tip: "Yehey! Unli slide today! Just like candidate check-in, take it one smooth step at a time—no rushing!", shirt: 0xf97316, stripe: 0xfff7ed, pants: 0x1d4ed8, hair: 0x1c1917, skin: 0xf1c29b, shoe: 0xdc2626, accent: 0xef4444, outfit: "overalls", hairStyle: "cap",    hasBag: true,  bagCol: 0x16a34a, mode: "hop",    x: pCX - 0.1, z: pCZ + 6.8, ry: Math.PI/2 },
+        { name: "Nene",  topic: "Balance Tip",  tip: "Seesaw time! Balance is everything when proctoring: be warm and polite, but stay firm on exam rules.", shirt: 0xfff1f2, stripe: 0xec4899, pants: 0x7e22ce, hair: 0x2b1810, skin: 0xf5c8a8, shoe: 0xbe185d, accent: 0xfacc15, outfit: "skirt",    hairStyle: "pigtails", hasBag: true,  bagCol: 0xfacc15, mode: "seesaw", side: -1, x: ssX - 2.35, z: ssZ, ry: Math.PI/2 },
+        { name: "Mikoy", topic: "Breaks Check", tip: "Up and down! Remember: check each sponsor's break rules—some allow none, some allow 15 mins, and 120m+ gets a 5-min courtesy break!", shirt: 0x0ea5e9, stripe: 0xf8fafc, pants: 0x334155, hair: 0x1e1b18, skin: 0xe3ac84, shoe: 0x0284c7, accent: 0x38bdf8, outfit: "shorts",   hairStyle: "spiky",  hasBag: true,  bagCol: 0x0f172a, mode: "seesaw", side:  1, x: ssX + 2.35, z: ssZ, ry: -Math.PI/2 },
+        { name: "Lia",   topic: "Stay Alert",   tip: "Whee! Tag ka na! Keep your eyes moving around the whole session just like we watch the whole playground!", shirt: 0x22c55e, stripe: 0xfef08a, pants: 0xeab308, hair: 0x3b2314, skin: 0xf3c6a5, shoe: 0x15803d, accent: 0xf0bd75, outfit: "hoodie",   hairStyle: "bob",    hasBag: false, slingCol: 0xf472b6, mode: "circle", cx: pCX + 0.5, cz: pCZ + 1.8, r: 2.3 }
       ];
-      var kidShoeMat = getCharMat("kid_shoe", function(){ return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 }); });
+      var kidGeo = {
+        torso:     new THREE.BoxGeometry(0.84, 1.04, 0.50),
+        chestBand: new THREE.BoxGeometry(0.86, 0.16, 0.52),
+        bib:       new THREE.BoxGeometry(0.46, 0.52, 0.08),
+        strap:     new THREE.BoxGeometry(0.11, 0.58, 0.52),
+        neck:      new THREE.CylinderGeometry(0.12, 0.14, 0.16, 8),
+        head:      new THREE.BoxGeometry(0.68, 0.66, 0.66),
+        hairCap:   new THREE.BoxGeometry(0.72, 0.24, 0.72),
+        hairBack:  new THREE.BoxGeometry(0.72, 0.44, 0.22),
+        ear:       new THREE.BoxGeometry(0.08, 0.14, 0.10),
+        eye:       new THREE.BoxGeometry(0.10, 0.11, 0.04),
+        eyeShine:  new THREE.BoxGeometry(0.04, 0.04, 0.045),
+        smile:     new THREE.BoxGeometry(0.18, 0.045, 0.04),
+        brow:      new THREE.BoxGeometry(0.12, 0.032, 0.04),
+        nose:      new THREE.BoxGeometry(0.06, 0.07, 0.06),
+        capCrown:  new THREE.BoxGeometry(0.74, 0.28, 0.74),
+        capBrim:   new THREE.BoxGeometry(0.60, 0.06, 0.34),
+        bun:       new THREE.SphereGeometry(0.19, 8, 8),
+        tail:      new THREE.CylinderGeometry(0.08, 0.14, 0.42, 7),
+        ribbon:    new THREE.BoxGeometry(0.22, 0.09, 0.09),
+        hoodFold:  new THREE.BoxGeometry(0.66, 0.22, 0.24),
+        pocket:    new THREE.BoxGeometry(0.46, 0.24, 0.07),
+        bag:       new THREE.BoxGeometry(0.54, 0.62, 0.26),
+        bagFlap:   new THREE.BoxGeometry(0.56, 0.20, 0.28),
+        sleeve:    new THREE.BoxGeometry(0.26, 0.34, 0.26),
+        arm:       new THREE.BoxGeometry(0.21, 0.48, 0.21),
+        hand:      new THREE.BoxGeometry(0.19, 0.19, 0.19),
+        shortsLeg: new THREE.BoxGeometry(0.32, 0.40, 0.34),
+        calf:      new THREE.BoxGeometry(0.24, 0.38, 0.24),
+        sock:      new THREE.BoxGeometry(0.25, 0.24, 0.25),
+        shoeUpper: new THREE.BoxGeometry(0.29, 0.18, 0.42),
+        shoeSole:  new THREE.BoxGeometry(0.31, 0.07, 0.45),
+        toeCap:    new THREE.BoxGeometry(0.28, 0.11, 0.12),
+        pelvis:    new THREE.BoxGeometry(0.80, 0.24, 0.48),
+        skirt:     new THREE.CylinderGeometry(0.39, 0.64, 0.56, 12),
+        skirtHem:  new THREE.CylinderGeometry(0.61, 0.65, 0.08, 12)
+      };
+      var kidWhiteMat = getCharMat("kid_white", function(){ return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 }); });
+      var kidSoleMat  = getCharMat("kid_sole",  function(){ return new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.80 }); });
+      var kidShineMat = getCharMat("kid_shine", function(){ return new THREE.MeshBasicMaterial({ color: 0xffffff }); });
+      var kidSmileMat = getCharMat("kid_smile", function(){ return new THREE.MeshBasicMaterial({ color: 0x9f1239 }); });
       KID_PROFILES.forEach(function(kp, ki) {
         var kg = new THREE.Group();
-        var shM = getCharMat("kid_sh_" + kp.shirt, function(){ return new THREE.MeshStandardMaterial({ color: kp.shirt, roughness: 0.65 }); });
+        var shM = getCharMat("kid_sh_" + kp.shirt, function(){ return new THREE.MeshStandardMaterial({ color: kp.shirt, roughness: 0.62 }); });
+        var stM = getCharMat("kid_st_" + kp.stripe, function(){ return new THREE.MeshStandardMaterial({ color: kp.stripe, roughness: 0.58 }); });
         var pnM = getCharMat("kid_pn_" + kp.pants, function(){ return new THREE.MeshStandardMaterial({ color: kp.pants, roughness: 0.72 }); });
         var skM = getCharMat("kid_sk_" + kp.skin,  function(){ return new THREE.MeshStandardMaterial({ color: kp.skin,  roughness: 0.72 }); });
-        var hrM = getCharMat("kid_hr_" + kp.hair,  function(){ return new THREE.MeshStandardMaterial({ color: kp.hair,  roughness: 0.85 }); });
-        var body = new THREE.Mesh(npcGeoPool.torsoM, shM); body.position.y = 1.94;
-        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98; head.scale.setScalar(1.12);
-        var hair = new THREE.Mesh(npcGeoPool.hairTop, hrM); hair.position.set(0, 3.24, -0.02); hair.scale.setScalar(1.12);
-        var eL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eL.position.set(-0.14, 3.00, 0.34);
-        var eR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eR.position.set( 0.14, 3.00, 0.34);
-        var bL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); bL.position.set(-0.20, 2.90, 0.34);
-        var bR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); bR.position.set( 0.20, 2.90, 0.34);
-        var lL = new THREE.Group(); lL.position.set(-0.22, 1.28, 0);
-        var lLM = new THREE.Mesh(npcGeoPool.legM, pnM); lLM.position.y = -0.53;
-        var sLM = new THREE.Mesh(npcGeoPool.shoeM, kidShoeMat); sLM.position.set(0, -1.16, 0.05); lL.add(lLM, sLM);
-        var lR = new THREE.Group(); lR.position.set(0.22, 1.28, 0);
-        var lRM = new THREE.Mesh(npcGeoPool.legM, pnM); lRM.position.y = -0.53;
-        var sRM = new THREE.Mesh(npcGeoPool.shoeM, kidShoeMat); sRM.position.set(0, -1.16, 0.05); lR.add(lRM, sRM);
-        var aL = new THREE.Group(); aL.position.set(-0.60, 2.48, 0);
-        var aLM = new THREE.Mesh(npcGeoPool.armM, shM); aLM.position.y = -0.40;
-        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92; aL.add(aLM, hL);
-        var aR = new THREE.Group(); aR.position.set(0.60, 2.48, 0);
-        var aRM = new THREE.Mesh(npcGeoPool.armM, shM); aRM.position.y = -0.40;
-        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92; aR.add(aRM, hR);
-        var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.95;
+        var hrM = getCharMat("kid_hr_" + kp.hair,  function(){ return new THREE.MeshStandardMaterial({ color: kp.hair,  roughness: 0.82 }); });
+        var acM = getCharMat("kid_ac_" + kp.accent, function(){ return new THREE.MeshStandardMaterial({ color: kp.accent, roughness: 0.45 }); });
+        var soM = getCharMat("kid_so_" + kp.shoe,  function(){ return new THREE.MeshStandardMaterial({ color: kp.shoe,  roughness: 0.48 }); });
+
+        // Torso & outfit layers
+        var body = new THREE.Mesh(kidGeo.torso, shM); body.position.y = 1.62;
+        var pelvis = new THREE.Mesh(kidGeo.pelvis, kp.outfit === "skirt" ? pnM : pnM); pelvis.position.y = 1.08;
+        kg.add(body, pelvis);
+        if (kp.outfit === "overalls") {
+          var bib = new THREE.Mesh(kidGeo.bib, pnM); bib.position.set(0, 1.48, 0.25);
+          var sL = new THREE.Mesh(kidGeo.strap, pnM); sL.position.set(-0.24, 1.86, 0);
+          var sR = new THREE.Mesh(kidGeo.strap, pnM); sR.position.set( 0.24, 1.86, 0);
+          var btnL = new THREE.Mesh(kidGeo.eyeShine, npcGoldPinMat); btnL.position.set(-0.24, 1.72, 0.30);
+          var btnR = new THREE.Mesh(kidGeo.eyeShine, npcGoldPinMat); btnR.position.set( 0.24, 1.72, 0.30);
+          var str1 = new THREE.Mesh(kidGeo.chestBand, stM); str1.position.set(0, 1.86, 0);
+          kg.add(bib, sL, sR, btnL, btnR, str1);
+        } else if (kp.outfit === "skirt") {
+          var colF = new THREE.Mesh(sNpcGeo.collarF, stM); colF.position.set(0, 2.08, 0);
+          var bow = new THREE.Mesh(sNpcGeo.chestBow, stM); bow.position.set(0, 1.94, 0.27);
+          var skirt = new THREE.Mesh(kidGeo.skirt, pnM); skirt.position.set(0, 0.96, 0);
+          var sHem = new THREE.Mesh(kidGeo.skirtHem, stM); sHem.position.set(0, 0.72, 0);
+          kg.add(colF, bow, skirt, sHem);
+        } else if (kp.outfit === "hoodie") {
+          var hFold = new THREE.Mesh(kidGeo.hoodFold, shM); hFold.position.set(0, 2.04, -0.26);
+          var pckt = new THREE.Mesh(kidGeo.pocket, stM); pckt.position.set(0, 1.32, 0.26);
+          var skrtL = new THREE.Mesh(kidGeo.skirt, pnM); skrtL.position.set(0, 0.96, 0);
+          var slingM = getCharMat("kid_sl_" + kp.slingCol, function(){ return new THREE.MeshStandardMaterial({ color: kp.slingCol, roughness: 0.5 }); });
+          var strapD = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.05, 0.54), slingM); strapD.position.set(0, 1.62, 0); strapD.rotation.z = 0.62;
+          var pouch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.14), slingM); pouch.position.set(0.36, 1.18, 0.28);
+          kg.add(hFold, pckt, skrtL, strapD, pouch);
+        } else {
+          var sp1 = new THREE.Mesh(kidGeo.chestBand, stM); sp1.position.set(0, 1.72, 0);
+          var sp2 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.08, 0.52), acM); sp2.position.set(0, 1.54, 0);
+          kg.add(sp1, sp2);
+        }
+
+        // Cute mini backpack
+        if (kp.hasBag) {
+          var bgM = getCharMat("kid_bg_" + kp.bagCol, function(){ return new THREE.MeshStandardMaterial({ color: kp.bagCol, roughness: 0.62 }); });
+          var bag = new THREE.Mesh(kidGeo.bag, bgM); bag.position.set(0, 1.62, -0.36);
+          var flap = new THREE.Mesh(kidGeo.bagFlap, acM); flap.position.set(0, 1.84, -0.36);
+          kg.add(bag, flap);
+        }
+
+        // Neck & Head with expressive face
+        var neck = new THREE.Mesh(kidGeo.neck, skM); neck.position.y = 2.18;
+        var head = new THREE.Mesh(kidGeo.head, skM); head.position.y = 2.56;
+        var earL = new THREE.Mesh(kidGeo.ear, skM); earL.position.set(-0.36, 2.54, -0.02);
+        var earR = new THREE.Mesh(kidGeo.ear, skM); earR.position.set( 0.36, 2.54, -0.02);
+        var eL = new THREE.Mesh(kidGeo.eye, npcEyeMat); eL.position.set(-0.15, 2.57, 0.335);
+        var eR = new THREE.Mesh(kidGeo.eye, npcEyeMat); eR.position.set( 0.15, 2.57, 0.335);
+        var shL = new THREE.Mesh(kidGeo.eyeShine, kidShineMat); shL.position.set(-0.17, 2.60, 0.342);
+        var shR = new THREE.Mesh(kidGeo.eyeShine, kidShineMat); shR.position.set( 0.13, 2.60, 0.342);
+        var brL = new THREE.Mesh(kidGeo.brow, hrM); brL.position.set(-0.15, 2.68, 0.335); brL.rotation.z = 0.08;
+        var brR = new THREE.Mesh(kidGeo.brow, hrM); brR.position.set( 0.15, 2.68, 0.335); brR.rotation.z = -0.08;
+        var nose = new THREE.Mesh(kidGeo.nose, skM); nose.position.set(0, 2.48, 0.345);
+        var bL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); bL.position.set(-0.23, 2.45, 0.335);
+        var bR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); bR.position.set( 0.23, 2.45, 0.335);
+        var smile = new THREE.Mesh(kidGeo.smile, kidSmileMat); smile.position.set(0, 2.38, 0.335);
+        kg.add(neck, head, earL, earR, eL, eR, shL, shR, brL, brR, nose, bL, bR, smile);
+
+        // Distinct hairstyle & headwear
+        var hairTop = new THREE.Mesh(kidGeo.hairCap, hrM); hairTop.position.set(0, 2.86, -0.02);
+        var hairBack = new THREE.Mesh(kidGeo.hairBack, hrM); hairBack.position.set(0, 2.64, -0.26);
+        kg.add(hairTop, hairBack);
+        if (kp.hairStyle === "cap") {
+          var cap = new THREE.Mesh(kidGeo.capCrown, acM); cap.position.set(0, 2.94, 0);
+          var brim = new THREE.Mesh(kidGeo.capBrim, acM); brim.position.set(0, 2.82, 0.42); brim.rotation.x = 0.10;
+          var btn = new THREE.Mesh(kidGeo.eyeShine, kidWhiteMat); btn.position.set(0, 3.09, 0);
+          var bangsC = new THREE.Mesh(sNpcGeo.bangs, hrM); bangsC.position.set(0, 2.75, 0.32);
+          kg.add(cap, brim, btn, bangsC);
+        } else if (kp.hairStyle === "pigtails") {
+          var bngP = new THREE.Mesh(sNpcGeo.bangs, hrM); bngP.position.set(0, 2.77, 0.32);
+          var tL = new THREE.Mesh(kidGeo.tail, hrM); tL.position.set(-0.46, 2.58, -0.14); tL.rotation.z = 0.45;
+          var tR = new THREE.Mesh(kidGeo.tail, hrM); tR.position.set( 0.46, 2.58, -0.14); tR.rotation.z = -0.45;
+          var rbL = new THREE.Mesh(kidGeo.ribbon, acM); rbL.position.set(-0.40, 2.76, -0.10); rbL.rotation.z = 0.35;
+          var rbR = new THREE.Mesh(kidGeo.ribbon, acM); rbR.position.set( 0.40, 2.76, -0.10); rbR.rotation.z = -0.35;
+          kg.add(bngP, tL, tR, rbL, rbR);
+        } else if (kp.hairStyle === "spiky") {
+          var spBand = new THREE.Mesh(sNpcGeo.hBand, acM); spBand.position.set(0, 2.78, 0); spBand.scale.set(1.13, 1.0, 1.13);
+          var skA = new THREE.Mesh(sNpcGeo.mSpikeA, hrM); skA.position.set(-0.18, 3.06, 0.10); skA.rotation.x = 0.35;
+          var skB = new THREE.Mesh(sNpcGeo.mSpikeB, hrM); skB.position.set( 0.02, 3.10, 0.02); skB.rotation.x = 0.20;
+          var skC = new THREE.Mesh(sNpcGeo.mSpikeC, hrM); skC.position.set( 0.22, 3.04, 0.08); skC.rotation.z = -0.25;
+          kg.add(spBand, skA, skB, skC);
+        } else if (kp.hairStyle === "bob") {
+          var bngB = new THREE.Mesh(sNpcGeo.bangs, hrM); bngB.position.set(0, 2.76, 0.32);
+          var bsL = new THREE.Mesh(sNpcGeo.bobSide, hrM); bsL.position.set(-0.34, 2.52, 0.04); bsL.scale.setScalar(1.08);
+          var bsR = new THREE.Mesh(sNpcGeo.bobSide, hrM); bsR.position.set( 0.34, 2.52, 0.04); bsR.scale.setScalar(1.08);
+          var hClip = new THREE.Mesh(sNpcGeo.clip, acM); hClip.position.set(0.22, 2.77, 0.35); hClip.rotation.z = -0.18;
+          kg.add(bngB, bsL, bsR, hClip);
+        }
+
+        // Legs with shorts/trousers, skin calves, white socks & detailed sneakers
+        function buildKidLeg(sideX) {
+          var lg = new THREE.Group(); lg.position.set(sideX, 1.05, 0);
+          var topLeg = new THREE.Mesh(kidGeo.shortsLeg, kp.outfit === "overalls" ? pnM : (kp.outfit === "skirt" || kp.outfit === "hoodie" ? skM : pnM));
+          topLeg.position.y = -0.19;
+          var calf = new THREE.Mesh(kidGeo.calf, kp.outfit === "overalls" ? pnM : skM);
+          calf.position.y = -0.54;
+          var sock = new THREE.Mesh(kidGeo.sock, kidWhiteMat); sock.position.y = -0.78;
+          var shoeU = new THREE.Mesh(kidGeo.shoeUpper, soM); shoeU.position.set(0, -0.92, 0.06);
+          var toe = new THREE.Mesh(kidGeo.toeCap, kidWhiteMat); toe.position.set(0, -0.94, 0.24);
+          var sole = new THREE.Mesh(kidGeo.shoeSole, kidWhiteMat); sole.position.set(0, -1.02, 0.06);
+          var tread = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.03, 0.45), kidSoleMat); tread.position.set(0, -1.06, 0.06);
+          lg.add(topLeg, calf, sock, shoeU, toe, sole, tread);
+          return lg;
+        }
+        var lL = buildKidLeg(-0.21);
+        var lR = buildKidLeg( 0.21);
+
+        // Arms with short sleeves, skin forearms & cute hands
+        function buildKidArm(sideX) {
+          var ag = new THREE.Group(); ag.position.set(sideX, 2.04, 0);
+          var slv = new THREE.Mesh(kidGeo.sleeve, shM); slv.position.y = -0.14;
+          var fArm = new THREE.Mesh(kidGeo.arm, kp.outfit === "hoodie" ? shM : skM); fArm.position.y = -0.46;
+          var hnd = new THREE.Mesh(kidGeo.hand, skM); hnd.position.y = -0.74;
+          ag.add(slv, fArm, hnd);
+          return ag;
+        }
+        var aL = buildKidArm(-0.54);
+        var aR = buildKidArm( 0.54);
+
+        var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.65;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: npcIndTex, transparent: true, opacity: 0.72, depthWrite: false }));
-        ind.position.set(0, 4.35, 0); ind.scale.set(0.85, 0.85, 1); ind.visible = false;
-        kg.add(body, head, hair, eL, eR, bL, bR, lL, lR, aL, aR, hit, ind);
-        kg.scale.setScalar(0.62);
+        ind.position.set(0, 3.85, 0); ind.scale.set(0.78, 0.78, 1); ind.visible = false;
+        kg.add(lL, lR, aL, aR, hit, ind);
+        kg.scale.setScalar(0.68);
         kg.position.set(kp.x, pY, kp.z);
         kg.rotation.y = kp.ry || 0;
         parkGroup.add(kg);
         var kObj = {
           group: kg, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
-          indY: 4.35, bubbleYOffset: 2.95, managedByPark: true, parkCfg: kp,
+          indY: 3.85, bubbleYOffset: 2.90, managedByPark: true, parkCfg: kp,
           phase: ki * 1.4, talkTimer: 0, curSpeed: 0,
           name: kp.name, topic: kp.topic, tip: kp.tip, role: "Playground Kid"
         };
@@ -6317,49 +6474,178 @@
       courtBall = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(bbCv), roughness: 0.65, metalness: 0.08 }));
       courtBall.position.set(cCX, cY + 1.2, cCZ); courtGroup.add(courtBall);
 
-      // --- 4 INTERACTABLE 2v2 BASKETBALL PLAYERS ---
+      // --- 4 INTERACTABLE 2v2 BASKETBALL PLAYERS (numbered jerseys, sleeves, sneakers, hairstyles!) ---
+      function mkJerseyTex(num, teamName, bgHex, trimHex, isBack) {
+        var jCv = document.createElement("canvas"); jCv.width = 256; jCv.height = 320; var jx = jCv.getContext("2d");
+        jx.fillStyle = bgHex; jx.fillRect(0, 0, 256, 320);
+        // Subtle athletic mesh dots
+        jx.fillStyle = "rgba(0,0,0,0.09)";
+        for (var my = 6; my < 320; my += 14) for (var mx = 6; mx < 256; mx += 14) jx.fillRect(mx, my, 3, 3);
+        // Side piping stripes
+        jx.fillStyle = trimHex; jx.fillRect(0, 0, 16, 320); jx.fillRect(240, 0, 16, 320);
+        jx.fillStyle = "#ffffff"; jx.fillRect(16, 0, 6, 320); jx.fillRect(234, 0, 6, 320);
+        // Collar V-neck trim
+        jx.beginPath();
+        if (isBack) { jx.arc(128, 0, 44, 0, Math.PI); }
+        else { jx.moveTo(76, 0); jx.lineTo(128, 62); jx.lineTo(180, 0); }
+        jx.closePath(); jx.fillStyle = "#2b1d14"; jx.fill();
+        jx.lineWidth = 10; jx.strokeStyle = trimHex; jx.stroke();
+        // Team wordmark / player last label
+        jx.textAlign = "center"; jx.fillStyle = "#f8fafc";
+        jx.font = "900 32px sans-serif";
+        jx.fillText(teamName, 128, isBack ? 96 : 114);
+        // Bold jersey number
+        jx.font = "900 124px sans-serif";
+        jx.lineWidth = 9; jx.strokeStyle = trimHex;
+        jx.strokeText(String(num), 128, isBack ? 242 : 248);
+        jx.fillStyle = "#ffffff";
+        jx.fillText(String(num), 128, isBack ? 242 : 248);
+        // Bottom hem stripe
+        jx.fillStyle = trimHex; jx.fillRect(0, 302, 256, 18);
+        var jTex = new THREE.CanvasTexture(jCv); jTex.anisotropy = maxAniso;
+        return jTex;
+      }
       var PLAYERS = [
-        { name: "Marco #7",  topic: "Point Guard",   tip: "Game time! Like a good PG, scan the whole court—monitor candidate webcam, audio, and screen share smoothly.", jersey: 0xdc2626, shorts: 0x991b1b, skin: 0xe3ac84, hair: 0x1c1917, homeX: cCX - 2.6, homeZ: cCZ + 1.5, team: 0 },
-        { name: "Jolo #23",  topic: "Three-Point Tip",tip: "Swish! Always double-check the client matrix before making a call—no guessing on allowed aids or breaks!", jersey: 0xdc2626, shorts: 0x1e293b, skin: 0xf1c29b, hair: 0x18181b, homeX: cCX + 4.4, homeZ: cCZ + 5.8, team: 0 },
-        { name: "Ben #11",   topic: "Defense Win",   tip: "Solid defense! When a candidate disconnects, remember the 30-min rejoin rule and re-verify the room when they return.", jersey: 0x0d9488, shorts: 0x115e59, skin: 0xd49b72, hair: 0x261c15, homeX: cCX - 1.6, homeZ: cCZ - 1.8, team: 1 },
-        { name: "Carlo #34", topic: "Rebound Rule",  tip: "Got the board! If an issue goes beyond policy, stay cool and escalate cleanly to support@certiverse.com.", jersey: 0x0d9488, shorts: 0x0f172a, skin: 0xebba96, hair: 0x1f2937, homeX: cCX + 3.2, homeZ: cCZ + 8.6, team: 1 }
+        { name: "Marco #7",  num: 7,  surname: "MARCO", topic: "Point Guard",     tip: "Game time! Like a good PG, scan the whole court—monitor candidate webcam, audio, and screen share smoothly.", jersey: 0xdc2626, jHex: "#dc2626", trimHex: "#facc15", shorts: 0x991b1b, stripe: 0xfacc15, skin: 0xe3ac84, hair: 0x1c1917, shoeCol: 0xdc2626, bandCol: 0xfef08a, hairStyle: "fade",    armSleeve: "L", kneeSleeve: "none", beard: false, scale: 0.99, homeX: cCX - 2.6, homeZ: cCZ + 1.5, team: 0 },
+        { name: "Jolo #23",  num: 23, surname: "JOLO",  topic: "Three-Point Tip", tip: "Swish! Always double-check the client matrix before making a call—no guessing on allowed aids or breaks!", jersey: 0xdc2626, jHex: "#dc2626", trimHex: "#facc15", shorts: 0x1e293b, stripe: 0xdc2626, skin: 0xf1c29b, hair: 0x18181b, shoeCol: 0x18181b, bandCol: 0x000000, hairStyle: "spiky",   armSleeve: "none", kneeSleeve: "R", beard: false, scale: 1.02, homeX: cCX + 4.4, homeZ: cCZ + 5.8, team: 0 },
+        { name: "Ben #11",   num: 11, surname: "BEN",   topic: "Defense Win",     tip: "Solid defense! When a candidate disconnects, remember the 30-min rejoin rule and re-verify the room when they return.", jersey: 0x0d9488, jHex: "#0d9488", trimHex: "#5eead4", shorts: 0x115e59, stripe: 0x5eead4, skin: 0xd49b72, hair: 0x261c15, shoeCol: 0x0f766e, bandCol: 0x5eead4, hairStyle: "bun",     armSleeve: "R", kneeSleeve: "none", beard: "goatee", scale: 1.01, homeX: cCX - 1.6, homeZ: cCZ - 1.8, team: 1 },
+        { name: "Carlo #34", num: 34, surname: "CARLO", topic: "Rebound Rule",    tip: "Got the board! If an issue goes beyond policy, stay cool and escalate cleanly to support@certiverse.com.", jersey: 0x0d9488, jHex: "#0d9488", trimHex: "#5eead4", shorts: 0x0f172a, stripe: 0x14b8a6, skin: 0xebba96, hair: 0x1f2937, shoeCol: 0x0f172a, bandCol: 0x000000, hairStyle: "buzz",    armSleeve: "none", kneeSleeve: "both", beard: "full", scale: 1.07, homeX: cCX + 3.2, homeZ: cCZ + 8.6, team: 1 }
       ];
-      var bbShoeMat = getCharMat("bb_shoe", function(){ return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 }); });
+      var bbGeo = {
+        torso:     new THREE.BoxGeometry(0.86, 1.24, 0.50),
+        waistBand: new THREE.BoxGeometry(0.88, 0.14, 0.52),
+        pelvis:    new THREE.BoxGeometry(0.84, 0.24, 0.48),
+        shLeg:     new THREE.BoxGeometry(0.40, 0.54, 0.42),
+        shStripe:  new THREE.BoxGeometry(0.06, 0.54, 0.18),
+        neck:      new THREE.CylinderGeometry(0.13, 0.15, 0.18, 8),
+        shoulder:  new THREE.BoxGeometry(0.26, 0.24, 0.30),
+        arm:       new THREE.BoxGeometry(0.22, 0.86, 0.22),
+        sleeve:    new THREE.BoxGeometry(0.24, 0.60, 0.24),
+        wBand:     new THREE.BoxGeometry(0.25, 0.11, 0.25),
+        leg:       new THREE.BoxGeometry(0.27, 0.86, 0.27),
+        kSleeve:   new THREE.BoxGeometry(0.30, 0.30, 0.30),
+        sock:      new THREE.BoxGeometry(0.28, 0.28, 0.28),
+        sockStr:   new THREE.BoxGeometry(0.29, 0.06, 0.29),
+        hTopUpper: new THREE.BoxGeometry(0.32, 0.24, 0.46),
+        hTopCollar:new THREE.BoxGeometry(0.33, 0.10, 0.26),
+        hTopSole:  new THREE.BoxGeometry(0.34, 0.08, 0.49),
+        hTopTread: new THREE.BoxGeometry(0.34, 0.03, 0.49),
+        mouth:     new THREE.BoxGeometry(0.18, 0.035, 0.04)
+      };
+      var bbWhiteMat = getCharMat("bb_white", function(){ return new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 }); });
+      var bbBlackMat = getCharMat("bb_blk",   function(){ return new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.68 }); });
+      var bbSoleMat  = getCharMat("bb_sole",  function(){ return new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 }); });
+      var bbMouthMat = getCharMat("bb_mouth", function(){ return new THREE.MeshBasicMaterial({ color: 0x5c2d23 }); });
       PLAYERS.forEach(function(pl, pi) {
         var pg = new THREE.Group();
-        var jM = getCharMat("bb_j_" + pl.jersey, function(){ return new THREE.MeshStandardMaterial({ color: pl.jersey, roughness: 0.62 }); });
-        var shM = getCharMat("bb_s_" + pl.shorts, function(){ return new THREE.MeshStandardMaterial({ color: pl.shorts, roughness: 0.70 }); });
-        var skM = getCharMat("bb_sk_" + pl.skin, function(){ return new THREE.MeshStandardMaterial({ color: pl.skin, roughness: 0.72 }); });
-        var hrM = getCharMat("bb_hr_" + pl.hair, function(){ return new THREE.MeshStandardMaterial({ color: pl.hair, roughness: 0.85 }); });
-        var body = new THREE.Mesh(npcGeoPool.torsoM, jM); body.position.y = 1.98;
-        var band = new THREE.Mesh(sNpcGeo.hBand, getCharMat("bb_hb_" + pl.jersey, function(){ return new THREE.MeshBasicMaterial({ color: pl.team === 0 ? 0xfef08a : 0x5eead4 }); })); band.position.set(0, 3.16, 0);
+        var jM   = getCharMat("bb_j_" + pl.jersey, function(){ return new THREE.MeshStandardMaterial({ color: pl.jersey, roughness: 0.62 }); });
+        var shM  = getCharMat("bb_s_" + pl.shorts, function(){ return new THREE.MeshStandardMaterial({ color: pl.shorts, roughness: 0.70 }); });
+        var stM  = getCharMat("bb_st_" + pl.stripe, function(){ return new THREE.MeshStandardMaterial({ color: pl.stripe, roughness: 0.55 }); });
+        var skM  = getCharMat("bb_sk_" + pl.skin,  function(){ return new THREE.MeshStandardMaterial({ color: pl.skin,  roughness: 0.72 }); });
+        var hrM  = getCharMat("bb_hr_" + pl.hair,  function(){ return new THREE.MeshStandardMaterial({ color: pl.hair,  roughness: 0.85 }); });
+        var soM  = getCharMat("bb_so_" + pl.shoeCol, function(){ return new THREE.MeshStandardMaterial({ color: pl.shoeCol, roughness: 0.42 }); });
+        var frontTex = mkJerseyTex(pl.num, pl.team === 0 ? "CRIMSON" : "TEAL", pl.jHex, pl.trimHex, false);
+        var backTex  = mkJerseyTex(pl.num, pl.surname, pl.jHex, pl.trimHex, true);
+        var bodyMats = [
+          jM, jM, skM, shM,
+          new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.60 }),
+          new THREE.MeshStandardMaterial({ map: backTex,  roughness: 0.60 })
+        ];
+        var body = new THREE.Mesh(bbGeo.torso, bodyMats); body.position.y = 1.96;
+        var waist = new THREE.Mesh(bbGeo.waistBand, stM); waist.position.y = 1.32;
+        var pelvis = new THREE.Mesh(bbGeo.pelvis, shM); pelvis.position.y = 1.24;
+        var neck = new THREE.Mesh(bbGeo.neck, skM); neck.position.y = 2.66;
+        pg.add(body, waist, pelvis, neck);
+
+        // Head & facial detail
         var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98;
-        var hair = new THREE.Mesh(npcGeoPool.hairTop, hrM); hair.position.set(0, 3.22, -0.02);
-        var eL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
-        var eR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eR.position.set( 0.13, 3.00, 0.30);
-        var lL = new THREE.Group(); lL.position.set(-0.24, 1.28, 0);
-        var lLM = new THREE.Mesh(npcGeoPool.legM, skM); lLM.position.y = -0.53;
-        var shL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), shM); shL.position.y = -0.18;
-        var sLM = new THREE.Mesh(npcGeoPool.shoeM, bbShoeMat); sLM.position.set(0, -1.16, 0.05); lL.add(lLM, shL, sLM);
-        var lR = new THREE.Group(); lR.position.set(0.24, 1.28, 0);
-        var lRM = new THREE.Mesh(npcGeoPool.legM, skM); lRM.position.y = -0.53;
-        var shR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.32), shM); shR.position.y = -0.18;
-        var sRM = new THREE.Mesh(npcGeoPool.shoeM, bbShoeMat); sRM.position.set(0, -1.16, 0.05); lR.add(lRM, shR, sRM);
-        var aL = new THREE.Group(); aL.position.set(-0.62, 2.48, 0);
-        var aLM = new THREE.Mesh(npcGeoPool.armM, skM); aLM.position.y = -0.40;
-        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92; aL.add(aLM, hL);
-        var aR = new THREE.Group(); aR.position.set(0.62, 2.48, 0);
-        var aRM = new THREE.Mesh(npcGeoPool.armM, skM); aRM.position.y = -0.40;
-        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92; aR.add(aRM, hR);
+        var eL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eL.position.set(-0.13, 3.00, 0.305);
+        var eR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); eR.position.set( 0.13, 3.00, 0.305);
+        var brL = new THREE.Mesh(npcGeoPool.brow, hrM); brL.position.set(-0.13, 3.09, 0.305);
+        var brR = new THREE.Mesh(npcGeoPool.brow, hrM); brR.position.set( 0.13, 3.09, 0.305);
+        var nose = new THREE.Mesh(npcGeoPool.nose, skM); nose.position.set(0, 2.93, 0.31);
+        var mouth = new THREE.Mesh(bbGeo.mouth, bbMouthMat); mouth.position.set(0, 2.81, 0.305);
+        pg.add(head, eL, eR, brL, brR, nose, mouth);
+
+        // Unique hair & headband per player
+        var hairTop = new THREE.Mesh(npcGeoPool.hairTop, hrM); hairTop.position.set(0, 3.22, -0.02);
+        var hairBack = new THREE.Mesh(npcGeoPool.hairBack, hrM); hairBack.position.set(0, 3.02, -0.22);
+        pg.add(hairTop, hairBack);
+        if (pl.hairStyle === "fade") {
+          var topFade = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.18, 0.56), hrM); topFade.position.set(0, 3.34, 0.0); pg.add(topFade);
+        } else if (pl.hairStyle === "spiky") {
+          var s1 = new THREE.Mesh(sNpcGeo.mSpikeA, hrM); s1.position.set(-0.15, 3.36, 0.08);
+          var s2 = new THREE.Mesh(sNpcGeo.mSpikeB, hrM); s2.position.set( 0.02, 3.40, 0.0);
+          var s3 = new THREE.Mesh(sNpcGeo.mSpikeC, hrM); s3.position.set( 0.18, 3.35, 0.06);
+          pg.add(s1, s2, s3);
+        } else if (pl.hairStyle === "bun") {
+          var knot = new THREE.Mesh(sNpcGeo.knot, hrM); knot.position.set(0, 3.16, -0.36);
+          var kTie = new THREE.Mesh(sNpcGeo.kTie, stM); kTie.position.set(0, 3.16, -0.31);
+          pg.add(knot, kTie);
+        } else {
+          hairTop.scale.y = 0.65; hairTop.position.y = 3.20;
+        }
+        if (pl.bandCol) {
+          var hb = new THREE.Mesh(sNpcGeo.hBand, getCharMat("bb_hb_" + pl.bandCol, function(){ return new THREE.MeshBasicMaterial({ color: pl.bandCol }); }));
+          hb.position.set(0, 3.14, 0); pg.add(hb);
+        }
+        if (pl.beard === "goatee") {
+          var gt = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.13, 0.04), hrM); gt.position.set(0, 2.74, 0.305);
+          var mst = new THREE.Mesh(npcGeoPool.mustache, hrM); mst.position.set(0, 2.84, 0.305);
+          pg.add(gt, mst);
+        } else if (pl.beard === "full") {
+          var bd = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.18, 0.16), hrM); bd.position.set(0, 2.76, 0.25);
+          var mst2 = new THREE.Mesh(npcGeoPool.mustache, hrM); mst2.position.set(0, 2.85, 0.308);
+          pg.add(bd, mst2);
+        }
+
+        // Athletic legs with wide striped basketball shorts, knee sleeves, crew socks & high-top sneakers
+        function buildPlayerLeg(sideX, sideTag) {
+          var lg = new THREE.Group(); lg.position.set(sideX, 1.24, 0);
+          var trunk = new THREE.Mesh(bbGeo.shLeg, shM); trunk.position.y = -0.22;
+          var trStr = new THREE.Mesh(bbGeo.shStripe, stM); trStr.position.set(sideX < 0 ? -0.19 : 0.19, -0.22, 0);
+          var calf = new THREE.Mesh(bbGeo.leg, skM); calf.position.y = -0.58;
+          if (pl.kneeSleeve === "both" || pl.kneeSleeve === sideTag) {
+            var ks = new THREE.Mesh(bbGeo.kSleeve, bbBlackMat); ks.position.y = -0.56; lg.add(ks);
+          }
+          var sock = new THREE.Mesh(bbGeo.sock, bbWhiteMat); sock.position.y = -0.94;
+          var sBand = new THREE.Mesh(bbGeo.sockStr, stM); sBand.position.y = -0.84;
+          var shUp = new THREE.Mesh(bbGeo.hTopUpper, soM); shUp.position.set(0, -1.08, 0.06);
+          var shCol = new THREE.Mesh(bbGeo.hTopCollar, bbWhiteMat); shCol.position.set(0, -0.97, -0.02);
+          var shSol = new THREE.Mesh(bbGeo.hTopSole, bbWhiteMat); shSol.position.set(0, -1.19, 0.06);
+          var shTrd = new THREE.Mesh(bbGeo.hTopTread, bbSoleMat); shTrd.position.set(0, -1.23, 0.06);
+          lg.add(trunk, trStr, calf, sock, sBand, shUp, shCol, shSol, shTrd);
+          return lg;
+        }
+        var lL = buildPlayerLeg(-0.23, "L");
+        var lR = buildPlayerLeg( 0.23, "R");
+
+        // Sleeveless athletic arms with shoulder caps, wristbands & optional shooter sleeve
+        function buildPlayerArm(sideX, sideTag) {
+          var ag = new THREE.Group(); ag.position.set(sideX, 2.48, 0);
+          var shCap = new THREE.Mesh(bbGeo.shoulder, skM); shCap.position.set(sideX < 0 ? 0.02 : -0.02, -0.02, 0);
+          var armM = new THREE.Mesh(bbGeo.arm, skM); armM.position.y = -0.40;
+          if (pl.armSleeve === sideTag) {
+            var slv = new THREE.Mesh(bbGeo.sleeve, pl.team === 0 ? bbBlackMat : bbWhiteMat); slv.position.y = -0.48; ag.add(slv);
+          }
+          var wb = new THREE.Mesh(bbGeo.wBand, pl.team === 0 ? stM : bbWhiteMat); wb.position.y = -0.78;
+          var hnd = new THREE.Mesh(npcGeoPool.hand, skM); hnd.position.y = -0.94;
+          ag.add(shCap, armM, wb, hnd);
+          return ag;
+        }
+        var aL = buildPlayerArm(-0.56, "L");
+        var aR = buildPlayerArm( 0.56, "R");
+
         var hit = new THREE.Mesh(sNpcGeo.hitBoxWide, npcHitMat); hit.position.y = 1.95;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: npcIndTex, transparent: true, opacity: 0.72, depthWrite: false }));
-        ind.position.set(0, 4.25, 0); ind.scale.set(0.66, 0.66, 1); ind.visible = false;
-        pg.add(body, head, hair, band, eL, eR, lL, lR, aL, aR, hit, ind);
+        ind.position.set(0, 4.35, 0); ind.scale.set(0.66, 0.66, 1); ind.visible = false;
+        pg.add(lL, lR, aL, aR, hit, ind);
+        pg.scale.setScalar(pl.scale || 1.0);
         pg.position.set(pl.homeX, cY, pl.homeZ);
         courtGroup.add(pg);
         var pObj = {
           group: pg, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
-          indY: 4.25, bubbleYOffset: 4.35, managedByCourt: true, courtIdx: pi, courtCfg: pl,
+          indY: 4.35, bubbleYOffset: 4.45, managedByCourt: true, courtIdx: pi, courtCfg: pl,
           targetX: pl.homeX, targetZ: pl.homeZ, jumpY: 0, phase: pi * 1.5, talkTimer: 0, curSpeed: 0,
           name: pl.name, topic: pl.topic, tip: pl.tip, role: pl.team === 0 ? "Team Crimson · Streetball" : "Team Teal · Streetball"
         };
@@ -6392,58 +6678,295 @@
     var carTailDimMat = new THREE.MeshBasicMaterial({ color: 0x6b141a });
     var carTailBrakeMat = new THREE.MeshBasicMaterial({ color: 0xff2f45 });
 
-    var rCarGeo = {
-      chassis: new THREE.BoxGeometry(2.05, 0.72, 4.45),
-      cabin:   new THREE.BoxGeometry(1.78, 0.62, 2.25),
-      vanTop:  new THREE.BoxGeometry(1.94, 1.05, 3.30),
-      suvTop:  new THREE.BoxGeometry(1.86, 0.78, 2.85),
-      taxiTop: new THREE.BoxGeometry(0.68, 0.20, 0.28),
-      headL:   new THREE.BoxGeometry(0.42, 0.18, 0.10),
-      tailL:   new THREE.BoxGeometry(0.48, 0.18, 0.10),
-      wheel:   new THREE.CylinderGeometry(0.36, 0.36, 0.26, 10),
-      hub:     new THREE.CylinderGeometry(0.18, 0.18, 0.28, 8),
-      beam:    new THREE.PlaneGeometry(3.2, 6.2)
-    };
-    rCarGeo.wheel.rotateZ(Math.PI / 2);
-    rCarGeo.hub.rotateZ(Math.PI / 2);
+    // Cached CanvasTexture decals for distinct vehicles (shared across instances!)
+    var _ambSideTex = (function(){
+      var c = document.createElement("canvas"); c.width = 512; c.height = 256; var x = c.getContext("2d");
+      x.fillStyle = "#f8fafc"; x.fillRect(0, 0, 512, 256);
+      x.fillStyle = "#dc2626"; x.fillRect(0, 148, 512, 34);
+      x.fillStyle = "#f97316"; x.fillRect(0, 186, 512, 12);
+      // Bold medical cross badge
+      x.fillStyle = "#dc2626";
+      x.fillRect(92, 46, 32, 86); x.fillRect(65, 73, 86, 32);
+      x.fillStyle = "#1e293b"; x.font = "900 44px sans-serif"; x.fillText("AMBULANCE", 174, 102);
+      x.fillStyle = "#dc2626"; x.font = "700 22px monospace"; x.fillText("RESCUE · 911", 176, 134);
+      var t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; return t;
+    })();
+    var _ambRearTex = (function(){
+      var c = document.createElement("canvas"); c.width = 256; c.height = 256; var x = c.getContext("2d");
+      x.fillStyle = "#f8fafc"; x.fillRect(0, 0, 256, 256);
+      x.fillStyle = "#dc2626"; x.fillRect(0, 166, 256, 32);
+      x.fillStyle = "#1e293b"; x.fillRect(126, 28, 4, 224); // twin rear door seam
+      // Twin tinted rear windows
+      x.fillStyle = "#0f1c2b"; x.fillRect(28, 36, 84, 72); x.fillRect(144, 36, 84, 72);
+      x.fillStyle = "#dc2626"; x.font = "900 24px sans-serif"; x.textAlign = "center"; x.fillText("AMBULANCE", 128, 146);
+      x.fillStyle = "#f97316"; x.fillRect(0, 202, 256, 14);
+      var t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; return t;
+    })();
+    var _policeSideTex = (function(){
+      var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d");
+      x.fillStyle = "#f8fafc"; x.fillRect(0, 0, 256, 128);
+      x.fillStyle = "#0f172a"; x.fillRect(0, 96, 256, 32);
+      x.fillStyle = "#1e40af"; x.fillRect(0, 0, 256, 14);
+      x.fillStyle = "#0f172a"; x.font = "900 46px sans-serif"; x.textAlign = "center"; x.fillText("POLICE", 128, 66);
+      x.fillStyle = "#1d4ed8"; x.font = "700 18px monospace"; x.fillText("SECTOR 09 PATROL", 128, 88);
+      var t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; return t;
+    })();
+    var _taxiSideTex = (function(){
+      var c = document.createElement("canvas"); c.width = 256; c.height = 48; var x = c.getContext("2d");
+      x.fillStyle = "#facc15"; x.fillRect(0, 0, 256, 48);
+      for (var i = 0; i < 16; i++) {
+        x.fillStyle = i % 2 === 0 ? "#18181b" : "#facc15"; x.fillRect(i * 16, 4, 16, 16);
+        x.fillStyle = i % 2 === 1 ? "#18181b" : "#facc15"; x.fillRect(i * 16, 20, 16, 16);
+      }
+      var t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; return t;
+    })();
+    var _taxiSignTex = (function(){
+      var c = document.createElement("canvas"); c.width = 128; c.height = 48; var x = c.getContext("2d");
+      x.fillStyle = "#fef08a"; x.fillRect(0, 0, 128, 48);
+      x.strokeStyle = "#18181b"; x.lineWidth = 4; x.strokeRect(2, 2, 124, 44);
+      x.fillStyle = "#18181b"; x.font = "900 28px sans-serif"; x.textAlign = "center"; x.fillText("TAXI", 64, 34);
+      return new THREE.CanvasTexture(c);
+    })();
+    var _plateTex = (function(){
+      var c = document.createElement("canvas"); c.width = 96; c.height = 36; var x = c.getContext("2d");
+      x.fillStyle = "#f8fafc"; x.fillRect(0, 0, 96, 36);
+      x.fillStyle = "#1d4ed8"; x.fillRect(0, 0, 96, 8);
+      x.fillStyle = "#0f172a"; x.font = "700 18px monospace"; x.textAlign = "center"; x.fillText("S09-88", 48, 28);
+      return new THREE.CanvasTexture(c);
+    })();
 
-    var carColors = [0xd62828, 0xf5f5f5, 0x1d4ed8, 0xf4b400, 0x0f766e, 0x64748b, 0x1e293b, 0xea580c, 0x0284c7, 0xb91c1c];
+    var carTrimMat     = new THREE.MeshStandardMaterial({ color: 0x1e242c, roughness: 0.72, metalness: 0.25 });
+    var carChromeMat   = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.92 });
+    var carGoldRimMat  = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.22, metalness: 0.90 });
+    var carWhiteMat    = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.35 });
+    var carBlackMat    = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.26, metalness: 0.55 });
+    var carRedAccMat   = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.25 });
+    var carAmberMat    = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+    var carPlateMat    = new THREE.MeshBasicMaterial({ map: _plateTex });
+    var carTaxiDoorMat = new THREE.MeshStandardMaterial({ map: _taxiSideTex, roughness: 0.38, metalness: 0.30 });
+    var carTaxiSignMat = new THREE.MeshBasicMaterial({ map: _taxiSignTex });
+    var carPolSideMat  = new THREE.MeshStandardMaterial({ map: _policeSideTex, roughness: 0.30, metalness: 0.35 });
+    var carAmbSideMat  = new THREE.MeshStandardMaterial({ map: _ambSideTex, roughness: 0.32, metalness: 0.22 });
+    var carAmbRearMat  = new THREE.MeshStandardMaterial({ map: _ambRearTex, roughness: 0.32, metalness: 0.22 });
+
+    // Pooled realistic vehicle geometries (proportioned to ~3.3-3.5u adult NPCs!)
+    var rCarGeo = {
+      wheelSm: new THREE.CylinderGeometry(0.43, 0.43, 0.32, 12),
+      hubSm:   new THREE.CylinderGeometry(0.24, 0.24, 0.34, 8),
+      wheelLg: new THREE.CylinderGeometry(0.54, 0.54, 0.36, 12),
+      hubLg:   new THREE.CylinderGeometry(0.30, 0.30, 0.38, 8),
+      headL:   new THREE.BoxGeometry(0.48, 0.19, 0.10),
+      tailL:   new THREE.BoxGeometry(0.54, 0.19, 0.10),
+      plate:   new THREE.BoxGeometry(0.62, 0.22, 0.06),
+      mirror:  new THREE.BoxGeometry(0.26, 0.16, 0.18),
+      strobe:  new THREE.BoxGeometry(0.58, 0.22, 0.34),
+      strobeC: new THREE.BoxGeometry(0.22, 0.24, 0.36),
+      beam:    new THREE.PlaneGeometry(3.6, 7.2)
+    };
+    rCarGeo.wheelSm.rotateZ(Math.PI / 2); rCarGeo.hubSm.rotateZ(Math.PI / 2);
+    rCarGeo.wheelLg.rotateZ(Math.PI / 2); rCarGeo.hubLg.rotateZ(Math.PI / 2);
+
+    var carColors = [0xd62828, 0xf1f5f9, 0x1d4ed8, 0x0f766e, 0x64748b, 0x334155, 0xea580c, 0x0284c7, 0xb91c1c, 0x475569];
+    var luxuryColors = [0xe11d48, 0xd4a04a, 0x06b6d4, 0x18181b];
     var roadCars = [];
     var carBeams = [];
+    var emergencyBeacons = [];
     var roadCarGroup = new THREE.Group();
     scene.add(roadCarGroup);
 
     function createRoadCar(cfg) {
       var cg = new THREE.Group();
-      var bodyMat = getCharMat("rc_b_" + cfg.color, function(){ return new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.34, metalness: 0.60 }); });
-      var chassis = new THREE.Mesh(rCarGeo.chassis, bodyMat); chassis.position.y = 0.68; cg.add(chassis);
-      if (cfg.style === "van") {
-        var topV = new THREE.Mesh(rCarGeo.vanTop, bodyMat); topV.position.set(0, 1.48, -0.35); cg.add(topV);
-        var wsV = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.56, 0.12), carGlassMat); wsV.position.set(0, 1.48, 1.32); cg.add(wsV);
-      } else if (cfg.style === "suv") {
-        var topS = new THREE.Mesh(rCarGeo.suvTop, bodyMat); topS.position.set(0, 1.36, -0.25); cg.add(topS);
-        var winS = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.44, 2.55), carGlassMat); winS.position.set(0, 1.38, -0.25); cg.add(winS);
+      var st = cfg.style;
+      var isBig = (st === "suv" || st === "van" || st === "ambulance");
+      var wR = isBig ? 0.54 : 0.43;
+      var wGeo = isBig ? rCarGeo.wheelLg : rCarGeo.wheelSm;
+      var hGeo = isBig ? rCarGeo.hubLg : rCarGeo.hubSm;
+      var rimM = st === "luxury" ? carGoldRimMat : (st === "police" ? carBlackMat : carRimMat);
+      var bodyMat = getCharMat("rc_b_" + cfg.color + (st === "luxury" ? "_lx" : ""), function(){
+        return new THREE.MeshStandardMaterial({
+          color: cfg.color,
+          roughness: st === "luxury" ? 0.14 : 0.28,
+          metalness: st === "luxury" ? 0.88 : 0.55
+        });
+      });
+
+      var halfL = 2.75, halfW = 1.18, wheelZ = 1.66, headY = 0.94;
+      var barL = null, barR = null, emType = null;
+
+      function addPairMirrors(xOut, yM, zM, mat) {
+        var ml = new THREE.Mesh(rCarGeo.mirror, mat); ml.position.set(-xOut, yM, zM);
+        var mr = new THREE.Mesh(rCarGeo.mirror, mat); mr.position.set( xOut, yM, zM);
+        cg.add(ml, mr);
+      }
+
+      if (st === "ambulance") {
+        // Tall rescue box ambulance (~4.05u tall + strobe 4.38u, 6.35u long, 2.60u wide)
+        halfL = 3.18; halfW = 1.30; wheelZ = 1.94; headY = 1.06;
+        // Front cab chassis & hood
+        var cabBase = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.18, 2.15), carWhiteMat); cabBase.position.set(0, 1.13, 2.08);
+        var cabTop = new THREE.Mesh(new THREE.BoxGeometry(2.34, 1.12, 1.48), carWhiteMat); cabTop.position.set(0, 2.26, 1.56);
+        var cabWs = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.88, 0.10), carGlassMat); cabWs.position.set(0, 2.26, 2.34); cabWs.rotation.x = -0.22;
+        var cabSideW = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.72, 1.10), carGlassMat); cabSideW.position.set(0, 2.26, 1.58);
+        // Tall medical box with canvas decals on sides & rear
+        var boxMats = [carAmbSideMat, carAmbSideMat, carWhiteMat, carTrimMat, carWhiteMat, carAmbRearMat];
+        var medBox = new THREE.Mesh(new THREE.BoxGeometry(2.60, 2.94, 4.18), boxMats); medBox.position.set(0, 2.24, -1.04);
+        var redTrimF = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.24, 2.17), carRedAccMat); redTrimF.position.set(0, 1.10, 2.08);
+        var ambRoofSign = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.34, 0.24), carRedAccMat); ambRoofSign.position.set(0, 3.86, 1.04);
+        var stepRear = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.26, 0.42), carChromeMat); stepRear.position.set(0, 0.62, -3.22);
+        var bumperF = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.38, 0.30), carTrimMat); bumperF.position.set(0, 0.66, 3.16);
+        var grilleA = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.42, 0.08), carTrimMat); grilleA.position.set(0, 1.06, 3.16);
+        cg.add(cabBase, cabTop, cabWs, cabSideW, medBox, redTrimF, ambRoofSign, stepRear, bumperF, grilleA);
+        addPairMirrors(1.36, 2.02, 2.05, carTrimMat);
+        // Animated Red/White Emergency Lightbar + Rear Corner Beacons
+        emType = "ambulance";
+        var lBarMatA = new THREE.MeshBasicMaterial({ color: 0xff2222 });
+        var rBarMatA = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        barL = new THREE.Mesh(rCarGeo.strobe, lBarMatA); barL.position.set(-0.48, 3.82, 1.06);
+        barR = new THREE.Mesh(rCarGeo.strobe, rBarMatA); barR.position.set( 0.48, 3.82, 1.06);
+        var barMid = new THREE.Mesh(rCarGeo.strobeC, carChromeMat); barMid.position.set(0, 3.82, 1.06);
+        var rearBL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.14), lBarMatA); rearBL.position.set(-1.12, 3.55, -3.14);
+        var rearBR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.14), rBarMatA); rearBR.position.set( 1.12, 3.55, -3.14);
+        cg.add(barL, barR, barMid, rearBL, rearBR);
+        emergencyBeacons.push({ type: emType, mL: lBarMatA, mR: rBarMatA, phase: Math.random() * 10 });
+      } else if (st === "police") {
+        // Black & White Patrol Interceptor (~2.66u tall + lightbar 3.05u, 5.55u long, 2.38u wide)
+        halfL = 2.78; halfW = 1.19; wheelZ = 1.68; headY = 0.94;
+        var pBody = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.96, 5.55), carBlackMat); pBody.position.y = 0.94;
+        var pDoorMats = [carPolSideMat, carPolSideMat, carWhiteMat, carBlackMat, carBlackMat, carBlackMat];
+        var pDoors = new THREE.Mesh(new THREE.BoxGeometry(2.41, 0.92, 2.68), pDoorMats); pDoors.position.set(0, 0.95, -0.06);
+        var pCab = new THREE.Mesh(new THREE.BoxGeometry(2.10, 1.04, 2.86), carWhiteMat); pCab.position.set(0, 1.92, -0.14);
+        var pWin = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.72, 2.52), carGlassMat); pWin.position.set(0, 1.94, -0.14);
+        var pWsF = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.84, 0.10), carGlassMat); pWsF.position.set(0, 1.88, 1.38); pWsF.rotation.x = -0.45;
+        var pWsR = new THREE.Mesh(new THREE.BoxGeometry(2.00, 0.78, 0.10), carGlassMat); pWsR.position.set(0, 1.88, -1.66); pWsR.rotation.x = 0.42;
+        var pGrille = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.34, 0.10), carTrimMat); pGrille.position.set(0, 0.94, 2.78);
+        // Steel Front Push Bull-Bar + Trunk Antenna
+        var bullL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.68, 0.24), carTrimMat); bullL.position.set(-0.46, 0.88, 2.94);
+        var bullR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.68, 0.24), carTrimMat); bullR.position.set( 0.46, 0.88, 2.94);
+        var bullT = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.10, 0.12), carChromeMat); bullT.position.set(0, 1.16, 2.99);
+        var bullM = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.10, 0.12), carTrimMat); bullM.position.set(0, 0.78, 2.99);
+        var ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 1.15, 5), carTrimMat); ant.position.set(0.68, 1.98, -2.25); ant.rotation.x = -0.14;
+        var pBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.32, 0.28), carTrimMat); pBumpF.position.set(0, 0.56, 2.78);
+        var pBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.32, 0.28), carTrimMat); pBumpR.position.set(0, 0.56, -2.78);
+        cg.add(pBody, pDoors, pCab, pWin, pWsF, pWsR, pGrille, bullL, bullR, bullT, bullM, ant, pBumpF, pBumpR);
+        addPairMirrors(1.29, 1.56, 0.72, carBlackMat);
+        // Animated Red/Blue Police Roof Strobe Lightbar
+        emType = "police";
+        var lBarMatP = new THREE.MeshBasicMaterial({ color: 0xff1e2d });
+        var rBarMatP = new THREE.MeshBasicMaterial({ color: 0x1e6bff });
+        barL = new THREE.Mesh(rCarGeo.strobe, lBarMatP); barL.position.set(-0.46, 2.55, -0.05);
+        barR = new THREE.Mesh(rCarGeo.strobe, rBarMatP); barR.position.set( 0.46, 2.55, -0.05);
+        var pBarMid = new THREE.Mesh(rCarGeo.strobeC, carWhiteMat); pBarMid.position.set(0, 2.55, -0.05);
+        cg.add(barL, barR, pBarMid);
+        emergencyBeacons.push({ type: emType, mL: lBarMatP, mR: rBarMatP, phase: Math.random() * 10 });
+      } else if (st === "luxury") {
+        // High-End Low-Slung Exotic Supercar (~2.12u tall, 5.70u long, 2.52u wide)
+        halfL = 2.85; halfW = 1.26; wheelZ = 1.72; headY = 0.80;
+        var lxHull = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.72, 5.66), bodyMat); lxHull.position.y = 0.76;
+        var lxHood = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.28, 2.00), bodyMat); lxHood.position.set(0, 1.12, 1.52); lxHood.rotation.x = 0.14;
+        var lxCab = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.74, 2.48), carGlassMat); lxCab.position.set(0, 1.44, -0.10);
+        var lxRoof = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.12, 1.44), bodyMat); lxRoof.position.set(0, 1.84, -0.24);
+        var lxWsF = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.88, 0.10), carGlassMat); lxWsF.position.set(0, 1.44, 1.26); lxWsF.rotation.x = -0.82;
+        var lxFast = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.88, 0.10), carGlassMat); lxFast.position.set(0, 1.42, -1.48); lxFast.rotation.x = 0.78;
+        // Front carbon splitter & side air intakes
+        var lxSplit = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.14, 0.42), carTrimMat); lxSplit.position.set(0, 0.44, 2.82);
+        var lxInL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.40, 1.10), carTrimMat); lxInL.position.set(-1.28, 0.80, -0.78);
+        var lxInR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.40, 1.10), carTrimMat); lxInR.position.set( 1.28, 0.80, -0.78);
+        // Sculpted GT Rear Wing Spoiler + Quad Chrome Exhausts
+        var wgStrL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.56, 0.24), carTrimMat); wgStrL.position.set(-0.82, 1.38, -2.52);
+        var wgStrR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.56, 0.24), carTrimMat); wgStrR.position.set( 0.82, 1.38, -2.52);
+        var wgBlade = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.09, 0.46), bodyMat); wgBlade.position.set(0, 1.66, -2.58); wgBlade.rotation.x = 0.10;
+        [-0.78, -0.52, 0.52, 0.78].forEach(function(ex) {
+          var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 8), carChromeMat);
+          tip.rotation.x = Math.PI / 2; tip.position.set(ex, 0.56, -2.86); cg.add(tip);
+        });
+        var lxDiff = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.30, 0.18), carTrimMat); lxDiff.position.set(0, 0.52, -2.82);
+        cg.add(lxHull, lxHood, lxCab, lxRoof, lxWsF, lxFast, lxSplit, lxInL, lxInR, wgStrL, wgStrR, wgBlade, lxDiff);
+        addPairMirrors(1.36, 1.24, 0.72, bodyMat);
+      } else if (st === "van") {
+        // Tall Passenger/Cargo Van (~3.52u tall, 6.05u long, 2.48u wide)
+        halfL = 3.02; halfW = 1.24; wheelZ = 1.88; headY = 1.02;
+        var vBase = new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.24, 6.05), bodyMat); vBase.position.y = 1.14;
+        var vTop = new THREE.Mesh(new THREE.BoxGeometry(2.42, 1.66, 4.90), bodyMat); vTop.position.set(0, 2.54, -0.50);
+        var vHood = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.30, 1.12), bodyMat); vHood.position.set(0, 1.84, 2.40); vHood.rotation.x = 0.26;
+        var vWsF = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.96, 0.10), carGlassMat); vWsF.position.set(0, 2.38, 2.02); vWsF.rotation.x = -0.26;
+        var vWinS = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.76, 4.30), carGlassMat); vWinS.position.set(0, 2.44, -0.52);
+        var vStripe = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.16, 5.90), carChromeMat); vStripe.position.set(0, 1.44, -0.02);
+        var vAC = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 1.65), carWhiteMat); vAC.position.set(0, 3.48, -0.55);
+        var vGrille = new THREE.Mesh(new THREE.BoxGeometry(1.40, 0.42, 0.08), carTrimMat); vGrille.position.set(0, 1.02, 3.03);
+        var vBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.36, 0.28), carTrimMat); vBumpF.position.set(0, 0.64, 3.02);
+        var vBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.52, 0.36, 0.28), carTrimMat); vBumpR.position.set(0, 0.64, -3.02);
+        cg.add(vBase, vTop, vHood, vWsF, vWinS, vStripe, vAC, vGrille, vBumpF, vBumpR);
+        addPairMirrors(1.36, 2.08, 1.68, carTrimMat);
+      } else if (st === "suv") {
+        // Tall Muscular SUV (~3.12u tall, 5.75u long, 2.48u wide)
+        halfL = 2.88; halfW = 1.24; wheelZ = 1.76; headY = 1.08;
+        var sBase = new THREE.Mesh(new THREE.BoxGeometry(2.48, 1.18, 5.75), bodyMat); sBase.position.y = 1.14;
+        var sTop = new THREE.Mesh(new THREE.BoxGeometry(2.28, 1.22, 3.72), bodyMat); sTop.position.set(0, 2.30, -0.44);
+        var sWin = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.78, 3.36), carGlassMat); sWin.position.set(0, 2.32, -0.44);
+        var sWsF = new THREE.Mesh(new THREE.BoxGeometry(2.16, 0.92, 0.10), carGlassMat); sWsF.position.set(0, 2.28, 1.50); sWsF.rotation.x = -0.32;
+        var sWsR = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.80, 0.10), carGlassMat); sWsR.position.set(0, 2.28, -2.32); sWsR.rotation.x = 0.14;
+        var sGrille = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.44, 0.10), carChromeMat); sGrille.position.set(0, 1.12, 2.88);
+        var sSkidF = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.24, 0.28), carChromeMat); sSkidF.position.set(0, 0.62, 2.88);
+        var sBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.34, 0.28), carTrimMat); sBumpF.position.set(0, 0.66, 2.86);
+        var sBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.34, 0.28), carTrimMat); sBumpR.position.set(0, 0.66, -2.86);
+        // Silver Roof Rails
+        [-0.90, 0.90].forEach(function(rx) {
+          var rail = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.14, 3.25), carChromeMat);
+          rail.position.set(rx, 2.98, -0.44); cg.add(rail);
+        });
+        var crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.08, 0.14), carTrimMat); crossbar.position.set(0, 3.04, -0.95);
+        cg.add(sBase, sTop, sWin, sWsF, sWsR, sGrille, sSkidF, sBumpF, sBumpR, crossbar);
+        addPairMirrors(1.34, 1.88, 1.05, bodyMat);
       } else {
-        var cab = new THREE.Mesh(rCarGeo.cabin, bodyMat); cab.position.set(0, 1.28, -0.18); cg.add(cab);
-        var winC = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.40, 1.98), carGlassMat); winC.position.set(0, 1.29, -0.18); cg.add(winC);
-        if (cfg.style === "taxi") {
-          var tSign = new THREE.Mesh(rCarGeo.taxiTop, mWarm); tSign.position.set(0, 1.69, -0.05); cg.add(tSign);
+        // Normal Sedan or Taxi (~2.62u tall + taxi sign 2.98u, 5.45u long, 2.34u wide)
+        halfL = 2.72; halfW = 1.17; wheelZ = 1.66; headY = 0.94;
+        var nBase = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.94, 5.45), bodyMat); nBase.position.y = 0.92;
+        var nCab = new THREE.Mesh(new THREE.BoxGeometry(2.08, 1.06, 2.80), bodyMat); nCab.position.set(0, 1.88, -0.18);
+        var nWin = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.72, 2.46), carGlassMat); nWin.position.set(0, 1.90, -0.18);
+        var nWsF = new THREE.Mesh(new THREE.BoxGeometry(2.02, 0.84, 0.10), carGlassMat); nWsF.position.set(0, 1.86, 1.32); nWsF.rotation.x = -0.46;
+        var nWsR = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.78, 0.10), carGlassMat); nWsR.position.set(0, 1.86, -1.68); nWsR.rotation.x = 0.42;
+        var nGrille = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.34, 0.08), carTrimMat); nGrille.position.set(0, 0.92, 2.73);
+        var nBumpF = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.30, 0.26), carTrimMat); nBumpF.position.set(0, 0.56, 2.72);
+        var nBumpR = new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.30, 0.26), carTrimMat); nBumpR.position.set(0, 0.56, -2.72);
+        cg.add(nBase, nCab, nWin, nWsF, nWsR, nGrille, nBumpF, nBumpR);
+        addPairMirrors(1.26, 1.54, 0.72, bodyMat);
+        if (st === "taxi") {
+          var tSign = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.30, 0.34), carTaxiSignMat); tSign.position.set(0, 2.56, -0.05);
+          var tDoorL = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.32), carTaxiDoorMat); tDoorL.rotation.y = -Math.PI/2; tDoorL.position.set(-1.18, 1.06, -0.08);
+          var tDoorR = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 0.32), carTaxiDoorMat); tDoorR.rotation.y =  Math.PI/2; tDoorR.position.set( 1.18, 1.06, -0.08);
+          cg.add(tSign, tDoorL, tDoorR);
         }
       }
-      var hlL = new THREE.Mesh(rCarGeo.headL, carHeadMat); hlL.position.set(-0.66, 0.72, 2.23);
-      var hlR = new THREE.Mesh(rCarGeo.headL, carHeadMat); hlR.position.set( 0.66, 0.72, 2.23);
-      var tlL = new THREE.Mesh(rCarGeo.tailL, carTailDimMat); tlL.position.set(-0.66, 0.74, -2.23);
-      var tlR = new THREE.Mesh(rCarGeo.tailL, carTailDimMat); tlR.position.set( 0.66, 0.74, -2.23);
-      cg.add(hlL, hlR, tlL, tlR);
 
+      // Crisp Front Headlights, Rear Taillights & License Plates
+      var hSpread = halfW * 0.68;
+      var hlGeo = st === "luxury" ? new THREE.BoxGeometry(0.68, 0.12, 0.10) : rCarGeo.headL;
+      var tlGeo = st === "luxury" ? new THREE.BoxGeometry(1.92, 0.12, 0.10) : rCarGeo.tailL;
+      var hlL = new THREE.Mesh(hlGeo, carHeadMat); hlL.position.set(-hSpread, headY, halfL + 0.02);
+      var hlR = new THREE.Mesh(hlGeo, carHeadMat); hlR.position.set( hSpread, headY, halfL + 0.02);
+      var tlL, tlR;
+      if (st === "luxury") {
+        tlL = new THREE.Mesh(tlGeo, carTailDimMat); tlL.position.set(0, headY + 0.14, -(halfL + 0.01));
+        tlR = tlL;
+        cg.add(hlL, hlR, tlL);
+      } else {
+        tlL = new THREE.Mesh(tlGeo, carTailDimMat); tlL.position.set(-hSpread, headY + (st === "ambulance" ? 0.12 : 0.04), -(halfL + 0.01));
+        tlR = new THREE.Mesh(tlGeo, carTailDimMat); tlR.position.set( hSpread, headY + (st === "ambulance" ? 0.12 : 0.04), -(halfL + 0.01));
+        cg.add(hlL, hlR, tlL, tlR);
+      }
+      var pF = new THREE.Mesh(rCarGeo.plate, carPlateMat); pF.position.set(0, 0.62, halfL + 0.06);
+      var pR = new THREE.Mesh(rCarGeo.plate, carPlateMat); pR.position.set(0, 0.62, -(halfL + 0.06));
+      cg.add(pF, pR);
+
+      // Nighttime ground headlight cone aligned right in front of the front bumper
       var beam = new THREE.Mesh(rCarGeo.beam, carBeamMat);
-      beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.06, 5.2); beam.visible = false;
+      beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.06, halfL + 3.45); beam.visible = false;
       cg.add(beam); carBeams.push(beam);
 
       var wheels = [];
-      [[-1.02,0.36,1.34],[1.02,0.36,1.34],[-1.02,0.36,-1.34],[1.02,0.36,-1.34]].forEach(function(wp) {
+      [[-halfW + 0.02, wR, wheelZ],[halfW - 0.02, wR, wheelZ],[-halfW + 0.02, wR, -wheelZ],[halfW - 0.02, wR, -wheelZ]].forEach(function(wp) {
         var wg = new THREE.Group(); wg.position.set(wp[0], wp[1], wp[2]);
-        wg.add(new THREE.Mesh(rCarGeo.wheel, carTireMat), new THREE.Mesh(rCarGeo.hub, carRimMat));
+        wg.add(new THREE.Mesh(wGeo, carTireMat), new THREE.Mesh(hGeo, rimM));
         cg.add(wg); wheels.push(wg);
       });
 
@@ -6453,15 +6976,14 @@
       roadCarGroup.add(cg);
 
       return {
-        group: cg, wheels: wheels, tlL: tlL, tlR: tlR,
+        group: cg, wheels: wheels, wheelR: wR, halfLen: halfL, tlL: tlL, tlR: tlR,
+        style: st, emType: emType,
         axis: cfg.axis, laneId: cfg.laneId, dir: cfg.dir,
         x: cfg.x, z: cfg.z, min: cfg.min, max: cfg.max,
         obeysLight: cfg.obeysLight,
         maxSpeed: cfg.maxSpeed, speed: cfg.maxSpeed, braking: false
       };
     }
-
-    var styles = ["sedan", "taxi", "suv", "van"];
     // Build smooth closed-loop road circuits with true circular-arc U-turns (ZERO teleporting!)
     function buildClosedUturnLoop(p0, p1, r, arcSteps) {
       // Straight segment A -> semicircle U-turn -> straight segment B -> semicircle U-turn
@@ -6563,27 +7085,30 @@
       roxas:    buildClosedUturnLoop({ x: -80.42, z: -122.0 }, { x: -80.42, z: 122.0 }, 2.92, 14)
     };
 
-    var styles = ["sedan", "taxi", "suv", "van"];
     var loopCarCounts = [
-      { loopId: "ns_inner", count: 4, obeysLight: true,  baseSpd: 0.40 },
-      { loopId: "ns_outer", count: 4, obeysLight: true,  baseSpd: 0.45 },
-      { loopId: "ew_inner", count: 4, obeysLight: true,  baseSpd: 0.39 },
-      { loopId: "ew_outer", count: 4, obeysLight: true,  baseSpd: 0.44 },
-      { loopId: "roxas",    count: 6, obeysLight: false, baseSpd: 0.47 }
+      { loopId: "ns_inner", roster: ["police", "sedan", "taxi", "suv"],                         obeysLight: true,  baseSpd: 0.40 },
+      { loopId: "ns_outer", roster: ["ambulance", "luxury", "sedan", "van"],                    obeysLight: true,  baseSpd: 0.44 },
+      { loopId: "ew_inner", roster: ["taxi", "luxury", "suv", "sedan"],                         obeysLight: true,  baseSpd: 0.39 },
+      { loopId: "ew_outer", roster: ["police", "van", "luxury", "taxi"],                        obeysLight: true,  baseSpd: 0.44 },
+      { loopId: "roxas",    roster: ["ambulance", "luxury", "police", "suv", "van", "sedan"],   obeysLight: false, baseSpd: 0.47 }
     ];
-    var rcIdx = 0;
+    var rcIdx = 0, luxIdx = 0;
     loopCarCounts.forEach(function(lc) {
       var lp = ROAD_LOOPS[lc.loopId];
-      for (var ciL = 0; ciL < lc.count; ciL++) {
-        var style = styles[rcIdx % styles.length];
-        var col = style === "taxi" ? 0xfacc15 : (style === "van" ? 0xf1f5f9 : carColors[rcIdx % carColors.length]);
-        var sInit = (ciL / lc.count) * lp.total + 12;
+      for (var ciL = 0; ciL < lc.roster.length; ciL++) {
+        var style = lc.roster[ciL];
+        var col = style === "taxi" ? 0xfacc15
+          : (style === "ambulance" ? 0xf8fafc
+          : (style === "police" ? 0x111827
+          : (style === "luxury" ? luxuryColors[luxIdx++ % luxuryColors.length]
+          : (style === "van" ? 0xe2e8f0 : carColors[rcIdx % carColors.length]))));
+        var sInit = (ciL / lc.roster.length) * lp.total + 12;
         var smp = sampleLoop(lp, sInit);
         var car = createRoadCar({
           axis: lp.isHoriz ? "x" : "z", laneId: lc.loopId, dir: 1,
           x: smp.x, z: smp.z, min: 0, max: lp.total,
           obeysLight: lc.obeysLight, style: style, color: col,
-          maxSpeed: lc.baseSpd + (rcIdx % 3) * 0.035
+          maxSpeed: lc.baseSpd + (style === "luxury" ? 0.08 : (rcIdx % 3) * 0.03)
         });
         car.loopId = lc.loopId;
         car.loop = lp;
@@ -8339,23 +8864,28 @@
             var kc = np.parkCfg;
             if (kc.mode === "hop") {
               var hop = Math.abs(Math.sin(t * 3.8 + np.phase));
-              np.group.position.y = 0.48 + hop * 0.42;
-              np.lL.rotation.x = -hop * 0.35; np.lR.rotation.x = hop * 0.35;
-              np.aL.rotation.x = -0.4 - hop * 0.5; np.aR.rotation.x = -0.4 - hop * 0.5;
+              np.group.position.y = 0.48 + hop * 0.40;
+              np.lL.rotation.x = -hop * 0.34; np.lR.rotation.x = hop * 0.30;
+              np.aL.rotation.x = -0.45 - hop * 0.52;
+              np.aR.rotation.x = -2.1 + Math.sin(t * 7.2) * 0.28;
             } else if (kc.mode === "seesaw") {
               var ssAng = Math.sin(t * 2.1) * 0.24;
-              np.group.position.y = 0.48 + 0.95 + Math.sin(ssAng) * 2.35 * kc.side - 0.50;
-              np.lL.rotation.x = -0.85; np.lR.rotation.x = -0.85;
-              np.aL.rotation.x = -0.55; np.aR.rotation.x = -0.55;
+              var seatTopY = 0.48 + 0.95 + Math.sin(ssAng) * 2.35 * kc.side + 0.20;
+              np.group.position.y = seatTopY - 0.65;
+              np.group.rotation.order = "YXZ";
+              np.group.rotation.x = 0.10;
+              var legKick = Math.sin(t * 4.2 + kc.side) * 0.12;
+              np.lL.rotation.x = -1.28 + legKick; np.lR.rotation.x = -1.28 - legKick;
+              np.aL.rotation.x = -0.92; np.aR.rotation.x = -0.92;
             } else if (kc.mode === "circle") {
               np.phase += dt * 1.45;
               var nxK = kc.cx + Math.cos(np.phase) * kc.r, nzK = kc.cz + Math.sin(np.phase) * kc.r;
               var dxK = -Math.sin(np.phase), dzK = Math.cos(np.phase);
               np.group.position.set(nxK, 0.48 + Math.abs(Math.sin(t * 6.5)) * 0.14, nzK);
               np.group.rotation.y = Math.atan2(dxK, dzK);
-              var swK = Math.sin(t * 9.0) * 0.55;
+              var swK = Math.sin(t * 9.0) * 0.58;
               np.lL.rotation.x = swK; np.lR.rotation.x = -swK;
-              np.aL.rotation.x = -swK * 0.7; np.aR.rotation.x = swK * 0.7;
+              np.aL.rotation.x = -swK * 0.72; np.aR.rotation.x = swK * 0.72;
             }
           } else if (np.managedByCourt) {
             var dxC = np.targetX - np.group.position.x, dzC = np.targetZ - np.group.position.z;
@@ -8578,7 +9108,8 @@
               var other = roadCars[rcj];
               if (other.loopId !== rc.loopId) continue;
               var gap = ((other.s - rc.s) + L) % L;
-              if (gap > 0.01 && gap < 10.2) { wantStop = true; break; }
+              var safeGap = (rc.halfLen || 2.75) + (other.halfLen || 2.75) + 6.6;
+              if (gap > 0.01 && gap < safeGap) { wantStop = true; break; }
             }
           }
 
@@ -8602,8 +9133,22 @@
           rc.heading += hDiff * damp(0.28);
           rc.group.rotation.y = rc.heading;
 
-          var wSpin = rc.speed * dtScale * 2.2;
+          var wSpin = (rc.speed * dtScale) / Math.max(0.35, rc.wheelR || 0.44);
           for (var wki = 0; wki < rc.wheels.length; wki++) rc.wheels[wki].rotation.x += wSpin;
+        }
+        // Flash Police (red/blue) & Ambulance (red/white) roof strobe lightbars
+        for (var ebi = 0; ebi < emergencyBeacons.length; ebi++) {
+          var eb = emergencyBeacons[ebi];
+          var pulse = Math.sin(t * 14.0 + eb.phase);
+          var leftOn = pulse > 0;
+          var flashHi = Math.sin(t * 28.0 + eb.phase) > -0.2;
+          if (eb.type === "police") {
+            eb.mL.color.setHex(leftOn && flashHi ? 0xff1e2d : 0x3b0d12);
+            eb.mR.color.setHex(!leftOn && flashHi ? 0x1e6bff : 0x0c1e4a);
+          } else {
+            eb.mL.color.setHex(leftOn && flashHi ? 0xff2222 : 0x451111);
+            eb.mR.color.setHex(!leftOn && flashHi ? 0xffffff : 0x94a3b8);
+          }
         }
         // Animate Park seesaw & swing set
         if (parkSeesawPivot) parkSeesawPivot.rotation.z = Math.sin(t * 2.1) * 0.24;
@@ -8822,11 +9367,20 @@
         mmCtx.fillStyle = smi === 0 ? "#f97316" : (smi === 1 ? "#f8fafc" : "#facc15");
         mmCtx.fillRect(mx(sg.x) - 2, my(sg.z) - (smi < 2 ? 4 : 2), 4, smi < 2 ? 8 : 4);
       }
-      // Moving road cars
+      // Moving road cars (emergency & luxury vehicles highlighted!)
       for (var rcm = 0; rcm < roadCars.length; rcm++) {
         var cr = roadCars[rcm];
-        mmCtx.fillStyle = cr.braking ? "#ff4d5a" : "#fde68a";
-        mmCtx.fillRect(mx(cr.x) - 1.2, my(cr.z) - 1.2, 2.4, 2.4);
+        var dotR = 1.3;
+        if (cr.style === "ambulance") {
+          mmCtx.fillStyle = (Math.floor(t * 8) % 2 === 0) ? "#ff3b3b" : "#ffffff"; dotR = 1.9;
+        } else if (cr.style === "police") {
+          mmCtx.fillStyle = (Math.floor(t * 10) % 2 === 0) ? "#3b82f6" : "#ff3b3b"; dotR = 1.7;
+        } else if (cr.style === "luxury") {
+          mmCtx.fillStyle = "#38bdf8"; dotR = 1.5;
+        } else {
+          mmCtx.fillStyle = cr.braking ? "#ff4d5a" : "#fde68a";
+        }
+        mmCtx.fillRect(mx(cr.x) - dotR, my(cr.z) - dotR, dotR * 2, dotR * 2);
       }
       // NPCs & 7-Eleven shoppers (hide dots while inside buildings!)
       mmCtx.fillStyle = "rgba(94,247,229,0.58)";
