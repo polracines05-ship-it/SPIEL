@@ -402,11 +402,24 @@
   .world-minimap canvas{display:block;border-radius:2px;background:#0a111a;border:1px solid rgba(110,168,184,.28)}
   .world-minimap-lbl{font-family:var(--font-mono);font-size:.6rem;color:var(--brass-bright);letter-spacing:.12em;font-weight:700}
   @media (max-width:640px){.mg-grid{grid-template-columns:1fr}.mg-hud{min-width:210px;max-width:calc(100vw - 36px)}.world-minimap{display:none!important}}
-  /* === SUPER-INTERACTIVE NPC CHAT, ACTIONS, MINI-GAMES & BOND SYSTEM === */
-  #rpgNpcDialog{position:fixed;top:0;left:0;transform:translate(-50%,-100%);z-index:1360;width:386px;max-width:calc(100vw - 24px);display:none;background:linear-gradient(168deg,rgba(16,24,36,.97),rgba(8,13,22,.985));border:2px solid #d99a4e;border-top:3px solid #00e5cc;border-radius:14px;padding:10px 12px 10px;box-shadow:0 16px 42px rgba(0,0,0,.88),0 0 22px rgba(0,229,204,.22);backdrop-filter:blur(10px);pointer-events:auto;color:#ede6da;font-family:var(--font-body)}
-  #rpgNpcDialog .npc-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+  /* === DIRECT NPC POLICY SPEECH BUBBLE + PENDING INTERACTION BUTTONS === */
+  #rpgNpcDialog{position:fixed;top:0;left:0;transform:translate(-50%,-100%);z-index:1360;width:348px;max-width:calc(100vw - 24px);display:none;background:linear-gradient(168deg,rgba(14,22,34,.97),rgba(8,13,22,.985));border:2px solid #d99a4e;border-top:3px solid #00e5cc;border-radius:14px;padding:11px 13px 10px;box-shadow:0 16px 40px rgba(0,0,0,.86),0 0 18px rgba(0,229,204,.18);pointer-events:auto;color:#ede6da;font-family:var(--font-body)}
+  #rpgNpcDialog .npc-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
   #rpgNpcDialog .npc-hdr-left{min-width:0;flex:1}
   #rpgNpcHeader{font-family:var(--font-mono);font-size:.73rem;font-weight:800;color:#f0bd75;letter-spacing:.05em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .npc-tip-body{font-size:.89rem;line-height:1.46;font-weight:600;color:#f6f0e4;padding:8px 10px;background:rgba(16,30,44,.72);border-left:3px solid #00e5cc;border-radius:8px;margin-bottom:8px;word-wrap:break-word}
+  .npc-pending-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:7px;border-top:1px dashed rgba(217,154,78,.32)}
+  .npc-pending-btn{display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(20,31,44,.9);border:1px solid rgba(110,168,184,.42);border-radius:8px;padding:6px 6px;color:#e6eef4;font-family:var(--font-mono);font-size:.67rem;font-weight:800;cursor:pointer;transition:all .14s ease;line-height:1.15}
+  .npc-pending-btn:hover{border-color:#00e5cc;color:#fff;background:linear-gradient(180deg,rgba(24,62,68,.95),rgba(14,32,38,.98));transform:translateY(-1px)}
+  #rpgNpcBackBtn{display:none;background:#182433;border:1px solid rgba(0,229,204,.55);border-radius:6px;color:#8ef9eb;padding:0 7px;height:24px;flex:0 0 auto;cursor:pointer;font-family:var(--font-mono);font-weight:800;font-size:.62rem;line-height:1;transition:all .14s ease;white-space:nowrap}
+  #rpgNpcBackBtn:hover{background:#0f3a40;border-color:#f0bd75;color:#fff}
+  .npc-legacy-hud{display:none}
+  #rpgNpcDialog.is-expanded{width:386px}
+  #rpgNpcDialog.is-expanded .npc-tip-body,#rpgNpcDialog.is-expanded .npc-pending-row{display:none}
+  #rpgNpcDialog.is-expanded .npc-legacy-hud{display:block}
+  #rpgNpcDialog.is-expanded #rpgNpcSub{display:flex}
+  #rpgNpcDialog.is-expanded #rpgNpcBackBtn{display:inline-flex;align-items:center;gap:3px}
+  #rpgNpcDialog.is-expanded .npc-hdr{align-items:flex-start}
   #rpgNpcSub{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;font-family:var(--font-mono);font-size:.6rem;color:#9cc9d4}
   .npc-mood-tag{background:rgba(0,229,204,.14);border:1px solid rgba(0,229,204,.42);color:#7efae8;padding:1px 6px;border-radius:999px;font-weight:700}
   .npc-bond-wrap{display:inline-flex;align-items:center;gap:5px;background:rgba(217,154,78,.12);border:1px solid rgba(217,154,78,.38);padding:1px 6px;border-radius:999px;color:#ffd899;font-weight:700}
@@ -608,7 +621,7 @@
   <button type="button" class="wfb-btn" id="wfbUpBtn" title="Ascend (hold Space or click)">▲ Up · Space</button>
   <button type="button" class="wfb-btn" id="wfbDownBtn" title="Descend (hold C, X, Q, Ctrl, or click)">▼ Down · C/Q/Ctrl</button>
 </div>
-<div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span>Press E to Chat &amp; Play</span></div>
+<div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span>Press E for Policy Reminder</span></div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
   <div class="world-pause-card">
     <div>
@@ -2158,36 +2171,47 @@
       '<div class="npc-hdr">' +
         '<div class="npc-hdr-left">' +
           '<div id="rpgNpcHeader"></div>' +
-          '<div id="rpgNpcSub"></div>' +
+          '<div id="rpgNpcSub" class="npc-legacy-hud"></div>' +
         '</div>' +
-        '<button type="button" id="rpgNpcClose" aria-label="Close">✕</button>' +
-      '</div>' +
-      '<div class="npc-tabs">' +
-        '<button type="button" class="npc-tab active" data-tab="chat">💬 Chat</button>' +
-        '<button type="button" class="npc-tab" data-tab="actions">⚡ Actions</button>' +
-        '<button type="button" class="npc-tab" data-tab="play">🎲 Play</button>' +
-      '</div>' +
-      '<div class="npc-pane active" id="npcPaneChat">' +
-        '<div class="npc-chat-log" id="rpgNpcChatLog"></div>' +
-        '<div class="npc-chips" id="rpgNpcChips"></div>' +
-      '</div>' +
-      '<div class="npc-pane" id="npcPaneActions">' +
-        '<div class="npc-act-grid" id="rpgNpcActGrid"></div>' +
-      '</div>' +
-      '<div class="npc-pane" id="npcPanePlay">' +
-        '<div class="npc-play-modes">' +
-          '<button type="button" class="npc-pm-btn active" data-pm="rps">✊ RPS</button>' +
-          '<button type="button" class="npc-pm-btn" data-pm="quiz">🧠 Quiz</button>' +
-          '<button type="button" class="npc-pm-btn" data-pm="wyr">❓ Pick</button>' +
-          '<button type="button" class="npc-pm-btn" data-pm="joke">😂 Banat</button>' +
+        '<div style="display:flex;align-items:center;gap:5px;flex:0 0 auto;">' +
+          '<button type="button" id="rpgNpcBackBtn" aria-label="Back to Reminder">← Tip</button>' +
+          '<button type="button" id="rpgNpcClose" aria-label="Close">✕</button>' +
         '</div>' +
-        '<div class="npc-play-arena" id="rpgNpcPlayArena"></div>' +
       '</div>' +
-      '<div class="npc-emotes" id="rpgNpcEmotes"></div>' +
-      '<form class="npc-chat-form" id="rpgNpcForm" autocomplete="off">' +
-        '<input type="text" class="npc-chat-input" id="rpgNpcInput" maxlength="120" placeholder="Chat here...">' +
-        '<button type="submit" class="npc-chat-send" id="rpgNpcSend">Send</button>' +
-      '</form>' +
+      '<div class="npc-tip-body" id="rpgNpcTipBody"></div>' +
+      '<div class="npc-pending-row" id="rpgNpcPendingRow">' +
+        '<button type="button" class="npc-pending-btn" data-open-tab="chat">💬 Chat</button>' +
+        '<button type="button" class="npc-pending-btn" data-open-tab="actions">⚡ Actions</button>' +
+        '<button type="button" class="npc-pending-btn" data-open-tab="play">🎲 Play</button>' +
+      '</div>' +
+      '<div class="npc-legacy-hud">' +
+        '<div class="npc-tabs">' +
+          '<button type="button" class="npc-tab active" data-tab="chat">💬 Chat</button>' +
+          '<button type="button" class="npc-tab" data-tab="actions">⚡ Actions</button>' +
+          '<button type="button" class="npc-tab" data-tab="play">🎲 Play</button>' +
+        '</div>' +
+        '<div class="npc-pane active" id="npcPaneChat">' +
+          '<div class="npc-chat-log" id="rpgNpcChatLog"></div>' +
+          '<div class="npc-chips" id="rpgNpcChips"></div>' +
+        '</div>' +
+        '<div class="npc-pane" id="npcPaneActions">' +
+          '<div class="npc-act-grid" id="rpgNpcActGrid"></div>' +
+        '</div>' +
+        '<div class="npc-pane" id="npcPanePlay">' +
+          '<div class="npc-play-modes">' +
+            '<button type="button" class="npc-pm-btn active" data-pm="rps">✊ RPS</button>' +
+            '<button type="button" class="npc-pm-btn" data-pm="quiz">🧠 Quiz</button>' +
+            '<button type="button" class="npc-pm-btn" data-pm="wyr">❓ Pick</button>' +
+            '<button type="button" class="npc-pm-btn" data-pm="joke">😂 Banat</button>' +
+          '</div>' +
+          '<div class="npc-play-arena" id="rpgNpcPlayArena"></div>' +
+        '</div>' +
+        '<div class="npc-emotes" id="rpgNpcEmotes"></div>' +
+        '<form class="npc-chat-form" id="rpgNpcForm" autocomplete="off">' +
+          '<input type="text" class="npc-chat-input" id="rpgNpcInput" maxlength="120" placeholder="Chat here...">' +
+          '<button type="submit" class="npc-chat-send" id="rpgNpcSend">Send</button>' +
+        '</form>' +
+      '</div>' +
       '<div id="rpgNpcTail" style="position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:10px solid #d99a4e;"></div>' +
       '<div id="rpgNpcTailIn" style="position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #09101a;"></div>';
     document.body.appendChild(rpgDlg);
@@ -2198,10 +2222,28 @@
     });
 
     var rpgTailEl = document.getElementById("rpgNpcTail"), rpgTailInEl = document.getElementById("rpgNpcTailIn");
-    var rpgHeaderEl = document.getElementById("rpgNpcHeader"), rpgSubEl = document.getElementById("rpgNpcSub");
+    var rpgHeaderEl = document.getElementById("rpgNpcHeader"), rpgTipBodyEl = document.getElementById("rpgNpcTipBody"), rpgSubEl = document.getElementById("rpgNpcSub");
+    var rpgBackBtnEl = document.getElementById("rpgNpcBackBtn");
     var rpgChatLogEl = document.getElementById("rpgNpcChatLog"), rpgChipsEl = document.getElementById("rpgNpcChips");
     var rpgActGridEl = document.getElementById("rpgNpcActGrid"), rpgPlayArenaEl = document.getElementById("rpgNpcPlayArena");
     var rpgInputEl = document.getElementById("rpgNpcInput"), rpgEmotesEl = document.getElementById("rpgNpcEmotes");
+    var pendingNpcBtns = rpgDlg.querySelectorAll(".npc-pending-btn");
+    for (var pbi = 0; pbi < pendingNpcBtns.length; pbi++) {
+      pendingNpcBtns[pbi].onclick = function() {
+        var targetTab = this.getAttribute("data-open-tab") || "chat";
+        if (activeTalkingNpc) expandNpcInteraction(activeTalkingNpc, targetTab);
+      };
+    }
+    if (rpgBackBtnEl) {
+      rpgBackBtnEl.onclick = function() {
+        rpgDlg.classList.remove("is-expanded");
+        if (activeTalkingNpc) {
+          activeTalkingNpc.talkTimer = 180;
+          updateRpgBubblePos();
+        }
+        if (sfxEnabled) playWoodTap(490, 0.04);
+      };
+    }
     var npcHeadProj = new THREE.Vector3();
     var worldHudEl = document.getElementById("worldViewHud");
     function getWorldHudTopOffset() {
@@ -3098,7 +3140,7 @@
       npcHeadProj.set(activeTalkingNpc.group.position.x, activeTalkingNpc.group.position.y + (activeTalkingNpc.bubbleYOffset || 4.35), activeTalkingNpc.group.position.z);
       npcHeadProj.project(camera);
       var vw = window.innerWidth, vh = window.innerHeight;
-      var bw = rpgDlg.offsetWidth || 386, bh = rpgDlg.offsetHeight || 260;
+      var bw = rpgDlg.offsetWidth || 348, bh = rpgDlg.offsetHeight || 152;
       var pad = 12;
       var safeBottom = Math.max(bh + pad, vh - (getWorldHudTopOffset() + 14));
       if (npcHeadProj.z >= -1 && npcHeadProj.z <= 1) {
@@ -3122,17 +3164,44 @@
     }
     function closeRpgDialog() {
       if (npcTypingTimer) { clearTimeout(npcTypingTimer); npcTypingTimer = null; }
+      rpgDlg.classList.remove("is-expanded");
       rpgDlg.style.display = "none";
       rpgInputEl.value = "";
       if (activeTalkingNpc) {
         var closingKey = activeTalkingNpc.name || "Resident";
-        delete npcChatHistory[closingKey]; // Auto-restart conversation fresh on next visit!
+        delete npcChatHistory[closingKey];
         activeTalkingNpc.talkTimer = 0;
         activeTalkingNpc.reactType = "";
         activeTalkingNpc.reactTimer = 0;
         activeTalkingNpc = null;
       }
       if (typeof updateNpcPromptUI === "function") updateNpcPromptUI();
+    }
+    function expandNpcInteraction(npc, tab) {
+      if (!npc) return;
+      npc.talkTimer = 180;
+      keysDown = {};
+      var key = npc.name || "Resident";
+      if (!npcChatHistory[key] || !npcChatHistory[key].length) {
+        var ps = getNpcPersona(npc);
+        var b = getNpcBond(npc);
+        var greetLine = fmtPersonaLine(ps.g, npc);
+        if (b.lvl >= 3) greetLine = "Bestie " + getHeroNameSafe() + "! " + greetLine;
+        npcChatHistory[key] = [
+          { who: "sys", text: "New conversation with " + npc.name + " · " + getNpcStatusLabel(npc) },
+          { who: "npc", text: greetLine }
+        ];
+        npcPlayMode = "rps";
+        for (var pmiR = 0; pmiR < pmEls.length; pmiR++) pmEls[pmiR].classList.toggle("active", pmEls[pmiR].getAttribute("data-pm") === "rps");
+        rpgInputEl.placeholder = "Chat with " + npc.name + "...";
+        updateNpcHeaderMeta(npc);
+        renderNpcChatLog(npc);
+        renderNpcChips(npc);
+        renderNpcActions(npc);
+      }
+      rpgDlg.classList.add("is-expanded");
+      setNpcDialogTab(tab || "chat");
+      updateRpgBubblePos();
     }
     document.getElementById("rpgNpcClose").onclick = function() {
       if (activeTalkingNpc) spawnWorldEmote(activeTalkingNpc.group, "👋", false, 0, (activeTalkingNpc.bubbleYOffset || 4.1));
@@ -3145,28 +3214,16 @@
         activeTalkingNpc.talkTimer = 0;
         activeTalkingNpc.reactTimer = 0;
       }
-      activeTalkingNpc = npc; npc.talkTimer = 180;
-      keysDown = {};
+      activeTalkingNpc = npc;
+      npc.talkTimer = 180;
       rpgInputEl.value = "";
-      var key = npc.name || "Resident";
-      var ps = getNpcPersona(npc);
-      var b = getNpcBond(npc);
-      var greetLine = fmtPersonaLine(ps.g, npc);
-      if (b.lvl >= 3) greetLine = "Bestie " + getHeroNameSafe() + "! " + greetLine;
-      // Always auto-restart fresh per character with their unique greeting & specialty intro
-      npcChatHistory[key] = [
-        { who: "sys", text: "New conversation with " + npc.name + " · " + getNpcStatusLabel(npc) },
-        { who: "npc", text: greetLine }
-      ];
-      npcPlayMode = "rps";
-      for (var pmiR = 0; pmiR < pmEls.length; pmiR++) pmEls[pmiR].classList.toggle("active", pmEls[pmiR].getAttribute("data-pm") === "rps");
-      rpgInputEl.placeholder = "Chat with " + npc.name + "...";
-      updateNpcHeaderMeta(npc);
-      renderNpcChatLog(npc);
-      renderNpcChips(npc);
-      renderNpcActions(npc);
-      setNpcDialogTab("chat");
-      triggerMutualReaction(npc, "wave", "wave", "👋", 1);
+      rpgDlg.classList.remove("is-expanded");
+      // Opening state: straight to original policy & proctor reminder bubble with standby Chat / Actions / Play buttons below
+      var topicLabel = npc.topic || "Proctor Reminder";
+      var tipText = npc.tip || fmtPersonaLine(getNpcPersona(npc).g, npc);
+      rpgHeaderEl.textContent = "⚔️ " + (npc.name || "Resident").toUpperCase() + " // " + topicLabel;
+      if (rpgTipBodyEl) rpgTipBodyEl.textContent = tipText;
+      triggerMutualReaction(npc, "wave", "wave", "💡", 1);
       updateRpgBubblePos();
       if (typeof updateNpcPromptUI === "function") updateNpcPromptUI();
       if (sfxEnabled) playWoodTap(580, 0.05);
@@ -8368,17 +8425,293 @@
       return { x: x, z: z, tx: tx, tz: tz, curv: signedCurv, turnAmt: turnFactor * Math.min(1.0, 4.2 / Math.max(2.2, r)) };
     }
 
-    // Paint clean asphalt turnaround aprons + landscaped/painted center islands at every U-turn end
+    // Paint clean asphalt turnaround aprons + themed illuminated water fountains & statues on every center island
     var taAsphaltMat = new THREE.MeshStandardMaterial({ color: 0x222936, roughness: 0.74, metalness: 0.14 });
-    var taCurbMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.8 });
+    var taCurbMat = new THREE.MeshStandardMaterial({ color: 0x525d6d, roughness: 0.82, metalness: 0.08 });
+    var taGraniteMat = new THREE.MeshStandardMaterial({ color: 0x3b4452, roughness: 0.72, metalness: 0.12 });
+    var taStoneLightMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.58, metalness: 0.08 });
+    var taBrassMat = new THREE.MeshStandardMaterial({ color: 0xd9a14a, roughness: 0.28, metalness: 0.84 });
+    var taBronzeMat = new THREE.MeshStandardMaterial({ color: 0x7a5c3a, roughness: 0.36, metalness: 0.78 });
     var taGoldMat = new THREE.MeshBasicMaterial({ color: 0xf0bd75, transparent: true, opacity: 0.55 });
+    var taJetMat = new THREE.MeshBasicMaterial({ color: 0xbef6ff, transparent: true, opacity: 0.52, depthWrite: false, blending: THREE.AdditiveBlending });
+    var roundaboutNight = []; // { waterMat, ledMat, orbMat, poolMat, poolMesh, ledDay, ledNight, waterDay, waterNight, emDay, emNight, orbDay, orbNight, poolMax }
+    var roundaboutAnim = [];  // { type, grp, jets, ripples, plume, globe, halo, ring, orb, phase }
+
+    function registerTaLandmark(mesh, title, desc) {
+      mesh.userData = { kind: "landmark", title: title, desc: desc };
+      clickableMeshes.push(mesh);
+    }
+
+    function createTaWaterMat(dayHex, nightEmHex) {
+      return new THREE.MeshStandardMaterial({
+        color: dayHex, emissive: nightEmHex, emissiveIntensity: 0.10,
+        roughness: 0.14, metalness: 0.22, transparent: true, opacity: 0.88
+      });
+    }
+
+    function createTaLedMat(dayHex, nightHex) {
+      return new THREE.MeshBasicMaterial({
+        color: dayHex, transparent: true, opacity: 0.32
+      });
+    }
+
+    function createTaPool(x, z, radius, tintHex) {
+      var pMat = new THREE.MeshBasicMaterial({
+        map: cityLampPoolTex, color: tintHex, transparent: true, opacity: 0.0,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      var pMesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 24), pMat);
+      pMesh.rotation.x = -Math.PI / 2;
+      pMesh.position.set(x, 0.055, z);
+      pMesh.visible = false;
+      scene.add(pMesh);
+      return { mat: pMat, mesh: pMesh };
+    }
+
+    function buildTaUplights(grp, radius, count, yPos, ledMat) {
+      var hGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.12, 8);
+      var lGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.04, 8);
+      for (var ui = 0; ui < count; ui++) {
+        var ang = (ui / count) * Math.PI * 2 + Math.PI / count;
+        var ux = Math.cos(ang) * radius, uz = Math.sin(ang) * radius;
+        var housing = new THREE.Mesh(hGeo, taBronzeMat);
+        housing.position.set(ux, yPos, uz);
+        var lens = new THREE.Mesh(lGeo, ledMat);
+        lens.position.set(ux, yPos + 0.07, uz);
+        grp.add(housing, lens);
+      }
+    }
+
+    function buildTaSprayJets(grp, baseR, baseY, count, tiltOut, jetLen) {
+      var jets = [];
+      var jGeo = new THREE.CylinderGeometry(0.028, 0.068, jetLen, 6);
+      jGeo.translate(0, jetLen * 0.5, 0);
+      for (var ji = 0; ji < count; ji++) {
+        var ang = (ji / count) * Math.PI * 2;
+        var pivot = new THREE.Group();
+        pivot.position.set(Math.cos(ang) * baseR, baseY, Math.sin(ang) * baseR);
+        pivot.rotation.y = -ang;
+        var jet = new THREE.Mesh(jGeo, taJetMat);
+        jet.rotation.z = tiltOut;
+        pivot.add(jet);
+        grp.add(pivot);
+        jets.push({ mesh: jet, phase: ji * (Math.PI * 2 / count) });
+      }
+      return jets;
+    }
+
+    function buildTaFountainIsland(ti, cfg) {
+      var g = new THREE.Group();
+      g.position.set(ti.x, 0, ti.z);
+      var basinR = Math.min(ti.rIsl - 0.14, ti.rIsl * 0.94);
+
+      var wMat = createTaWaterMat(cfg.waterDay, cfg.waterNight);
+      var ledMat = createTaLedMat(cfg.ledDay, cfg.ledNight);
+      var pool = createTaPool(ti.x, ti.z, cfg.poolR, cfg.poolTint);
+
+      // Stepped stone outer basin + brass lip
+      var plinth = new THREE.Mesh(new THREE.CylinderGeometry(basinR + 0.06, basinR + 0.16, 0.44, 16), taGraniteMat);
+      plinth.position.y = 0.22;
+      var rim = new THREE.Mesh(new THREE.TorusGeometry(basinR - 0.08, 0.14, 8, 20), taStoneLightMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.52;
+      var rimTrim = new THREE.Mesh(new THREE.TorusGeometry(basinR + 0.05, 0.045, 6, 24), ledMat);
+      rimTrim.rotation.x = Math.PI / 2; rimTrim.position.y = 0.40;
+      g.add(plinth, rim, rimTrim);
+
+      // Illuminated main basin water disk + animated ripple rings
+      var waterDisk = new THREE.Mesh(new THREE.CircleGeometry(basinR - 0.14, 20), wMat);
+      waterDisk.rotation.x = -Math.PI / 2; waterDisk.position.y = 0.48;
+      g.add(waterDisk);
+
+      var ripples = [];
+      for (var ri = 0; ri < 2; ri++) {
+        var rip = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.44, 20), taJetMat);
+        rip.rotation.x = -Math.PI / 2; rip.position.y = 0.505;
+        g.add(rip);
+        ripples.push({ mesh: rip, phase: ri * 0.5, maxR: (basinR - 0.28) / 0.44 });
+      }
+
+      buildTaUplights(g, basinR - 0.06, cfg.uplights || 4, 0.56, ledMat);
+
+      var entry = {
+        type: cfg.style, grp: g, jets: [], ripples: ripples,
+        plume: null, globe: null, halo: null, orb: null, phase: ti.x * 0.05 + ti.z * 0.07
+      };
+      var orbMat = null;
+
+      if (cfg.style === "tiered") {
+        // Two-tier classic Cyber-Edo water fountain
+        var ped1 = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.54, 1.35, 10), taStoneLightMat);
+        ped1.position.y = 1.12;
+        var bowl1 = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 0.58, 0.34, 14), taGraniteMat);
+        bowl1.position.y = 1.84;
+        var bowl1Rim = new THREE.Mesh(new THREE.TorusGeometry(1.10, 0.07, 6, 18), taBrassMat);
+        bowl1Rim.rotation.x = Math.PI / 2; bowl1Rim.position.y = 2.0;
+        var bowl1Led = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.032, 6, 20), ledMat);
+        bowl1Led.rotation.x = Math.PI / 2; bowl1Led.position.y = 1.84;
+        var bowl1Water = new THREE.Mesh(new THREE.CircleGeometry(1.03, 16), wMat);
+        bowl1Water.rotation.x = -Math.PI / 2; bowl1Water.position.y = 2.01;
+        var ped2 = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.32, 0.95, 10), taStoneLightMat);
+        ped2.position.y = 2.42;
+        var bowl2 = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.28, 0.22, 12), taBrassMat);
+        bowl2.position.y = 2.94;
+        var nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 8), taBrassMat);
+        nozzle.position.y = 3.18;
+        var plume = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 1.55, 8), taJetMat);
+        plume.position.y = 3.92;
+        var crownOrb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), ledMat);
+        crownOrb.position.y = 3.04;
+        g.add(ped1, bowl1, bowl1Rim, bowl1Led, bowl1Water, ped2, bowl2, nozzle, plume, crownOrb);
+        entry.plume = plume;
+        entry.jets = buildTaSprayJets(g, 1.48, 0.50, 6, 0.52, 1.35);
+      } else if (cfg.style === "globe") {
+        // Grand Insular Life Unity Globe & Fountain
+        var gPed = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.78, 1.45, 12), taGraniteMat);
+        gPed.position.y = 1.15;
+        var gCollar = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.08, 8, 18), taBrassMat);
+        gCollar.rotation.x = Math.PI / 2; gCollar.position.y = 1.88;
+        var gLedCollar = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.04, 6, 20), ledMat);
+        gLedCollar.rotation.x = Math.PI / 2; gLedCollar.position.y = 1.58;
+        g.add(gPed, gCollar, gLedCollar);
+        for (var fi = 0; fi < 4; fi++) {
+          var fAng = (fi / 4) * Math.PI * 2;
+          var fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.25, 0.34), taBrassMat);
+          fin.position.set(Math.cos(fAng) * 0.62, 1.42, Math.sin(fAng) * 0.62);
+          fin.rotation.y = -fAng + Math.PI / 2;
+          g.add(fin);
+        }
+        var globeGrp = new THREE.Group();
+        globeGrp.position.y = 3.25;
+        orbMat = new THREE.MeshStandardMaterial({
+          color: cfg.orbDay, emissive: cfg.orbNight, emissiveIntensity: 0.22,
+          roughness: 0.16, metalness: 0.35
+        });
+        var globeCore = new THREE.Mesh(new THREE.SphereGeometry(0.88, 16, 12), orbMat);
+        var arm1 = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.055, 8, 24), taBrassMat);
+        var arm2 = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.055, 8, 24), taBrassMat);
+        arm2.rotation.y = Math.PI / 2;
+        var armEq = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.04, 6, 24), ledMat);
+        armEq.rotation.x = Math.PI / 2 + 0.35;
+        globeGrp.add(globeCore, arm1, arm2, armEq);
+        var gPlume = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.14, 1.1, 8), taJetMat);
+        gPlume.position.y = 4.65;
+        g.add(globeGrp, gPlume);
+        entry.globe = globeGrp;
+        entry.plume = gPlume;
+        entry.jets = buildTaSprayJets(g, 1.72, 0.50, 8, 0.56, 1.42);
+      } else if (cfg.style === "sunburst") {
+        // West Blvd / Roxas Blvd Manila Bay Sunset Monument
+        var sPed = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 1.55, 8), taGraniteMat);
+        sPed.position.y = 1.18;
+        var sCap = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.44, 0.22, 8), taBrassMat);
+        sCap.position.y = 2.04;
+        var waveL = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.11, 8, 16, Math.PI * 1.15), taStoneLightMat);
+        waveL.position.set(0, 2.95, 0); waveL.rotation.z = Math.PI * 0.42;
+        var waveR = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.085, 8, 16, Math.PI * 0.95), taBrassMat);
+        waveR.position.set(0, 2.95, 0); waveR.rotation.z = -Math.PI * 0.52; waveR.rotation.y = 0.22;
+        orbMat = new THREE.MeshStandardMaterial({
+          color: cfg.orbDay, emissive: cfg.orbNight, emissiveIntensity: 0.24,
+          roughness: 0.18, metalness: 0.45
+        });
+        var sunOrb = new THREE.Mesh(new THREE.SphereGeometry(0.58, 14, 12), orbMat);
+        sunOrb.position.y = 2.95;
+        var sunHalo = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.04, 6, 24), ledMat);
+        sunHalo.position.y = 2.95;
+        var sPlume = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 0.9, 8), taJetMat);
+        sPlume.position.y = 4.05;
+        g.add(sPed, sCap, waveL, waveR, sunOrb, sunHalo, sPlume);
+        entry.orb = sunOrb;
+        entry.halo = sunHalo;
+        entry.plume = sPlume;
+        entry.jets = buildTaSprayJets(g, 1.32, 0.50, 4, 0.50, 1.12);
+      } else if (cfg.style === "pearl") {
+        // Compact Roxas Blvd North Coastal Pearl Lantern Statue (fits rIsl=1.5)
+        var pCol = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 1.95, 8), taGraniteMat);
+        pCol.position.y = 1.42;
+        var pBand = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 6, 16), taBrassMat);
+        pBand.rotation.x = Math.PI / 2; pBand.position.y = 2.38;
+        orbMat = new THREE.MeshStandardMaterial({
+          color: cfg.orbDay, emissive: cfg.orbNight, emissiveIntensity: 0.22,
+          roughness: 0.14, metalness: 0.18
+        });
+        var pOrb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), orbMat);
+        pOrb.position.y = 2.86;
+        var pRoof = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.44, 6), taBronzeMat);
+        pRoof.position.y = 3.46;
+        var pSpire = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.06, 0.52, 6), taBrassMat);
+        pSpire.position.y = 3.92;
+        var pHalo = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.032, 6, 20), ledMat);
+        pHalo.rotation.x = Math.PI / 2; pHalo.position.y = 2.86;
+        g.add(pCol, pBand, pOrb, pRoof, pSpire, pHalo);
+        entry.orb = pOrb;
+        entry.halo = pHalo;
+        entry.jets = buildTaSprayJets(g, 0.92, 0.50, 4, 0.42, 0.72);
+      } else {
+        // Compact Roxas Blvd South Mini Fountain Obelisk (fits rIsl=1.5)
+        var obBase = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.46, 0.62, 6), taStoneLightMat);
+        obBase.position.y = 0.76;
+        var obShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.28, 2.05, 4), taGraniteMat);
+        obShaft.position.y = 2.05; obShaft.rotation.y = Math.PI / 4;
+        var obEdge = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.18, 1.98, 4), ledMat);
+        obEdge.position.y = 2.02; obEdge.rotation.y = Math.PI / 4;
+        var obCap = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.55, 4), taBrassMat);
+        obCap.position.y = 3.34; obCap.rotation.y = Math.PI / 4;
+        var obPlume = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.11, 0.95, 8), taJetMat);
+        obPlume.position.y = 3.95;
+        g.add(obBase, obShaft, obEdge, obCap, obPlume);
+        entry.plume = obPlume;
+        entry.jets = buildTaSprayJets(g, 0.92, 0.50, 4, 0.46, 0.85);
+      }
+
+      // Clickable invisible proxy + collider kept strictly inside rIsl
+      var hitProxy = new THREE.Mesh(
+        new THREE.CylinderGeometry(basinR * 0.92, basinR * 0.92, 3.8, 10),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitProxy.position.y = 1.9;
+      g.add(hitProxy);
+      registerTaLandmark(hitProxy, cfg.title, cfg.desc);
+      registerTaLandmark(plinth, cfg.title, cfg.desc);
+      var colSz = Math.max(2.0, (basinR - 0.35) * 1.92);
+      addCollider(ti.x, ti.z, colSz, colSz, 0, 5.6);
+
+      scene.add(g);
+      roundaboutAnim.push(entry);
+      roundaboutNight.push({
+        waterMat: wMat, ledMat: ledMat, orbMat: orbMat,
+        poolMat: pool.mat, poolMesh: pool.mesh,
+        waterDay: cfg.waterDay, waterNight: cfg.waterNight,
+        ledDay: cfg.ledDay, ledNight: cfg.ledNight,
+        orbDay: cfg.orbDay || 0xffffff, orbNight: cfg.orbNight || 0xffffff,
+        poolMax: cfg.poolMax || 0.48
+      });
+    }
+
     [
-      { x:   0.0, z:  -90.0, rOut: 16.8, rIsl: 2.5 }, // North Avenue Roundabout (clear of Pagoda!)
-      { x:   0.0, z:   90.0, rOut: 16.8, rIsl: 2.5 }, // South Avenue Roundabout (clear of South Gate!)
-      { x:  84.0, z:    0.0, rOut: 16.8, rIsl: 2.7 }, // Insular Life Corporate Drop-off Circle
-      { x: -62.0, z:    0.0, rOut: 16.0, rIsl: 2.2 }, // West Boulevard Turnaround at Roxas Blvd
-      { x: -82.0, z: -122.0, rOut:  8.2, rIsl: 1.5 }, // Roxas Blvd North U-turn
-      { x: -82.0, z:  122.0, rOut:  8.2, rIsl: 1.5 }  // Roxas Blvd South U-turn
+      {
+        x:   0.0, z:  -90.0, rOut: 16.8, rIsl: 2.5,
+        cfg: { style: "tiered", title: "North Avenue Jade Fountain", desc: "Illuminated two-tier Cyber-Edo fountain", waterDay: 0x1b8ca8, waterNight: 0x22f3e6, ledDay: 0x67a7b3, ledNight: 0x3ef7e8, poolR: 6.4, poolTint: 0x22e8dc, poolMax: 0.46, uplights: 4 }
+      },
+      {
+        x:   0.0, z:   90.0, rOut: 16.8, rIsl: 2.5,
+        cfg: { style: "tiered", title: "South Gate Golden Fountain", desc: "Warm amber & jade illuminated roundabout fountain", waterDay: 0x238aa0, waterNight: 0x35d9f5, ledDay: 0xa89268, ledNight: 0xffc857, poolR: 6.4, poolTint: 0xffc864, poolMax: 0.48, uplights: 4 }
+      },
+      {
+        x:  84.0, z:    0.0, rOut: 16.8, rIsl: 2.7,
+        cfg: { style: "globe", title: "InLife Unity Globe Fountain", desc: "Rotating illuminated globe & grand corporate fountain", waterDay: 0x1d6ea8, waterNight: 0x38bdf8, ledDay: 0x9aa4b2, ledNight: 0xfde047, orbDay: 0x3888c4, orbNight: 0x60c5ff, poolR: 7.2, poolTint: 0xf0be59, poolMax: 0.54, uplights: 6 }
+      },
+      {
+        x: -62.0, z:    0.0, rOut: 16.0, rIsl: 2.2,
+        cfg: { style: "sunburst", title: "Manila Bay Sunset Monument", desc: "Golden wave & sunburst statue-fountain at Roxas junction", waterDay: 0x1b7c9e, waterNight: 0x38e2d8, ledDay: 0xb08a6c, ledNight: 0xff9f43, orbDay: 0xd99a4e, orbNight: 0xffb732, poolR: 5.8, poolTint: 0xff9f43, poolMax: 0.52, uplights: 4 }
+      },
+      {
+        x: -82.0, z: -122.0, rOut:  8.2, rIsl: 1.5,
+        cfg: { style: "pearl", title: "Baywalk North Pearl Lantern", desc: "Illuminated coastal pearl beacon statue along Roxas Blvd", waterDay: 0x1d8a9f, waterNight: 0x2df5e8, ledDay: 0x8ea4b5, ledNight: 0xffe082, orbDay: 0xdbeafe, orbNight: 0xfff3c4, poolR: 4.2, poolTint: 0xffd27a, poolMax: 0.48, uplights: 4 }
+      },
+      {
+        x: -82.0, z:  122.0, rOut:  8.2, rIsl: 1.5,
+        cfg: { style: "obelisk", title: "Baywalk South Fountain Obelisk", desc: "Compact illuminated coastal obelisk & bubbling fountain", waterDay: 0x1d7ea3, waterNight: 0x38e0f5, ledDay: 0x7ba4b5, ledNight: 0x4ef7ff, poolR: 4.2, poolTint: 0x38e0f5, poolMax: 0.48, uplights: 4 }
+      }
     ].forEach(function(ti) {
       var apron = new THREE.Mesh(new THREE.CircleGeometry(ti.rOut, 28), taAsphaltMat);
       apron.rotation.x = -Math.PI / 2; apron.position.set(ti.x, 0.015, ti.z);
@@ -8387,6 +8720,7 @@
       var ring = new THREE.Mesh(new THREE.RingGeometry(ti.rIsl + 0.4, ti.rIsl + 0.72, 24), taGoldMat);
       ring.rotation.x = -Math.PI / 2; ring.position.set(ti.x, 0.04, ti.z);
       scene.add(apron, isl, ring);
+      buildTaFountainIsland(ti, ti.cfg);
     });
 
     // 5 Closed Continuous City Loops (widened lane spacing — spacious, zero crowding!)
@@ -9582,7 +9916,7 @@
         hoveredObj=hits[0].object; canvas.classList.add("is-hovering");
         var u=hoveredObj.userData;
         if (hoverPill){
-          if (u.kind==="npc") hoverPill.textContent="💬 "+u.npc.name+" — Press E to Interact";
+          if (u.kind==="npc") hoverPill.textContent="💬 "+u.npc.name+" — Click or Press E for Reminder";
           else if (u.kind==="shopOwner") hoverPill.textContent="💬 "+u.owner.name+" ("+u.owner.shopName+") — Click or Press E to Talk";
           else if (u.kind==="tech") hoverPill.textContent="📺 "+u.brand+" — "+u.prod;
           else if (u.kind==="food") hoverPill.textContent="🍜 "+u.brand+" — "+u.prod;
@@ -9622,7 +9956,7 @@
         var hits=raycaster.intersectObjects(clickableMeshes,false);
         if (hits.length>0 && hits[0].object.userData){
           var u=hits[0].object.userData;
-          if (u.kind==="npc") { if (!activeShopOwner && !mgHandleNpcInteract(u.npc)) openNpcDialog(u.npc); }
+          if (u.kind==="npc") { if (!activeShopOwner && !mgHandleNpcInteract(u.npc)) { if (activeTalkingNpc === u.npc) closeRpgDialog(); else openNpcDialog(u.npc); } }
           else if (u.kind==="shopOwner") { if (!isFlying && !activeShopOwner) openShopDialog(u.owner); }
           else if (u.kind==="arcade") { window.startMiniGame("quiz"); }
           else if (u.kind==="tech") { showDojoToast("📺 "+u.brand+": "+u.prod); if (sfxEnabled) playWoodTap(620,0.05); }
@@ -9679,7 +10013,7 @@
       else if (k==="e") {
         if (nearestNpc && !isFlying) {
           if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
-          else if (!mgHandleNpcInteract(nearestNpc)) openNpcDialog(nearestNpc);
+          else if (!mgHandleNpcInteract(nearestNpc)) { if (activeTalkingNpc === nearestNpc) closeRpgDialog(); else openNpcDialog(nearestNpc); }
         }
         else if (!isFlying && Math.hypot(playerGroup.position.x - ARCADE_POS.x, playerGroup.position.z - ARCADE_POS.z) < 6.5) { window.startMiniGame("quiz"); }
       }
@@ -9913,6 +10247,27 @@
         _lerpHexColor(carHeadMat.color, 0xd8dee6, 0xfff8d6, nightGlow);
         carBeamMat.opacity = nightGlow * 0.68;
         for (var cbI = 0; cbI < carBeams.length; cbI++) carBeams[cbI].visible = lightsOn;
+      }
+
+      // Auto-lit roundabout water fountains & statues (water, LED rings, statue cores, ground glow pools)
+      if (typeof roundaboutNight !== "undefined" && roundaboutNight.length) {
+        if (typeof taJetMat !== "undefined") {
+          _lerpHexColor(taJetMat.color, 0xdff8ff, 0x8ef9ff, nightGlow);
+          taJetMat.opacity = _lerpNum(0.38, 0.78, nightGlow);
+        }
+        for (var rnI = 0; rnI < roundaboutNight.length; rnI++) {
+          var rn = roundaboutNight[rnI];
+          _lerpHexColor(rn.waterMat.color, rn.waterDay, rn.waterNight, nightGlow * 0.45);
+          rn.waterMat.emissiveIntensity = _lerpNum(0.08, 1.18, nightGlow);
+          _lerpHexColor(rn.ledMat.color, rn.ledDay, rn.ledNight, nightGlow);
+          rn.ledMat.opacity = _lerpNum(0.28, 0.96, nightGlow);
+          if (rn.orbMat) {
+            _lerpHexColor(rn.orbMat.color, rn.orbDay, rn.orbNight, nightGlow * 0.5);
+            rn.orbMat.emissiveIntensity = _lerpNum(0.14, 1.35, nightGlow);
+          }
+          rn.poolMat.opacity = nightGlow * rn.poolMax;
+          rn.poolMesh.visible = lightsOn;
+        }
       }
 
       // Smart PointLight culling — truly OFF (visible=false) during bright daylight!
@@ -10613,6 +10968,44 @@
             eb.mR.color.setHex(!leftOn && flashHi ? 0xffffff : 0x94a3b8);
           }
         }
+        // Animate roundabout water fountains & statues (zero allocations!)
+        if (typeof roundaboutAnim !== "undefined" && roundaboutAnim.length) {
+          for (var raI = 0; raI < roundaboutAnim.length; raI++) {
+            var ra = roundaboutAnim[raI];
+            var ph = ra.phase;
+            if (ra.plume) {
+              var plS = 0.86 + Math.sin(t * 5.2 + ph) * 0.14 + Math.sin(t * 11.4 + ph) * 0.05;
+              ra.plume.scale.set(0.92 + Math.sin(t * 4.1 + ph) * 0.08, plS, 0.92 + Math.cos(t * 4.1 + ph) * 0.08);
+            }
+            for (var rji = 0; rji < ra.jets.length; rji++) {
+              var jObj = ra.jets[rji];
+              var jS = 0.78 + Math.sin(t * 5.8 + jObj.phase + ph) * 0.22;
+              jObj.mesh.scale.set(1, jS, 1);
+            }
+            for (var rri = 0; rri < ra.ripples.length; rri++) {
+              var rObj = ra.ripples[rri];
+              var u = ((t * 0.42 + rObj.phase + ph * 0.1) % 1 + 1) % 1;
+              var sc = 0.55 + u * (rObj.maxR - 0.55);
+              rObj.mesh.scale.set(sc, sc, 1);
+            }
+            if (ra.globe) {
+              ra.globe.rotation.y = t * 0.48 + ph;
+              ra.globe.position.y = 3.25 + Math.sin(t * 1.9 + ph) * 0.06;
+            }
+            if (ra.halo) {
+              if (ra.type === "sunburst") {
+                ra.halo.rotation.y = t * 0.35 + ph;
+                ra.halo.rotation.x = Math.sin(t * 0.7 + ph) * 0.16;
+              } else {
+                ra.halo.rotation.z = t * 0.85 + ph;
+                ra.halo.position.y = 2.86 + Math.sin(t * 2.2 + ph) * 0.05;
+              }
+            }
+            if (ra.orb && ra.type === "pearl") {
+              ra.orb.position.y = 2.86 + Math.sin(t * 2.2 + ph) * 0.05;
+            }
+          }
+        }
         // Animate Park seesaw & swing set (with live interactive push/boost decay!)
         if (parkSeesawBoost > 0) parkSeesawBoost = Math.max(0, parkSeesawBoost - dt * 0.34);
         if (parkSwingBoost[0] > 0) parkSwingBoost[0] = Math.max(0, parkSwingBoost[0] - dt * 0.26);
@@ -10764,10 +11157,12 @@
       sc.fillRect(bx(-92.0), 0, 17.5 * MM_SCALE, S);
       sc.fillRect(bx(-20), 0, 40 * MM_SCALE, S);
       sc.fillRect(bx(-84), bz(-20), 182 * MM_SCALE, 40 * MM_SCALE);
-      // Turnaround roundabouts
-      sc.fillStyle = "rgba(42,58,76,0.95)";
-      [[0,-90,16.8],[0,90,16.8],[84,0,16.8],[-62,0,16.0],[-82.0,-122,8.2],[-82.0,122,8.2]].forEach(function(ra) {
+      // Turnaround roundabouts + illuminated fountain/statue island dots
+      [[0,-90,16.8,2.5,"#3ef7e8"],[0,90,16.8,2.5,"#ffc857"],[84,0,16.8,2.7,"#fde047"],[-62,0,16.0,2.2,"#ff9f43"],[-82.0,-122,8.2,1.5,"#ffe082"],[-82.0,122,8.2,1.5,"#4ef7ff"]].forEach(function(ra) {
+        sc.fillStyle = "rgba(42,58,76,0.95)";
         sc.beginPath(); sc.arc(bx(ra[0]), bz(ra[1]), ra[2] * MM_SCALE, 0, Math.PI * 2); sc.fill();
+        sc.fillStyle = ra[4];
+        sc.beginPath(); sc.arc(bx(ra[0]), bz(ra[1]), Math.max(2.0, ra[3] * MM_SCALE), 0, Math.PI * 2); sc.fill();
       });
       // Scramble square outline (matches widened ±17.2 sidewalks)
       sc.strokeStyle = "rgba(217,154,78,0.52)"; sc.lineWidth = 1;
