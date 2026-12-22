@@ -2864,7 +2864,7 @@
     var lobbyDoorGlassMat = new THREE.MeshBasicMaterial({ color: 0xffdf9a, transparent: true, opacity: 0.78 });
     var lobbyCanopyMat = new THREE.MeshStandardMaterial({ color: 0x2a3647, roughness: 0.45, metalness: 0.65 });
     var lobbyPortalMats = [lobbyDoorGlassMat];
-    [
+    var mWarm = new THREE.MeshBasicMaterial({ color: 0xffcc70 });
       { x: -21.0, z: -30.0, ry:  Math.PI / 2 }, // NW Tower East Lobby
       { x: -21.0, z:  30.0, ry:  Math.PI / 2 }, // SW Tower East Lobby
       { x:  21.0, z:  30.0, ry: -Math.PI / 2 }, // SE Tower West Lobby
@@ -2890,7 +2890,7 @@
     var mTeal = new THREE.MeshStandardMaterial({ color: 0x22303e, map: tT, emissiveMap: tT, emissive: 0x2bd6d6, emissiveIntensity: 0.92, roughness: 0.60, metalness: 0.38 });
     var mSteel = new THREE.MeshStandardMaterial({ color: 0x242e3b, roughness: 0.55, metalness: 0.58 });
     var mStone = new THREE.MeshStandardMaterial({ color: 0x3e4857, roughness: 0.86, metalness: 0.10 });
-    var mWarm = new THREE.MeshBasicMaterial({ color: 0xffcc70 }), mRedCh = new THREE.MeshBasicMaterial({ color: 0xff5245 });
+var mRedCh = new THREE.MeshBasicMaterial({ color: 0xff5245 });
     var bldgCrownGoldMat = new THREE.MeshBasicMaterial({ color: 0xffcb74, transparent: true, opacity: 0.92 });
     var bldgCrownTealMat = new THREE.MeshBasicMaterial({ color: 0x3ef0dc, transparent: true, opacity: 0.92 });
     var bldgBeaconMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
@@ -4060,6 +4060,7 @@
     // Shared Adult Character Materials & Low-Poly Geometry Pool (fixes hoisted npcEyeMat bug!)
     var npcBlushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.55 });
     var npcEyeMat = new THREE.MeshBasicMaterial({ color: 0x18181b });
+var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     var npcGoldPinMat = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.28, metalness: 0.85 });
     var npcFrameMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.26, metalness: 0.72 });
     var npcGlassLensMat = new THREE.MeshBasicMaterial({ color: 0x9ed8f5, transparent: true, opacity: 0.42 });
@@ -5871,7 +5872,6 @@
     var caneBrassMat = new THREE.MeshStandardMaterial({ color: 0xd9a75a, roughness: 0.30, metalness: 0.85 });
     var caneTipMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.90, metalness: 0.05 });
     var leashMat = new THREE.MeshBasicMaterial({ color: 0xe5c17d });
-    var npcHitMat = new THREE.MeshBasicMaterial({ visible: false });
     var npcCushionMat = new THREE.MeshStandardMaterial({ color: 0xfef9f2, roughness: 0.9 });
     var npcBabyCapMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
     var npcBasketMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
