@@ -1817,7 +1817,7 @@
   function initCyberEdoStacks3D() {
     var canvas = document.getElementById("webgl-bg"); if (!canvas || typeof THREE === "undefined") return;
     var scene = new THREE.Scene(); scene.background = new THREE.Color(0x142038); scene.fog = new THREE.FogExp2(0x17243d, 0.0034);
-    var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 450); camera.position.set(0, 9.5, 22);
+    var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 700); camera.position.set(0, 9.5, 22);
     var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     if (THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.38; }
@@ -1919,8 +1919,8 @@
       var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); return t;
     }
     var roadNS = new THREE.Mesh(new THREE.PlaneGeometry(36, 360), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadTex(), roughness: 0.70, metalness: 0.16 })); roadNS.rotation.x = -Math.PI / 2; scene.add(roadNS);
-    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(240, 36), new THREE.MeshStandardMaterial({ color: 0x242c3a, roughness: 0.72, metalness: 0.16 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.y = 0.01; scene.add(roadEW);
-    var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.y = -0.12; scene.add(groundSides);
+    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 36), new THREE.MeshStandardMaterial({ color: 0x242c3a, roughness: 0.72, metalness: 0.16 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
+    var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.set(116, -0.12, 0); scene.add(groundSides);
 
     var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.92 }), stripeGeo = new THREE.PlaneGeometry(1.2, 4.8), scrambleG = new THREE.Group(); scrambleG.position.y = 0.03;
     for (var sIdx = -12; sIdx <= 12; sIdx += 2.6) {
@@ -1980,6 +1980,7 @@
 
     var CITY_TOWERS = [[-30,-30,18,46,18],[30,-30,18,48,18],[-30,30,18,46,18],[30,30,18,48,18],[-60,-28,16,38,16],[60,-28,16,40,16],[-60,28,16,40,16],[60,28,16,38,16],[-30,-56,16,42,16],[30,-56,16,44,16],[-32,-82,17,48,17],[32,-82,17,46,17],[-34,-108,18,52,18],[34,-108,18,50,18],[-30,56,16,42,16],[30,56,16,44,16],[-32,82,17,48,17],[32,82,17,46,17],[-34,108,18,52,18],[34,108,18,50,18]];
     CITY_TOWERS.forEach(function(sp, idx) {
+      if (idx === 5) return; // Replaced by CTP ASEAN Tower + Walk-In 7-Eleven!
       pushM(idx%2===0 ? gM : tM, sp[0], sp[3]/2, sp[1], sp[2], sp[3], sp[4]);
       pushM(sM, sp[0], sp[3]+0.6, sp[1], sp[2]*1.06, 1.2, sp[4]*1.06);
       pushM(rM, sp[0], sp[3]+3.2, sp[1], sp[2]*1.18, 5.2, sp[4]*1.18, 0, Math.PI/4, 0);
@@ -2043,9 +2044,651 @@
     var shHalo = new THREE.Mesh(new THREE.TorusGeometry(14,0.28,8,36), new THREE.MeshBasicMaterial({color:0x00e5cc,transparent:true,opacity:0.85})); shHalo.position.set(0,38,0);
     southHub.add(shBridge,shHalo); scene.add(southHub);
 
+    var billboards = [], clickableMeshes = [], clientFocusMap = {};
+
+    // =========================================================================
+    // EAST DISTRICT LANDMARK: INSULAR LIFE CORPORATE CENTRE + MINI PARKING LOT
+    // =========================================================================
+    var INLIFE_POS = { x: 112, z: 0 };
+    var PARKING_BOUNDS = { minX: 82, maxX: 124, minZ: -46, maxZ: -22 };
+    var inLifeGlassMat = null, inLifeEmissiveLights = [];
+    var inLifeLampGlowMat = null;
+
+    function mkInLifeGlassTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 512; var cx = c.getContext("2d");
+      // Cool teal-blue reflective curtain wall base
+      var grad = cx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0, "#76a8b8"); grad.addColorStop(0.5, "#4c7f92"); grad.addColorStop(1, "#355e70");
+      cx.fillStyle = grad; cx.fillRect(0, 0, 512, 512);
+      // Individual office window glass pane tint variation
+      var cols = 16, rows = 20, pw = 512 / cols, ph = 512 / rows;
+      for (var ry = 0; ry < rows; ry++) {
+        // Dark mechanical louver bands near mid-lower floors (iconic photo detail)
+        var isLouver = (ry === 15 || ry === 16);
+        for (var rx = 0; rx < cols; rx++) {
+          var v = Math.random();
+          if (isLouver) {
+            cx.fillStyle = v > 0.5 ? "#2e353b" : "#3a4148";
+          } else if (v > 0.78) {
+            cx.fillStyle = "#b8dce6";
+          } else if (v > 0.42) {
+            cx.fillStyle = "#5b93a8";
+          } else if (v > 0.18) {
+            cx.fillStyle = "#3f6e82";
+          } else {
+            cx.fillStyle = "#76b0be";
+          }
+          cx.fillRect(rx * pw + 2, ry * ph + 4, pw - 4, ph - 8);
+          // Subtle glass sheen diagonal streak
+          if (!isLouver && v > 0.6) {
+            cx.fillStyle = "rgba(255,255,255,0.16)";
+            cx.fillRect(rx * pw + 3, ry * ph + 4, 4, ph - 10);
+          }
+        }
+        // Horizontal brushed-silver aluminum spandrel bands (strong Alabang twin-tower read)
+        cx.fillStyle = isLouver ? "#4f565d" : "#a8b2ba";
+        cx.fillRect(0, ry * ph, 512, isLouver ? 5 : 6);
+        cx.fillStyle = "rgba(25,35,45,0.45)";
+        cx.fillRect(0, ry * ph + (isLouver ? 5 : 6), 512, 2);
+        // Fine vertical silver curtain-wall fins (nod to Makati Ayala facade)
+        if (isLouver) {
+          cx.fillStyle = "rgba(20,24,28,0.55)";
+          for (var ly = 6; ly < ph - 2; ly += 4) cx.fillRect(0, ry * ph + ly, 512, 1.5);
+        }
+      }
+      cx.fillStyle = "rgba(200,212,222,0.75)";
+      for (var vx = 0; vx < 512; vx += pw) cx.fillRect(vx - 1, 0, 2.2, 512);
+      var tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 1.5);
+      return tex;
+    }
+
+    function mkInLifeLogoTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 256; var cx = c.getContext("2d");
+      // Brushed silver cladding background
+      var bg = cx.createLinearGradient(0, 0, 512, 256);
+      bg.addColorStop(0, "#cfd6dc"); bg.addColorStop(0.5, "#e2e7ec"); bg.addColorStop(1, "#bfc7ce");
+      cx.fillStyle = bg; cx.fillRect(0, 0, 512, 256);
+      // Subtle cladding panel seam lines
+      cx.strokeStyle = "rgba(70,80,92,0.28)"; cx.lineWidth = 2;
+      cx.strokeRect(4, 4, 504, 248);
+      cx.beginPath(); cx.moveTo(0, 64); cx.lineTo(512, 64); cx.moveTo(0, 192); cx.lineTo(512, 192); cx.stroke();
+      // Iconic colorful globe emblem (left side)
+      var gx = 122, gy = 128, gr = 48;
+      cx.save();
+      cx.shadowColor = "rgba(0,0,0,0.28)"; cx.shadowBlur = 10; cx.shadowOffsetY = 4;
+      var gg = cx.createRadialGradient(gx - 12, gy - 12, 6, gx, gy, gr);
+      gg.addColorStop(0, "#3cb8ff"); gg.addColorStop(0.55, "#1565c0"); gg.addColorStop(1, "#0d47a1");
+      cx.fillStyle = gg; cx.beginPath(); cx.arc(gx, gy, gr, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+      // Red/orange swirling crescent bands across globe
+      cx.save();
+      cx.beginPath(); cx.arc(gx, gy, gr, 0, Math.PI * 2); cx.clip();
+      cx.fillStyle = "#e53935";
+      cx.beginPath(); cx.ellipse(gx - 14, gy - 8, 42, 18, -0.5, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = "#fb8c00";
+      cx.beginPath(); cx.ellipse(gx + 18, gy - 18, 30, 14, 0.4, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = "#fdd835";
+      cx.beginPath(); cx.arc(gx + 22, gy + 16, 16, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = "#ffffff";
+      cx.beginPath(); cx.arc(gx - 4, gy + 4, 14, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = "#0b3d91";
+      cx.beginPath(); cx.arc(gx + 4, gy + 8, 12, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+      // Bold "InLife" wordmark (blue In + dark-red/black Life)
+      cx.font = "900 88px 'Rajdhani', Arial, sans-serif";
+      cx.textBaseline = "middle"; cx.textAlign = "left";
+      cx.shadowColor = "rgba(0,0,0,0.22)"; cx.shadowBlur = 4; cx.shadowOffsetY = 3;
+      cx.fillStyle = "#0055a5"; cx.fillText("In", 186, 120);
+      cx.fillStyle = "#c62828"; cx.fillText("Life", 268, 120);
+      cx.shadowColor = "transparent";
+      cx.font = "800 26px 'Rajdhani', Arial, sans-serif";
+      cx.fillStyle = "#1c2530";
+      cx.fillText("INSULAR LIFE", 190, 168);
+      var tex = new THREE.CanvasTexture(c);
+      try { tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
+      return tex;
+    }
+
+    function mkInLifeGoldSignTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 192; var cx = c.getContext("2d");
+      var bg = cx.createLinearGradient(0, 0, 512, 192);
+      bg.addColorStop(0, "#b8c0c8"); bg.addColorStop(0.5, "#cfd6dd"); bg.addColorStop(1, "#aeb6be");
+      cx.fillStyle = bg; cx.fillRect(0, 0, 512, 192);
+      cx.strokeStyle = "rgba(50,60,70,0.25)"; cx.lineWidth = 3; cx.strokeRect(4, 4, 504, 184);
+      cx.textAlign = "center"; cx.textBaseline = "middle";
+      // Extruded metallic gold shadow
+      cx.fillStyle = "#5b3b07";
+      cx.font = "900 58px 'Cinzel', 'Rajdhani', serif";
+      cx.fillText("INSULAR LIFE", 259, 77);
+      cx.font = "800 32px 'Rajdhani', Arial, sans-serif";
+      cx.fillText("CORPORATE CENTRE", 259, 128);
+      // Bright brushed gold face
+      var gg = cx.createLinearGradient(0, 42, 0, 148);
+      gg.addColorStop(0, "#ffe89e"); gg.addColorStop(0.5, "#d8a038"); gg.addColorStop(1, "#9c6a12");
+      cx.fillStyle = gg;
+      cx.font = "900 58px 'Cinzel', 'Rajdhani', serif";
+      cx.fillText("INSULAR LIFE", 256, 74);
+      cx.font = "800 32px 'Rajdhani', Arial, sans-serif";
+      cx.fillText("CORPORATE CENTRE", 256, 125);
+      var tex = new THREE.CanvasTexture(c);
+      try { tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
+      return tex;
+    }
+
+    function mkBasReliefTex(isRight) {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 192; var cx = c.getContext("2d");
+      // Dark architectural stone background with horizontal band
+      cx.fillStyle = "#4c5055"; cx.fillRect(0, 0, 512, 192);
+      cx.fillStyle = "#62676d"; cx.fillRect(0, 0, 512, 34); cx.fillRect(0, 134, 512, 58);
+      // Subtle seam joints
+      cx.strokeStyle = "rgba(25,28,32,0.45)"; cx.lineWidth = 2;
+      for (var sx = 64; sx < 512; sx += 64) { cx.beginPath(); cx.moveTo(sx, 0); cx.lineTo(sx, 192); cx.stroke(); }
+      // Sculpted silver-gray bas-relief silhouettes (Filipino family, palms, star & community)
+      cx.save();
+      if (isRight) { cx.translate(512, 0); cx.scale(-1, 1); }
+      cx.shadowColor = "rgba(0,0,0,0.6)"; cx.shadowBlur = 6; cx.shadowOffsetX = 4; cx.shadowOffsetY = 5;
+      cx.fillStyle = "#cfd3d8";
+      // Community houses & arch
+      cx.fillRect(28, 108, 48, 48);
+      cx.beginPath(); cx.moveTo(22, 108); cx.lineTo(52, 82); cx.lineTo(82, 108); cx.closePath(); cx.fill();
+      // Stylized figures group
+      var figs = [[106,120,16],[132,110,18],[156,126,14],[228,116,17],[258,106,19],[286,124,14],[364,112,18],[394,104,20],[426,122,15]];
+      figs.forEach(function(f) {
+        cx.beginPath(); cx.arc(f[0], f[1] - 28, f[2] * 0.48, 0, Math.PI * 2); cx.fill();
+        cx.fillRect(f[0] - f[2] * 0.42, f[1] - 18, f[2] * 0.84, 52 + (135 - f[1]) * 0.25);
+      });
+      // Palm tree motif
+      cx.fillRect(190, 68, 9, 88);
+      [-1.0, -0.45, 0.25, 0.85, 1.35].forEach(function(a) {
+        cx.beginPath(); cx.ellipse(194 + Math.cos(a) * 26, 66 + Math.sin(a) * 12, 24, 6, a * 0.55, 0, Math.PI * 2); cx.fill();
+      });
+      // 8-ray Filipino sun / star emblem
+      cx.save(); cx.translate(466, 66);
+      for (var r = 0; r < 8; r++) {
+        cx.rotate(Math.PI / 4);
+        cx.fillRect(-3, -24, 6, 48);
+      }
+      cx.beginPath(); cx.arc(0, 0, 10, 0, Math.PI * 2); cx.fill();
+      cx.restore();
+      cx.restore();
+      var tex = new THREE.CanvasTexture(c);
+      try { tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
+      return tex;
+    }
+
+    function mkHazardCurbTex() {
+      var c = document.createElement("canvas"); c.width = 256; c.height = 32; var cx = c.getContext("2d");
+      cx.fillStyle = "#eab308"; cx.fillRect(0, 0, 256, 32);
+      cx.fillStyle = "#18181b";
+      for (var x = -32; x < 288; x += 32) {
+        cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x + 16, 0); cx.lineTo(x + 4, 32); cx.lineTo(x - 12, 32); cx.closePath(); cx.fill();
+      }
+      var tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping; tex.repeat.set(8, 1);
+      return tex;
+    }
+
+    function mkParkingAsphaltTex() {
+      var c = document.createElement("canvas"); c.width = 1024; c.height = 512; var cx = c.getContext("2d");
+      // Crisp dark asphalt base
+      cx.fillStyle = "#262d38"; cx.fillRect(0, 0, 1024, 512);
+      for (var n = 0; n < 6000; n++) {
+        var g = 32 + Math.floor(Math.random() * 22);
+        cx.fillStyle = "rgb(" + g + "," + (g + 4) + "," + (g + 9) + ")";
+        cx.fillRect(Math.random() * 1024, Math.random() * 512, 2, 2);
+      }
+      // Subtle center drive aisle lane mark (dashed yellow)
+      cx.fillStyle = "rgba(250,204,21,0.55)";
+      for (var dx = 80; dx < 940; dx += 96) cx.fillRect(dx, 253, 44, 6);
+      // 6 parking bays North row (y: 16..158) + 6 bays South row (y: 354..496)
+      var bxStart = 126, bw = 132;
+      cx.strokeStyle = "#f4f6f8"; cx.lineWidth = 6;
+      // PWD Blue accessible bay at North bay #0
+      cx.fillStyle = "#1d4ed8"; cx.fillRect(bxStart + 6, 22, bw - 12, 132);
+      cx.strokeStyle = "#ffffff"; cx.lineWidth = 5;
+      cx.strokeRect(bxStart + 24, 42, bw - 48, 92);
+      cx.fillStyle = "#ffffff"; cx.font = "900 54px Arial, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText("P", bxStart + bw / 2, 88);
+      // Stall dividing lines
+      cx.strokeStyle = "#f2f5f8"; cx.lineWidth = 7;
+      for (var i = 0; i <= 6; i++) {
+        var lx = bxStart + i * bw;
+        cx.beginPath(); cx.moveTo(lx, 18); cx.lineTo(lx, 158); cx.stroke();
+        cx.beginPath(); cx.moveTo(lx, 354); cx.lineTo(lx, 494); cx.stroke();
+      }
+      // Yellow outer perimeter lines + back stops
+      cx.fillStyle = "#eab308";
+      cx.fillRect(bxStart - 4, 14, bw * 6 + 8, 8);
+      cx.fillRect(bxStart - 4, 490, bw * 6 + 8, 8);
+      cx.fillRect(10, 14, 10, 144);
+      cx.fillRect(10, 354, 10, 144);
+      // Entry throat crosswalk / chevrons (West side x=16..108)
+      cx.fillStyle = "rgba(255,255,255,0.78)";
+      for (var wy = 192; wy <= 318; wy += 32) cx.fillRect(22, wy, 48, 16);
+      // Directional arrows in aisle
+      function drawArrow(ax, ay, dir) {
+        cx.save(); cx.translate(ax, ay); if (dir < 0) cx.scale(-1, 1);
+        cx.fillStyle = "rgba(248,250,252,0.75)";
+        cx.fillRect(-38, -7, 44, 14);
+        cx.beginPath(); cx.moveTo(6, -20); cx.lineTo(40, 0); cx.lineTo(6, 20); cx.closePath(); cx.fill();
+        cx.restore();
+      }
+      drawArrow(320, 210, 1); drawArrow(720, 210, 1);
+      drawArrow(720, 302, -1); drawArrow(320, 302, -1);
+      // Subtle painted "VISITOR" & "INLIFE" stencil in entry aisle
+      cx.fillStyle = "rgba(250,204,21,0.68)";
+      cx.font = "900 28px 'Rajdhani', Arial, sans-serif"; cx.textAlign = "center";
+      cx.fillText("INLIFE PARKING", 522, 256);
+      var tex = new THREE.CanvasTexture(c);
+      try { tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
+      return tex;
+    }
+
+    (function buildInsularLifeAndParking() {
+      var glassTex = mkInLifeGlassTex();
+      inLifeGlassMat = new THREE.MeshStandardMaterial({
+        color: 0xcde4ee, map: glassTex, emissiveMap: glassTex, emissive: 0x3b8ea5,
+        emissiveIntensity: 0.72, roughness: 0.24, metalness: 0.68
+      });
+      var mSilver = new THREE.MeshStandardMaterial({ color: 0xc5ccd3, roughness: 0.34, metalness: 0.72 });
+      var mSilverLight = new THREE.MeshStandardMaterial({ color: 0xd9dfe5, roughness: 0.30, metalness: 0.56 });
+      var mDarkStone = new THREE.MeshStandardMaterial({ color: 0x454a50, roughness: 0.78, metalness: 0.14 });
+      var mMidStone = new THREE.MeshStandardMaterial({ color: 0x62686f, roughness: 0.72, metalness: 0.18 });
+      var mGoldTrim = new THREE.MeshStandardMaterial({ color: 0xd8a038, roughness: 0.26, metalness: 0.84 });
+      var mLobbyGlass = new THREE.MeshStandardMaterial({ color: 0x99d6ea, emissive: 0xffe4a8, emissiveIntensity: 0.38, roughness: 0.18, metalness: 0.55 });
+      var mHazard = new THREE.MeshStandardMaterial({ map: mkHazardCurbTex(), roughness: 0.62, metalness: 0.12 });
+      var mLeaf = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.65, metalness: 0.04 });
+      var mLeafBright = new THREE.MeshStandardMaterial({ color: 0x4caf50, roughness: 0.62, metalness: 0.04 });
+
+      // 1) East Corporate Plaza Apron + Drop-Off Driveway (flush transitions from roadEW)
+      var plazaApron = new THREE.Mesh(
+        new THREE.BoxGeometry(50, 0.28, 46),
+        new THREE.MeshStandardMaterial({ color: 0x2f3640, roughness: 0.78, metalness: 0.14 })
+      );
+      plazaApron.position.set(107, 0.10, 0);
+      scene.add(plazaApron);
+
+      // Raised sidewalk plinth right under the building footprint
+      var bldgPlinth = new THREE.Mesh(
+        new THREE.BoxGeometry(24, 0.34, 42),
+        new THREE.MeshStandardMaterial({ color: 0x767c84, roughness: 0.74, metalness: 0.12 })
+      );
+      bldgPlinth.position.set(113, 0.24, 0);
+      scene.add(bldgPlinth);
+
+      // Black-and-yellow striped driveway drop-off curbs along North & South edge of front plaza
+      [-18.8, 18.8].forEach(function(cz) {
+        var curb = new THREE.Mesh(new THREE.BoxGeometry(22, 0.30, 0.65), mHazard);
+        curb.position.set(92.5, 0.26, cz);
+        scene.add(curb);
+      });
+
+      // 2) Insular Life Corporate Centre — Twin Curved Glass Towers Group (faces West -X)
+      var il = new THREE.Group();
+      il.position.set(INLIFE_POS.x, 0.36, INLIFE_POS.z);
+      il.rotation.y = -Math.PI / 2; // local +Z faces West (-X) down East-West Boulevard!
+
+      function tagInLife(mesh) {
+        mesh.userData = { kind: "landmark", title: "Insular Life Corporate Centre", desc: "Iconic twin curved glass towers — East District Landmark" };
+        clickableMeshes.push(mesh);
+      }
+
+      // Twin Curved Elliptical Glass Towers (left x = -11.4, right x = +11.4)
+      [-11.4, 11.4].forEach(function(tx, idx) {
+        var tGrp = new THREE.Group();
+        tGrp.position.set(tx, 0, -2.0);
+        // Main curved glass tower shaft (oval cross-section)
+        var shaft = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 48, 28), inLifeGlassMat);
+        shaft.scale.set(1.16, 1, 0.88);
+        shaft.position.y = 32.5;
+        tGrp.add(shaft);
+        tagInLife(shaft);
+
+        // Lower stone-clad base drum (matches Photos 1 & 2)
+        var baseDrum = new THREE.Mesh(new THREE.CylinderGeometry(7.95, 8.2, 9.6, 28), mDarkStone);
+        baseDrum.scale.set(1.16, 1, 0.90);
+        baseDrum.position.y = 4.8;
+        tGrp.add(baseDrum);
+        tagInLife(baseDrum);
+
+        // Alternating light-stone horizontal architectural bands around base
+        [2.2, 5.1, 8.2].forEach(function(by) {
+          var band = new THREE.Mesh(new THREE.CylinderGeometry(8.05, 8.05, 0.65, 28), mMidStone);
+          band.scale.set(1.165, 1, 0.905);
+          band.position.y = by;
+          tGrp.add(band);
+        });
+
+        // Subtle metallic silver cornice rings up the glass tower
+        [10.2, 18.0, 26.0, 34.0, 42.0, 50.0, 56.2].forEach(function(ry) {
+          var ring = new THREE.Mesh(new THREE.CylinderGeometry(7.52, 7.52, 0.42, 28), mSilver);
+          ring.scale.set(1.168, 1, 0.888);
+          ring.position.y = ry;
+          tGrp.add(ring);
+        });
+
+        // Stepped & notched silver rooftop crown (exact Alabang silhouette!)
+        var crownBase = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.4, 2.2, 28), mSilverLight);
+        crownBase.scale.set(1.15, 1, 0.87);
+        crownBase.position.y = 57.5;
+        tGrp.add(crownBase);
+        var crownInner = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.8, 3.8, 22), inLifeGlassMat);
+        crownInner.scale.set(1.12, 1, 0.82);
+        crownInner.position.set(idx === 0 ? 1.2 : -1.2, 59.4, -0.3);
+        tGrp.add(crownInner);
+        var crownFin = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 2.8, 24, 1, false, idx === 0 ? Math.PI * 0.45 : -Math.PI * 0.95, Math.PI * 1.45), mSilver);
+        crownFin.scale.set(1.14, 1, 0.86);
+        crownFin.position.y = 60.0;
+        tGrp.add(crownFin);
+
+        // Aviation beacon light on tower peaks
+        var beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff4438 }));
+        beacon.position.set(idx === 0 ? -2.2 : 2.2, 62.0, -0.5);
+        tGrp.add(beacon);
+
+        // Flank bas-relief sculpture frieze panels mounted on front curved base wall
+        var frTex = mkBasReliefTex(idx === 1);
+        var frMat = new THREE.MeshStandardMaterial({ map: frTex, roughness: 0.68, metalness: 0.24 });
+        var frPanel = new THREE.Mesh(new THREE.BoxGeometry(9.6, 3.8, 0.42), frMat);
+        frPanel.position.set(idx === 0 ? -1.4 : 1.4, 6.6, 7.05);
+        frPanel.rotation.y = idx === 0 ? -0.18 : 0.18;
+        tGrp.add(frPanel);
+        tagInLife(frPanel);
+
+        il.add(tGrp);
+      });
+
+      // Central Connecting Podium Bridge + "InLife / INSULAR LIFE" Sign Block
+      var podiumCore = new THREE.Mesh(new THREE.BoxGeometry(11.4, 14.5, 11.2), mDarkStone);
+      podiumCore.position.set(0, 7.25, -1.6);
+      il.add(podiumCore);
+      tagInLife(podiumCore);
+
+      var logoWall = new THREE.Mesh(new THREE.BoxGeometry(10.6, 6.8, 1.4), mSilverLight);
+      logoWall.position.set(0, 12.6, 4.35);
+      il.add(logoWall);
+
+      var inLifeLogoTex = mkInLifeLogoTex();
+      var logoFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(10.1, 5.1),
+        new THREE.MeshStandardMaterial({ map: inLifeLogoTex, emissive: 0xffffff, emissiveMap: inLifeLogoTex, emissiveIntensity: 0.18, roughness: 0.28, metalness: 0.26 })
+      );
+      logoFace.position.set(0, 12.8, 5.08);
+      il.add(logoFace);
+      inLifeEmissiveLights.push(logoFace.material);
+      tagInLife(logoFace);
+
+      // Sweeping Curved Silver Cantilevered Porte-Cochère Canopy
+      var canopyArch = new THREE.Mesh(new THREE.CylinderGeometry(11.4, 11.4, 2.35, 28, 1, false, -Math.PI * 0.44, Math.PI * 0.88), mSilverLight);
+      canopyArch.position.set(0, 7.85, 3.3);
+      canopyArch.scale.set(1.22, 1, 0.78);
+      il.add(canopyArch);
+      tagInLife(canopyArch);
+      // Canopy rim trim
+      var canopyRim = new THREE.Mesh(new THREE.CylinderGeometry(11.55, 11.55, 0.28, 28, 1, false, -Math.PI * 0.44, Math.PI * 0.88), mSilver);
+      canopyRim.position.set(0, 8.95, 3.3);
+      canopyRim.scale.set(1.22, 1, 0.78);
+      il.add(canopyRim);
+      // Warm glowing soffit ring underneath canopy
+      var soffitGlow = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.16, 20), new THREE.MeshBasicMaterial({ color: 0xfff5d6 }));
+      soffitGlow.position.set(0, 6.62, 6.8);
+      il.add(soffitGlow);
+
+      // Lobby Columns + Recessed Double Glass Entrance Doors
+      [-5.6, 5.6].forEach(function(cx) {
+        var col = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 6.8, 16), mDarkStone);
+        col.position.set(cx, 3.4, 7.4);
+        il.add(col);
+        var dDoor = new THREE.Mesh(new THREE.BoxGeometry(3.8, 4.4, 0.3), mLobbyGlass);
+        dDoor.position.set(cx * 0.56, 2.2, 4.1);
+        il.add(dDoor);
+        var dFrame = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.26, 0.45), mSilver);
+        dFrame.position.set(cx * 0.56, 4.5, 4.1);
+        il.add(dFrame);
+      });
+      var lobbyInterior = new THREE.Mesh(new THREE.BoxGeometry(9.2, 5.4, 2.0), new THREE.MeshStandardMaterial({ color: 0x2a333e, emissive: 0xffd28a, emissiveIntensity: 0.26, roughness: 0.6 }));
+      lobbyInterior.position.set(0, 2.7, 3.0);
+      il.add(lobbyInterior);
+      inLifeEmissiveLights.push(lobbyInterior.material);
+
+      // Front Raised Concrete Planter Monument + Bold Gold "INSULAR LIFE CORPORATE CENTRE" Sign
+      var signMon = new THREE.Mesh(new THREE.BoxGeometry(9.2, 6.4, 1.4), mSilverLight);
+      signMon.position.set(0, 3.7, 8.9);
+      il.add(signMon);
+      var signGoldFace = new THREE.Mesh(
+        new THREE.PlaneGeometry(8.9, 3.34),
+        new THREE.MeshStandardMaterial({ map: mkInLifeGoldSignTex(), emissive: 0xd8a038, emissiveIntensity: 0.16, roughness: 0.28, metalness: 0.62 })
+      );
+      signGoldFace.position.set(0, 5.05, 9.63);
+      il.add(signGoldFace);
+      inLifeEmissiveLights.push(signGoldFace.material);
+      tagInLife(signGoldFace);
+
+      // Gold metallic ledge bar under sign
+      var goldLedge = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.22, 1.55), mGoldTrim);
+      goldLedge.position.set(0, 6.95, 8.9);
+      il.add(goldLedge);
+
+      // Concrete raised planter box with yellow striped bumper corners
+      var pBase = new THREE.Mesh(new THREE.BoxGeometry(10.6, 1.1, 3.8), mSilverLight);
+      pBase.position.set(0, 0.55, 10.6);
+      il.add(pBase);
+      var pSoil = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.18, 3.0), new THREE.MeshStandardMaterial({ color: 0x3b2f26, roughness: 0.96 }));
+      pSoil.position.set(0, 1.12, 10.6);
+      il.add(pSoil);
+      [-5.65, 5.65].forEach(function(bx) {
+        var bCurb = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.42, 3.9), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.58 }));
+        bCurb.position.set(bx, 0.21, 10.6);
+        il.add(bCurb);
+      });
+      // Lush tropical bird-of-paradise / fan-leaf foliage cluster inside front planter
+      for (var fi = 0; fi < 14; fi++) {
+        var fx = -3.8 + (fi / 13) * 7.6;
+        var fz = 10.1 + (fi % 3) * 0.45;
+        var fh = 1.6 + (fi % 4) * 0.35;
+        var leaf = new THREE.Mesh(new THREE.ConeGeometry(0.42, fh, 5), fi % 2 === 0 ? mLeaf : mLeafBright);
+        leaf.position.set(fx, 1.15 + fh * 0.45, fz);
+        leaf.rotation.z = ((fi % 5) - 2) * 0.22;
+        leaf.rotation.x = 0.28 + (fi % 3) * 0.10;
+        il.add(leaf);
+      }
+
+      // Neat side parapet sign nod to Makati Ayala Ave building (Photo 3)
+      var roofParapetTex = (function() {
+        var c = document.createElement("canvas"); c.width = 512; c.height = 96; var cx = c.getContext("2d");
+        cx.fillStyle = "#d0d6dc"; cx.fillRect(0, 0, 512, 96);
+        cx.fillStyle = "#26323d"; cx.font = "900 48px 'Cinzel', Arial, sans-serif";
+        cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText("INSULAR LIFE", 256, 50);
+        var tex = new THREE.CanvasTexture(c); return tex;
+      })();
+      var roofSign = new THREE.Mesh(new THREE.BoxGeometry(10.6, 2.0, 0.4), mSilverLight);
+      roofSign.position.set(0, 17.6, -7.8);
+      var roofSignBack = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 1.9), new THREE.MeshStandardMaterial({ map: roofParapetTex, roughness: 0.35, metalness: 0.3 }));
+      roofSignBack.position.set(0, 17.6, -8.04); roofSignBack.rotation.y = Math.PI;
+      il.add(roofSign, roofSignBack);
+
+      scene.add(il);
+
+      // Solid colliders for Insular Life towers, podium & front planter (keep front drop-off driveway walkable!)
+      addCollider(114, -11.4, 16.5, 16.8, 0, 62); // North tower
+      addCollider(114, 11.4, 16.5, 16.8, 0, 62);  // South tower
+      addCollider(112, 0, 14.5, 11.8, 0, 16);     // Central podium lobby
+      addCollider(101.6, 0, 4.8, 12.2, 0, 7.2);   // Front planter & gold sign monument
+
+      // Subtle clean ornamental curb trees flanking South edge of Insular Life (never blocking signage!)
+      [[90, 25.5], [104, 27.5]].forEach(function(pt) {
+        var pg = new THREE.Group(); pg.position.set(pt[0], 0.24, pt[1]);
+        var pBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 2.6), mMidStone); pBox.position.y = 0.3;
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 5.2, 7), new THREE.MeshStandardMaterial({ color: 0x6b5344, roughness: 0.88 })); trunk.position.y = 3.0;
+        var crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.2, 0), mLeafBright); crown.position.y = 6.2; crown.scale.set(1.15, 0.85, 1.15);
+        pg.add(pBox, trunk, crown); scene.add(pg);
+        addCollider(pt[0], pt[1], 2.8, 2.8, 0, 8.2);
+      });
+
+      // 3) EAST-SIDE MINI PARKING LOT (x: 82..124, z: -46..-22 — North/left side facing Insular Life!)
+      var pkW = PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX; // 42
+      var pkD = PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ; // 24
+      var pkCX = (PARKING_BOUNDS.minX + PARKING_BOUNDS.maxX) * 0.5; // 103
+      var pkCZ = (PARKING_BOUNDS.minZ + PARKING_BOUNDS.maxZ) * 0.5; // -34
+
+      var parkLotMat = new THREE.MeshStandardMaterial({ map: mkParkingAsphaltTex(), roughness: 0.78, metalness: 0.08 });
+      var parkPad = new THREE.Mesh(new THREE.PlaneGeometry(pkW, pkD), parkLotMat);
+      parkPad.rotation.x = -Math.PI / 2;
+      parkPad.position.set(pkCX, 0.05, pkCZ);
+      parkPad.userData = { kind: "parking", title: "InLife Mini Parking Lot", desc: "East Side (North) · 12 Bays + Motorcycle Zone + Guardhouse" };
+      clickableMeshes.push(parkPad);
+      scene.add(parkPad);
+
+      // Flush asphalt connector apron from East-West Boulevard (z=-18) straight into parking lot West gate
+      var parkConn = new THREE.Mesh(
+        new THREE.PlaneGeometry(5.5, 22),
+        new THREE.MeshStandardMaterial({ color: 0x262d38, roughness: 0.78, metalness: 0.08 })
+      );
+      parkConn.rotation.x = -Math.PI / 2;
+      parkConn.position.set(79.8, 0.04, -29.0);
+      scene.add(parkConn);
+
+      // Perimeter concrete curbs (leave West entry throat z=-38.8..-29.2 wide open!)
+      var mCurbConc = new THREE.MeshStandardMaterial({ color: 0x7c848c, roughness: 0.82, metalness: 0.08 });
+      var curbN = new THREE.Mesh(new THREE.BoxGeometry(pkW + 0.6, 0.34, 0.65), mCurbConc); curbN.position.set(pkCX, 0.17, PARKING_BOUNDS.minZ - 0.25);
+      var curbS = new THREE.Mesh(new THREE.BoxGeometry(pkW + 0.6, 0.34, 0.65), mCurbConc); curbS.position.set(pkCX, 0.17, PARKING_BOUNDS.maxZ + 0.25);
+      var curbE = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.34, pkD + 0.8), mCurbConc); curbE.position.set(PARKING_BOUNDS.maxX + 0.25, 0.17, pkCZ);
+      var curbWN = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.34, 7.2), mHazard); curbWN.position.set(PARKING_BOUNDS.minX - 0.25, 0.17, -42.4);
+      var curbWS = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.34, 7.2), mHazard); curbWS.position.set(PARKING_BOUNDS.minX - 0.25, 0.17, -25.6);
+      scene.add(curbN, curbS, curbE, curbWN, curbWS);
+      addCollider(pkCX, PARKING_BOUNDS.minZ - 0.25, pkW + 0.6, 0.7, 0, 0.6);
+      addCollider(pkCX, PARKING_BOUNDS.maxZ + 0.25, pkW + 0.6, 0.7, 0, 0.6);
+      addCollider(PARKING_BOUNDS.maxX + 0.25, pkCZ, 0.7, pkD + 0.8, 0, 0.6);
+
+      // Yellow concrete wheel stops along each bay
+      var mWheelStop = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.68, metalness: 0.06 });
+      var bayXs = [89.8, 95.2, 100.6, 106.0, 111.4, 116.8];
+      bayXs.forEach(function(bx) {
+        var wsN = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 0.26), mWheelStop); wsN.position.set(bx, 0.14, -44.2);
+        var wsS = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 0.26), mWheelStop); wsS.position.set(bx, 0.14, -23.8);
+        scene.add(wsN, wsS);
+      });
+
+      // Security Guardhouse + Raised Boom Barrier Gate at West entry
+      var ghGrp = new THREE.Group(); ghGrp.position.set(84.4, 0.05, -25.2);
+      var ghBody = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.8, 2.4), mSilverLight); ghBody.position.y = 1.4;
+      var ghWin = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.05, 1.75), mLobbyGlass); ghWin.position.y = 1.82;
+      var ghRoof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.36, 3.0), new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.42, metalness: 0.45 })); ghRoof.position.y = 2.95;
+      var ghGatePost = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.35, 0.42), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 })); ghGatePost.position.set(-0.2, 0.68, -2.8);
+      var ghArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 4.6), new THREE.MeshStandardMaterial({ color: 0xf4f4f5, roughness: 0.35 }));
+      ghArm.position.set(-0.2, 2.85, -3.3); ghArm.rotation.x = Math.PI * 0.36; // raised open for smooth entry!
+      var ghTip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.8), new THREE.MeshBasicMaterial({ color: 0xe53935 }));
+      ghArm.add(ghTip); ghTip.position.set(0, 0, -1.8);
+      ghGrp.add(ghBody, ghWin, ghRoof, ghGatePost, ghArm);
+      ghGrp.children.forEach(function(ch) { ch.userData = { kind: "parking", title: "InLife Parking Guardhouse", desc: "East Side Parking · Gate Open" }; clickableMeshes.push(ch); });
+      scene.add(ghGrp);
+      addCollider(84.4, -25.2, 3.1, 2.7, 0, 3.2);
+
+      // Glowing Blue/Gold "P" Parking Pylon Sign at NW entrance corner
+      var pSignTex = (function() {
+        var c = document.createElement("canvas"); c.width = 256; c.height = 384; var cx = c.getContext("2d");
+        cx.fillStyle = "#0f3c7d"; cx.fillRect(0, 0, 256, 384);
+        cx.strokeStyle = "#facc15"; cx.lineWidth = 10; cx.strokeRect(10, 10, 236, 364);
+        cx.fillStyle = "#ffffff"; cx.font = "900 185px Arial, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText("P", 128, 148);
+        cx.fillStyle = "#facc15"; cx.font = "800 38px 'Rajdhani', Arial, sans-serif";
+        cx.fillText("PARKING", 128, 274);
+        cx.fillStyle = "#cfe9ff"; cx.font = "700 22px 'Share Tech Mono', monospace";
+        cx.fillText("INLIFE · EAST", 128, 326);
+        return new THREE.CanvasTexture(c);
+      })();
+      var pPylon = new THREE.Group(); pPylon.position.set(82.8, 0.05, -20.8);
+      var pPole = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.45), mDarkStone); pPole.position.y = 2.6;
+      var pBox = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.8, 0.34), new THREE.MeshStandardMaterial({ map: pSignTex, emissive: 0x3b82f6, emissiveIntensity: 0.35, roughness: 0.32 }));
+      pBox.position.y = 5.4; pBox.rotation.y = -Math.PI / 2;
+      inLifeEmissiveLights.push(pBox.material);
+      pPylon.add(pPole, pBox);
+      pBox.userData = { kind: "parking", title: "InLife Mini Parking Lot", desc: "East Side (North) · 12 Bays + Motorcycle Zone" };
+      clickableMeshes.push(pBox);
+      scene.add(pPylon);
+      addCollider(82.8, -20.8, 0.9, 0.9, 0, 7.0);
+
+      // Composite Multi-Part Parked Low-Poly Vehicles (Sedans, SUVs & Hatchback)
+      var mTire = new THREE.MeshStandardMaterial({ color: 0x16191e, roughness: 0.88, metalness: 0.1 });
+      var mRim = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.28, metalness: 0.82 });
+      var mCarGlass = new THREE.MeshStandardMaterial({ color: 0x1e3a4c, roughness: 0.18, metalness: 0.72 });
+      var mHeadL = new THREE.MeshBasicMaterial({ color: 0xfff8dc });
+      var mTailL = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      function addParkedCar(cx, cz, ry, colorHex, isSuv) {
+        var cg = new THREE.Group(); cg.position.set(cx, 0.05, cz); cg.rotation.y = ry;
+        var bMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.30, metalness: 0.48 });
+        var bodyH = isSuv ? 0.88 : 0.70, cabH = isSuv ? 0.76 : 0.62, cabLen = isSuv ? 2.55 : 2.05;
+        var chassis = new THREE.Mesh(new THREE.BoxGeometry(2.0, bodyH, 4.35), bMat); chassis.position.y = 0.42 + bodyH * 0.5;
+        var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.76, cabH, cabLen), bMat); cabin.position.set(0, 0.42 + bodyH + cabH * 0.48, isSuv ? -0.32 : -0.18);
+        var glass = new THREE.Mesh(new THREE.BoxGeometry(1.80, cabH * 0.68, cabLen - 0.18), mCarGlass); glass.position.copy(cabin.position); glass.position.y += 0.02;
+        var bumpF = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 0.24), mDarkStone); bumpF.position.set(0, 0.44, 2.15);
+        var bumpR = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.22, 0.24), mDarkStone); bumpR.position.set(0, 0.44, -2.15);
+        cg.add(chassis, cabin, glass, bumpF, bumpR);
+        [-0.72, 0.72].forEach(function(lx) {
+          var hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.1), mHeadL); hl.position.set(lx, 0.82, 2.18);
+          var tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.1), mTailL); tl.position.set(lx, 0.82, -2.18);
+          cg.add(hl, tl);
+        });
+        [[-0.96, 1.32], [0.96, 1.32], [-0.96, -1.32], [0.96, -1.32]].forEach(function(wp) {
+          var tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.28, 12), mTire);
+          tire.rotation.z = Math.PI / 2; tire.position.set(wp[0], 0.38, wp[1]);
+          var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.30, 8), mRim);
+          rim.rotation.z = Math.PI / 2; rim.position.set(wp[0], 0.38, wp[1]);
+          cg.add(tire, rim);
+        });
+        cg.userData = { kind: "parking", title: "Parked Vehicle", desc: "InLife Mini Parking Lot" };
+        chassis.userData = cg.userData; clickableMeshes.push(chassis);
+        scene.add(cg);
+        addCollider(cx, cz, 2.25, 4.5, 0, isSuv ? 2.15 : 1.85);
+      }
+
+      // 6 Parked Cars across North & South rows (leaves blue PWD bay North #0 open!)
+      addParkedCar(95.2, -41.8, 0, 0xf1f5f9, false);        // White sedan (North #1)
+      addParkedCar(106.0, -41.8, 0, 0x94a3b8, true);        // Silver SUV (North #3)
+      addParkedCar(116.8, -41.8, 0, 0xb91c1c, false);       // Crimson sedan (North #5)
+      addParkedCar(89.8, -26.2, Math.PI, 0x1e40af, false);  // Deep blue sedan (South #0)
+      addParkedCar(100.6, -26.2, Math.PI, 0xd99a4e, true);  // Champagne gold SUV (South #2)
+      addParkedCar(111.4, -26.2, Math.PI, 0x0f766e, false); // Emerald sedan (South #4)
+
+      // 3 Parked Motorcycles/Scooters lined cleanly in bay South #5 (boulevard side)
+      function addParkedScooter(sx, sz, ry, col) {
+        var mg = new THREE.Group(); mg.position.set(sx, 0.05, sz); mg.rotation.y = ry;
+        var sMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.34, metalness: 0.45 });
+        var wF = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 10), mTire); wF.rotation.z = Math.PI / 2; wF.position.set(0, 0.26, 0.56);
+        var wR = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.16, 10), mTire); wR.rotation.z = Math.PI / 2; wR.position.set(0, 0.26, -0.52);
+        var body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 1.15), sMat); body.position.set(0, 0.62, -0.05);
+        var seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.72), mTire); seat.position.set(0, 0.92, -0.18);
+        var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.78, 6), mDarkStone); stem.position.set(0, 0.96, 0.48); stem.rotation.x = -0.2;
+        var hbar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.08), mSilver); hbar.position.set(0, 1.32, 0.40);
+        var hl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.08), mHeadL); hl.position.set(0, 1.08, 0.55);
+        mg.add(wF, wR, body, seat, stem, hbar, hl);
+        body.userData = { kind: "parking", title: "Parked Scooter", desc: "InLife Motorcycle Bay" };
+        clickableMeshes.push(body);
+        scene.add(mg);
+      }
+      addParkedScooter(115.6, -26.4, Math.PI + 0.08, 0x1e293b);
+      addParkedScooter(116.9, -26.3, Math.PI, 0x2563eb);
+      addParkedScooter(118.2, -26.5, Math.PI - 0.12, 0xdc2626);
+      addCollider(116.9, -26.4, 3.6, 1.8, 0, 1.4);
+
+      // 4 Sleek LED Parking Lamp Posts along outer perimeter (never blocking drive lanes)
+      inLifeLampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3d0 });
+      [[86.5, -45.6], [118.5, -45.6], [86.5, -22.4], [118.5, -22.4]].forEach(function(lp) {
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 6.2, 8), mDarkStone);
+        pole.position.set(lp[0], 3.1, lp[1]);
+        var arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 1.25), mDarkStone);
+        arm.position.set(lp[0], 6.18, lp[1] + (lp[1] < -34 ? 0.55 : -0.55));
+        var lamp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.65), inLifeLampGlowMat);
+        lamp.position.set(lp[0], 6.08, lp[1] + (lp[1] < -34 ? 1.05 : -1.05));
+        scene.add(pole, arm, lamp);
+        addCollider(lp[0], lp[1], 0.55, 0.55, 0, 6.4);
+      });
+    })();
+
     var marqueeTex = (function(){ var c=document.createElement("canvas"); c.width=512; c.height=48; var cx=c.getContext("2d"); cx.fillStyle="#0d1420"; cx.fillRect(0,0,512,48); cx.fillStyle="#f0bd75"; cx.font="bold 20px monospace"; cx.fillText("▶ LIVE DIGITAL DISPLAY // SHIBUYA SECTOR-09 // CLICK FOR DETAILS ",10,31); var t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; return t; })();
 
-    var billboards = [], clickableMeshes = [], clientFocusMap = {};
     var maxAniso = 1; try { maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
     function prepSignTex(canvasEl) { var tex = new THREE.CanvasTexture(canvasEl); tex.anisotropy = maxAniso; return tex; }
 
@@ -2447,33 +3090,33 @@
     var SHOP_OWNER_SPECS = [
       { stallIdx: 0, name: "Chef Bong", role: "BidaBee Chicken · Shop Owner", isSensei: false, bodyCol: 0xb71c1c, apronCol: 0xffffff, hatCol: 0xffd600, hairCol: 0x1c1412, skinCol: 0xdfb18b, isFemale: false,
         pages: [
-          { tag: "BidaBee Chicken", text: "Welcome to BidaBee Chicken! Step right up to the counter — hot crispy boxes are fresh out of the fryer, 24/7 in Sector 09." },
-          { tag: "Chef Bong's Tip", text: "Long shift ahead? Stay hydrated, rest your eyes between exams, and keep your energy steady. A calm chef makes crisp food; a calm proctor runs smooth exams." }
+          { tag: "BidaBee Chicken", text: "Welcome to BidaBee Chicken! Hot crispy boxes are fresh out of the fryer, 24/7 in Sector 09." },
+          { tag: "Proctor Advice · Chef Bong", text: "Long shift ahead? Double-check the client's allowed break policy BEFORE the exam starts so you never guess under pressure." }
         ]
       },
       { stallIdx: 1, name: "The Proctoring Sensei", role: "Proctor Dojo Master · Sago Republic", isSensei: true, bodyCol: 0x264b47, apronCol: 0xf0bd75, hatCol: 0xc29350, hairCol: 0xd8dce3, skinCol: 0xe6c19f, isFemale: false, greet: SENSEI_LESSONS.intro },
       { stallIdx: 2, name: "Bossing Jun", role: "Pares ni Bossing · Shop Owner", isSensei: false, bodyCol: 0x4e342e, apronCol: 0xffab40, hatCol: 0x2b1d17, hairCol: 0x1b1512, skinCol: 0xd4a37c, isFemale: false,
         pages: [
-          { tag: "Pares ni Bossing", text: "Hot beef pares, garlic rice, and savory broth — freshly ladled right behind this counter! Pull up a chair anytime." },
-          { tag: "Bossing's Note", text: "Good broth takes patience to simmer, boss. Never rush important checks — steady hands always finish cleanly." }
+          { tag: "Pares ni Bossing", text: "Hot beef pares, garlic rice, and savory broth — freshly ladled right behind this counter!" },
+          { tag: "Proctor Advice · Bossing Jun", text: "Just like simmering broth, ID verification takes patience. Match the candidate's face, full name rule, and ID expiry clearly before launching." }
         ]
       },
       { stallIdx: 3, name: "Ate Lorna", role: "Siomai Tambayan · Shop Owner", isSensei: false, bodyCol: 0x00695c, apronCol: 0xffd740, hatCol: 0x004d40, hairCol: 0x241714, skinCol: 0xe5bc98, isFemale: true,
         pages: [
           { tag: "Siomai Tambayan", text: "Freshly steamed siomai with toasted chili garlic right here! Smells great inside the booth, doesn't it?" },
-          { tag: "Ate Lorna's Tip", text: "Looking to study proctoring procedures or read the Master's Scrolls? Visit The Proctoring Sensei over at Sago Republic across the road!" }
+          { tag: "Proctor Advice · Ate Lorna", text: "Keep your chat tone respectful and concise. Calm, clear instructions reduce candidate anxiety and prevent accidental exam violations." }
         ]
       },
       { stallIdx: 4, name: "Tita Julie", role: "Tita Julie's Bakery · Shop Owner", isSensei: false, bodyCol: 0x8c3b00, apronCol: 0xfff3d1, hatCol: 0xffe082, hairCol: 0x3b2318, skinCol: 0xe2b793, isFemale: true,
         pages: [
-          { tag: "Tita Julie's Bakery", text: "Warm pandesal just came out of the oven! Come peek inside the shop anytime the morning breeze hits North Avenue." },
-          { tag: "Tita's Reminder", text: "Be kind to tired people, anak. A warm greeting at the start of the day changes everything — whether at a bakery or an exam desk." }
+          { tag: "Tita Julie's Bakery", text: "Warm pandesal just came out of the oven! Come peek inside anytime the sea breeze blows from Roxas Blvd." },
+          { tag: "Proctor Advice · Tita Julie", text: "During room scans, politely ask candidates to tilt the camera slowly across desk, under-desk, and corners. Thorough scans protect exam fairness." }
         ]
       },
       { stallIdx: 5, name: "Mang Boy", role: "Lechon ni Mang Boy · Shop Owner", isSensei: false, bodyCol: 0x9a3412, apronCol: 0x292524, hatCol: 0xd6a65d, hairCol: 0x333338, skinCol: 0xd29f77, isFemale: false,
         pages: [
           { tag: "Lechon ni Mang Boy", text: "Crispy charcoal manok, straight off the grill! You can see me tending the counter right inside here." },
-          { tag: "Mang Boy's Tip", text: "Eyes sharp on the coals, ears open to the street — ride that hoverbike safely around Sector 09!" }
+          { tag: "Proctor Advice · Mang Boy", text: "When something unusual happens, pause, observe carefully, and log the exact timestamp and behavior factually—never accuse without evidence." }
         ]
       }
     ];
@@ -2672,6 +3315,546 @@
       var oSpec = SHOP_OWNER_SPECS[sIdx];
       if (oSpec) buildShopOwnerMesh(oSpec, st);
     });
+
+    // =========================================================================
+    // CTP ASEAN TOWER + WALK-IN 7-ELEVEN CONVENIENCE STORE (replaces East Tower [60,-28])
+    // =========================================================================
+    var CTP_POS = { x: 60, z: -30 };
+    var ctpGlassMat = null;
+    var seDoorLeft = null, seDoorRight = null, seDoorOpen = 0;
+    var seCustomers = [];
+
+    function mkCtpGlassTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 512; var cx = c.getContext("2d");
+      var grad = cx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#758ea8"); grad.addColorStop(0.5, "#465b73"); grad.addColorStop(1, "#2f3e52");
+      cx.fillStyle = grad; cx.fillRect(0, 0, 512, 512);
+      var rows = 14, cols = 10, rh = 512 / rows, cw = 512 / cols;
+      for (var r = 0; r < rows; r++) {
+        for (var col = 0; col < cols; col++) {
+          var v = Math.random();
+          cx.fillStyle = v > 0.72 ? "#9eb8cf" : (v > 0.38 ? "#506882" : "#384b61");
+          cx.fillRect(col * cw + 2, r * rh + 6, cw - 4, rh - 12);
+          if (v > 0.6) {
+            cx.fillStyle = "rgba(255,255,255,0.16)";
+            cx.fillRect(col * cw + 4, r * rh + 7, 5, rh - 14);
+          }
+        }
+        // Crisp off-white / light-silver horizontal spandrel ribbon bands (exact CTP ASEAN Tower read)
+        cx.fillStyle = (r % 2 === 0) ? "#e5e7eb" : "#cfd5dc";
+        cx.fillRect(0, r * rh, 512, 7);
+        cx.fillStyle = "rgba(20,25,32,0.5)";
+        cx.fillRect(0, r * rh + 7, 512, 2);
+      }
+      var tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1);
+      return tex;
+    }
+
+    function mkCtpPodiumBandTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 256; var cx = c.getContext("2d");
+      // Alternating crisp off-white & dark charcoal architectural aluminum panels (Photo 1!)
+      cx.fillStyle = "#e8eaed"; cx.fillRect(0, 0, 512, 256);
+      cx.fillStyle = "#2b2d30";
+      cx.fillRect(280, 0, 232, 92);
+      cx.fillRect(0, 148, 220, 108);
+      // Black horizontal louver ventilation strips
+      cx.fillStyle = "#181a1d";
+      cx.fillRect(0, 92, 512, 46);
+      cx.fillRect(0, 210, 512, 34);
+      cx.fillStyle = "#4b4f54";
+      for (var ly = 96; ly < 138; ly += 6) cx.fillRect(0, ly, 512, 2);
+      for (var ly2 = 214; ly2 < 244; ly2 += 6) cx.fillRect(0, ly2, 512, 2);
+      // Subtle panel seam lines
+      cx.strokeStyle = "rgba(30,34,40,0.35)"; cx.lineWidth = 2;
+      for (var vx = 64; vx < 512; vx += 64) { cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, 256); cx.stroke(); }
+      return prepSignTex(c);
+    }
+
+    function mkCtpSignTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 112; var cx = c.getContext("2d");
+      cx.fillStyle = "#e5e7eb"; cx.fillRect(0, 0, 512, 112);
+      cx.fillStyle = "#26282b"; cx.fillRect(0, 0, 512, 12); cx.fillRect(0, 100, 512, 12);
+      // Stylized red "CTP" badge mark (matches Photo 1!)
+      cx.textBaseline = "middle"; cx.textAlign = "left";
+      cx.fillStyle = "#7f1d1d";
+      cx.font = "900 54px 'Rajdhani', Arial, sans-serif";
+      cx.fillText("CTP", 28, 60);
+      cx.fillStyle = "#dc2626";
+      cx.fillText("CTP", 25, 57);
+      // Bold red "ASEAN TOWER" lettering with subtle depth shadow
+      cx.fillStyle = "#450a0a";
+      cx.font = "900 50px 'Rajdhani', Arial, sans-serif";
+      cx.fillText("ASEAN TOWER", 136, 60);
+      cx.fillStyle = "#e11d2a";
+      cx.fillText("ASEAN TOWER", 133, 57);
+      return prepSignTex(c);
+    }
+
+    function mk711CanopyTex(withLogo) {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 128; var cx = c.getContext("2d");
+      cx.fillStyle = "#f1f0ea"; cx.fillRect(0, 0, 512, 128);
+      // Iconic 7-Eleven tri-color horizontal bands: ORANGE / GREEN / RED
+      cx.fillStyle = "#f47920"; cx.fillRect(0, 12, 512, 26);
+      cx.fillStyle = "#008060"; cx.fillRect(0, 50, 512, 28);
+      cx.fillStyle = "#e31837"; cx.fillRect(0, 90, 512, 26);
+      // Subtle seam dividers
+      cx.strokeStyle = "rgba(180,180,175,0.45)"; cx.lineWidth = 3;
+      cx.strokeRect(2, 2, 508, 124);
+      if (withLogo) {
+        // Central white square emblem panel
+        cx.fillStyle = "#e2e4e8"; cx.fillRect(184, 4, 144, 120);
+        cx.strokeStyle = "#cbd5e1"; cx.lineWidth = 3; cx.strokeRect(186, 6, 140, 116);
+        // Classic orange/red "7"
+        cx.fillStyle = "#f47920";
+        cx.beginPath(); cx.moveTo(214, 16); cx.lineTo(298, 16); cx.lineTo(298, 36); cx.lineTo(246, 52); cx.lineTo(222, 42); cx.closePath(); cx.fill();
+        cx.fillStyle = "#e31837";
+        cx.beginPath(); cx.moveTo(260, 48); cx.lineTo(294, 34); cx.lineTo(270, 112); cx.lineTo(240, 112); cx.closePath(); cx.fill();
+        // Green "ELEVEN" bar across the center of the 7
+        cx.fillStyle = "#f3f4f6"; cx.fillRect(212, 54, 88, 24);
+        cx.fillStyle = "#007a4d"; cx.font = "900 22px 'Arial Narrow', Arial, sans-serif";
+        cx.textAlign = "center"; cx.textBaseline = "middle";
+        cx.fillText("ELEVEN", 256, 67);
+      }
+      return prepSignTex(c);
+    }
+
+    function mk711TileFloorTex() {
+      var c = document.createElement("canvas"); c.width = 256; c.height = 256; var cx = c.getContext("2d");
+      var s = 32;
+      for (var y = 0; y < 256; y += s) for (var x = 0; x < 256; x += s) {
+        cx.fillStyle = ((x / s + y / s) % 2 === 0) ? "#f3f1ea" : "#e3e0d6";
+        cx.fillRect(x, y, s, s);
+      }
+      cx.strokeStyle = "rgba(160,158,148,0.35)"; cx.lineWidth = 1;
+      for (var i = 0; i <= 256; i += s) { cx.beginPath(); cx.moveTo(i, 0); cx.lineTo(i, 256); cx.moveTo(0, i); cx.lineTo(256, i); cx.stroke(); }
+      var tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    function mkShelfTex(seed) {
+      var c = document.createElement("canvas"); c.width = 256; c.height = 128; var cx = c.getContext("2d");
+      cx.fillStyle = "#f8fafc"; cx.fillRect(0, 0, 256, 128);
+      var pal = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#0ea5e9", "#8b5cf6", "#ec4899", "#fb923c"];
+      for (var row = 0; row < 4; row++) {
+        var ry = row * 31 + 4;
+        cx.fillStyle = "#cbd5e1"; cx.fillRect(0, ry + 23, 256, 4);
+        var x = 4;
+        while (x < 248) {
+          var w = 12 + ((x * 7 + row * 13 + seed * 5) % 14);
+          var h = 15 + ((x * 3 + row * 5) % 7);
+          cx.fillStyle = pal[(x + row * 3 + seed) % pal.length];
+          cx.fillRect(x, ry + 22 - h, w - 2, h);
+          cx.fillStyle = "rgba(255,255,255,0.65)";
+          cx.fillRect(x + 2, ry + 22 - h + 3, Math.max(3, w - 7), 4);
+          x += w;
+        }
+      }
+      return prepSignTex(c);
+    }
+
+    function mkChillerTex() {
+      var c = document.createElement("canvas"); c.width = 256; c.height = 256; var cx = c.getContext("2d");
+      cx.fillStyle = "#dff6ff"; cx.fillRect(0, 0, 256, 256);
+      var cols = ["#dc2626", "#2563eb", "#16a34a", "#f97316", "#eab308", "#06b6d4", "#ec4899", "#7c3aed"];
+      for (var row = 0; row < 5; row++) {
+        var ry = row * 48 + 10;
+        cx.fillStyle = "#94a3b8"; cx.fillRect(0, ry + 34, 256, 5);
+        for (var i = 0; i < 12; i++) {
+          cx.fillStyle = cols[(i + row * 2) % cols.length];
+          cx.fillRect(i * 21 + 4, ry + 6, 13, 28);
+          cx.fillStyle = "#ffffff";
+          cx.fillRect(i * 21 + 5, ry + 13, 11, 6);
+        }
+      }
+      // Subtle glass door vertical frames
+      cx.strokeStyle = "#475569"; cx.lineWidth = 6;
+      for (var gx = 0; gx <= 256; gx += 64) { cx.beginPath(); cx.moveTo(gx, 0); cx.lineTo(gx, 256); cx.stroke(); }
+      return prepSignTex(c);
+    }
+
+    function mkMiniSignTex(text, bg, fg) {
+      var c = document.createElement("canvas"); c.width = 256; c.height = 64; var cx = c.getContext("2d");
+      cx.fillStyle = bg; cx.fillRect(0, 0, 256, 64);
+      cx.strokeStyle = fg; cx.lineWidth = 4; cx.strokeRect(4, 4, 248, 56);
+      cx.fillStyle = fg; cx.font = "900 26px 'Rajdhani', Arial, sans-serif";
+      cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillText(text, 128, 34);
+      return prepSignTex(c);
+    }
+
+    (function buildCtpAseanAnd711() {
+      var cx0 = CTP_POS.x, cz0 = CTP_POS.z; // (60, -30)
+      var mCream = new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: 0.65, metalness: 0.08 });
+      var mWhiteInt = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72, metalness: 0.04 });
+      var mDarkCharcoal = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.48, metalness: 0.42 });
+      var mOffWhiteAlu = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.36, metalness: 0.38 });
+      var mMetalFrame = new THREE.MeshStandardMaterial({ color: 0x3f464e, roughness: 0.38, metalness: 0.72 });
+      var mClearGlass = new THREE.MeshStandardMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.22, roughness: 0.12, metalness: 0.3, depthWrite: false });
+      var mHazardCurb = new THREE.MeshStandardMaterial({ map: mkHazardCurbTex(), roughness: 0.62, metalness: 0.12 });
+      var mLedStrip = new THREE.MeshBasicMaterial({ color: 0xfffef4 });
+
+      function tagCtp(mesh) {
+        mesh.userData = { kind: "landmark", title: "CTP ASEAN Tower", desc: "East District · Ground Floor 7-Eleven Open (Walk Inside!)" };
+        clickableMeshes.push(mesh);
+      }
+      function tag711(mesh, desc) {
+        mesh.userData = { kind: "shop711", title: "7-Eleven (CTP ASEAN)", desc: desc || "Walk-In Convenience Store · Open 24/7" };
+        clickableMeshes.push(mesh);
+      }
+
+      // -----------------------------------------------------------------
+      // A) GROUND FLOOR — WALK-IN 7-ELEVEN (y = 0.45 .. 6.2)
+      //    Open entrance faces East (+X, toward mini parking lot)
+      //    Wraparound display glass faces South (+Z, toward boulevard)
+      // -----------------------------------------------------------------
+      var fy = 0.48; // interior floor level (flush with sidewalk 0.45)
+      var floor711 = new THREE.Mesh(
+        new THREE.BoxGeometry(16.0, 0.08, 15.2),
+        new THREE.MeshStandardMaterial({ map: mk711TileFloorTex(), roughness: 0.36, metalness: 0.12 })
+      );
+      floor711.position.set(cx0, fy - 0.02, cz0);
+      scene.add(floor711);
+
+      // Bright interior ceiling + 6 glowing LED panel strips
+      var ceil711 = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.45, 15.4), mWhiteInt);
+      ceil711.position.set(cx0, 5.95, cz0);
+      scene.add(ceil711);
+      [55.6, 60.0, 64.4].forEach(function(lx) {
+        [-33.6, -26.4].forEach(function(lz) {
+          var led = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 3.6), mLedStrip);
+          led.position.set(lx, 5.70, lz);
+          scene.add(led);
+        });
+      });
+
+      // Soft warm interior point light so shelves & clerk glow invitingly day and night
+      var storeLight = new THREE.PointLight(0xfff9ea, 1.35, 22, 1.6);
+      storeLight.position.set(cx0 + 1.2, 4.9, cz0);
+      scene.add(storeLight);
+
+      // Solid Back West wall (x = 52.0) & North wall (z = -37.5)
+      var wallW = new THREE.Mesh(new THREE.BoxGeometry(0.65, 5.4, 15.6), mCream);
+      wallW.position.set(52.0, 3.15, cz0); scene.add(wallW); tag711(wallW);
+      var wallN = new THREE.Mesh(new THREE.BoxGeometry(16.6, 5.4, 0.65), mCream);
+      wallN.position.set(cx0, 3.15, -37.5); scene.add(wallN); tag711(wallN);
+
+      // South Boulevard wall (z = -22.5): low concrete knee wall + floor-to-ceiling clear glass!
+      var southKnee = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.85, 0.55), mCream);
+      southKnee.position.set(cx0, 0.88, -22.5); scene.add(southKnee);
+      var southGlass = new THREE.Mesh(new THREE.BoxGeometry(15.6, 4.35, 0.14), mClearGlass);
+      southGlass.position.set(cx0, 3.45, -22.5); scene.add(southGlass); tag711(southGlass, "See inside — Entrance faces East parking lot!");
+      var southTopFrame = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.35, 0.55), mMetalFrame);
+      southTopFrame.position.set(cx0, 5.65, -22.5); scene.add(southTopFrame);
+
+      // East Front Storefront (x = 68.0, facing mini parking lot!)
+      // Left bay (z: -37.5..-32.5) + Right bay (z: -27.5..-22.5) — leaving 5.0m OPEN DOORWAY in middle!
+      var eastKneeL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 5.2), mCream); eastKneeL.position.set(68.0, 0.88, -35.0);
+      var eastGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.35, 4.8), mClearGlass); eastGlassL.position.set(68.0, 3.45, -35.0);
+      var eastKneeR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 5.2), mCream); eastKneeR.position.set(68.0, 0.88, -25.0);
+      var eastGlassR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.35, 4.8), mClearGlass); eastGlassR.position.set(68.0, 3.45, -25.0);
+      // Thin framing mullions around the doorway
+      var mullL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.35), mMetalFrame); mullL.position.set(68.0, 3.05, -32.45);
+      var mullR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.35), mMetalFrame); mullR.position.set(68.0, 3.05, -27.55);
+      var doorHeader = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 5.3), mCream); doorHeader.position.set(68.0, 5.05, cz0);
+      scene.add(eastKneeL, eastGlassL, eastKneeR, eastGlassR, mullL, mullR, doorHeader);
+      tag711(eastGlassL); tag711(eastGlassR);
+
+      // Animated Automatic Sliding Glass Doors (slide open when player or customer approaches!)
+      seDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.85, 2.35), mClearGlass);
+      seDoorLeft.position.set(68.0, 2.40, -31.18);
+      var dBarL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.2, 0.08), mMetalFrame); dBarL.position.set(0.08, -0.1, 0.82); seDoorLeft.add(dBarL);
+      seDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.85, 2.35), mClearGlass);
+      seDoorRight.position.set(68.0, 2.40, -28.82);
+      var dBarR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.2, 0.08), mMetalFrame); dBarR.position.set(0.08, -0.1, -0.82); seDoorRight.add(dBarR);
+      scene.add(seDoorLeft, seDoorRight);
+
+      // Iconic 7-Eleven Orange / Green / Red Canopy Fascia (East front + South boulevard side!)
+      var canLogoTex = mk711CanopyTex(true), canBandTex = mk711CanopyTex(false);
+      var canEast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.75, 15.8), new THREE.MeshStandardMaterial({ map: canLogoTex, emissive: 0xffffff, emissiveMap: canLogoTex, emissiveIntensity: 0.28, roughness: 0.30 }));
+      canEast.position.set(68.42, 5.42, cz0); scene.add(canEast); tag711(canEast);
+      var canSouth = new THREE.Mesh(new THREE.BoxGeometry(16.4, 1.75, 0.45), new THREE.MeshStandardMaterial({ map: canBandTex, emissive: 0xffffff, emissiveMap: canBandTex, emissiveIntensity: 0.24, roughness: 0.30 }));
+      canSouth.position.set(cx0, 5.42, -22.08); scene.add(canSouth); tag711(canSouth);
+      // Small flat cantilevered white awning over East entrance doorway (Photo 4!)
+      var awning = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 5.4), mCream);
+      awning.position.set(69.2, 4.35, cz0); scene.add(awning);
+
+      // Entrance Ramp & Doormat (Photo 4!)
+      var doormat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 3.6), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.96 }));
+      doormat.position.set(68.9, 0.48, cz0); scene.add(doormat);
+
+      // Colorful Outdoor Street Details (exact Photo 4: yellow combo standee, 3 trash bins, 2 dining sets, striped wheel stops!)
+      // Yellow combo promotional standee
+      var standeeTex = mkMiniSignTex("COMBO P49!", "#facc15", "#b91c1c");
+      var standee = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.7, 0.85), new THREE.MeshStandardMaterial({ map: standeeTex, roughness: 0.38 }));
+      standee.position.set(69.4, 1.32, -33.2); standee.rotation.y = 0.25; scene.add(standee);
+      // 3 Color-Coded Recycling Trash Bins (Red, Yellow, Green)
+      [0xdc2626, 0xfacc15, 0x16a34a].forEach(function(col, bi) {
+        var bin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.55), new THREE.MeshStandardMaterial({ color: col, roughness: 0.48 }));
+        bin.position.set(69.0, 0.92, -34.4 - bi * 0.72);
+        var lid = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.16, 0.58), mDarkCharcoal); lid.position.set(69.0, 1.46, -34.4 - bi * 0.72);
+        scene.add(bin, lid);
+      });
+      // 2 Outdoor Table + Bench Sets (black steel frame + warm wood)
+      var mWoodTop = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.62 });
+      [-26.2, -23.7].forEach(function(tz) {
+        var tbl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.09, 1.35), mWoodTop); tbl.position.set(69.8, 1.24, tz);
+        var tLeg = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.76, 1.1), mDarkCharcoal); tLeg.position.set(69.8, 0.83, tz);
+        var b1 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 1.2), mWoodTop); b1.position.set(69.05, 0.92, tz);
+        var b2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 1.2), mWoodTop); b2.position.set(70.55, 0.92, tz);
+        scene.add(tbl, tLeg, b1, b2);
+      });
+      // Striped black-and-yellow wheel stops right outside the front curb
+      [-34.6, -25.2].forEach(function(wz) {
+        var ws = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 3.8), mHazardCurb);
+        ws.position.set(71.5, 0.56, wz); scene.add(ws);
+      });
+
+      // -----------------------------------------------------------------
+      // B) INTERIOR PANINDA: CHECKOUT COUNTER, GONDOLAS, CHILLERS, SLURPEE
+      // -----------------------------------------------------------------
+      // 1. Checkout Counter (North interior, facing South toward entering players!)
+      var cntBase = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.12, 1.25), mCream);
+      cntBase.position.set(59.5, fy + 0.56, -34.5);
+      var cntStripe = new THREE.Mesh(new THREE.BoxGeometry(5.86, 0.22, 1.30), new THREE.MeshBasicMaterial({ color: 0x008060 }));
+      cntStripe.position.set(59.5, fy + 0.92, -34.5);
+      var cntTop = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.10, 1.40), mWoodTop);
+      cntTop.position.set(59.5, fy + 1.16, -34.5);
+      // POS Register, Dual Screen, Siopao/Hotdog Steamer Case
+      var posMon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.14), mDarkCharcoal); posMon.position.set(58.4, fy + 1.44, -34.4);
+      var posScr = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.30, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); posScr.position.set(58.4, fy + 1.46, -34.31);
+      var steamer = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.72), new THREE.MeshStandardMaterial({ color: 0xfff8dc, transparent: true, opacity: 0.72, emissive: 0xffd580, emissiveIntensity: 0.35 }));
+      steamer.position.set(61.1, fy + 1.52, -34.5);
+      var stTop = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 0.76), new THREE.MeshStandardMaterial({ color: 0xe31837, roughness: 0.35 }));
+      stTop.position.set(61.1, fy + 1.88, -34.5);
+      scene.add(cntBase, cntStripe, cntTop, posMon, posScr, steamer, stTop);
+
+      // Hanging Aisle Signs
+      [
+        { t: "COUNTER / PAY", bg: "#008060", fg: "#ffffff", x: 59.5, z: -34.5, ry: 0 },
+        { t: "COLD DRINKS", bg: "#0284c7", fg: "#ffffff", x: 54.0, z: -30.0, ry: Math.PI / 2 },
+        { t: "SNACKS & NOODLES", bg: "#f47920", fg: "#ffffff", x: 59.8, z: -26.5, ry: 0 }
+      ].forEach(function(sg) {
+        var sm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.56, 0.14), new THREE.MeshStandardMaterial({ map: mkMiniSignTex(sg.t, sg.bg, sg.fg), emissive: 0xffffff, emissiveMap: mkMiniSignTex(sg.t, sg.bg, sg.fg), emissiveIntensity: 0.18 }));
+        sm.position.set(sg.x, 4.45, sg.z); sm.rotation.y = sg.ry; scene.add(sm);
+      });
+
+      // 2. Two Center Double-Sided Gondola Snack Aisles (abundant colorful paninda!)
+      var shTexA = mkShelfTex(1), shTexB = mkShelfTex(2);
+      [-28.0, -25.0].forEach(function(gz, gi) {
+        var rack = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.65, 1.05), new THREE.MeshStandardMaterial({ map: gi === 0 ? shTexA : shTexB, roughness: 0.5 }));
+        rack.position.set(59.8, fy + 0.82, gz); scene.add(rack); tag711(rack, "Snacks, Instant Noodles, Chips & Canned Goods");
+        // 3D colored chip/noodle boxes atop shelf for silhouette depth
+        var bCols = [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xf97316, 0xa855f7];
+        for (var bi = 0; bi < 6; bi++) {
+          var box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.42), new THREE.MeshStandardMaterial({ color: bCols[(bi + gi * 2) % bCols.length], roughness: 0.45 }));
+          box.position.set(57.8 + bi * 0.78, fy + 1.82, gz); scene.add(box);
+        }
+      });
+
+      // 3. West Wall Cold Drink Chiller Coolers (4 glowing refrigerated bays!)
+      var chTex = mkChillerTex();
+      var chiller = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.55, 11.2), new THREE.MeshStandardMaterial({ map: chTex, emissive: 0xbae6fd, emissiveMap: chTex, emissiveIntensity: 0.42, roughness: 0.22, metalness: 0.3 }));
+      chiller.position.set(53.0, fy + 1.28, -30.0); scene.add(chiller); tag711(chiller, "Cold Drinks, Soda, Water & Iced Coffee");
+
+      // 4. Slurpee & Fresh Coffee Station (NE interior corner)
+      var slBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.02, 1.05), mCream); slBase.position.set(64.2, fy + 0.51, -36.5);
+      var slBlue = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.78, 0.58), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.48, roughness: 0.2 })); slBlue.position.set(63.6, fy + 1.42, -36.5);
+      var slRed = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.78, 0.58), new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xf43f5e, emissiveIntensity: 0.48, roughness: 0.2 })); slRed.position.set(64.3, fy + 1.42, -36.5);
+      var coffeeM = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.55), mDarkCharcoal); coffeeM.position.set(65.05, fy + 1.36, -36.5);
+      scene.add(slBase, slBlue, slRed, coffeeM);
+
+      // -----------------------------------------------------------------
+      // C) COUNTER CLERK ("ATE JEN") — Plugged into shopOwners system!
+      // -----------------------------------------------------------------
+      (function build711Clerk() {
+        var cg = new THREE.Group(); cg.position.set(59.5, fy, -36.0);
+        var poloMat = new THREE.MeshStandardMaterial({ color: 0x008060, roughness: 0.58 }); // 7-Eleven green polo
+        var trimMat = new THREE.MeshStandardMaterial({ color: 0xf47920, roughness: 0.5 });  // orange stripe
+        var skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.72 });
+        var hairMat = new THREE.MeshStandardMaterial({ color: 0x1f1916, roughness: 0.85 });
+        var torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.96, 0.44), poloMat); torso.position.y = 1.28;
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.16, 0.46), trimMat); stripe.position.y = 1.54;
+        var apron = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.48), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78 })); apron.position.set(0, 1.05, 0.02);
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.54), skinMat); head.position.y = 2.04;
+        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 0.58), hairMat); hair.position.set(0, 2.24, -0.04);
+        var cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.66), poloMat); cap.position.set(0, 2.38, 0.06);
+        var eyeM = new THREE.MeshBasicMaterial({ color: 0x111827 });
+        var eL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeM); eL.position.set(-0.14, 2.06, 0.28);
+        var eR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeM); eR.position.set(0.14, 2.06, 0.28);
+        var armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.74, 0.24), poloMat); armL.position.set(-0.52, 1.32, 0);
+        var armR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.74, 0.24), poloMat); armR.position.set(0.52, 1.32, 0);
+        var legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.28), mDarkCharcoal); legL.position.set(-0.20, 0.36, 0);
+        var legR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.28), mDarkCharcoal); legR.position.set(0.20, 0.36, 0);
+        cg.add(torso, stripe, apron, head, hair, cap, eL, eR, armL, armR, legL, legR);
+
+        // Nameplate above clerk
+        var tagCanvas = document.createElement("canvas"); tagCanvas.width = 256; tagCanvas.height = 56;
+        var tcx = tagCanvas.getContext("2d");
+        tcx.fillStyle = "rgba(0,128,96,0.92)"; tcx.fillRect(0, 0, 256, 56);
+        tcx.strokeStyle = "#f47920"; tcx.lineWidth = 4; tcx.strokeRect(2, 2, 252, 52);
+        tcx.fillStyle = "#ffffff"; tcx.font = "bold 24px 'Rajdhani', Arial, sans-serif";
+        tcx.textAlign = "center"; tcx.textBaseline = "middle"; tcx.fillText("Ate Jen · Clerk", 128, 29);
+        var nt = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tagCanvas), transparent: true, depthWrite: false }));
+        nt.position.set(0, 3.05, 0); nt.scale.set(2.4, 0.52, 1); cg.add(nt);
+
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.2, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
+        hit.position.set(0, 1.6, 0.8); cg.add(hit);
+        scene.add(cg);
+
+        var clerkObj = {
+          group: cg, armL: armL, armR: armR, baseRy: 0, baseY: fy,
+          name: "Ate Jen", role: "7-Eleven Counter Clerk", isSensei: false, isShopOwner: true,
+          camDist: 4.5, camY: 2.55, lookY: 3.15,
+          shopName: "7-Eleven (CTP ASEAN Tower)", shopSub: "24/7 CONVENIENCE STORE",
+          pages: [
+            { tag: "7-Eleven Welcome · Ate Jen", text: "Welcome to 7-Eleven! Just like opening a shift cleanly, always greet candidates warmly before starting verification." },
+            { tag: "Proctor Advice · Check-In", text: "Check camera framing, microphone clarity, and lighting first—fixing setup early avoids mid-exam interruptions later." },
+            { tag: "Proctor Advice · Focus & Breaks", text: "Exams 120 minutes or longer usually allow a 5-minute courtesy break—always confirm each client's specific policy before approving." },
+            { tag: "Proctor Advice · Calm Tone", text: "Stay patient when tech glitches happen. Calm guidance keeps candidates steady and earns trust across the whole shift." }
+          ],
+          phase: 1.2, wx: 59.5, wz: -36.0
+        };
+        hit.userData = { kind: "shopOwner", owner: clerkObj };
+        clickableMeshes.push(hit);
+        shopOwners.push(clerkObj);
+      })();
+
+      // -----------------------------------------------------------------
+      // D) 3 ANIMATED CUSTOMERS (Walk in → Browse → Checkout → Walk out!)
+      //    All 3 are ALSO clickable/E-interactable NPCs with proctor advice!
+      // -----------------------------------------------------------------
+      var seIndTex = (function(){
+        var c=document.createElement("canvas"); c.width=64; c.height=64; var cx=c.getContext("2d");
+        cx.fillStyle="rgba(255,255,255,0.96)"; cx.beginPath(); cx.arc(32,27,20,0,Math.PI*2); cx.fill();
+        cx.beginPath(); cx.moveTo(22,42); cx.lineTo(32,56); cx.lineTo(42,42); cx.closePath(); cx.fill();
+        cx.fillStyle="#008060"; [23,32,41].forEach(function(dx){ cx.beginPath(); cx.arc(dx,27,3.5,0,Math.PI*2); cx.fill(); });
+        return new THREE.CanvasTexture(c);
+      })();
+      function buildStoreCustomer(cfg) {
+        var g = new THREE.Group();
+        var sM = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.65 });
+        var pM = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.72 });
+        var skM = new THREE.MeshStandardMaterial({ color: 0xedc092, roughness: 0.72 });
+        var hM = new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.85 });
+        var torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.88, 0.38), sM); torso.position.y = 1.22;
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.46), skM); head.position.y = 1.94;
+        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.52, cfg.longHair ? 0.48 : 0.24, 0.50), hM);
+        hair.position.set(0, cfg.longHair ? 2.02 : 2.12, -0.04);
+        var aL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.68, 0.20), sM); aL.position.set(-0.46, 1.22, 0);
+        var aR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.68, 0.20), sM); aR.position.set(0.46, 1.22, 0);
+        var lL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.24), pM); lL.position.set(-0.18, 0.36, 0);
+        var lR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.24), pM); lR.position.set(0.18, 0.36, 0);
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.2, 1.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.6;
+        var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: seIndTex, transparent: true, opacity: 0.82, depthTest: false }));
+        ind.position.set(0, 3.05, 0); ind.scale.set(0.52, 0.52, 1);
+        g.add(torso, head, hair, aL, aR, lL, lR, hit, ind);
+        g.position.set(cfg.path[0][0], fy, cfg.path[0][1]);
+        scene.add(g);
+        var cuObj = {
+          group: g, aL: aL, aR: aR, lL: lL, lR: lR, ind: ind, kind: "walker",
+          path: cfg.path, wpIdx: 1, wait: cfg.startDelay, talkTimer: 0,
+          speed: cfg.speed, walkPhase: Math.random() * 6, managedByStore: true,
+          name: cfg.name, topic: cfg.topic, tip: cfg.tip, role: "7-Eleven Shopper"
+        };
+        hit.userData = { kind: "npc", npc: cuObj };
+        clickableMeshes.push(hit);
+        seCustomers.push(cuObj);
+      }
+      buildStoreCustomer({
+        name: "Kuya Mark", topic: "Task Manager Check",
+        tip: "Always check Task Manager or Activity Monitor during check-in for unauthorized screen-sharing, chat, or background apps.",
+        shirt: 0x2563eb, pants: 0x1e293b, hair: 0x1c1917, longHair: false, speed: 0.085, startDelay: 0.2,
+        path: [[74.0, -30.0], [66.2, -30.0], [65.0, -30.8], [55.2, -30.8, 2.2], [59.5, -31.8, 2.0], [65.5, -30.0], [74.0, -30.0, 2.4]]
+      });
+      buildStoreCustomer({
+        name: "Ate Bea", topic: "Clear Desk Policy",
+        tip: "Politely ask candidates to clear phones, smartwatches, papers, and extra monitors out of arm's reach before releasing the exam.",
+        shirt: 0xec4899, pants: 0x334155, hair: 0x3b2314, longHair: true, speed: 0.078, startDelay: 2.0,
+        path: [[72.8, -24.2], [69.5, -30.0], [65.5, -30.0], [64.0, -33.2, 2.1], [60.8, -32.0, 1.8], [65.5, -30.0], [72.8, -24.2, 2.6]]
+      });
+      buildStoreCustomer({
+        name: "Kuya Jun", topic: "Objective Incident Logs",
+        tip: "Document every flag objectively—note exact time, what you saw or heard, and what warning you issued. Facts always hold up in review.",
+        shirt: 0xf59e0b, pants: 0x1f2937, hair: 0x171717, longHair: false, speed: 0.072, startDelay: 4.0,
+        path: [[73.6, -34.2], [69.5, -30.0], [65.5, -26.5], [59.8, -26.5, 2.0], [55.4, -26.5, 1.6], [55.4, -31.6], [58.2, -31.8, 1.9], [65.5, -30.0], [73.6, -34.2, 2.8]]
+      });
+
+      // -----------------------------------------------------------------
+      // E) UPPER TOWER — CTP ASEAN TOWER (y = 6.2 .. 46.5, exact Photos 1 & 2!)
+      // -----------------------------------------------------------------
+      // Podium alternating white & charcoal aluminum band block (y = 6.2 .. 13.8)
+      var podTex = mkCtpPodiumBandTex();
+      var podMat = new THREE.MeshStandardMaterial({ map: podTex, roughness: 0.42, metalness: 0.36 });
+      var podium = new THREE.Mesh(new THREE.BoxGeometry(16.6, 7.6, 15.8), podMat);
+      podium.position.set(cx0, 10.0, cz0); scene.add(podium); tagCtp(podium);
+
+      // Bold Red "CTP ASEAN TOWER" entrance signs (East facing parking lot + South facing boulevard!)
+      var ctpSignTex = mkCtpSignTex();
+      var ctpSignMat = new THREE.MeshStandardMaterial({ map: ctpSignTex, emissive: 0xdc2626, emissiveMap: ctpSignTex, emissiveIntensity: 0.16, roughness: 0.32, metalness: 0.35 });
+      var ctpSignE = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.15, 11.4), ctpSignMat);
+      ctpSignE.position.set(68.42, 7.35, cz0); scene.add(ctpSignE); tagCtp(ctpSignE);
+      var ctpSignS = new THREE.Mesh(new THREE.BoxGeometry(11.8, 2.15, 0.32), ctpSignMat);
+      ctpSignS.position.set(cx0, 7.35, -21.95); scene.add(ctpSignS); tagCtp(ctpSignS);
+
+      // Main Reflective Blue-Gray Ribbon Glass Tower Shaft (y = 13.8 .. 43.2)
+      var ctpGlassTex = mkCtpGlassTex();
+      ctpGlassMat = new THREE.MeshStandardMaterial({
+        color: 0xd6e6f5, map: ctpGlassTex, emissiveMap: ctpGlassTex, emissive: 0x4b749e,
+        emissiveIntensity: 0.56, roughness: 0.22, metalness: 0.72
+      });
+      var shaft = new THREE.Mesh(new THREE.BoxGeometry(16.2, 29.4, 15.4), ctpGlassMat);
+      shaft.position.set(cx0, 28.5, cz0); scene.add(shaft); tagCtp(shaft);
+
+      // Signature recessed angular sky-terrace notch near upper East-South corner (Photo 2!)
+      var notchBg = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.4, 1.2), mDarkCharcoal);
+      notchBg.position.set(65.1, 35.6, -22.25);
+      var notchCol = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 4.4, 8), mOffWhiteAlu);
+      notchCol.position.set(65.6, 35.6, -22.0);
+      var notchBgE = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.4, 5.2), mDarkCharcoal);
+      notchBgE.position.set(68.05, 35.6, -24.8);
+      scene.add(notchBg, notchCol, notchBgE);
+
+      // Rooftop stepped crown parapet + greenery + corner "CTP" emblem (Photo 2!)
+      var crown = new THREE.Mesh(new THREE.BoxGeometry(16.8, 1.25, 16.0), mOffWhiteAlu);
+      crown.position.set(cx0, 43.8, cz0); scene.add(crown);
+      var pent = new THREE.Mesh(new THREE.BoxGeometry(11.6, 3.0, 10.6), mDarkCharcoal);
+      pent.position.set(cx0 - 1.2, 45.9, cz0 - 1.0); scene.add(pent);
+      var ctpRoofLogo = new THREE.Mesh(
+        new THREE.BoxGeometry(4.0, 2.0, 0.45),
+        new THREE.MeshStandardMaterial({ map: mkMiniSignTex("CTP", "#e5e7eb", "#181a1d"), roughness: 0.35 })
+      );
+      ctpRoofLogo.position.set(64.8, 45.5, -22.4); scene.add(ctpRoofLogo);
+      // Subtle rooftop green planters (matches green tufts in Photos 1 & 2)
+      var mRoofLeaf = new THREE.MeshStandardMaterial({ color: 0x3b8c40, roughness: 0.72 });
+      [[-6.2, 6.2], [-2.0, 6.2], [6.2, -6.0], [6.2, -1.8]].forEach(function(off) {
+        var tuft = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 0), mRoofLeaf);
+        tuft.position.set(cx0 + off[0], 45.0, cz0 + off[1]); scene.add(tuft);
+      });
+      var ctpBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff4438 }));
+      ctpBeacon.position.set(cx0 - 1.2, 47.9, cz0 - 1.0); scene.add(ctpBeacon);
+
+      // -----------------------------------------------------------------
+      // F) HOLLOW GROUND-FLOOR + UPPER TOWER SOLID COLLIDERS
+      //    (Leaves doorway z ∈ [-32.5, -27.5] and aisles 100% WALKABLE!)
+      // -----------------------------------------------------------------
+      addCollider(cx0, cz0, 16.8, 16.2, 6.2, 48.0);     // Upper CTP ASEAN Tower (solid ONLY above 6.2m!)
+      addCollider(52.0, cz0, 0.7, 16.0, 0, 6.2);        // West back wall
+      addCollider(cx0, -37.5, 16.6, 0.7, 0, 6.2);       // North wall
+      addCollider(cx0, -22.5, 16.6, 0.6, 0, 6.2);       // South glass wall
+      addCollider(68.0, -35.0, 0.6, 5.2, 0, 6.2);       // East glass wall LEFT of doorway
+      addCollider(68.0, -25.0, 0.6, 5.2, 0, 6.2);       // East glass wall RIGHT of doorway
+      // Interior fixture colliders (wide walkable aisles around every shelf!)
+      addCollider(59.5, -34.5, 6.0, 1.4, 0, 1.5);       // Checkout counter
+      addCollider(53.0, -30.0, 1.3, 11.4, 0, 2.8);      // West drink chillers
+      addCollider(59.8, -28.0, 5.4, 1.2, 0, 1.9);       // Center gondola #1
+      addCollider(59.8, -25.0, 5.4, 1.2, 0, 1.9);       // Center gondola #2
+      addCollider(64.2, -36.5, 2.8, 1.2, 0, 2.0);       // Slurpee & Coffee station
+      // Outdoor bins & tables compact colliders
+      addCollider(69.0, -35.1, 0.7, 2.2, 0, 1.6);
+      addCollider(69.8, -25.0, 1.6, 3.8, 0, 1.4);
+    })();
 
     // =========================================================================
     // CLEAN DIGITAL CITY BILLBOARDS (9 Sky/Tower Screens + Live PH Time Clock)
@@ -3728,6 +4911,291 @@
       hit.userData = { kind:"npc", npc:npcObj }; clickableMeshes.push(hit); npcs.push(npcObj);
     });
 
+    // =========================================================================
+    // WEST SIDE COASTAL DISTRICT: ROXAS BLVD BAYWALK, MANILA BAY, SUNSET & SHIPS
+    // =========================================================================
+    var bayWaterTex = null, bayWaterMat = null, baySunPathMat = null, bayLampGlowMat = null;
+    var westSunsetGlowMat = null, westShips = [], bayPalms = [], bayStrollers = [];
+
+    (function buildRoxasBlvdBaywalkAndBay() {
+      // 1) Roxas Boulevard N-S Coastal Road (x: -87..-75, z: -145..145) + Red Bike Lane
+      function mkRoxasTex() {
+        var c = document.createElement("canvas"); c.width = 256; c.height = 512; var cx = c.getContext("2d");
+        cx.fillStyle = "#2b303a"; cx.fillRect(0, 0, 256, 512);
+        // Subtle asphalt grain
+        for (var n = 0; n < 1500; n++) { var g = 38 + Math.floor(Math.random() * 20); cx.fillStyle = "rgb("+g+","+(g+3)+","+(g+7)+")"; cx.fillRect(Math.random()*256, Math.random()*512, 2, 2); }
+        // Red coastal bike/jogging lane along West edge (Photo 4!)
+        cx.fillStyle = "#c43f3c"; cx.fillRect(4, 0, 34, 512);
+        cx.fillStyle = "#ffffff"; cx.fillRect(38, 0, 4, 512);
+        // Double yellow center divider & dashed white lanes
+        cx.fillStyle = "#eab308"; cx.fillRect(142, 0, 4, 512); cx.fillRect(150, 0, 4, 512);
+        cx.fillStyle = "rgba(255,255,255,0.72)";
+        for (var d = 0; d < 512; d += 72) { cx.fillRect(92, d, 4, 34); cx.fillRect(202, d, 4, 34); }
+        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 9); return t;
+      }
+      var roxasRoad = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 290),
+        new THREE.MeshStandardMaterial({ map: mkRoxasTex(), roughness: 0.72, metalness: 0.14 })
+      );
+      roxasRoad.rotation.x = -Math.PI / 2;
+      roxasRoad.position.set(-81.5, 0.04, 0);
+      scene.add(roxasRoad);
+
+      // 2) Wide Paved Baywalk Promenade (x: -101..-88, z: -138..138, Photo 1 & Photo 5!)
+      function mkBaywalkTex() {
+        var c = document.createElement("canvas"); c.width = 256; c.height = 256; var cx = c.getContext("2d");
+        cx.fillStyle = "#b8a898"; cx.fillRect(0, 0, 256, 256);
+        for (var y = 0; y < 256; y += 32) {
+          for (var x = 0; x < 256; x += 32) {
+            var alt = ((x / 32) + (y / 32)) % 2 === 0;
+            cx.fillStyle = alt ? "#c9b7a4" : "#ad9987";
+            cx.fillRect(x + 1, y + 1, 30, 30);
+          }
+        }
+        // Coastal terracotta accent strip along East curb edge
+        cx.fillStyle = "#b84f44"; cx.fillRect(228, 0, 28, 256);
+        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); return t;
+      }
+      var baywalkPad = new THREE.Mesh(
+        new THREE.BoxGeometry(13.5, 0.44, 276),
+        new THREE.MeshStandardMaterial({ map: mkBaywalkTex(), roughness: 0.80, metalness: 0.08 })
+      );
+      baywalkPad.position.set(-94.8, 0.14, 0);
+      baywalkPad.userData = { kind: "landmark", title: "Roxas Blvd Baywalk", desc: "Manila Bay Seaside Promenade — Best Sunset in the World" };
+      clickableMeshes.push(baywalkPad);
+      scene.add(baywalkPad);
+
+      // Low Concrete Seawall Parapet along West edge (x = -101.6, walkable safe edge!)
+      var mSeawall = new THREE.MeshStandardMaterial({ color: 0xbcb6ac, roughness: 0.84, metalness: 0.06 });
+      var seawall = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 276), mSeawall);
+      seawall.position.set(-101.5, 0.56, 0);
+      var seawallCap = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.22, 276), new THREE.MeshStandardMaterial({ color: 0xd6d0c6, roughness: 0.78 }));
+      seawallCap.position.set(-101.5, 1.15, 0);
+      scene.add(seawall, seawallCap);
+      addCollider(-101.5, 0, 1.2, 276, 0, 1.35);
+
+      // 3) Dolomite Sandy Beach Cove Pocket (z: -28..28, Photo 3!)
+      var dSand = new THREE.Mesh(
+        new THREE.BoxGeometry(10.5, 0.26, 56),
+        new THREE.MeshStandardMaterial({ color: 0xf2e4c9, roughness: 0.94, metalness: 0.02 })
+      );
+      dSand.position.set(-106.8, 0.06, 0);
+      var dFoam = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.8, 56),
+        new THREE.MeshBasicMaterial({ color: 0xe6f7ff, transparent: true, opacity: 0.58 })
+      );
+      dFoam.rotation.x = -Math.PI / 2; dFoam.position.set(-112.0, 0.09, 0);
+      dSand.userData = { kind: "landmark", title: "Manila Bay Dolomite Beach", desc: "Seaside viewing shore along Roxas Blvd" };
+      clickableMeshes.push(dSand);
+      scene.add(dSand, dFoam);
+
+      // Riprap Coastal Boulders lining outside of seawall N & S of Dolomite Cove (Photo 4 & 6!)
+      var mRock = new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.92, metalness: 0.04 });
+      var rockGeo = new THREE.DodecahedronGeometry(1.4, 0);
+      for (var rz = -124; rz <= 124; rz += 3.8) {
+        if (Math.abs(rz) < 30) continue; // Keep dolomite cove sandy & clear!
+        var rk = new THREE.Mesh(rockGeo, mRock);
+        rk.scale.set(1.1 + (Math.abs(rz) % 5) * 0.14, 0.58 + (Math.abs(rz) % 3) * 0.15, 1.2 + (Math.abs(rz) % 4) * 0.12);
+        rk.position.set(-103.8 - (Math.abs(rz) % 3) * 0.55, 0.12, rz);
+        rk.rotation.set(rz * 0.13, rz * 0.37, 0);
+        scene.add(rk);
+      }
+
+      // 4) Manila Bay Ocean Surface (x: -310..-101, z: -220..220) with animated waves!
+      bayWaterTex = (function() {
+        var c = document.createElement("canvas"); c.width = 512; c.height = 512; var cx = c.getContext("2d");
+        cx.fillStyle = "#1d5d7a"; cx.fillRect(0, 0, 512, 512);
+        for (var i = 0; i < 620; i++) {
+          var y = Math.random() * 512, x = Math.random() * 512, w = 22 + Math.random() * 54;
+          cx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.12)" : "rgba(12,50,72,0.22)";
+          cx.fillRect(x, y, w, 3);
+        }
+        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 12); return t;
+      })();
+      bayWaterMat = new THREE.MeshStandardMaterial({
+        color: 0x3b8ea5, map: bayWaterTex, emissive: 0x164e63, emissiveIntensity: 0.25,
+        roughness: 0.24, metalness: 0.58
+      });
+      var bayWater = new THREE.Mesh(new THREE.PlaneGeometry(210, 440), bayWaterMat);
+      bayWater.rotation.x = -Math.PI / 2;
+      bayWater.position.set(-206, 0.04, 0);
+      bayWater.userData = { kind: "landmark", title: "Manila Bay", desc: "Historic seaside bay — watch the sunset due West!" };
+      clickableMeshes.push(bayWater);
+      scene.add(bayWater);
+
+      // Golden Sunset Reflection Path right across Manila Bay toward the West setting sun!
+      baySunPathMat = new THREE.MeshBasicMaterial({
+        color: 0xffb347, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      var sunPathTex = (function() {
+        var c = document.createElement("canvas"); c.width = 256; c.height = 128; var cx = c.getContext("2d");
+        var g = cx.createLinearGradient(0, 64, 256, 64);
+        g.addColorStop(0, "rgba(255,230,140,0.95)"); g.addColorStop(0.55, "rgba(255,150,60,0.60)"); g.addColorStop(1, "rgba(255,110,40,0.0)");
+        cx.fillStyle = g; cx.fillRect(0, 0, 256, 128);
+        cx.fillStyle = "rgba(255,255,220,0.35)";
+        for (var i = 0; i < 42; i++) cx.fillRect(Math.random() * 230, 24 + Math.random() * 80, 12 + Math.random() * 24, 3);
+        return new THREE.CanvasTexture(c);
+      })();
+      baySunPathMat.map = sunPathTex;
+      var sunPath = new THREE.Mesh(new THREE.PlaneGeometry(185, 58), baySunPathMat);
+      sunPath.rotation.x = -Math.PI / 2; sunPath.position.set(-194, 0.12, 0);
+      scene.add(sunPath);
+
+      // Dedicated West Horizon Sunset Glow Backdrop (huge soft golden-peach aura at x=-272!)
+      westSunsetGlowMat = new THREE.SpriteMaterial({
+        map: (function() {
+          var c = document.createElement("canvas"); c.width = 256; c.height = 256; var cx = c.getContext("2d");
+          var g = cx.createRadialGradient(128, 128, 12, 128, 128, 126);
+          g.addColorStop(0, "rgba(255,244,196,0.95)"); g.addColorStop(0.28, "rgba(255,176,84,0.72)");
+          g.addColorStop(0.62, "rgba(255,104,58,0.28)"); g.addColorStop(1, "rgba(255,80,40,0)");
+          cx.fillStyle = g; cx.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+        })(),
+        transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      var westGlow = new THREE.Sprite(westSunsetGlowMat);
+      westGlow.position.set(-268, 28, 0); westGlow.scale.set(220, 130, 1);
+      scene.add(westGlow);
+
+      // 5) 12 Swaying Coconut Palm Trees lining the Baywalk (Photo 1!)
+      var mTrunk = new THREE.MeshStandardMaterial({ color: 0x7c5a3c, roughness: 0.9 });
+      var mFrond = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.65 });
+      [-114, -94, -74, -54, -34, -14, 6, 26, 46, 66, 86, 106].forEach(function(pz, pi) {
+        var pg = new THREE.Group(); pg.position.set(-96.8, 0.36, pz);
+        var lean = (pi % 2 === 0 ? -0.10 : -0.16);
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.36, 9.8, 7), mTrunk);
+        trunk.position.set(-0.6, 4.9, 0); trunk.rotation.z = lean;
+        pg.add(trunk);
+        var crown = new THREE.Group(); crown.position.set(-1.15, 9.6, 0);
+        for (var f = 0; f < 7; f++) {
+          var a = (f / 7) * Math.PI * 2;
+          var frond = new THREE.Mesh(new THREE.ConeGeometry(0.75, 4.4, 4), mFrond);
+          frond.position.set(Math.cos(a) * 1.9, -0.35, Math.sin(a) * 1.9);
+          frond.rotation.order = "YXZ"; frond.rotation.y = -a + Math.PI / 2; frond.rotation.x = 1.18;
+          crown.add(frond);
+        }
+        pg.add(crown); scene.add(pg);
+        bayPalms.push({ crown: crown, phase: pi * 0.9 });
+        addCollider(-96.8, pz, 0.85, 0.85, 0, 9.0);
+      });
+
+      // 6) 10 Iconic Ornate Manila Bay Starburst Streetlamps (Photo 1!)
+      var mLampPost = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.45, metalness: 0.65 });
+      bayLampGlowMat = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+      [-104, -82, -60, -38, -16, 6, 28, 50, 72, 94].forEach(function(lz) {
+        var lg = new THREE.Group(); lg.position.set(-88.8, 0.36, lz);
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 7.6, 8), mLampPost); pole.position.y = 3.8;
+        var halo = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 6, 14), mLampPost); halo.position.y = 8.1; halo.rotation.y = Math.PI / 2;
+        var orb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 8), bayLampGlowMat); orb.position.y = 8.1;
+        lg.add(pole, halo, orb); scene.add(lg);
+        addCollider(-88.8, lz, 0.65, 0.65, 0, 8.2);
+      });
+
+      // 7) 6 Concrete Coastal Viewing Benches facing West toward the sunset!
+      var mBench = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.82 });
+      [-64, -40, -18, 12, 36, 60].forEach(function(bz) {
+        var b = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 3.0), mBench);
+        b.position.set(-99.6, 0.64, bz); scene.add(b);
+        addCollider(-99.6, bz, 1.0, 3.0, 0, 0.9);
+      });
+
+      // 8) 4 Sailing / Anchored Ships (barko!) in Manila Bay
+      // Ship 1: Large Container Cargo Ship
+      var cargo = new THREE.Group();
+      var cHull = new THREE.Mesh(new THREE.BoxGeometry(8.5, 4.2, 30), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 })); cHull.position.y = 1.6;
+      var cWater = new THREE.Mesh(new THREE.BoxGeometry(8.7, 1.1, 30.2), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55 })); cWater.position.y = 0.45;
+      var cBridge = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.8, 6.2), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 })); cBridge.position.set(0, 6.4, -10.0);
+      var cStack = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.2, 2.2), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 })); cStack.position.set(0, 10.6, -10.5);
+      var cWin = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.9, 1.2), new THREE.MeshBasicMaterial({ color: 0xfde68a })); cWin.position.set(0, 8.6, -7.2);
+      cargo.add(cHull, cWater, cBridge, cStack, cWin);
+      var contCols = [0xdc2626, 0x2563eb, 0x16a34a, 0xeab308, 0xf97316, 0x0ea5e9];
+      for (var cz = -3; cz <= 11; cz += 3.5) for (var cx = -2.2; cx <= 2.2; cx += 2.2) {
+        var box = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.2, 3.2), new THREE.MeshStandardMaterial({ color: contCols[Math.abs(Math.round(cz + cx)) % contCols.length], roughness: 0.65 }));
+        box.position.set(cx, 4.8, cz); cargo.add(box);
+      }
+      var cNav = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 })); cNav.position.set(0, 12.6, -10.5); cargo.add(cNav);
+      cargo.position.set(-168, 0.1, -34); scene.add(cargo);
+      westShips.push({ group: cargo, baseZ: -34, rangeZ: 42, spd: 0.16, bobSpd: 0.9, phase: 0 });
+
+      // Ship 2: White Passenger Ferry / RoRo Ship
+      var ferry = new THREE.Group();
+      var fHull = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.2, 22), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 })); fHull.position.y = 1.4;
+      var fStripe = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.7, 22.1), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })); fStripe.position.y = 2.0;
+      var fDeck = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.4, 15.5), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38 })); fDeck.position.set(0, 4.4, -0.5);
+      var fWin = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.85, 13.8), new THREE.MeshBasicMaterial({ color: 0xfff3c4 })); fWin.position.set(0, 4.7, -0.5);
+      var fMast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 4.2, 6), new THREE.MeshStandardMaterial({ color: 0x334155 })); fMast.position.set(0, 7.8, 3.5);
+      ferry.add(fHull, fStripe, fDeck, fWin, fMast);
+      ferry.position.set(-142, 0.1, 42); ferry.rotation.y = Math.PI; scene.add(ferry);
+      westShips.push({ group: ferry, baseZ: 42, rangeZ: 38, spd: -0.13, bobSpd: 1.2, phase: 1.6 });
+
+      // Ship 3: Coastal Tug / Patrol Boat
+      var tug = new THREE.Group();
+      var tHull = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.8, 10.5), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.58 })); tHull.position.y = 0.9;
+      var tCab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 3.8), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.46 })); tCab.position.set(0, 2.7, -0.6);
+      var tWin = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.65, 2.4), new THREE.MeshBasicMaterial({ color: 0xbae6fd })); tWin.position.set(0, 3.1, 0.1);
+      tug.add(tHull, tCab, tWin); tug.position.set(-128, 0.1, -12); scene.add(tug);
+      westShips.push({ group: tug, baseZ: -12, rangeZ: 18, spd: 0.08, bobSpd: 1.8, phase: 3.1 });
+
+      // Ship 4: Traditional Filipino Outrigger Boat (Bangka)
+      var bangka = new THREE.Group();
+      var bHull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 7.2), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.55 })); bHull.position.y = 0.35;
+      var bOutL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6.2, 6), mTrunk); bOutL.rotation.x = Math.PI / 2; bOutL.position.set(-2.2, 0.25, 0);
+      var bOutR = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 6.2, 6), mTrunk); bOutR.rotation.x = Math.PI / 2; bOutR.position.set(2.2, 0.25, 0);
+      var bBeam1 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.10, 0.14), mTrunk); bBeam1.position.set(0, 0.48, -1.5);
+      var bBeam2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.10, 0.14), mTrunk); bBeam2.position.set(0, 0.48, 1.5);
+      var bCanopy = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 3.2), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.7 })); bCanopy.position.set(0, 1.55, 0);
+      bangka.add(bHull, bOutL, bOutR, bBeam1, bBeam2, bCanopy);
+      bangka.position.set(-121, 0.12, 16); scene.add(bangka);
+      westShips.push({ group: bangka, baseZ: 16, rangeZ: 14, spd: -0.06, bobSpd: 2.3, phase: 4.5 });
+
+      // 9) 8 Walking Baywalk Strollers — ALL with overhead bubble heads & real proctor advice!
+      var BAYWALK_STROLLERS = [
+        ["Ate Clara", "Eye-Line Discipline", "Watch natural eye movement over time—a quick glance while thinking is normal, while repeated off-screen focus deserves a polite check.", 0xe11d48, 0x1e293b, true, -93.8, -42],
+        ["Kuya Noel", "360° Room Scan", "Ask candidates to pan their webcam slowly and pause at corners, under the desk, and on walls so you catch hidden notes or devices clearly.", 0x0284c7, 0x334155, false, -91.4, -22],
+        ["Ate Trixie", "Calm De-Escalation", "When a candidate panics over a disconnect, stay calm and reassuring. A steady voice helps them reconnect without losing exam focus.", 0xf59e0b, 0x1f2937, true, -94.6, -4],
+        ["Kuya Rico", "Audio Awareness", "Listen closely for whispering, tapping, or second voices. If you hear something unclear, calmly ask the candidate to show their room again.", 0x10b981, 0x1e293b, false, -92.0, 18],
+        ["Ate Maya", "Policy First", "Never rely on memory for break rules or scratch paper—always verify the client's policy board before answering a candidate's question.", 0x8b5cf6, 0x334155, true, -94.2, 38],
+        ["Kuya Dan", "Consistent Fairness", "Apply every rule equally to every candidate. Consistent, unbiased proctoring protects the credibility of the entire exam.", 0x0f766e, 0x1f2937, false, -91.8, 56],
+        ["Ate Joy", "Time-Stamped Notes", "Write short, factual, timestamped logs during live incidents. Clear evidence helps QA reviewers make fair decisions quickly.", 0xec4899, 0x1e293b, true, -93.2, -62],
+        ["Kuya Ben", "Sunset Reset", "Between tough proctor shifts, breathe deep and rest your eyes. Sharp observation comes from a rested, composed mind.", 0xd97706, 0x334155, false, -91.6, 76]
+      ];
+      var bwIndTex = (function(){
+        var c=document.createElement("canvas"); c.width=64; c.height=64; var cx=c.getContext("2d");
+        cx.fillStyle="rgba(255,255,255,0.96)"; cx.beginPath(); cx.arc(32,27,20,0,Math.PI*2); cx.fill();
+        cx.beginPath(); cx.moveTo(22,42); cx.lineTo(32,56); cx.lineTo(42,42); cx.closePath(); cx.fill();
+        cx.fillStyle="#b83832"; [23,32,41].forEach(function(dx){ cx.beginPath(); cx.arc(dx,27,3.6,0,Math.PI*2); cx.fill(); });
+        return new THREE.CanvasTexture(c);
+      })();
+      BAYWALK_STROLLERS.forEach(function(bs, bi) {
+        var ng = new THREE.Group();
+        var sM = new THREE.MeshStandardMaterial({ color: bs[3], roughness: 0.65 });
+        var pM = new THREE.MeshStandardMaterial({ color: bs[4], roughness: 0.72 });
+        var skM = new THREE.MeshStandardMaterial({ color: 0xe6bc98, roughness: 0.72 });
+        var hM = new THREE.MeshStandardMaterial({ color: 0x241914, roughness: 0.85 });
+        var body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.96, 0.42), sM); body.position.y = 1.62;
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.52), skM); head.position.y = 2.40;
+        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.60, bs[5] ? 0.52 : 0.24, 0.56), hM); hair.position.set(0, bs[5] ? 2.48 : 2.62, -0.05);
+        var lL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.90, 0.26), pM); lL.position.set(-0.20, 0.45, 0);
+        var lR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.90, 0.26), pM); lR.position.set(0.20, 0.45, 0);
+        var aL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.78, 0.22), sM); aL.position.set(-0.52, 1.56, 0);
+        var aR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.78, 0.22), sM); aR.position.set(0.52, 1.56, 0);
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.8, 1.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.9;
+        var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: bwIndTex, transparent: true, opacity: 0.78, depthTest: false }));
+        ind.position.set(0, 3.65, 0); ind.scale.set(0.62, 0.62, 1);
+        ng.add(body, head, hair, lL, lR, aL, aR, hit, ind);
+        ng.position.set(bs[6], 0.36, bs[7]); scene.add(ng);
+        var npcObj = {
+          group: ng, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
+          baseX: bs[6], dz: bi % 2 === 0 ? 1 : -1, dx: 0, speed: 0.068 + (bi % 3) * 0.015,
+          phase: bi * 1.1, talkTimer: 0, managedByBaywalk: true,
+          name: bs[0], topic: bs[1], tip: bs[2], role: "Baywalk Proctor Mentor"
+        };
+        hit.userData = { kind: "npc", npc: npcObj };
+        clickableMeshes.push(hit);
+        bayStrollers.push(npcObj);
+        npcs.push(npcObj);
+      });
+    })();
+
     var carCount=14, cBody=new THREE.BoxGeometry(1.75,0.52,4.3), cCab=new THREE.BoxGeometry(1.18,0.38,1.95); cCab.translate(0,0.38,-0.15);
     var cWing=new THREE.BoxGeometry(2.85,0.2,1.55); cWing.translate(0,-0.05,0.55);
     var cHead=new THREE.BoxGeometry(1.38,0.14,0.22); cHead.translate(0,-0.02,-2.18);
@@ -3810,14 +5278,15 @@
             moved = true;
           }
         }
-        pos.x = Math.max(-maxX, Math.min(maxX, pos.x));
+        pos.x = Math.max(maxX > 100 ? (isFlying ? -178 : -100) : -maxX, Math.min(maxX, pos.x));
         pos.z = Math.max(-maxZ, Math.min(maxZ, pos.z));
         if (!moved) break;
       }
     }
     function resolveHorizontalMove(pos, targetX, targetZ, radius, halfH, maxX, maxZ) {
+      var minX = maxX > 100 ? (isFlying ? -178 : -100) : -maxX;
       var sx = pos.x, sz = pos.z;
-      var clampedTX = Math.max(-maxX, Math.min(maxX, targetX));
+      var clampedTX = Math.max(minX, Math.min(maxX, targetX));
       var clampedTZ = Math.max(-maxZ, Math.min(maxZ, targetZ));
       var dx = clampedTX - sx, dz = clampedTZ - sz;
       var dist = Math.hypot(dx, dz);
@@ -3855,7 +5324,7 @@
     }
     function ensureNotTrapped(pos, flyingMode) {
       var r = flyingMode ? 1.45 : 0.85, h = flyingMode ? BIKE_HALF_H : PLAYER_HALF_H;
-      var maxX = flyingMode ? 72 : 68, maxZ = flyingMode ? 135 : 128;
+      var maxX = flyingMode ? 142 : 134, maxZ = flyingMode ? 135 : 128;
       if (flyingMode && hitsColliderAt(pos.x, pos.z, pos.y, h, r)) {
         // Prefer clearing overhead bridges gracefully or pushing out horizontally
         if (!hitsColliderAt(pos.x, pos.z, pos.y + 3.2, h, r) && pos.y + 3.2 <= 44) pos.y += 3.2;
@@ -4086,9 +5555,12 @@
       shopPrevCam.yaw = tCamYaw; shopPrevCam.pitch = tCamPitch; shopPrevCam.dist = tCamDist; shopPrevCam.topView = isTopView;
       isTopView = false;
       var ang = owner.baseRy;
-      // Frame cleanly straight into the open shop booth, aiming slightly high so the owner sits below an open sky area for the overhead speech bubble
-      shopCamGoal.set(owner.wx + Math.sin(ang) * 7.6, 2.95, owner.wz + Math.cos(ang) * 7.6);
-      shopLookGoal.set(owner.wx, 4.75, owner.wz);
+      var camD = owner.camDist || 7.6;
+      var camY = owner.camY || 2.95;
+      var lookY = owner.lookY || 4.75;
+      // Frame cleanly straight into the open shop booth (or inside 7-Eleven), keeping room for the overhead speech bubble
+      shopCamGoal.set(owner.wx + Math.sin(ang) * camD, camY, owner.wz + Math.cos(ang) * camD);
+      shopLookGoal.set(owner.wx, lookY, owner.wz);
       camLookCur.set(playerGroup.position.x, playerGroup.position.y + 2.8, playerGroup.position.z);
       document.body.classList.add("in-shop-talk");
       playerGroup.visible = false;
@@ -4192,6 +5664,7 @@
         if (n==="crossing"){ pTargetPos.set(0,0,8); tCamYaw=0; tCamPitch=0.04; tCamDist=15; }
         else if (n==="north"){ pTargetPos.set(0,0,-32); tCamYaw=0; tCamPitch=-0.04; tCamDist=14; }
         else if (n==="south"){ pTargetPos.set(0,0,32); tCamYaw=Math.PI; tCamPitch=-0.04; tCamDist=14; }
+        else if (n==="inlife"){ pTargetPos.set(78,0,6); tCamYaw=Math.PI*0.58; tCamPitch=-0.10; tCamDist=22; pRotY=Math.PI*0.5; }
         ensureNotTrapped(pTargetPos, false);
       },
       focusClient:function(pIdx){
@@ -4853,6 +6326,9 @@
           else if (u.kind==="digital") hoverPill.textContent="🖥️ "+u.brand+" — "+u.prod;
           else if (u.kind==="vending") hoverPill.textContent="🥤 "+u.brand+" — "+u.prod;
           else if (u.kind==="arcade") hoverPill.textContent="🕹️ Dojo Quiz Arcade — Click or Press E to Play";
+          else if (u.kind==="landmark") hoverPill.textContent="🏢 "+u.title+" — "+u.desc;
+          else if (u.kind==="parking") hoverPill.textContent="🅿️ "+u.title+" — "+u.desc;
+          else if (u.kind==="shop711") hoverPill.textContent="🏪 "+u.title+" — "+u.desc;
           else hoverPill.textContent="🔍 "+u.clientName+" ("+u.sector+") — Click for Policies";
           hoverPill.classList.add("visible");
         }
@@ -4890,6 +6366,9 @@
           else if (u.kind==="food") { if (!mgHandleFoodClick(u.brand)) { showDojoToast("🍜 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(600,0.05); } }
           else if (u.kind==="digital") { showDojoToast("🖥️ "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(640,0.05); }
           else if (u.kind==="vending") { showDojoToast("🥤 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(720,0.05); }
+          else if (u.kind==="landmark") { showDojoToast("🏢 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(580,0.06); }
+          else if (u.kind==="parking") { showDojoToast("🅿️ "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(660,0.05); }
+          else if (u.kind==="shop711") { showDojoToast("🏪 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(700,0.05); }
           else if (u.policyIndex>=0) { if (!mgHandleBillboardClick(u.policyIndex, u.clientName)) { if (sfxEnabled) playWoodTap(520,0.055); window.openWorldPolicyDrawer(u.policyIndex,u.sector); } }
         }
       }
@@ -4970,11 +6449,11 @@
         starOp: 0.0, winG: 0.08, winT: 0.07, ptMult: 0.08, sqI: 0.25
       },
       afternoon: {
-        bg: 0xd96b38, fog: 0xb8523e, fogD: 0.0022, exp: 1.18,
-        ambCol: 0xffc096, ambI: 0.88, hemiSky: 0xffa66e, hemiGnd: 0x4d2f34, hemiI: 1.02,
-        dirCol: 0xffa652, dirI: 1.95, dirPos: [-120, 44, 42],
-        celCol: 0xffd07a, haloCol: 0xff7029, haloOp: 0.52, celPos: [-135, 42, -205], celScale: 1.55,
-        starOp: 0.08, winG: 0.62, winT: 0.55, ptMult: 0.65, sqI: 1.45
+        bg: 0xe3703f, fog: 0xd96e43, fogD: 0.0017, exp: 1.22,
+        ambCol: 0xffc89e, ambI: 0.90, hemiSky: 0xffa86a, hemiGnd: 0x4d2f34, hemiI: 1.08,
+        dirCol: 0xffae54, dirI: 2.15, dirPos: [-210, 32, 0],
+        celCol: 0xffe49e, haloCol: 0xff6b2b, haloOp: 0.72, celPos: [-265, 24, 0], celScale: 2.65,
+        starOp: 0.06, winG: 0.62, winT: 0.55, ptMult: 0.72, sqI: 1.45
       },
       night: {
         bg: 0x070c18, fog: 0x0a1122, fogD: 0.0038, exp: 1.28,
@@ -5009,6 +6488,23 @@
       starMat.opacity = p.starOp;
       mGold.emissiveIntensity = p.winG;
       mTeal.emissiveIntensity = p.winT;
+      if (inLifeGlassMat) inLifeGlassMat.emissiveIntensity = key === "morning" ? 0.14 : (key === "noon" ? 0.10 : (key === "afternoon" ? 0.36 : (key === "dawn" ? 0.56 : 0.84)));
+      if (ctpGlassMat) ctpGlassMat.emissiveIntensity = key === "morning" ? 0.12 : (key === "noon" ? 0.08 : (key === "afternoon" ? 0.34 : (key === "dawn" ? 0.50 : 0.78)));
+      if (inLifeEmissiveLights.length) {
+        var ilBoost = key === "night" ? 0.42 : (key === "dawn" ? 0.30 : (key === "afternoon" ? 0.24 : 0.14));
+        for (var ilIdx = 0; ilIdx < inLifeEmissiveLights.length; ilIdx++) inLifeEmissiveLights[ilIdx].emissiveIntensity = ilBoost;
+      }
+      if (inLifeLampGlowMat) inLifeLampGlowMat.color.setHex(key === "night" || key === "dawn" ? 0xfff3c4 : 0xdbeafe);
+      if (bayWaterMat) {
+        if (key === "afternoon") { bayWaterMat.color.setHex(0xc96b45); bayWaterMat.emissive.setHex(0x8c3b1e); bayWaterMat.emissiveIntensity = 0.48; }
+        else if (key === "dawn") { bayWaterMat.color.setHex(0x6b5b95); bayWaterMat.emissive.setHex(0x3a2a54); bayWaterMat.emissiveIntensity = 0.36; }
+        else if (key === "morning") { bayWaterMat.color.setHex(0x2c8db8); bayWaterMat.emissive.setHex(0x134e6f); bayWaterMat.emissiveIntensity = 0.22; }
+        else if (key === "noon") { bayWaterMat.color.setHex(0x0077b6); bayWaterMat.emissive.setHex(0x0a4f78); bayWaterMat.emissiveIntensity = 0.20; }
+        else { bayWaterMat.color.setHex(0x0f253d); bayWaterMat.emissive.setHex(0x071222); bayWaterMat.emissiveIntensity = 0.18; }
+      }
+      if (baySunPathMat) baySunPathMat.opacity = key === "afternoon" ? 0.88 : (key === "dawn" ? 0.24 : 0.0);
+      if (westSunsetGlowMat) westSunsetGlowMat.opacity = key === "afternoon" ? 0.92 : (key === "dawn" ? 0.30 : 0.0);
+      if (bayLampGlowMat) bayLampGlowMat.color.setHex(key === "night" || key === "afternoon" || key === "dawn" ? 0xffd27a : 0xe2e8f0);
       sqGlow.intensity = p.sqI;
       lC1.intensity = 2.0 * p.ptMult;
       lC2.intensity = 2.0 * p.ptMult;
@@ -5048,7 +6544,7 @@
               mx/=mLen; mz/=mLen;
               var colR = isFlying ? 1.45 : 0.85;
               var colH = isFlying ? BIKE_HALF_H : PLAYER_HALF_H;
-              var bMaxX = isFlying ? 72 : 68, bMaxZ = isFlying ? 135 : 128;
+              var bMaxX = isFlying ? 142 : 134, bMaxZ = isFlying ? 135 : 128;
               resolveHorizontalMove(pTargetPos, pTargetPos.x + mx * spd, pTargetPos.z + mz * spd, colR, colH, bMaxX, bMaxZ);
               var dRot=Math.atan2(mx,mz), diff=((dRot-pRotY+Math.PI*3)%(Math.PI*2))-Math.PI;
               pRotY+=diff*0.24;
@@ -5110,6 +6606,10 @@
               var nd = Math.hypot(npcs[ni].group.position.x - playerGroup.position.x, npcs[ni].group.position.z - playerGroup.position.z);
               if (nd < minD) { minD = nd; nearestNpc = npcs[ni]; }
             }
+            for (var sci=0; sci<seCustomers.length; sci++) {
+              var scd = Math.hypot(seCustomers[sci].group.position.x - playerGroup.position.x, seCustomers[sci].group.position.z - playerGroup.position.z);
+              if (scd < minD) { minD = scd; nearestNpc = seCustomers[sci]; }
+            }
           }
           updateNpcPromptUI();
           mgTick(0.033, t);
@@ -5141,6 +6641,73 @@
         so.armL.rotation.x = Math.sin(t * 1.6 + so.phase + 1.0) * 0.06;
       }
 
+      // 7-Eleven Automatic Sliding Glass Doors + Walk-In/Walk-Out Customers
+      if (seDoorLeft && seDoorRight) {
+        var openWant = Math.hypot(playerGroup.position.x - 68.0, playerGroup.position.z - (-30.0)) < 5.2;
+        if (!openWant) {
+          for (var ci7 = 0; ci7 < seCustomers.length; ci7++) {
+            var cgPos = seCustomers[ci7].group.position;
+            if (Math.hypot(cgPos.x - 68.0, cgPos.z - (-30.0)) < 4.6) { openWant = true; break; }
+          }
+        }
+        seDoorOpen += ((openWant ? 1 : 0) - seDoorOpen) * 0.16;
+        seDoorLeft.position.z = -31.18 - seDoorOpen * 2.15;
+        seDoorRight.position.z = -28.82 + seDoorOpen * 2.15;
+      }
+      for (var sc = 0; sc < seCustomers.length; sc++) {
+        var cu = seCustomers[sc];
+        if (!(isWorldMode && isPaused)) {
+          if (cu.talkTimer > 0) {
+            cu.talkTimer -= 0.033;
+            cu.group.rotation.y = Math.atan2(playerGroup.position.x - cu.group.position.x, playerGroup.position.z - cu.group.position.z);
+            cu.lL.rotation.x *= 0.8; cu.lR.rotation.x *= 0.8; cu.aL.rotation.x *= 0.8; cu.aR.rotation.x *= 0.8;
+            if (cu === activeTalkingNpc && cu.talkTimer <= 0) closeRpgDialog();
+          } else if (cu.wait > 0) {
+            cu.wait -= 0.033;
+            cu.lL.rotation.x *= 0.8; cu.lR.rotation.x *= 0.8; cu.aL.rotation.x *= 0.8; cu.aR.rotation.x *= 0.8;
+          } else {
+            var wp = cu.path[cu.wpIdx];
+            var cdx = wp[0] - cu.group.position.x, cdz = wp[1] - cu.group.position.z;
+            var cdist = Math.hypot(cdx, cdz);
+            if (cdist < 0.25) {
+              cu.wait = wp[2] || 0;
+              cu.wpIdx = (cu.wpIdx + 1) % cu.path.length;
+            } else {
+              cu.group.position.x += (cdx / cdist) * cu.speed;
+              cu.group.position.z += (cdz / cdist) * cu.speed;
+              var wantRy = Math.atan2(cdx, cdz);
+              var rDiff = ((wantRy - cu.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+              cu.group.rotation.y += rDiff * 0.2;
+              cu.walkPhase += 0.24;
+              var csw = Math.sin(cu.walkPhase) * 0.52;
+              cu.lL.rotation.x = csw; cu.lR.rotation.x = -csw;
+              cu.aL.rotation.x = -csw * 0.7; cu.aR.rotation.x = csw * 0.7;
+            }
+          }
+        }
+        if (cu.ind) {
+          if (isWorldMode && !isPaused && !isFlying && cu !== activeTalkingNpc) {
+            var cuDist = Math.hypot(cu.group.position.x - playerGroup.position.x, cu.group.position.z - playerGroup.position.z);
+            if (cu === nearestNpc) {
+              cu.ind.visible = true;
+              cu.ind.material.opacity = 0.98;
+              var scCu = 0.68 + Math.sin(t * 4.4 + sc) * 0.05;
+              cu.ind.scale.set(scCu, scCu, 1);
+              cu.ind.position.y = 3.22 + Math.sin(t * 3.8 + sc) * 0.09;
+            } else if (cuDist <= 28) {
+              cu.ind.visible = true;
+              cu.ind.material.opacity = 0.68;
+              cu.ind.scale.set(0.50, 0.50, 1);
+              cu.ind.position.y = 3.05 + Math.sin(t * 2.4 + sc) * 0.05;
+            } else {
+              cu.ind.visible = false;
+            }
+          } else {
+            cu.ind.visible = false;
+          }
+        }
+      }
+
       for (var iN=0; iN<npcs.length; iN++) {
         var np = npcs[iN];
         if (!(isWorldMode && isPaused)) {
@@ -5152,6 +6719,15 @@
             else if (np.kind === "cane") { np.aL.rotation.x *= 0.8; np.aR.rotation.x += (-0.22 - np.aR.rotation.x) * 0.2; if (np.cane) np.cane.rotation.x *= 0.8; }
             if (np.dogTail) np.dogTail.rotation.z = Math.sin(t * 11 + iN) * 0.45;
             if (np === activeTalkingNpc && np.talkTimer <= 0) closeRpgDialog();
+          } else if (np.managedByBaywalk) {
+            np.group.position.x = np.baseX;
+            np.group.position.z += np.dz * np.speed;
+            if (np.group.position.z > 102) { np.group.position.z = 102; np.dz = -1; }
+            else if (np.group.position.z < -102) { np.group.position.z = -102; np.dz = 1; }
+            np.group.rotation.y = np.dz > 0 ? 0 : Math.PI;
+            np.phase += 0.20; var bwSw = Math.sin(np.phase) * 0.48;
+            np.lL.rotation.x = bwSw; np.lR.rotation.x = -bwSw;
+            np.aL.rotation.x = -bwSw * 0.65; np.aR.rotation.x = bwSw * 0.65;
           } else {
             np.group.position.x += np.dx * np.speed; np.group.position.z += np.dz * np.speed;
             if (np.group.position.x > 34) np.group.position.x = -34; else if (np.group.position.x < -34) np.group.position.x = 34;
@@ -5179,20 +6755,26 @@
             }
           }
         }
-        // Subtle minimal NPC speech-bubble indicator (hidden when far/paused/flying/talking, bright & gently bobbing when near)
+        // Overhead speech-bubble indicator (always subtly visible on nearby street & baywalk strollers, pulsing brightly when nearest)
         if (isWorldMode && !isPaused && !isFlying && np !== activeTalkingNpc) {
           var nDist = Math.hypot(np.group.position.x - playerGroup.position.x, np.group.position.z - playerGroup.position.z);
+          var baseIndY = np.managedByBaywalk ? 3.70 : 4.18;
           if (np === nearestNpc) {
             np.ind.visible = true;
-            np.ind.material.opacity = 0.94;
-            var scNear = 0.84 + Math.sin(t * 4.2) * 0.04;
+            np.ind.material.opacity = 0.98;
+            var scNear = 0.86 + Math.sin(t * 4.2) * 0.05;
             np.ind.scale.set(scNear, scNear, 1);
-            np.ind.position.y = 4.28 + Math.sin(t * 3.8) * 0.10;
-          } else if (nDist <= 14.5) {
+            np.ind.position.y = baseIndY + 0.14 + Math.sin(t * 3.8) * 0.10;
+          } else if (np.managedByBaywalk && nDist <= 48) {
             np.ind.visible = true;
-            np.ind.material.opacity = 0.30;
-            np.ind.scale.set(0.48, 0.48, 1);
-            np.ind.position.y = 4.12;
+            np.ind.material.opacity = 0.72;
+            np.ind.scale.set(0.60, 0.60, 1);
+            np.ind.position.y = baseIndY + Math.sin(t * 2.5 + iN) * 0.07;
+          } else if (nDist <= 34) {
+            np.ind.visible = true;
+            np.ind.material.opacity = 0.56;
+            np.ind.scale.set(0.54, 0.54, 1);
+            np.ind.position.y = baseIndY + Math.sin(t * 2.2 + iN) * 0.05;
           } else {
             np.ind.visible = false;
           }
@@ -5203,6 +6785,18 @@
 
       if (!(isWorldMode && isPaused)) {
         marqueeTex.offset.x+=0.0045;
+        if (bayWaterTex) { bayWaterTex.offset.x -= 0.0018; bayWaterTex.offset.y += 0.0006; }
+        for (var bp = 0; bp < bayPalms.length; bp++) {
+          bayPalms[bp].crown.rotation.z = Math.sin(t * 1.15 + bayPalms[bp].phase) * 0.045;
+        }
+        for (var wsIdx = 0; wsIdx < westShips.length; wsIdx++) {
+          var sh = westShips[wsIdx];
+          var shArg = t * sh.spd + sh.phase;
+          sh.group.position.z = sh.baseZ + Math.sin(shArg) * sh.rangeZ;
+          sh.group.position.y = 0.10 + Math.sin(t * sh.bobSpd + sh.phase) * 0.16;
+          sh.group.rotation.z = Math.sin(t * sh.bobSpd * 0.72 + sh.phase) * 0.025;
+          sh.group.rotation.y = (Math.cos(shArg) * sh.spd >= 0) ? 0 : Math.PI;
+        }
         var wG=Math.floor(t/6)%2===0; for (var ws=0;ws<walkSignals.length;ws++) walkSignals[ws].material.color.setHex(wG?0x00e5cc:0xe63b2e);
         for (var c=0;c<cars.length;c++){
           var car=cars[c]; car.z+=car.speed; if (car.z<-145) car.z=145; else if (car.z>145) car.z=-145;
@@ -5245,10 +6839,29 @@
       function my(wz) { return cy + (wz - playerGroup.position.z) * scale; }
       mmCtx.clearRect(0, 0, W, H);
       mmCtx.fillStyle = "#0b121c"; mmCtx.fillRect(0, 0, W, H);
-      // Roads
+      // Manila Bay Ocean (West side)
+      var bayEdgeX = mx(-101.5);
+      if (bayEdgeX > 0) {
+        mmCtx.fillStyle = lastTodKey === "afternoon" ? "#7a3e2e" : (lastTodKey === "morning" || lastTodKey === "noon" ? "#0d5c86" : "#0e2944");
+        mmCtx.fillRect(0, 0, bayEdgeX, H);
+        // Dolomite Beach sandy pocket (z: -28..28)
+        mmCtx.fillStyle = "#e6d3ad";
+        mmCtx.fillRect(mx(-112), my(-28), 10.5 * scale, 56 * scale);
+        // Moving ships (barko)
+        for (var smi = 0; smi < westShips.length; smi++) {
+          var sg = westShips[smi].group.position;
+          mmCtx.fillStyle = smi === 0 ? "#f97316" : (smi === 1 ? "#f8fafc" : "#facc15");
+          mmCtx.fillRect(mx(sg.x) - 2, my(sg.z) - (smi < 2 ? 4 : 2), 4, smi < 2 ? 8 : 4);
+        }
+      }
+      // Roxas Blvd Baywalk promenade strip
+      mmCtx.fillStyle = "#b89f8b";
+      mmCtx.fillRect(mx(-101.5), 0, 13.5 * scale, H);
+      // Roads (incl. Roxas Blvd N-S coastal road)
       mmCtx.fillStyle = "rgba(42,58,76,0.9)";
+      mmCtx.fillRect(mx(-88.5), 0, 14 * scale, H);
       mmCtx.fillRect(mx(-14), 0, 28 * scale, H);
-      mmCtx.fillRect(0, my(-14), W, 28 * scale);
+      mmCtx.fillRect(mx(-84), my(-14), 182 * scale, 28 * scale);
       // Scramble square outline
       mmCtx.strokeStyle = "rgba(217,154,78,0.45)"; mmCtx.lineWidth = 1;
       mmCtx.strokeRect(mx(-15), my(-15), 30 * scale, 30 * scale);
@@ -5267,11 +6880,33 @@
       // Arcade Kiosk (glowing cyan dot)
       mmCtx.fillStyle = "#00e5cc";
       mmCtx.beginPath(); mmCtx.arc(mx(ARCADE_POS.x), my(ARCADE_POS.z), 3, 0, Math.PI * 2); mmCtx.fill();
-      // NPCs (soft teal dots)
+      // Insular Life Corporate Centre (East District twin oval landmark)
+      mmCtx.fillStyle = "#4fa8c4"; mmCtx.strokeStyle = "#f0bd75"; mmCtx.lineWidth = 1;
+      mmCtx.beginPath(); mmCtx.ellipse(mx(114), my(-11.4), 7 * scale, 8 * scale, 0, 0, Math.PI * 2); mmCtx.fill(); mmCtx.stroke();
+      mmCtx.beginPath(); mmCtx.ellipse(mx(114), my(11.4), 7 * scale, 8 * scale, 0, 0, Math.PI * 2); mmCtx.fill(); mmCtx.stroke();
+      mmCtx.fillStyle = "#d8a038"; mmCtx.fillRect(mx(105) - 2, my(0) - 3, 4, 6);
+      // East-Side Mini Parking Lot ("P" zone)
+      mmCtx.fillStyle = "rgba(55,65,81,0.92)"; mmCtx.strokeStyle = "#60a5fa"; mmCtx.lineWidth = 1;
+      mmCtx.fillRect(mx(PARKING_BOUNDS.minX), my(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * scale, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * scale);
+      mmCtx.strokeRect(mx(PARKING_BOUNDS.minX), my(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * scale, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * scale);
+      mmCtx.fillStyle = "#facc15"; mmCtx.font = "bold 8px Arial"; mmCtx.textAlign = "center"; mmCtx.textBaseline = "middle";
+      mmCtx.fillText("P", mx((PARKING_BOUNDS.minX + PARKING_BOUNDS.maxX) * 0.5), my((PARKING_BOUNDS.minZ + PARKING_BOUNDS.maxZ) * 0.5));
+      // CTP ASEAN Tower + 7-Eleven marker
+      mmCtx.fillStyle = "#e5e7eb"; mmCtx.strokeStyle = "#dc2626"; mmCtx.lineWidth = 1;
+      mmCtx.fillRect(mx(51.5), my(-38), 17 * scale, 16 * scale);
+      mmCtx.strokeRect(mx(51.5), my(-38), 17 * scale, 16 * scale);
+      mmCtx.fillStyle = "#008060"; mmCtx.font = "bold 7px Arial";
+      mmCtx.fillText("7", mx(66.2), my(-30));
+      // NPCs (soft teal dots — incl. Baywalk strollers & 7-Eleven shoppers)
       mmCtx.fillStyle = "rgba(94,247,229,0.52)";
       for (var ni = 0; ni < npcs.length; ni++) {
         var np = npcs[ni];
         mmCtx.fillRect(mx(np.group.position.x) - 1, my(np.group.position.z) - 1, 2, 2);
+      }
+      mmCtx.fillStyle = "rgba(52,211,153,0.75)";
+      for (var sciM = 0; sciM < seCustomers.length; sciM++) {
+        var scP = seCustomers[sciM].group.position;
+        mmCtx.fillRect(mx(scP.x) - 1, my(scP.z) - 1, 2, 2);
       }
       // Active mini-game tokens (collect mode)
       if (mgState && mgState.id === "collect") {
