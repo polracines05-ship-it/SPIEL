@@ -1831,13 +1831,95 @@
     var lC3 = new THREE.PointLight(0xffc054, 1.9, 95); lC3.position.set(20, 14, -20); scene.add(lC3);
     var lC4 = new THREE.PointLight(0x549cff, 1.9, 95); lC4.position.set(-20, 14, 20); scene.add(lC4);
 
-    // Celestial Sun/Moon Disc + Starfield (driven dynamically by Philippine Time or manual preset!)
+    // Procedural Gradient Sky Dome (Three.js r128 GLSL 1.0) — natural tropical sunset & TOD transitions
+    var skyUniforms = {
+      uTopCol:   { value: new THREE.Color(0x091326) },
+      uMidCol:   { value: new THREE.Color(0x162440) },
+      uHorizCol: { value: new THREE.Color(0x283858) },
+      uBotCol:   { value: new THREE.Color(0x0d1522) },
+      uSunDir:   { value: new THREE.Vector3(-0.98, 0.14, 0.0).normalize() },
+      uSunCol:   { value: new THREE.Color(0xffe0b2) },
+      uSunSize:  { value: 0.9986 },
+      uSunGlow:  { value: 0.28 },
+      uCloudOp:  { value: 0.22 },
+      uCloudCol: { value: new THREE.Color(0xffb38a) },
+      uTime:     { value: 0.0 }
+    };
+    var skyDomeMat = new THREE.ShaderMaterial({
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      vertexShader: [
+        "varying vec3 vWorldDir;",
+        "void main() {",
+        "  vec4 wp = modelMatrix * vec4(position, 1.0);",
+        "  vWorldDir = normalize(position);",
+        "  gl_Position = projectionMatrix * viewMatrix * wp;",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "uniform vec3 uTopCol;",
+        "uniform vec3 uMidCol;",
+        "uniform vec3 uHorizCol;",
+        "uniform vec3 uBotCol;",
+        "uniform vec3 uSunDir;",
+        "uniform vec3 uSunCol;",
+        "uniform vec3 uCloudCol;",
+        "uniform float uSunSize;",
+        "uniform float uSunGlow;",
+        "uniform float uCloudOp;",
+        "uniform float uTime;",
+        "varying vec3 vWorldDir;",
+        "float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
+        "float vnoise(vec2 p) {",
+        "  vec2 i = floor(p), f = fract(p);",
+        "  f = f * f * (3.0 - 2.0 * f);",
+        "  float a = hash(i), b = hash(i + vec2(1.0, 0.0));",
+        "  float c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));",
+        "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);",
+        "}",
+        "float fbm(vec2 p) {",
+        "  float v = 0.0, a = 0.5;",
+        "  for (int i = 0; i < 3; i++) { v += a * vnoise(p); p *= 2.05; a *= 0.5; }",
+        "  return v;",
+        "}",
+        "void main() {",
+        "  vec3 dir = normalize(vWorldDir);",
+        "  float h = dir.y;",
+        "  vec3 col = mix(uHorizCol, uMidCol, smoothstep(0.0, 0.24, max(h, 0.0)));",
+        "  col = mix(col, uTopCol, smoothstep(0.18, 0.82, max(h, 0.0)));",
+        "  if (h < 0.0) { col = mix(uHorizCol, uBotCol, smoothstep(0.0, 0.28, -h)); }",
+        "  float sd = max(dot(dir, normalize(uSunDir)), 0.0);",
+        "  float horizWarmth = pow(sd, 3.0) * smoothstep(-0.08, 0.06, h) * (1.0 - smoothstep(0.06, 0.55, h));",
+        "  col += uSunCol * horizWarmth * (uSunGlow * 0.58);",
+        "  float sunHalo = pow(sd, 48.0) * uSunGlow * 0.95;",
+        "  float sunDisc = smoothstep(uSunSize - 0.0005, uSunSize + 0.0003, sd) * 0.92;",
+        "  float horizonFade = smoothstep(-0.02, 0.04, h);",
+        "  col += uSunCol * (sunHalo + sunDisc) * horizonFade;",
+        "  if (uCloudOp > 0.01 && h > 0.025) {",
+        "    vec2 cuv = dir.xz / (h + 0.22) * 1.35 + vec2(uTime * 0.0045, uTime * 0.0018);",
+        "    float cl = fbm(cuv * vec2(1.4, 0.85));",
+        "    float mask = smoothstep(0.50, 0.78, cl) * smoothstep(0.025, 0.16, h) * (1.0 - smoothstep(0.45, 0.92, h));",
+        "    vec3 cTint = mix(uCloudCol, uSunCol, pow(sd, 4.0) * 0.55);",
+        "    col = mix(col, cTint, mask * uCloudOp);",
+        "  }",
+        "  gl_FragColor = vec4(col, 1.0);",
+        "}"
+      ].join("\n")
+    });
+    var skyDome = new THREE.Mesh(new THREE.SphereGeometry(380, 28, 18), skyDomeMat);
+    skyDome.frustumCulled = false;
+    scene.add(skyDome);
+
+    // Keep legacy celestialDisc hidden so TOD references remain 100% safe
     var celestialDiscMat = new THREE.MeshBasicMaterial({ color: 0xfff3d1, fog: false });
     var celestialDisc = new THREE.Mesh(new THREE.SphereGeometry(14, 16, 12), celestialDiscMat);
     celestialDisc.position.set(85, 118, -210);
     var celestialHaloMat = new THREE.MeshBasicMaterial({ color: 0xffe4a8, transparent: true, opacity: 0.22, fog: false, side: THREE.DoubleSide });
     var celestialHalo = new THREE.Mesh(new THREE.RingGeometry(15, 29, 28), celestialHaloMat);
     celestialDisc.add(celestialHalo);
+    celestialDisc.visible = false;
     scene.add(celestialDisc);
     var starCount = 190, starGeo = new THREE.BufferGeometry(), starPos = new Float32Array(starCount * 3);
     for (var si = 0; si < starCount; si++) {
@@ -1918,8 +2000,17 @@
       cx.fillStyle = "rgba(240,189,117,0.38)"; for (var d = 0; d < 512; d += 96) cx.fillRect(253, d, 6, 48);
       var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); return t;
     }
-    var roadNS = new THREE.Mesh(new THREE.PlaneGeometry(36, 360), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadTex(), roughness: 0.70, metalness: 0.16 })); roadNS.rotation.x = -Math.PI / 2; scene.add(roadNS);
-    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 36), new THREE.MeshStandardMaterial({ color: 0x242c3a, roughness: 0.72, metalness: 0.16 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
+    var maxAniso = (renderer.capabilities && renderer.capabilities.getMaxAnisotropy) ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 1;
+    var roadNSTex = mkRoadTex(); roadNSTex.anisotropy = maxAniso;
+    var roadNS = new THREE.Mesh(new THREE.PlaneGeometry(36, 360), new THREE.MeshStandardMaterial({ color: 0xffffff, map: roadNSTex, roughness: 0.72, metalness: 0.14 })); roadNS.rotation.x = -Math.PI / 2; scene.add(roadNS);
+    function mkRoadEWTex() {
+      var c = document.createElement("canvas"); c.width = 512; c.height = 256; var cx = c.getContext("2d");
+      cx.fillStyle = "#242c3a"; cx.fillRect(0, 0, 512, 256);
+      for (var n = 0; n < 1200; n++) { var g = 32 + Math.floor(Math.random() * 20); cx.fillStyle = "rgb(" + g + "," + (g + 5) + "," + (g + 12) + ")"; cx.fillRect(Math.random() * 512, Math.random() * 256, 2, 2); }
+      cx.fillStyle = "rgba(240,189,117,0.34)"; for (var d = 0; d < 512; d += 96) cx.fillRect(d, 125, 46, 5);
+      var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 1); t.anisotropy = maxAniso; return t;
+    }
+    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 36), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadEWTex(), roughness: 0.74, metalness: 0.14 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
     var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.set(116, -0.12, 0); scene.add(groundSides);
 
     var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.92 }), stripeGeo = new THREE.PlaneGeometry(1.2, 4.8), scrambleG = new THREE.Group(); scrambleG.position.y = 0.03;
@@ -3121,9 +3212,45 @@
       }
     ];
 
+    // Shared Adult Character Materials & Low-Poly Geometry Pool (fixes hoisted npcEyeMat bug!)
+    var npcBlushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.55 });
+    var npcEyeMat = new THREE.MeshBasicMaterial({ color: 0x18181b });
+    var npcGoldPinMat = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.28, metalness: 0.85 });
+    var npcFrameMat = new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.26, metalness: 0.72 });
+    var npcGlassLensMat = new THREE.MeshBasicMaterial({ color: 0x9ed8f5, transparent: true, opacity: 0.42 });
+    var _charMatCache = {};
+    function getCharMat(key, factory) {
+      if (!_charMatCache[key]) _charMatCache[key] = factory();
+      return _charMatCache[key];
+    }
+    // Consistent shared adult baseline: feet y=0, hips y=1.28, shoulders y=2.48, head y=2.98, bare top ~3.28
+    var npcGeoPool = {
+      head:      new THREE.BoxGeometry(0.60, 0.60, 0.60),
+      hairTop:   new THREE.BoxGeometry(0.64, 0.24, 0.66),
+      hairBack:  new THREE.BoxGeometry(0.64, 0.42, 0.22),
+      eyeM:      new THREE.BoxGeometry(0.08, 0.06, 0.04),
+      eyeF:      new THREE.BoxGeometry(0.08, 0.09, 0.04),
+      brow:      new THREE.BoxGeometry(0.11, 0.03, 0.04),
+      blush:     new THREE.BoxGeometry(0.10, 0.05, 0.03),
+      nose:      new THREE.BoxGeometry(0.06, 0.09, 0.06),
+      torsoM:    new THREE.BoxGeometry(0.92, 1.32, 0.54),
+      torsoF:    new THREE.BoxGeometry(0.78, 0.96, 0.48),
+      armM:      new THREE.BoxGeometry(0.26, 0.88, 0.26),
+      armF:      new THREE.BoxGeometry(0.22, 0.88, 0.22),
+      legM:      new THREE.BoxGeometry(0.32, 1.06, 0.34),
+      legF:      new THREE.BoxGeometry(0.26, 1.06, 0.28),
+      shoeM:     new THREE.BoxGeometry(0.34, 0.22, 0.40),
+      shoeF:     new THREE.BoxGeometry(0.28, 0.22, 0.40),
+      hand:      new THREE.BoxGeometry(0.18, 0.20, 0.18),
+      glassLens: new THREE.BoxGeometry(0.16, 0.11, 0.03),
+      glassBr:   new THREE.BoxGeometry(0.46, 0.03, 0.04),
+      mustache:  new THREE.BoxGeometry(0.24, 0.05, 0.04),
+      capBrim:   new THREE.BoxGeometry(0.56, 0.06, 0.28)
+    };
+
     function buildShopOwnerMesh(spec, st) {
       var og = new THREE.Group();
-      // Stand visibly INSIDE the roomy open-front shop, right behind the waist-high counter (localZ = +0.20, raised on interior floor y = 0.32)
+      // Stand visibly INSIDE the roomy open-front shop, flush on interior floor y = 0.32
       var insideZ = 0.22;
       var wx = st.x + insideZ * Math.sin(st.ry);
       var wz = st.z + insideZ * Math.cos(st.ry);
@@ -3131,74 +3258,85 @@
       og.position.set(wx, floorY, wz);
       og.rotation.y = st.ry;
 
-      var bodyM = new THREE.MeshStandardMaterial({ color: spec.bodyCol, roughness: 0.72, metalness: 0.1 });
-      var apronM = new THREE.MeshStandardMaterial({ color: spec.apronCol, roughness: 0.62, metalness: spec.isSensei ? 0.35 : 0.08 });
-      var skinM = new THREE.MeshStandardMaterial({ color: spec.skinCol, roughness: 0.78 });
-      var hairM = new THREE.MeshStandardMaterial({ color: spec.hairCol, roughness: 0.8 });
-      var hatM = new THREE.MeshStandardMaterial({ color: spec.hatCol, roughness: 0.55, metalness: spec.isSensei ? 0.25 : 0.1 });
-      var darkM = new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.8 });
+      var bodyM = getCharMat("so_b_" + spec.bodyCol, function(){ return new THREE.MeshStandardMaterial({ color: spec.bodyCol, roughness: 0.72, metalness: 0.1 }); });
+      var apronM = getCharMat("so_a_" + spec.apronCol + (spec.isSensei ? "_s" : ""), function(){ return new THREE.MeshStandardMaterial({ color: spec.apronCol, roughness: 0.62, metalness: spec.isSensei ? 0.35 : 0.08 }); });
+      var skinM = getCharMat("so_sk_" + spec.skinCol, function(){ return new THREE.MeshStandardMaterial({ color: spec.skinCol, roughness: 0.78 }); });
+      var hairM = getCharMat("so_hr_" + spec.hairCol, function(){ return new THREE.MeshStandardMaterial({ color: spec.hairCol, roughness: 0.8 }); });
+      var hatM = getCharMat("so_ht_" + spec.hatCol + (spec.isSensei ? "_s" : ""), function(){ return new THREE.MeshStandardMaterial({ color: spec.hatCol, roughness: 0.55, metalness: spec.isSensei ? 0.25 : 0.1 }); });
+      var darkM = getCharMat("so_dark", function(){ return new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.8 }); });
 
-      // Legs / Hakama
-      var lLeg = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.44 : 0.34, 1.05, 0.36), darkM);
-      lLeg.position.set(-0.22, 0.54, 0);
-      var rLeg = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.44 : 0.34, 1.05, 0.36), darkM);
-      rLeg.position.set(0.22, 0.54, 0);
+      // Adult Legs / Hakama (feet flush at y = 0, hips at y = 1.28)
+      var legX = spec.isFemale ? 0.20 : 0.24;
+      var lLegG = new THREE.Group(); lLegG.position.set(-legX, 1.28, 0);
+      var lLeg = new THREE.Mesh(spec.isSensei ? new THREE.BoxGeometry(0.42, 1.06, 0.38) : (spec.isFemale ? npcGeoPool.legF : npcGeoPool.legM), darkM); lLeg.position.y = -0.53;
+      var lShoe = new THREE.Mesh(spec.isFemale ? npcGeoPool.shoeF : npcGeoPool.shoeM, darkM); lShoe.position.set(0, -1.17, 0.05);
+      lLegG.add(lLeg, lShoe);
+      var rLegG = new THREE.Group(); rLegG.position.set(legX, 1.28, 0);
+      var rLeg = new THREE.Mesh(spec.isSensei ? new THREE.BoxGeometry(0.42, 1.06, 0.38) : (spec.isFemale ? npcGeoPool.legF : npcGeoPool.legM), darkM); rLeg.position.y = -0.53;
+      var rShoe = new THREE.Mesh(spec.isFemale ? npcGeoPool.shoeF : npcGeoPool.shoeM, darkM); rShoe.position.set(0, -1.17, 0.05);
+      rLegG.add(rLeg, rShoe);
 
-      // Torso & apron / haori sash
-      var torso = new THREE.Mesh(new THREE.BoxGeometry(spec.isFemale ? 0.86 : 1.02, 1.28, 0.56), bodyM);
-      torso.position.set(0, 1.70, 0);
-      var apron = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.96 : 0.66, spec.isSensei ? 0.26 : 0.94, spec.isSensei ? 0.64 : 0.08), apronM);
-      apron.position.set(0, spec.isSensei ? 1.24 : 1.56, spec.isSensei ? 0 : 0.29);
+      // Torso & apron / haori sash aligned to adult baseline
+      var torso = new THREE.Mesh(spec.isFemale ? npcGeoPool.torsoF : npcGeoPool.torsoM, bodyM);
+      torso.position.set(0, spec.isFemale ? 2.08 : 1.94, 0);
+      var collar = new THREE.Mesh(new THREE.BoxGeometry(spec.isFemale ? 0.82 : 0.96, 0.14, spec.isFemale ? 0.52 : 0.58), apronM);
+      collar.position.set(0, 2.54, 0);
+      var apron = new THREE.Mesh(new THREE.BoxGeometry(spec.isSensei ? 0.98 : (spec.isFemale ? 0.62 : 0.68), spec.isSensei ? 0.24 : 0.94, spec.isSensei ? 0.60 : 0.08), apronM);
+      apron.position.set(0, spec.isSensei ? 1.48 : 1.72, spec.isSensei ? 0 : 0.28);
       if (spec.isFemale) {
-        var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.58, 0.82, 8), darkM);
-        skirt.position.set(0, 0.92, 0);
+        var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.56, 0.82, 10), darkM);
+        skirt.position.set(0, 1.18, 0);
         og.add(skirt);
       }
       if (spec.isSensei) {
-        var haoriTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.22, 0.60), apronM);
-        haoriTrimL.position.set(-0.36, 1.70, 0.01);
-        var haoriTrimR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.22, 0.60), apronM);
-        haoriTrimR.position.set(0.36, 1.70, 0.01);
-        og.add(haoriTrimL, haoriTrimR);
-        var obi = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.18, 0.62), new THREE.MeshStandardMaterial({ color: 0x8f1f1b, roughness: 0.65 }));
-        obi.position.set(0, 1.18, 0);
-        og.add(obi);
+        var haoriTrimL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.26, 0.58), apronM);
+        haoriTrimL.position.set(-0.34, 1.94, 0.01);
+        var haoriTrimR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.26, 0.58), apronM);
+        haoriTrimR.position.set(0.34, 1.94, 0.01);
+        var obi = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.20, 0.60), getCharMat("sensei_obi", function(){ return new THREE.MeshStandardMaterial({ color: 0x8f1f1b, roughness: 0.65 }); }));
+        obi.position.set(0, 1.46, 0);
+        og.add(haoriTrimL, haoriTrimR, obi);
       }
 
-      // Arms (with gentle idle wave on right arm)
-      var armL = new THREE.Group(); armL.position.set(spec.isFemale ? -0.57 : -0.66, 2.20, 0);
-      var aLM = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.80, 0.26), bodyM); aLM.position.y = -0.34;
-      var hL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, 0.20), skinM); hL.position.y = -0.80;
+      // Arms (shoulder pivot y = 2.48 matching street NPCs!)
+      var armX = spec.isFemale ? 0.54 : 0.62;
+      var armL = new THREE.Group(); armL.position.set(-armX, 2.48, 0);
+      var aLM = new THREE.Mesh(spec.isFemale ? npcGeoPool.armF : npcGeoPool.armM, bodyM); aLM.position.y = -0.40;
+      var hL = new THREE.Mesh(npcGeoPool.hand, skinM); hL.position.y = -0.92;
       armL.add(aLM, hL);
 
-      var armR = new THREE.Group(); armR.position.set(spec.isFemale ? 0.57 : 0.66, 2.20, 0);
-      var aRM = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.80, 0.26), bodyM); aRM.position.y = -0.34;
-      var hR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.20, 0.20), skinM); hR.position.y = -0.80;
+      var armR = new THREE.Group(); armR.position.set(armX, 2.48, 0);
+      var aRM = new THREE.Mesh(spec.isFemale ? npcGeoPool.armF : npcGeoPool.armM, bodyM); aRM.position.y = -0.40;
+      var hR = new THREE.Mesh(npcGeoPool.hand, skinM); hR.position.y = -0.92;
       armR.add(aRM, hR);
       if (spec.isSensei) {
-        var scrollProp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.62, 8), new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.6 }));
-        scrollProp.rotation.z = Math.PI / 2; scrollProp.position.set(0, -0.80, 0.24);
-        var scCap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 8), apronM); scCap1.rotation.z = Math.PI / 2; scCap1.position.set(-0.31, -0.80, 0.24);
-        var scCap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 8), apronM); scCap2.rotation.z = Math.PI / 2; scCap2.position.set(0.31, -0.80, 0.24);
+        var scrollProp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.62, 8), getCharMat("sensei_scroll", function(){ return new THREE.MeshStandardMaterial({ color: 0xf5e6c8, roughness: 0.6 }); }));
+        scrollProp.rotation.z = Math.PI / 2; scrollProp.position.set(0, -0.90, 0.24);
+        var scCap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 8), apronM); scCap1.rotation.z = Math.PI / 2; scCap1.position.set(-0.31, -0.90, 0.24);
+        var scCap2 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.07, 8), apronM); scCap2.rotation.z = Math.PI / 2; scCap2.position.set(0.31, -0.90, 0.24);
         armR.add(scrollProp, scCap1, scCap2);
       }
 
-      // Head + face + distinct hat/hair
-      var head = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.64, 0.62), skinM);
-      head.position.set(0, 2.70, 0);
-      var eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), npcEyeMat); eyeL.position.set(-0.14, 2.72, 0.31);
-      var eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), npcEyeMat); eyeR.position.set(0.14, 2.72, 0.31);
-      og.add(lLeg, rLeg, torso, apron, armL, armR, head, eyeL, eyeR);
+      // Head + crisp face details (center y = 2.98, top ~3.28)
+      var head = new THREE.Mesh(npcGeoPool.head, skinM);
+      head.position.set(0, 2.98, 0);
+      var eyeG = spec.isFemale ? npcGeoPool.eyeF : npcGeoPool.eyeM;
+      var eyeL = new THREE.Mesh(eyeG, npcEyeMat); eyeL.position.set(-0.13, 3.00, 0.30);
+      var eyeR = new THREE.Mesh(eyeG, npcEyeMat); eyeR.position.set(0.13, 3.00, 0.30);
+      var browL = new THREE.Mesh(npcGeoPool.brow, hairM); browL.position.set(-0.13, 3.09, 0.30);
+      var browR = new THREE.Mesh(npcGeoPool.brow, hairM); browR.position.set(0.13, 3.09, 0.30);
+      var nose = new THREE.Mesh(npcGeoPool.nose, skinM); nose.position.set(0, 2.93, 0.30);
+      og.add(lLegG, rLegG, torso, collar, apron, armL, armR, head, eyeL, eyeR, browL, browR, nose);
 
       if (spec.isSensei) {
         var beard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.16), hairM);
-        beard.position.set(0, 2.38, 0.26);
+        beard.position.set(0, 2.66, 0.26);
+        var must = new THREE.Mesh(npcGeoPool.mustache, hairM); must.position.set(0, 2.86, 0.30);
         var kasa = new THREE.Mesh(new THREE.ConeGeometry(0.98, 0.44, 10), hatM);
-        kasa.position.set(0, 3.16, 0);
+        kasa.position.set(0, 3.44, 0);
         var kasaRim = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.045, 6, 16), apronM);
-        kasaRim.rotation.x = Math.PI / 2; kasaRim.position.set(0, 2.96, 0);
-        og.add(beard, kasa, kasaRim);
-        // Subtle floating dojo emblem marker above Sensei
+        kasaRim.rotation.x = Math.PI / 2; kasaRim.position.set(0, 3.24, 0);
+        og.add(beard, must, kasa, kasaRim);
         var sCv = document.createElement("canvas"); sCv.width = 256; sCv.height = 56;
         var sCx = sCv.getContext("2d");
         sCx.fillStyle = "rgba(18,24,32,0.88)"; sCx.strokeStyle = "#f0bd75"; sCx.lineWidth = 3.5;
@@ -3207,19 +3345,31 @@
         sCx.fillText("THE PROCTORING SENSEI", 128, 29, 214);
         var sTex = new THREE.CanvasTexture(sCv);
         var sSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: sTex, transparent: true, depthTest: false }));
-        sSpr.position.set(0, 4.02, 0.2); sSpr.scale.set(2.75, 0.62, 1);
+        sSpr.position.set(0, 4.30, 0.2); sSpr.scale.set(2.75, 0.62, 1);
         og.add(sSpr);
       } else {
-        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.28, 0.68), hairM);
-        hair.position.set(0, 2.96, -0.02);
-        var hat = new THREE.Mesh(new THREE.CylinderGeometry(spec.isFemale ? 0.28 : 0.42, spec.isFemale ? 0.34 : 0.46, 0.20, 8), hatM);
-        hat.position.set(0, 3.14, 0);
-        og.add(hair, hat);
+        var hair = new THREE.Mesh(npcGeoPool.hairTop, hairM);
+        hair.position.set(0, 3.22, -0.02);
+        var hairB = new THREE.Mesh(npcGeoPool.hairBack, hairM);
+        hairB.position.set(0, 3.04, -0.25);
+        var hat = new THREE.Mesh(new THREE.CylinderGeometry(spec.isFemale ? 0.28 : 0.40, spec.isFemale ? 0.34 : 0.44, 0.20, 8), hatM);
+        hat.position.set(0, 3.40, 0);
+        og.add(hair, hairB, hat);
         if (spec.isFemale) {
-          var bun = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), hairM);
-          bun.position.set(0, 3.02, -0.34); og.add(bun);
+          var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
+          var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set(0.18, 2.91, 0.30);
+          var bun = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), hairM);
+          bun.position.set(0, 3.24, -0.34);
+          var pin = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.05), npcGoldPinMat);
+          pin.position.set(0.18, 3.20, 0.31);
+          og.add(blL, blR, bun, pin);
+        } else {
+          var ownerMust = new THREE.Mesh(npcGeoPool.mustache, hairM);
+          ownerMust.position.set(0, 2.86, 0.30);
+          var headband = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.07, 0.65), apronM);
+          headband.position.set(0, 3.18, 0);
+          og.add(ownerMust, headband);
         }
-        // Subtle compact owner nameplate
         var oCv = document.createElement("canvas"); oCv.width = 192; oCv.height = 48;
         var oCx = oCv.getContext("2d");
         oCx.fillStyle = "rgba(12,18,26,0.82)"; oCx.strokeStyle = "rgba(217,154,78,0.68)"; oCx.lineWidth = 3;
@@ -3228,13 +3378,13 @@
         oCx.fillText(spec.name, 96, 25, 146);
         var oTex = new THREE.CanvasTexture(oCv);
         var oSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: oTex, transparent: true, depthTest: false }));
-        oSpr.position.set(0, 3.88, 0.2); oSpr.scale.set(1.85, 0.46, 1);
+        oSpr.position.set(0, 4.08, 0.2); oSpr.scale.set(1.85, 0.46, 1);
         og.add(oSpr);
       }
 
       // Generous invisible click hitbox spanning the open shop counter window
-      var hitBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.6, 3.8), new THREE.MeshBasicMaterial({ visible: false }));
-      hitBox.position.set(0, 1.9, 0.8);
+      var hitBox = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.1, 3.8), new THREE.MeshBasicMaterial({ visible: false }));
+      hitBox.position.set(0, 2.1, 0.8);
       og.add(hitBox);
 
       scene.add(og);
@@ -3271,36 +3421,36 @@
 
       // Roomy raised floor deck (6.8m wide x 4.2m deep)
       var deck = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.32, 4.2), floorM); deck.position.set(0, 0.16, 0);
-      // Solid back wall + inner menu glow board
-      var backWall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.85, 0.32), bodyM); backWall.position.set(0, 2.24, -1.94);
-      var innerBack = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 2.0), new THREE.MeshBasicMaterial({ color: sIdx === 1 ? 0x332b1c : 0x3d3228 })); innerBack.position.set(0, 2.75, -1.76);
-      var shelf = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 0.48), accM); shelf.position.set(0, 1.85, -1.55);
+      // Solid back wall + inner menu glow board (+0.48 headroom for full adult shop owners)
+      var backWall = new THREE.Mesh(new THREE.BoxGeometry(6.8, 4.35, 0.32), bodyM); backWall.position.set(0, 2.495, -1.94);
+      var innerBack = new THREE.Mesh(new THREE.PlaneGeometry(5.9, 2.2), new THREE.MeshBasicMaterial({ color: sIdx === 1 ? 0x332b1c : 0x3d3228 })); innerBack.position.set(0, 2.95, -1.76);
+      var shelf = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.14, 0.48), accM); shelf.position.set(0, 1.98, -1.55);
       // Decorative cups/jars/scrolls on interior back shelf
       for (var ji = -2; ji <= 2; ji++) {
         var jar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.42, 8), ji % 2 === 0 ? accM : glowCeilM);
-        jar.position.set(ji * 0.95, 2.13, -1.55); sg.add(jar);
+        jar.position.set(ji * 0.95, 2.26, -1.55); sg.add(jar);
       }
-      // Left & Right solid side walls (no front corner pillars so the open counter stays 100% unobstructed)
-      var wallL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.85, 3.92), bodyM); wallL.position.set(-3.24, 2.24, 0.02);
-      var wallR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.85, 3.92), bodyM); wallR.position.set( 3.24, 2.24, 0.02);
-      // Waist-high front counter (leaves y=1.42..4.15 completely OPEN so owner is clearly visible inside!)
+      // Left & Right solid side walls
+      var wallL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.35, 3.92), bodyM); wallL.position.set(-3.24, 2.495, 0.02);
+      var wallR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 4.35, 3.92), bodyM); wallR.position.set( 3.24, 2.495, 0.02);
+      // Waist-high front counter (leaves y=1.42..4.44 completely OPEN)
       var counterWall = new THREE.Mesh(new THREE.BoxGeometry(6.18, 1.02, 0.40), bodyM); counterWall.position.set(0, 0.83, 1.76);
       var counterTop = new THREE.Mesh(new THREE.BoxGeometry(6.86, 0.16, 0.98), mSteel); counterTop.position.set(0, 1.40, 1.78);
       // Roof overhang + glowing warm interior ceiling panel
-      var canopy = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.34, 5.2), accM); canopy.position.set(0, 4.24, 0.36); canopy.rotation.x = 0.05;
-      var ceilLight = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.6), glowCeilM); ceilLight.rotation.x = Math.PI / 2; ceilLight.position.set(0, 4.04, 0.05);
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.34, 5.2), accM); canopy.position.set(0, 4.72, 0.36); canopy.rotation.x = 0.05;
+      var ceilLight = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 2.6), glowCeilM); ceilLight.rotation.x = Math.PI / 2; ceilLight.position.set(0, 4.52, 0.05);
       // Subtle top interior light strip along front lintel
-      var lintelTrim = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.14, 0.18), glowCeilM); lintelTrim.position.set(0, 3.96, 1.94);
+      var lintelTrim = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.14, 0.18), glowCeilM); lintelTrim.position.set(0, 4.44, 1.94);
       // Big clear shop sign mounted high ABOVE the open window so nothing hides the owner
       var signTex = mkFoodSignTex({ n: st.n, sub: st.sub, ac: "#" + st.a.toString(16).padStart(6, "0"), bg: "#" + st.c.toString(16).padStart(6, "0"), ic: st.ic });
-      var sign = new THREE.Mesh(stallSignGeo, new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })); sign.position.set(0, 5.18, 2.48);
+      var sign = new THREE.Mesh(stallSignGeo, new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide })); sign.position.set(0, 5.66, 2.48);
 
       sg.add(deck, backWall, innerBack, shelf, wallL, wallR, counterWall, counterTop, canopy, ceilLight, lintelTrim, sign);
-      // Add subtle warm accent lanterns flanking Sago Republic (outside the booth walls so Sensei stays unobstructed)
+      // Add subtle warm accent lanterns flanking Sago Republic
       if (sIdx === 1) {
         [-3.72, 3.72].forEach(function(lx) {
-          var lCord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), wallInM); lCord.position.set(lx, 3.82, 2.25);
-          var lBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 })); lBody.scale.set(1, 1.25, 1); lBody.position.set(lx, 3.38, 2.25);
+          var lCord = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.55, 6), wallInM); lCord.position.set(lx, 4.30, 2.25);
+          var lBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd166 })); lBody.scale.set(1, 1.25, 1); lBody.position.set(lx, 3.86, 2.25);
           sg.add(lCord, lBody);
         });
       }
@@ -3311,7 +3461,7 @@
       clickableMeshes.push(sign, counterWall);
       var cw = Math.abs(Math.sin(st.ry)) > 0.5 ? 4.4 : 7.0;
       var cd = Math.abs(Math.sin(st.ry)) > 0.5 ? 7.0 : 4.4;
-      addCollider(st.x, st.z, cw, cd, 0, 5.8);
+      addCollider(st.x, st.z, cw, cd, 0, 6.4);
       var oSpec = SHOP_OWNER_SPECS[sIdx];
       if (oSpec) buildShopOwnerMesh(oSpec, st);
     });
@@ -3505,11 +3655,13 @@
       }
 
       // -----------------------------------------------------------------
-      // A) GROUND FLOOR — WALK-IN 7-ELEVEN (y = 0.45 .. 6.2)
+      // A) GROUND FLOOR — TALLER, PROPORTIONED WALK-IN 7-ELEVEN (y = 0.45 .. 9.15)
       //    Open entrance faces East (+X, toward mini parking lot)
-      //    Wraparound display glass faces South (+Z, toward boulevard)
+      //    Wraparound storefront glass faces South (+Z, toward boulevard)
       // -----------------------------------------------------------------
       var fy = 0.48; // interior floor level (flush with sidewalk 0.45)
+      var LIFT = 2.95; // architectural lift for upper CTP ASEAN Tower
+      var wallTopY = 8.45;
       var floor711 = new THREE.Mesh(
         new THREE.BoxGeometry(16.0, 0.08, 15.2),
         new THREE.MeshStandardMaterial({ map: mk711TileFloorTex(), roughness: 0.36, metalness: 0.12 })
@@ -3517,86 +3669,121 @@
       floor711.position.set(cx0, fy - 0.02, cz0);
       scene.add(floor711);
 
-      // Bright interior ceiling + 6 glowing LED panel strips
-      var ceil711 = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.45, 15.4), mWhiteInt);
-      ceil711.position.set(cx0, 5.95, cz0);
+      // High bright interior ceiling (clear height ~7.93 units!) + 6 glowing LED panel strips
+      var ceil711 = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.50, 15.4), mWhiteInt);
+      ceil711.position.set(cx0, 8.65, cz0);
       scene.add(ceil711);
       [55.6, 60.0, 64.4].forEach(function(lx) {
         [-33.6, -26.4].forEach(function(lz) {
-          var led = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 3.6), mLedStrip);
-          led.position.set(lx, 5.70, lz);
+          var led = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 3.8), mLedStrip);
+          led.position.set(lx, 8.38, lz);
           scene.add(led);
         });
       });
 
-      // Soft warm interior point light so shelves & clerk glow invitingly day and night
-      var storeLight = new THREE.PointLight(0xfff9ea, 1.35, 22, 1.6);
-      storeLight.position.set(cx0 + 1.2, 4.9, cz0);
+      // Soft warm interior point light lighting tall shelves & clerk evenly
+      var storeLight = new THREE.PointLight(0xfff9ea, 1.42, 26, 1.5);
+      storeLight.position.set(cx0 + 1.0, 7.15, cz0);
       scene.add(storeLight);
 
       // Solid Back West wall (x = 52.0) & North wall (z = -37.5)
-      var wallW = new THREE.Mesh(new THREE.BoxGeometry(0.65, 5.4, 15.6), mCream);
-      wallW.position.set(52.0, 3.15, cz0); scene.add(wallW); tag711(wallW);
-      var wallN = new THREE.Mesh(new THREE.BoxGeometry(16.6, 5.4, 0.65), mCream);
-      wallN.position.set(cx0, 3.15, -37.5); scene.add(wallN); tag711(wallN);
+      var wallW = new THREE.Mesh(new THREE.BoxGeometry(0.65, 8.15, 15.6), mCream);
+      wallW.position.set(52.0, 4.52, cz0); scene.add(wallW); tag711(wallW);
+      var wallN = new THREE.Mesh(new THREE.BoxGeometry(16.6, 8.15, 0.65), mCream);
+      wallN.position.set(cx0, 4.52, -37.5); scene.add(wallN); tag711(wallN);
 
-      // South Boulevard wall (z = -22.5): low concrete knee wall + floor-to-ceiling clear glass!
-      var southKnee = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.85, 0.55), mCream);
-      southKnee.position.set(cx0, 0.88, -22.5); scene.add(southKnee);
-      var southGlass = new THREE.Mesh(new THREE.BoxGeometry(15.6, 4.35, 0.14), mClearGlass);
+      // South Boulevard wall (z = -22.5): kickplate + knee wall + tall display glass + transom bar + mullions!
+      var southKick = new THREE.Mesh(new THREE.BoxGeometry(16.5, 0.14, 0.60), mMetalFrame);
+      southKick.position.set(cx0, 0.52, -22.5); scene.add(southKick);
+      var southKnee = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.90, 0.55), mCream);
+      southKnee.position.set(cx0, 1.04, -22.5); scene.add(southKnee);
+      var southGlass = new THREE.Mesh(new THREE.BoxGeometry(15.6, 3.92, 0.14), mClearGlass);
       southGlass.position.set(cx0, 3.45, -22.5); scene.add(southGlass); tag711(southGlass, "See inside — Entrance faces East parking lot!");
-      var southTopFrame = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.35, 0.55), mMetalFrame);
-      southTopFrame.position.set(cx0, 5.65, -22.5); scene.add(southTopFrame);
+      var southTransom = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.22, 0.34), mMetalFrame);
+      southTransom.position.set(cx0, 5.46, -22.5); scene.add(southTransom);
+      var southUpperGlass = new THREE.Mesh(new THREE.BoxGeometry(15.6, 1.38, 0.14), mClearGlass);
+      southUpperGlass.position.set(cx0, 6.26, -22.5); scene.add(southUpperGlass); tag711(southUpperGlass);
+      [-6.2, -2.1, 2.1, 6.2].forEach(function(mx) {
+        var sm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5.55, 0.26), mMetalFrame);
+        sm.position.set(cx0 + mx, 4.22, -22.5); scene.add(sm);
+      });
+      var southTopFrame = new THREE.Mesh(new THREE.BoxGeometry(16.4, 0.36, 0.55), mMetalFrame);
+      southTopFrame.position.set(cx0, 7.06, -22.5); scene.add(southTopFrame);
 
       // East Front Storefront (x = 68.0, facing mini parking lot!)
-      // Left bay (z: -37.5..-32.5) + Right bay (z: -27.5..-22.5) — leaving 5.0m OPEN DOORWAY in middle!
-      var eastKneeL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 5.2), mCream); eastKneeL.position.set(68.0, 0.88, -35.0);
-      var eastGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.35, 4.8), mClearGlass); eastGlassL.position.set(68.0, 3.45, -35.0);
-      var eastKneeR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 5.2), mCream); eastKneeR.position.set(68.0, 0.88, -25.0);
-      var eastGlassR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.35, 4.8), mClearGlass); eastGlassR.position.set(68.0, 3.45, -25.0);
-      // Thin framing mullions around the doorway
-      var mullL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.35), mMetalFrame); mullL.position.set(68.0, 3.05, -32.45);
-      var mullR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.2, 0.35), mMetalFrame); mullR.position.set(68.0, 3.05, -27.55);
-      var doorHeader = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, 5.3), mCream); doorHeader.position.set(68.0, 5.05, cz0);
-      scene.add(eastKneeL, eastGlassL, eastKneeR, eastGlassR, mullL, mullR, doorHeader);
+      // Left bay (z: -37.5..-32.5) + Right bay (z: -27.5..-22.5) — 5.0m OPEN DOORWAY in center!
+      var eastKickL = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.14, 5.25), mMetalFrame); eastKickL.position.set(68.0, 0.52, -35.0);
+      var eastKneeL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.90, 5.2), mCream); eastKneeL.position.set(68.0, 1.04, -35.0);
+      var eastGlassL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.32, 4.8), mClearGlass); eastGlassL.position.set(68.0, 4.15, -35.0);
+      var eastTransL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 5.0), mMetalFrame); eastTransL.position.set(68.0, 5.46, -35.0);
+      var eastKickR = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.14, 5.25), mMetalFrame); eastKickR.position.set(68.0, 0.52, -25.0);
+      var eastKneeR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.90, 5.2), mCream); eastKneeR.position.set(68.0, 1.04, -25.0);
+      var eastGlassR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.32, 4.8), mClearGlass); eastGlassR.position.set(68.0, 4.15, -25.0);
+      var eastTransR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 5.0), mMetalFrame); eastTransR.position.set(68.0, 5.46, -25.0);
+      // Center vertical framing mullions + tall doorway posts
+      var mullL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 6.70, 0.36), mMetalFrame); mullL.position.set(68.0, 3.80, -32.45);
+      var mullR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 6.70, 0.36), mMetalFrame); mullR.position.set(68.0, 3.80, -27.55);
+      var midMullL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.55, 0.18), mMetalFrame); midMullL.position.set(68.0, 4.22, -35.0);
+      var midMullR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 5.55, 0.18), mMetalFrame); midMullR.position.set(68.0, 4.22, -25.0);
+      var doorSensor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 1.25), mDarkCharcoal); doorSensor.position.set(68.26, 5.48, cz0);
+      var doorHeader = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.78, 5.32), mCream); doorHeader.position.set(68.0, 6.26, cz0);
+      scene.add(eastKickL, eastKneeL, eastGlassL, eastTransL, eastKickR, eastKneeR, eastGlassR, eastTransR, mullL, mullR, midMullL, midMullR, doorSensor, doorHeader);
       tag711(eastGlassL); tag711(eastGlassR);
 
-      // Animated Automatic Sliding Glass Doors (slide open when player or customer approaches!)
-      seDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.85, 2.35), mClearGlass);
-      seDoorLeft.position.set(68.0, 2.40, -31.18);
-      var dBarL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.2, 0.08), mMetalFrame); dBarL.position.set(0.08, -0.1, 0.82); seDoorLeft.add(dBarL);
-      seDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.85, 2.35), mClearGlass);
-      seDoorRight.position.set(68.0, 2.40, -28.82);
-      var dBarR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.2, 0.08), mMetalFrame); dBarR.position.set(0.08, -0.1, -0.82); seDoorRight.add(dBarR);
+      // Animated Automatic Sliding Glass Doors (tall 4.88m clear height — easily clears MC + kabuto horns!)
+      seDoorLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.85, 2.35), mClearGlass);
+      seDoorLeft.position.set(68.0, 2.90, -31.18);
+      var dBarL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 0.08), mMetalFrame); dBarL.position.set(0.08, -0.35, 0.82); seDoorLeft.add(dBarL);
+      var dFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.36), mMetalFrame); dFrameL.position.set(0, -2.36, 0); seDoorLeft.add(dFrameL);
+      seDoorRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.85, 2.35), mClearGlass);
+      seDoorRight.position.set(68.0, 2.90, -28.82);
+      var dBarR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.25, 0.08), mMetalFrame); dBarR.position.set(0.08, -0.35, -0.82); seDoorRight.add(dBarR);
+      var dFrameR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.36), mMetalFrame); dFrameR.position.set(0, -2.36, 0); seDoorRight.add(dFrameR);
       scene.add(seDoorLeft, seDoorRight);
 
-      // Iconic 7-Eleven Orange / Green / Red Canopy Fascia (East front + South boulevard side!)
+      // Iconic 7-Eleven Orange / Green / Red Canopy Fascia (tall proportional band!)
       var canLogoTex = mk711CanopyTex(true), canBandTex = mk711CanopyTex(false);
-      var canEast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.75, 15.8), new THREE.MeshStandardMaterial({ map: canLogoTex, emissive: 0xffffff, emissiveMap: canLogoTex, emissiveIntensity: 0.28, roughness: 0.30 }));
-      canEast.position.set(68.42, 5.42, cz0); scene.add(canEast); tag711(canEast);
-      var canSouth = new THREE.Mesh(new THREE.BoxGeometry(16.4, 1.75, 0.45), new THREE.MeshStandardMaterial({ map: canBandTex, emissive: 0xffffff, emissiveMap: canBandTex, emissiveIntensity: 0.24, roughness: 0.30 }));
-      canSouth.position.set(cx0, 5.42, -22.08); scene.add(canSouth); tag711(canSouth);
-      // Small flat cantilevered white awning over East entrance doorway (Photo 4!)
-      var awning = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.22, 5.4), mCream);
-      awning.position.set(69.2, 4.35, cz0); scene.add(awning);
+      var canEast = new THREE.Mesh(new THREE.BoxGeometry(0.48, 2.02, 16.0), new THREE.MeshStandardMaterial({ map: canLogoTex, emissive: 0xffffff, emissiveMap: canLogoTex, emissiveIntensity: 0.28, roughness: 0.30 }));
+      canEast.position.set(68.42, 7.98, cz0); scene.add(canEast); tag711(canEast);
+      var canSouth = new THREE.Mesh(new THREE.BoxGeometry(16.6, 2.02, 0.48), new THREE.MeshStandardMaterial({ map: canBandTex, emissive: 0xffffff, emissiveMap: canBandTex, emissiveIntensity: 0.24, roughness: 0.30 }));
+      canSouth.position.set(cx0, 7.98, -22.06); scene.add(canSouth); tag711(canSouth);
+      // Crisp parapet trim line along top & bottom of canopy band
+      var trimBotE = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.14, 16.2), mDarkCharcoal); trimBotE.position.set(68.42, 6.94, cz0);
+      var trimBotS = new THREE.Mesh(new THREE.BoxGeometry(16.8, 0.14, 0.56), mDarkCharcoal); trimBotS.position.set(cx0, 6.94, -22.06);
+      scene.add(trimBotE, trimBotS);
+      // Projecting Vertical Corner "7-ELEVEN" Blade Sign (SE corner)
+      var bladeTex = mkMiniSignTex("7-ELEVEN", "#008060", "#facc15");
+      var bladeMat = new THREE.MeshStandardMaterial({ map: bladeTex, emissive: 0xffffff, emissiveMap: bladeTex, emissiveIntensity: 0.26, roughness: 0.32 });
+      var bladeBox = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.6, 1.55), bladeMat);
+      bladeBox.position.set(69.15, 6.35, -22.05);
+      var bladeBr1 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.16), mMetalFrame); bladeBr1.position.set(68.62, 7.45, -22.05);
+      var bladeBr2 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.12, 0.16), mMetalFrame); bladeBr2.position.set(68.62, 5.25, -22.05);
+      scene.add(bladeBox, bladeBr1, bladeBr2); tag711(bladeBox);
 
-      // Entrance Ramp & Doormat (Photo 4!)
+      // Cantilevered White Awning over East entrance doorway with steel tie-rods & soffit glow
+      var awning = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.28, 5.85), mCream);
+      awning.position.set(69.45, 5.62, cz0); scene.add(awning);
+      var soffitGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 4.9), mLedStrip);
+      soffitGlow.rotation.x = Math.PI / 2; soffitGlow.position.set(69.35, 5.46, cz0); scene.add(soffitGlow);
+      [-32.5, -27.5].forEach(function(rz) {
+        var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.3, 6), mMetalFrame);
+        rod.position.set(69.25, 6.26, rz); rod.rotation.z = 0.72; scene.add(rod);
+      });
+
+      // Entrance Ramp & Doormat
       var doormat = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 3.6), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.96 }));
       doormat.position.set(68.9, 0.48, cz0); scene.add(doormat);
 
-      // Colorful Outdoor Street Details (exact Photo 4: yellow combo standee, 3 trash bins, 2 dining sets, striped wheel stops!)
-      // Yellow combo promotional standee
+      // Outdoor street details (combo standee, 3 bins, 2 dining sets, striped wheel stops)
       var standeeTex = mkMiniSignTex("COMBO P49!", "#facc15", "#b91c1c");
-      var standee = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.7, 0.85), new THREE.MeshStandardMaterial({ map: standeeTex, roughness: 0.38 }));
-      standee.position.set(69.4, 1.32, -33.2); standee.rotation.y = 0.25; scene.add(standee);
-      // 3 Color-Coded Recycling Trash Bins (Red, Yellow, Green)
+      var standee = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.75, 0.85), new THREE.MeshStandardMaterial({ map: standeeTex, roughness: 0.38 }));
+      standee.position.set(69.4, 1.35, -33.2); standee.rotation.y = 0.25; scene.add(standee);
       [0xdc2626, 0xfacc15, 0x16a34a].forEach(function(col, bi) {
-        var bin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.95, 0.55), new THREE.MeshStandardMaterial({ color: col, roughness: 0.48 }));
-        bin.position.set(69.0, 0.92, -34.4 - bi * 0.72);
-        var lid = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.16, 0.58), mDarkCharcoal); lid.position.set(69.0, 1.46, -34.4 - bi * 0.72);
+        var bin = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.98, 0.55), new THREE.MeshStandardMaterial({ color: col, roughness: 0.48 }));
+        bin.position.set(69.0, 0.94, -34.4 - bi * 0.72);
+        var lid = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.16, 0.58), mDarkCharcoal); lid.position.set(69.0, 1.49, -34.4 - bi * 0.72);
         scene.add(bin, lid);
       });
-      // 2 Outdoor Table + Bench Sets (black steel frame + warm wood)
       var mWoodTop = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.62 });
       [-26.2, -23.7].forEach(function(tz) {
         var tbl = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.09, 1.35), mWoodTop); tbl.position.set(69.8, 1.24, tz);
@@ -3605,91 +3792,122 @@
         var b2 = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.08, 1.2), mWoodTop); b2.position.set(70.55, 0.92, tz);
         scene.add(tbl, tLeg, b1, b2);
       });
-      // Striped black-and-yellow wheel stops right outside the front curb
       [-34.6, -25.2].forEach(function(wz) {
         var ws = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 3.8), mHazardCurb);
         ws.position.set(71.5, 0.56, wz); scene.add(ws);
       });
 
       // -----------------------------------------------------------------
-      // B) INTERIOR PANINDA: CHECKOUT COUNTER, GONDOLAS, CHILLERS, SLURPEE
+      // B) INTERIOR PANINDA — PROPORTIONALLY TALLER FOR HIGHER CEILING
       // -----------------------------------------------------------------
-      // 1. Checkout Counter (North interior, facing South toward entering players!)
-      var cntBase = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.12, 1.25), mCream);
-      cntBase.position.set(59.5, fy + 0.56, -34.5);
-      var cntStripe = new THREE.Mesh(new THREE.BoxGeometry(5.86, 0.22, 1.30), new THREE.MeshBasicMaterial({ color: 0x008060 }));
-      cntStripe.position.set(59.5, fy + 0.92, -34.5);
-      var cntTop = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.10, 1.40), mWoodTop);
-      cntTop.position.set(59.5, fy + 1.16, -34.5);
-      // POS Register, Dual Screen, Siopao/Hotdog Steamer Case
-      var posMon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.14), mDarkCharcoal); posMon.position.set(58.4, fy + 1.44, -34.4);
-      var posScr = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.30, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); posScr.position.set(58.4, fy + 1.46, -34.31);
-      var steamer = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.62, 0.72), new THREE.MeshStandardMaterial({ color: 0xfff8dc, transparent: true, opacity: 0.72, emissive: 0xffd580, emissiveIntensity: 0.35 }));
-      steamer.position.set(61.1, fy + 1.52, -34.5);
+      var cntBase = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.26, 1.25), mCream);
+      cntBase.position.set(59.5, fy + 0.63, -34.5);
+      var cntStripe = new THREE.Mesh(new THREE.BoxGeometry(5.86, 0.24, 1.30), new THREE.MeshBasicMaterial({ color: 0x008060 }));
+      cntStripe.position.set(59.5, fy + 1.04, -34.5);
+      var cntTop = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.12, 1.40), mWoodTop);
+      cntTop.position.set(59.5, fy + 1.30, -34.5);
+      var posMon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.44, 0.14), mDarkCharcoal); posMon.position.set(58.4, fy + 1.58, -34.4);
+      var posScr = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.32, 0.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); posScr.position.set(58.4, fy + 1.60, -34.31);
+      var steamer = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.64, 0.72), new THREE.MeshStandardMaterial({ color: 0xfff8dc, transparent: true, opacity: 0.72, emissive: 0xffd580, emissiveIntensity: 0.35 }));
+      steamer.position.set(61.1, fy + 1.66, -34.5);
       var stTop = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.12, 0.76), new THREE.MeshStandardMaterial({ color: 0xe31837, roughness: 0.35 }));
-      stTop.position.set(61.1, fy + 1.88, -34.5);
+      stTop.position.set(61.1, fy + 2.02, -34.5);
       scene.add(cntBase, cntStripe, cntTop, posMon, posScr, steamer, stTop);
 
-      // Hanging Aisle Signs
+      // Hanging Aisle Signs with ceiling suspension rods
       [
         { t: "COUNTER / PAY", bg: "#008060", fg: "#ffffff", x: 59.5, z: -34.5, ry: 0 },
         { t: "COLD DRINKS", bg: "#0284c7", fg: "#ffffff", x: 54.0, z: -30.0, ry: Math.PI / 2 },
         { t: "SNACKS & NOODLES", bg: "#f47920", fg: "#ffffff", x: 59.8, z: -26.5, ry: 0 }
       ].forEach(function(sg) {
-        var sm = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.56, 0.14), new THREE.MeshStandardMaterial({ map: mkMiniSignTex(sg.t, sg.bg, sg.fg), emissive: 0xffffff, emissiveMap: mkMiniSignTex(sg.t, sg.bg, sg.fg), emissiveIntensity: 0.18 }));
-        sm.position.set(sg.x, 4.45, sg.z); sm.rotation.y = sg.ry; scene.add(sm);
+        var sgTex = mkMiniSignTex(sg.t, sg.bg, sg.fg);
+        var sm = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.62, 0.14), new THREE.MeshStandardMaterial({ map: sgTex, emissive: 0xffffff, emissiveMap: sgTex, emissiveIntensity: 0.20 }));
+        sm.position.set(sg.x, 6.18, sg.z); sm.rotation.y = sg.ry;
+        var rodGeo = new THREE.CylinderGeometry(0.03, 0.03, 2.0, 6);
+        [-1.0, 1.0].forEach(function(ro) {
+          var rod = new THREE.Mesh(rodGeo, mMetalFrame);
+          rod.position.set(ro, 1.25, 0);
+          sm.add(rod);
+        });
+        scene.add(sm);
       });
 
-      // 2. Two Center Double-Sided Gondola Snack Aisles (abundant colorful paninda!)
+      // 2. Taller Double-Sided Gondola Snack Aisles
       var shTexA = mkShelfTex(1), shTexB = mkShelfTex(2);
       [-28.0, -25.0].forEach(function(gz, gi) {
-        var rack = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.65, 1.05), new THREE.MeshStandardMaterial({ map: gi === 0 ? shTexA : shTexB, roughness: 0.5 }));
-        rack.position.set(59.8, fy + 0.82, gz); scene.add(rack); tag711(rack, "Snacks, Instant Noodles, Chips & Canned Goods");
-        // 3D colored chip/noodle boxes atop shelf for silhouette depth
+        var rack = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.18, 1.05), new THREE.MeshStandardMaterial({ map: gi === 0 ? shTexA : shTexB, roughness: 0.5 }));
+        rack.position.set(59.8, fy + 1.09, gz); scene.add(rack); tag711(rack, "Snacks, Instant Noodles, Chips & Canned Goods");
         var bCols = [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xf97316, 0xa855f7];
         for (var bi = 0; bi < 6; bi++) {
-          var box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.42), new THREE.MeshStandardMaterial({ color: bCols[(bi + gi * 2) % bCols.length], roughness: 0.45 }));
-          box.position.set(57.8 + bi * 0.78, fy + 1.82, gz); scene.add(box);
+          var box = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.42), new THREE.MeshStandardMaterial({ color: bCols[(bi + gi * 2) % bCols.length], roughness: 0.45 }));
+          box.position.set(57.8 + bi * 0.78, fy + 2.36, gz); scene.add(box);
         }
       });
 
-      // 3. West Wall Cold Drink Chiller Coolers (4 glowing refrigerated bays!)
+      // 3. Taller West Wall Cold Drink Chiller Coolers
       var chTex = mkChillerTex();
-      var chiller = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.55, 11.2), new THREE.MeshStandardMaterial({ map: chTex, emissive: 0xbae6fd, emissiveMap: chTex, emissiveIntensity: 0.42, roughness: 0.22, metalness: 0.3 }));
-      chiller.position.set(53.0, fy + 1.28, -30.0); scene.add(chiller); tag711(chiller, "Cold Drinks, Soda, Water & Iced Coffee");
+      var chiller = new THREE.Mesh(new THREE.BoxGeometry(1.18, 3.35, 11.2), new THREE.MeshStandardMaterial({ map: chTex, emissive: 0xbae6fd, emissiveMap: chTex, emissiveIntensity: 0.42, roughness: 0.22, metalness: 0.3 }));
+      chiller.position.set(53.0, fy + 1.675, -30.0); scene.add(chiller); tag711(chiller, "Cold Drinks, Soda, Water & Iced Coffee");
+      var chillerValance = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.52, 11.3), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }));
+      chillerValance.position.set(53.0, fy + 3.60, -30.0); scene.add(chillerValance);
 
       // 4. Slurpee & Fresh Coffee Station (NE interior corner)
-      var slBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.02, 1.05), mCream); slBase.position.set(64.2, fy + 0.51, -36.5);
-      var slBlue = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.78, 0.58), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.48, roughness: 0.2 })); slBlue.position.set(63.6, fy + 1.42, -36.5);
-      var slRed = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.78, 0.58), new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xf43f5e, emissiveIntensity: 0.48, roughness: 0.2 })); slRed.position.set(64.3, fy + 1.42, -36.5);
-      var coffeeM = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 0.55), mDarkCharcoal); coffeeM.position.set(65.05, fy + 1.36, -36.5);
-      scene.add(slBase, slBlue, slRed, coffeeM);
+      var slBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.12, 1.05), mCream); slBase.position.set(64.2, fy + 0.56, -36.5);
+      var slBlue = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.86, 0.58), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.48, roughness: 0.2 })); slBlue.position.set(63.6, fy + 1.54, -36.5);
+      var slRed = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.86, 0.58), new THREE.MeshStandardMaterial({ color: 0xe11d48, emissive: 0xf43f5e, emissiveIntensity: 0.48, roughness: 0.2 })); slRed.position.set(64.3, fy + 1.54, -36.5);
+      var coffeeM = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.55), mDarkCharcoal); coffeeM.position.set(65.05, fy + 1.48, -36.5);
+      var slSign = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.42, 0.14), new THREE.MeshStandardMaterial({ map: mkMiniSignTex("SLURPEE & CAFE", "#008060", "#fef08a"), roughness: 0.35 }));
+      slSign.position.set(64.2, fy + 2.65, -36.5);
+      scene.add(slBase, slBlue, slRed, coffeeM, slSign);
 
       // -----------------------------------------------------------------
-      // C) COUNTER CLERK ("ATE JEN") — Plugged into shopOwners system!
+      // C) COUNTER CLERK ("ATE JEN") — FULL ADULT HEIGHT BASELINE!
       // -----------------------------------------------------------------
       (function build711Clerk() {
         var cg = new THREE.Group(); cg.position.set(59.5, fy, -36.0);
-        var poloMat = new THREE.MeshStandardMaterial({ color: 0x008060, roughness: 0.58 }); // 7-Eleven green polo
-        var trimMat = new THREE.MeshStandardMaterial({ color: 0xf47920, roughness: 0.5 });  // orange stripe
-        var skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.72 });
-        var hairMat = new THREE.MeshStandardMaterial({ color: 0x1f1916, roughness: 0.85 });
-        var torso = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.96, 0.44), poloMat); torso.position.y = 1.28;
-        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.16, 0.46), trimMat); stripe.position.y = 1.54;
-        var apron = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.48), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78 })); apron.position.set(0, 1.05, 0.02);
-        var head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.54), skinMat); head.position.y = 2.04;
-        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.34, 0.58), hairMat); hair.position.set(0, 2.24, -0.04);
-        var cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.66), poloMat); cap.position.set(0, 2.38, 0.06);
-        var eyeM = new THREE.MeshBasicMaterial({ color: 0x111827 });
-        var eL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeM); eL.position.set(-0.14, 2.06, 0.28);
-        var eR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), eyeM); eR.position.set(0.14, 2.06, 0.28);
-        var armL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.74, 0.24), poloMat); armL.position.set(-0.52, 1.32, 0);
-        var armR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.74, 0.24), poloMat); armR.position.set(0.52, 1.32, 0);
-        var legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.28), mDarkCharcoal); legL.position.set(-0.20, 0.36, 0);
-        var legR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.72, 0.28), mDarkCharcoal); legR.position.set(0.20, 0.36, 0);
-        cg.add(torso, stripe, apron, head, hair, cap, eL, eR, armL, armR, legL, legR);
+        var poloMat = getCharMat("se_polo", function(){ return new THREE.MeshStandardMaterial({ color: 0x008060, roughness: 0.58 }); });
+        var trimMat = getCharMat("se_trim", function(){ return new THREE.MeshStandardMaterial({ color: 0xf47920, roughness: 0.5 }); });
+        var skinMat = getCharMat("se_skin", function(){ return new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.72 }); });
+        var hairMat = getCharMat("se_hair", function(){ return new THREE.MeshStandardMaterial({ color: 0x1f1916, roughness: 0.85 }); });
+        var apronM = getCharMat("se_apron", function(){ return new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.78 }); });
 
-        // Nameplate above clerk
+        var legL = new THREE.Group(); legL.position.set(-0.20, 1.28, 0);
+        var lLM = new THREE.Mesh(npcGeoPool.legF, mDarkCharcoal); lLM.position.y = -0.53;
+        var sLM = new THREE.Mesh(npcGeoPool.shoeF, mDarkCharcoal); sLM.position.set(0, -1.17, 0.05);
+        legL.add(lLM, sLM);
+        var legR = new THREE.Group(); legR.position.set(0.20, 1.28, 0);
+        var lRM = new THREE.Mesh(npcGeoPool.legF, mDarkCharcoal); lRM.position.y = -0.53;
+        var sRM = new THREE.Mesh(npcGeoPool.shoeF, mDarkCharcoal); sRM.position.set(0, -1.17, 0.05);
+        legR.add(lRM, sRM);
+
+        var torso = new THREE.Mesh(npcGeoPool.torsoF, poloMat); torso.position.y = 2.08;
+        var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.80, 0.16, 0.50), trimMat); stripe.position.y = 2.38;
+        var apron = new THREE.Mesh(new THREE.BoxGeometry(0.70, 0.90, 0.50), apronM); apron.position.set(0, 1.72, 0.02);
+        var badge = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.04), npcGoldPinMat); badge.position.set(0.20, 2.26, 0.27);
+
+        var head = new THREE.Mesh(npcGeoPool.head, skinMat); head.position.y = 2.98;
+        var hair = new THREE.Mesh(npcGeoPool.hairTop, hairMat); hair.position.set(0, 3.22, -0.02);
+        var hairB = new THREE.Mesh(npcGeoPool.hairBack, hairMat); hairB.position.set(0, 3.04, -0.25);
+        var cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.68), poloMat); cap.position.set(0, 3.35, 0.06);
+        var pony = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.15, 0.52, 7), hairMat); pony.position.set(0, 2.98, -0.40); pony.rotation.x = 0.28;
+        var eL = new THREE.Mesh(npcGeoPool.eyeF, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
+        var eR = new THREE.Mesh(npcGeoPool.eyeF, npcEyeMat); eR.position.set(0.13, 3.00, 0.30);
+        var bL = new THREE.Mesh(npcGeoPool.brow, hairMat); bL.position.set(-0.13, 3.09, 0.30);
+        var bR = new THREE.Mesh(npcGeoPool.brow, hairMat); bR.position.set(0.13, 3.09, 0.30);
+        var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
+        var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set(0.18, 2.91, 0.30);
+
+        var armL = new THREE.Group(); armL.position.set(-0.54, 2.48, 0);
+        var aLM = new THREE.Mesh(npcGeoPool.armF, poloMat); aLM.position.y = -0.40;
+        var hL = new THREE.Mesh(npcGeoPool.hand, skinMat); hL.position.y = -0.92;
+        armL.add(aLM, hL);
+        var armR = new THREE.Group(); armR.position.set(0.54, 2.48, 0);
+        var aRM = new THREE.Mesh(npcGeoPool.armF, poloMat); aRM.position.y = -0.40;
+        var hR = new THREE.Mesh(npcGeoPool.hand, skinMat); hR.position.y = -0.92;
+        armR.add(aRM, hR);
+
+        cg.add(torso, stripe, apron, badge, head, hair, hairB, cap, pony, eL, eR, bL, bR, blL, blR, armL, armR, legL, legR);
+
         var tagCanvas = document.createElement("canvas"); tagCanvas.width = 256; tagCanvas.height = 56;
         var tcx = tagCanvas.getContext("2d");
         tcx.fillStyle = "rgba(0,128,96,0.92)"; tcx.fillRect(0, 0, 256, 56);
@@ -3697,16 +3915,16 @@
         tcx.fillStyle = "#ffffff"; tcx.font = "bold 24px 'Rajdhani', Arial, sans-serif";
         tcx.textAlign = "center"; tcx.textBaseline = "middle"; tcx.fillText("Ate Jen · Clerk", 128, 29);
         var nt = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tagCanvas), transparent: true, depthWrite: false }));
-        nt.position.set(0, 3.05, 0); nt.scale.set(2.4, 0.52, 1); cg.add(nt);
+        nt.position.set(0, 4.08, 0); nt.scale.set(2.4, 0.52, 1); cg.add(nt);
 
-        var hit = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.2, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
-        hit.position.set(0, 1.6, 0.8); cg.add(hit);
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.8, 2.8), new THREE.MeshBasicMaterial({ visible: false }));
+        hit.position.set(0, 1.9, 0.8); cg.add(hit);
         scene.add(cg);
 
         var clerkObj = {
           group: cg, armL: armL, armR: armR, baseRy: 0, baseY: fy,
           name: "Ate Jen", role: "7-Eleven Counter Clerk", isSensei: false, isShopOwner: true,
-          camDist: 4.5, camY: 2.55, lookY: 3.15,
+          camDist: 5.4, camY: 3.10, lookY: 3.45,
           shopName: "7-Eleven (CTP ASEAN Tower)", shopSub: "24/7 CONVENIENCE STORE",
           pages: [
             { tag: "7-Eleven Welcome · Ate Jen", text: "Welcome to 7-Eleven! Just like opening a shift cleanly, always greet candidates warmly before starting verification." },
@@ -3722,8 +3940,7 @@
       })();
 
       // -----------------------------------------------------------------
-      // D) 3 ANIMATED CUSTOMERS (Walk in → Browse → Checkout → Walk out!)
-      //    All 3 are ALSO clickable/E-interactable NPCs with proctor advice!
+      // D) 3 ANIMATED ADULT CUSTOMERS (Walk in -> Browse -> Checkout -> Out!)
       // -----------------------------------------------------------------
       var seIndTex = (function(){
         var c=document.createElement("canvas"); c.width=64; c.height=64; var cx=c.getContext("2d");
@@ -3734,22 +3951,71 @@
       })();
       function buildStoreCustomer(cfg) {
         var g = new THREE.Group();
-        var sM = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.65 });
-        var pM = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.72 });
-        var skM = new THREE.MeshStandardMaterial({ color: 0xedc092, roughness: 0.72 });
-        var hM = new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.85 });
-        var torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.88, 0.38), sM); torso.position.y = 1.22;
-        var head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.46), skM); head.position.y = 1.94;
-        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.52, cfg.longHair ? 0.48 : 0.24, 0.50), hM);
-        hair.position.set(0, cfg.longHair ? 2.02 : 2.12, -0.04);
-        var aL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.68, 0.20), sM); aL.position.set(-0.46, 1.22, 0);
-        var aR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.68, 0.20), sM); aR.position.set(0.46, 1.22, 0);
-        var lL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.24), pM); lL.position.set(-0.18, 0.36, 0);
-        var lR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.24), pM); lR.position.set(0.18, 0.36, 0);
-        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.2, 1.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.6;
+        var sM = getCharMat("cu_s_" + cfg.shirt, function(){ return new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.65 }); });
+        var pM = getCharMat("cu_p_" + cfg.pants, function(){ return new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.72 }); });
+        var skM = getCharMat("cu_sk_" + cfg.skin, function(){ return new THREE.MeshStandardMaterial({ color: cfg.skin, roughness: 0.72 }); });
+        var hM = getCharMat("cu_h_" + cfg.hair, function(){ return new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.85 }); });
+        var isF = !!cfg.longHair;
+
+        var torso = new THREE.Mesh(isF ? npcGeoPool.torsoF : npcGeoPool.torsoM, sM); torso.position.y = isF ? 2.08 : 1.94;
+        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98;
+        var hair = new THREE.Mesh(npcGeoPool.hairTop, hM); hair.position.set(0, 3.22, -0.02);
+        var hairB = new THREE.Mesh(npcGeoPool.hairBack, hM); hairB.position.set(0, 3.04, -0.25);
+        var eyeG = isF ? npcGeoPool.eyeF : npcGeoPool.eyeM;
+        var eL = new THREE.Mesh(eyeG, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
+        var eR = new THREE.Mesh(eyeG, npcEyeMat); eR.position.set(0.13, 3.00, 0.30);
+        var bL = new THREE.Mesh(npcGeoPool.brow, hM); bL.position.set(-0.13, 3.09, 0.30);
+        var bR = new THREE.Mesh(npcGeoPool.brow, hM); bR.position.set(0.13, 3.09, 0.30);
+        g.add(torso, head, hair, hairB, eL, eR, bL, bR);
+
+        if (isF) {
+          var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
+          var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set(0.18, 2.91, 0.30);
+          var longB = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.92, 0.22), hM); longB.position.set(0, 2.74, -0.25);
+          var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.54, 0.72, 10), pM); skirt.position.y = 1.24;
+          var tote = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.42), getCharMat("cu_tote", function(){ return new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 }); }));
+          tote.position.set(-0.56, 1.56, 0.14);
+          g.add(blL, blR, longB, skirt, tote);
+        } else if (cfg.hasCap) {
+          var cCap = new THREE.Mesh(npcGeoPool.capBrim, pM); cCap.position.set(0, 3.22, 0.36);
+          var glL = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glL.position.set(-0.13, 3.00, 0.32);
+          var glR = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glR.position.set(0.13, 3.00, 0.32);
+          var glB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); glB.position.set(0, 3.01, 0.32);
+          g.add(cCap, glL, glR, glB);
+        } else if (cfg.hasGlasses) {
+          var gL = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); gL.position.set(-0.13, 3.00, 0.32);
+          var gR = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); gR.position.set(0.13, 3.00, 0.32);
+          var gB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); gB.position.set(0, 3.01, 0.32);
+          var bp = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.86, 0.28), mDarkCharcoal); bp.position.set(0, 1.98, -0.38);
+          g.add(gL, gR, gB, bp);
+        }
+
+        var armX = isF ? 0.54 : 0.62;
+        var aL = new THREE.Group(); aL.position.set(-armX, 2.48, 0);
+        var aLM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aLM.position.y = -0.40;
+        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92;
+        aL.add(aLM, hL);
+
+        var aR = new THREE.Group(); aR.position.set(armX, 2.48, 0);
+        var aRM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aRM.position.y = -0.40;
+        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92;
+        aR.add(aRM, hR);
+
+        var legX = isF ? 0.20 : 0.24;
+        var lL = new THREE.Group(); lL.position.set(-legX, 1.28, 0);
+        var lLM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lLM.position.y = -0.53;
+        var sLM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, mDarkCharcoal); sLM.position.set(0, -1.17, 0.05);
+        lL.add(lLM, sLM);
+
+        var lR = new THREE.Group(); lR.position.set(legX, 1.28, 0);
+        var lRM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lRM.position.y = -0.53;
+        var sRM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, mDarkCharcoal); sRM.position.set(0, -1.17, 0.05);
+        lR.add(lRM, sRM);
+
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.8, 1.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.9;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: seIndTex, transparent: true, opacity: 0.82, depthTest: false }));
-        ind.position.set(0, 3.05, 0); ind.scale.set(0.52, 0.52, 1);
-        g.add(torso, head, hair, aL, aR, lL, lR, hit, ind);
+        ind.position.set(0, 4.06, 0); ind.scale.set(0.56, 0.56, 1);
+        g.add(aL, aR, lL, lR, hit, ind);
         g.position.set(cfg.path[0][0], fy, cfg.path[0][1]);
         scene.add(g);
         var cuObj = {
@@ -3765,93 +4031,85 @@
       buildStoreCustomer({
         name: "Kuya Mark", topic: "Task Manager Check",
         tip: "Always check Task Manager or Activity Monitor during check-in for unauthorized screen-sharing, chat, or background apps.",
-        shirt: 0x2563eb, pants: 0x1e293b, hair: 0x1c1917, longHair: false, speed: 0.085, startDelay: 0.2,
+        shirt: 0x2563eb, pants: 0x1e293b, skin: 0xe8b58a, hair: 0x1c1917, longHair: false, hasCap: true, speed: 0.085, startDelay: 0.2,
         path: [[74.0, -30.0], [66.2, -30.0], [65.0, -30.8], [55.2, -30.8, 2.2], [59.5, -31.8, 2.0], [65.5, -30.0], [74.0, -30.0, 2.4]]
       });
       buildStoreCustomer({
         name: "Ate Bea", topic: "Clear Desk Policy",
         tip: "Politely ask candidates to clear phones, smartwatches, papers, and extra monitors out of arm's reach before releasing the exam.",
-        shirt: 0xec4899, pants: 0x334155, hair: 0x3b2314, longHair: true, speed: 0.078, startDelay: 2.0,
+        shirt: 0xec4899, pants: 0x334155, skin: 0xf2c9a5, hair: 0x3b2314, longHair: true, speed: 0.078, startDelay: 2.0,
         path: [[72.8, -24.2], [69.5, -30.0], [65.5, -30.0], [64.0, -33.2, 2.1], [60.8, -32.0, 1.8], [65.5, -30.0], [72.8, -24.2, 2.6]]
       });
       buildStoreCustomer({
         name: "Kuya Jun", topic: "Objective Incident Logs",
         tip: "Document every flag objectively—note exact time, what you saw or heard, and what warning you issued. Facts always hold up in review.",
-        shirt: 0xf59e0b, pants: 0x1f2937, hair: 0x171717, longHair: false, speed: 0.072, startDelay: 4.0,
+        shirt: 0xf59e0b, pants: 0x1f2937, skin: 0xd49a6a, hair: 0x171717, longHair: false, hasGlasses: true, speed: 0.072, startDelay: 4.0,
         path: [[73.6, -34.2], [69.5, -30.0], [65.5, -26.5], [59.8, -26.5, 2.0], [55.4, -26.5, 1.6], [55.4, -31.6], [58.2, -31.8, 1.9], [65.5, -30.0], [73.6, -34.2, 2.8]]
       });
 
       // -----------------------------------------------------------------
-      // E) UPPER TOWER — CTP ASEAN TOWER (y = 6.2 .. 46.5, exact Photos 1 & 2!)
+      // E) UPPER TOWER — CTP ASEAN TOWER (lifted +2.95m above taller 7-Eleven!)
       // -----------------------------------------------------------------
-      // Podium alternating white & charcoal aluminum band block (y = 6.2 .. 13.8)
       var podTex = mkCtpPodiumBandTex();
       var podMat = new THREE.MeshStandardMaterial({ map: podTex, roughness: 0.42, metalness: 0.36 });
       var podium = new THREE.Mesh(new THREE.BoxGeometry(16.6, 7.6, 15.8), podMat);
-      podium.position.set(cx0, 10.0, cz0); scene.add(podium); tagCtp(podium);
+      podium.position.set(cx0, 10.0 + LIFT, cz0); scene.add(podium); tagCtp(podium);
 
-      // Bold Red "CTP ASEAN TOWER" entrance signs (East facing parking lot + South facing boulevard!)
       var ctpSignTex = mkCtpSignTex();
       var ctpSignMat = new THREE.MeshStandardMaterial({ map: ctpSignTex, emissive: 0xdc2626, emissiveMap: ctpSignTex, emissiveIntensity: 0.16, roughness: 0.32, metalness: 0.35 });
       var ctpSignE = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.15, 11.4), ctpSignMat);
-      ctpSignE.position.set(68.42, 7.35, cz0); scene.add(ctpSignE); tagCtp(ctpSignE);
+      ctpSignE.position.set(68.42, 7.35 + LIFT, cz0); scene.add(ctpSignE); tagCtp(ctpSignE);
       var ctpSignS = new THREE.Mesh(new THREE.BoxGeometry(11.8, 2.15, 0.32), ctpSignMat);
-      ctpSignS.position.set(cx0, 7.35, -21.95); scene.add(ctpSignS); tagCtp(ctpSignS);
+      ctpSignS.position.set(cx0, 7.35 + LIFT, -21.95); scene.add(ctpSignS); tagCtp(ctpSignS);
 
-      // Main Reflective Blue-Gray Ribbon Glass Tower Shaft (y = 13.8 .. 43.2)
       var ctpGlassTex = mkCtpGlassTex();
       ctpGlassMat = new THREE.MeshStandardMaterial({
         color: 0xd6e6f5, map: ctpGlassTex, emissiveMap: ctpGlassTex, emissive: 0x4b749e,
         emissiveIntensity: 0.56, roughness: 0.22, metalness: 0.72
       });
       var shaft = new THREE.Mesh(new THREE.BoxGeometry(16.2, 29.4, 15.4), ctpGlassMat);
-      shaft.position.set(cx0, 28.5, cz0); scene.add(shaft); tagCtp(shaft);
+      shaft.position.set(cx0, 28.5 + LIFT, cz0); scene.add(shaft); tagCtp(shaft);
 
-      // Signature recessed angular sky-terrace notch near upper East-South corner (Photo 2!)
       var notchBg = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.4, 1.2), mDarkCharcoal);
-      notchBg.position.set(65.1, 35.6, -22.25);
+      notchBg.position.set(65.1, 35.6 + LIFT, -22.25);
       var notchCol = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 4.4, 8), mOffWhiteAlu);
-      notchCol.position.set(65.6, 35.6, -22.0);
+      notchCol.position.set(65.6, 35.6 + LIFT, -22.0);
       var notchBgE = new THREE.Mesh(new THREE.BoxGeometry(1.2, 4.4, 5.2), mDarkCharcoal);
-      notchBgE.position.set(68.05, 35.6, -24.8);
+      notchBgE.position.set(68.05, 35.6 + LIFT, -24.8);
       scene.add(notchBg, notchCol, notchBgE);
 
-      // Rooftop stepped crown parapet + greenery + corner "CTP" emblem (Photo 2!)
       var crown = new THREE.Mesh(new THREE.BoxGeometry(16.8, 1.25, 16.0), mOffWhiteAlu);
-      crown.position.set(cx0, 43.8, cz0); scene.add(crown);
+      crown.position.set(cx0, 43.8 + LIFT, cz0); scene.add(crown);
       var pent = new THREE.Mesh(new THREE.BoxGeometry(11.6, 3.0, 10.6), mDarkCharcoal);
-      pent.position.set(cx0 - 1.2, 45.9, cz0 - 1.0); scene.add(pent);
+      pent.position.set(cx0 - 1.2, 45.9 + LIFT, cz0 - 1.0); scene.add(pent);
       var ctpRoofLogo = new THREE.Mesh(
         new THREE.BoxGeometry(4.0, 2.0, 0.45),
         new THREE.MeshStandardMaterial({ map: mkMiniSignTex("CTP", "#e5e7eb", "#181a1d"), roughness: 0.35 })
       );
-      ctpRoofLogo.position.set(64.8, 45.5, -22.4); scene.add(ctpRoofLogo);
-      // Subtle rooftop green planters (matches green tufts in Photos 1 & 2)
+      ctpRoofLogo.position.set(64.8, 45.5 + LIFT, -22.4); scene.add(ctpRoofLogo);
       var mRoofLeaf = new THREE.MeshStandardMaterial({ color: 0x3b8c40, roughness: 0.72 });
       [[-6.2, 6.2], [-2.0, 6.2], [6.2, -6.0], [6.2, -1.8]].forEach(function(off) {
         var tuft = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 0), mRoofLeaf);
-        tuft.position.set(cx0 + off[0], 45.0, cz0 + off[1]); scene.add(tuft);
+        tuft.position.set(cx0 + off[0], 45.0 + LIFT, cz0 + off[1]); scene.add(tuft);
       });
       var ctpBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff4438 }));
-      ctpBeacon.position.set(cx0 - 1.2, 47.9, cz0 - 1.0); scene.add(ctpBeacon);
+      ctpBeacon.position.set(cx0 - 1.2, 47.9 + LIFT, cz0 - 1.0); scene.add(ctpBeacon);
 
       // -----------------------------------------------------------------
       // F) HOLLOW GROUND-FLOOR + UPPER TOWER SOLID COLLIDERS
-      //    (Leaves doorway z ∈ [-32.5, -27.5] and aisles 100% WALKABLE!)
+      //    (Leaves doorway z in [-32.5, -27.5] and aisles 100% WALKABLE!)
       // -----------------------------------------------------------------
-      addCollider(cx0, cz0, 16.8, 16.2, 6.2, 48.0);     // Upper CTP ASEAN Tower (solid ONLY above 6.2m!)
-      addCollider(52.0, cz0, 0.7, 16.0, 0, 6.2);        // West back wall
-      addCollider(cx0, -37.5, 16.6, 0.7, 0, 6.2);       // North wall
-      addCollider(cx0, -22.5, 16.6, 0.6, 0, 6.2);       // South glass wall
-      addCollider(68.0, -35.0, 0.6, 5.2, 0, 6.2);       // East glass wall LEFT of doorway
-      addCollider(68.0, -25.0, 0.6, 5.2, 0, 6.2);       // East glass wall RIGHT of doorway
-      // Interior fixture colliders (wide walkable aisles around every shelf!)
-      addCollider(59.5, -34.5, 6.0, 1.4, 0, 1.5);       // Checkout counter
-      addCollider(53.0, -30.0, 1.3, 11.4, 0, 2.8);      // West drink chillers
-      addCollider(59.8, -28.0, 5.4, 1.2, 0, 1.9);       // Center gondola #1
-      addCollider(59.8, -25.0, 5.4, 1.2, 0, 1.9);       // Center gondola #2
-      addCollider(64.2, -36.5, 2.8, 1.2, 0, 2.0);       // Slurpee & Coffee station
-      // Outdoor bins & tables compact colliders
+      addCollider(cx0, cz0, 16.8, 16.2, 6.2 + LIFT, 48.0 + LIFT);
+      addCollider(52.0, cz0, 0.7, 16.0, 0, 6.2 + LIFT);
+      addCollider(cx0, -37.5, 16.6, 0.7, 0, 6.2 + LIFT);
+      addCollider(cx0, -22.5, 16.6, 0.6, 0, 6.2 + LIFT);
+      addCollider(68.0, -35.0, 0.6, 5.2, 0, 6.2 + LIFT);
+      addCollider(68.0, -25.0, 0.6, 5.2, 0, 6.2 + LIFT);
+      addCollider(59.5, -34.5, 6.0, 1.4, 0, 1.7);
+      addCollider(53.0, -30.0, 1.3, 11.4, 0, 3.6);
+      addCollider(59.8, -28.0, 5.4, 1.2, 0, 2.4);
+      addCollider(59.8, -25.0, 5.4, 1.2, 0, 2.4);
+      addCollider(64.2, -36.5, 2.8, 1.2, 0, 2.2);
       addCollider(69.0, -35.1, 0.7, 2.2, 0, 1.6);
       addCollider(69.8, -25.0, 1.6, 3.8, 0, 1.4);
     })();
@@ -4298,128 +4556,135 @@
       return k;
     }
 
-    // Torso: shinobi undersuit + lacquered lamellar cuirass (do) + chest harness
-    var torso=new THREE.Mesh(new THREE.BoxGeometry(0.98,1.38,0.58),pUndersuit); torso.position.y=2.04;
-    var chest=new THREE.Mesh(new THREE.BoxGeometry(1.18,0.88,0.68),pLacquer); chest.position.y=2.26;
-    var chestBack=new THREE.Mesh(new THREE.BoxGeometry(1.06,0.78,0.16),pArmor); chestBack.position.set(0,2.28,-0.30);
-    bodyRig.add(torso,chest,chestBack);
+    // Torso: shinobi undersuit + lacquered lamellar cuirass (do) + additive samurai plating
+    // Normalized to shared adult skeleton (feet y=0, hips y=1.28, shoulders y=2.52, head y=3.00)
+    var torso=new THREE.Mesh(new THREE.BoxGeometry(0.94,1.28,0.54),pUndersuit); torso.position.y=1.94;
+    var chest=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.82,0.64),pLacquer); chest.position.y=2.16;
+    var chestBack=new THREE.Mesh(new THREE.BoxGeometry(1.00,0.72,0.16),pArmor); chestBack.position.set(0,2.18,-0.28);
+    // Additive layered kimono/haori collar lapels (eri) framing the throat guard
+    var eriL=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.58,0.10),pCoat); eriL.position.set(-0.18,2.40,0.32); eriL.rotation.z=-0.34;
+    var eriR=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.58,0.10),pCoat); eriR.position.set( 0.18,2.40,0.32); eriR.rotation.z= 0.34;
+    bodyRig.add(torso,chest,chestBack,eriL,eriR);
     for (var rb=0; rb<3; rb++) {
-      var ribY = 1.98 + rb * 0.24;
-      var rib = new THREE.Mesh(new THREE.BoxGeometry(1.22,0.11,0.72),pArmor); rib.position.y=ribY;
-      var ribTrim = new THREE.Mesh(new THREE.BoxGeometry(1.24,0.025,0.74),pGold); ribTrim.position.y=ribY-0.06;
+      var ribY = 1.88 + rb * 0.24;
+      var rib = new THREE.Mesh(new THREE.BoxGeometry(1.16,0.10,0.68),pArmor); rib.position.y=ribY;
+      var ribTrim = new THREE.Mesh(new THREE.BoxGeometry(1.18,0.025,0.70),pGold); ribTrim.position.y=ribY-0.055;
       bodyRig.add(rib, ribTrim);
     }
+    // Side odoshi lacing accent cords
+    var sideLaceL=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.52,0.16),pLacquer); sideLaceL.position.set(-0.56,1.98,0);
+    var sideLaceR=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.52,0.16),pLacquer); sideLaceR.position.set( 0.56,1.98,0);
     // Gold clan mon emblem on chest + throat guard (nodowa)
-    var monRim=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.05,8),pGold); monRim.rotation.x=Math.PI/2; monRim.position.set(0,2.38,0.365);
-    var monIn=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.06,8),pUndersuit); monIn.rotation.x=Math.PI/2; monIn.position.set(0,2.38,0.372);
-    var monDot=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.07,6),pVisor); monDot.rotation.x=Math.PI/2; monDot.position.set(0,2.38,0.378);
-    var nodowa=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.20,0.58),pArmor); nodowa.position.y=2.76;
-    var nodowaTrim=new THREE.Mesh(new THREE.BoxGeometry(0.80,0.05,0.62),pGold); nodowaTrim.position.y=2.68;
-    var strapL=new THREE.Mesh(new THREE.BoxGeometry(0.11,1.18,0.76),pLeather); strapL.position.set(-0.22,2.24,0); strapL.rotation.z=0.38;
-    var strapR=new THREE.Mesh(new THREE.BoxGeometry(0.11,1.18,0.76),pLeather); strapR.position.set(0.22,2.24,0); strapR.rotation.z=-0.38;
-    bodyRig.add(monRim,monIn,monDot,nodowa,nodowaTrim,strapL,strapR);
+    var monRim=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.05,8),pGold); monRim.rotation.x=Math.PI/2; monRim.position.set(0,2.28,0.345);
+    var monIn=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.06,8),pUndersuit); monIn.rotation.x=Math.PI/2; monIn.position.set(0,2.28,0.352);
+    var monDot=new THREE.Mesh(new THREE.CylinderGeometry(0.042,0.042,0.07,6),pVisor); monDot.rotation.x=Math.PI/2; monDot.position.set(0,2.28,0.358);
+    var nodowa=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.18,0.54),pArmor); nodowa.position.y=2.66;
+    var nodowaTrim=new THREE.Mesh(new THREE.BoxGeometry(0.76,0.045,0.58),pGold); nodowaTrim.position.y=2.58;
+    var strapL=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.08,0.72),pLeather); strapL.position.set(-0.21,2.14,0); strapL.rotation.z=0.38;
+    var strapR=new THREE.Mesh(new THREE.BoxGeometry(0.10,1.08,0.72),pLeather); strapR.position.set(0.21,2.14,0); strapR.rotation.z=-0.38;
+    bodyRig.add(sideLaceL,sideLaceR,monRim,monIn,monDot,nodowa,nodowaTrim,strapL,strapR);
 
-    // Wide obi sash + obijime gold cord + front knot + waist tanto dagger
-    var sash=new THREE.Mesh(new THREE.BoxGeometry(1.16,0.24,0.70),pCoat); sash.position.y=1.62;
-    var obiCord=new THREE.Mesh(new THREE.BoxGeometry(1.20,0.06,0.74),pGold); obiCord.position.y=1.62;
-    var obiKnot=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.16,0.16),pGold); obiKnot.position.set(0,1.62,0.38);
-    var tantoGrp=new THREE.Group(); tantoGrp.position.set(-0.62,1.58,0.18); tantoGrp.rotation.x=-1.18; tantoGrp.rotation.z=0.18;
-    var tSaya=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.68,0.11),pArmor);
-    var tGuard=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.04,0.16),pGold); tGuard.position.y=0.36;
-    var tHilt=new THREE.Mesh(new THREE.BoxGeometry(0.065,0.26,0.095),pLeather); tHilt.position.y=0.50;
+    // Wide obi sash + obijime gold cord + front knot + inro waist pouch + tanto dagger
+    var sash=new THREE.Mesh(new THREE.BoxGeometry(1.10,0.22,0.66),pCoat); sash.position.y=1.54;
+    var obiCord=new THREE.Mesh(new THREE.BoxGeometry(1.14,0.055,0.70),pGold); obiCord.position.y=1.54;
+    var obiKnot=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.15,0.15),pGold); obiKnot.position.set(0,1.54,0.36);
+    var inro=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.24,0.10),pLacquer); inro.position.set(0.46,1.38,0.28);
+    var inroBead=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,6),pVisor); inroBead.position.set(0.46,1.54,0.30);
+    var tantoGrp=new THREE.Group(); tantoGrp.position.set(-0.58,1.50,0.18); tantoGrp.rotation.x=-1.18; tantoGrp.rotation.z=0.18;
+    var tSaya=new THREE.Mesh(new THREE.BoxGeometry(0.068,0.64,0.105),pArmor);
+    var tGuard=new THREE.Mesh(new THREE.BoxGeometry(0.135,0.04,0.155),pGold); tGuard.position.y=0.34;
+    var tHilt=new THREE.Mesh(new THREE.BoxGeometry(0.062,0.24,0.092),pLeather); tHilt.position.y=0.47;
     tantoGrp.add(tSaya,tGuard,tHilt);
-    bodyRig.add(sash,obiCord,obiKnot,tantoGrp);
+    bodyRig.add(sash,obiCord,obiKnot,inro,inroBead,tantoGrp);
 
-    // Segmented kusazuri armor tassets (front, back, left, right skirt plates)
+    // Segmented kusazuri armor tassets
     var kusConfigs = [
-      {x:-0.30, y:1.28, z:0.39, rx:-0.16, rz:0, w:0.46, d:0.08},
-      {x: 0.30, y:1.28, z:0.39, rx:-0.16, rz:0, w:0.46, d:0.08},
-      {x: 0.00, y:1.26, z:0.41, rx:-0.14, rz:0, w:0.28, d:0.07},
-      {x: 0.00, y:1.28, z:-0.39, rx:0.18, rz:0, w:0.96, d:0.08},
-      {x:-0.61, y:1.28, z:0.00, rx:0, rz:-0.20, w:0.08, d:0.62},
-      {x: 0.61, y:1.28, z:0.00, rx:0, rz: 0.20, w:0.08, d:0.62}
+      {x:-0.28, y:1.22, z:0.37, rx:-0.16, rz:0, w:0.44, d:0.075},
+      {x: 0.28, y:1.22, z:0.37, rx:-0.16, rz:0, w:0.44, d:0.075},
+      {x: 0.00, y:1.20, z:0.39, rx:-0.14, rz:0, w:0.26, d:0.068},
+      {x: 0.00, y:1.22, z:-0.37, rx:0.18, rz:0, w:0.90, d:0.075},
+      {x:-0.58, y:1.22, z:0.00, rx:0, rz:-0.20, w:0.075, d:0.58},
+      {x: 0.58, y:1.22, z:0.00, rx:0, rz: 0.20, w:0.075, d:0.58}
     ];
     kusConfigs.forEach(function(kc){
       var kp=new THREE.Group(); kp.position.set(kc.x,kc.y,kc.z); kp.rotation.x=kc.rx; kp.rotation.z=kc.rz;
-      var pl=new THREE.Mesh(new THREE.BoxGeometry(kc.w,0.52,kc.d),pArmor);
-      var midBand=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.02,0.11,kc.d+0.02),pLacquer); midBand.position.y=-0.04;
-      var botTrim=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.03,0.06,kc.d+0.03),pGold); botTrim.position.y=-0.24;
+      var pl=new THREE.Mesh(new THREE.BoxGeometry(kc.w,0.48,kc.d),pArmor);
+      var midBand=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.02,0.10,kc.d+0.02),pLacquer); midBand.position.y=-0.04;
+      var botTrim=new THREE.Mesh(new THREE.BoxGeometry(kc.w+0.03,0.055,kc.d+0.03),pGold); botTrim.position.y=-0.22;
       kp.add(pl,midBand,botTrim); bodyRig.add(kp);
     });
 
-    // Head: ninja hood (zukin) + menpo mask + glowing eye visor + kabuto helmet + shikoro + maedate horns + scarf tails
-    var headGrp=new THREE.Group(); headGrp.position.y=3.24;
-    var hood=new THREE.Mesh(new THREE.BoxGeometry(0.68,0.68,0.68),pUndersuit);
-    var menpo=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.28,0.34),pArmor); menpo.position.set(0,-0.15,0.20);
-    var menpoRidge=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,0.10),pLacquer); menpoRidge.position.set(0,-0.10,0.38);
-    var menpoChin=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.07,0.12),pGold); menpoChin.position.set(0,-0.25,0.34);
-    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.50,0.10,0.08),pVisor); visor.position.set(0,0.05,0.33);
-    var visorFrame=new THREE.Mesh(new THREE.BoxGeometry(0.58,0.04,0.06),pArmor); visorFrame.position.set(0,0.12,0.34);
-    var kabutoDome=new THREE.Mesh(new THREE.SphereGeometry(0.46,12,8,0,Math.PI*2,0,Math.PI*0.60),pArmor);
-    kabutoDome.scale.set(1.04,0.92,1.08); kabutoDome.position.set(0,0.16,-0.02);
-    var mabizashi=new THREE.Mesh(new THREE.BoxGeometry(0.84,0.07,0.34),pLacquer); mabizashi.position.set(0,0.19,0.28); mabizashi.rotation.x=0.22;
-    var mabizashiRim=new THREE.Mesh(new THREE.BoxGeometry(0.86,0.03,0.36),pGold); mabizashiRim.position.set(0,0.16,0.29); mabizashiRim.rotation.x=0.22;
+    // Head aligned to shared adult height (center y=3.00, bare top ~3.32)
+    var headGrp=new THREE.Group(); headGrp.position.y=3.00;
+    var hood=new THREE.Mesh(new THREE.BoxGeometry(0.64,0.64,0.64),pUndersuit);
+    var menpo=new THREE.Mesh(new THREE.BoxGeometry(0.60,0.26,0.32),pArmor); menpo.position.set(0,-0.14,0.19);
+    var menpoRidge=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.13,0.09),pLacquer); menpoRidge.position.set(0,-0.09,0.36);
+    var menpoChin=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.065,0.11),pGold); menpoChin.position.set(0,-0.23,0.32);
+    var visor=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.095,0.08),pVisor); visor.position.set(0,0.05,0.31);
+    var visorFrame=new THREE.Mesh(new THREE.BoxGeometry(0.54,0.04,0.06),pArmor); visorFrame.position.set(0,0.115,0.32);
+    var kabutoDome=new THREE.Mesh(new THREE.SphereGeometry(0.43,12,8,0,Math.PI*2,0,Math.PI*0.60),pArmor);
+    kabutoDome.scale.set(1.04,0.92,1.08); kabutoDome.position.set(0,0.15,-0.02);
+    var mabizashi=new THREE.Mesh(new THREE.BoxGeometry(0.80,0.065,0.32),pLacquer); mabizashi.position.set(0,0.18,0.26); mabizashi.rotation.x=0.22;
+    var mabizashiRim=new THREE.Mesh(new THREE.BoxGeometry(0.82,0.03,0.34),pGold); mabizashiRim.position.set(0,0.15,0.27); mabizashiRim.rotation.x=0.22;
     headGrp.add(hood,menpo,menpoRidge,menpoChin,visor,visorFrame,kabutoDome,mabizashi,mabizashiRim);
-    // Raised radial gold ridges (suji) along kabuto bowl
     for (var sr=-1; sr<=1; sr++) {
-      var suji=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.16,0.72),pGold);
-      suji.position.set(sr*0.20,0.52,-0.02); suji.rotation.y=sr*0.22; headGrp.add(suji);
+      var suji=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.15,0.68),pGold);
+      suji.position.set(sr*0.19,0.49,-0.02); suji.rotation.y=sr*0.22; headGrp.add(suji);
     }
-    // Shikoro flared neck guard plates (back & sides)
-    var shBack=new THREE.Mesh(new THREE.BoxGeometry(0.92,0.34,0.10),pArmor); shBack.position.set(0,0.02,-0.42); shBack.rotation.x=0.38;
-    var shBackTrim=new THREE.Mesh(new THREE.BoxGeometry(0.94,0.07,0.12),pLacquer); shBackTrim.position.set(0,-0.09,-0.48); shBackTrim.rotation.x=0.38;
-    var shL=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.32,0.56),pArmor); shL.position.set(-0.46,0.04,-0.08); shL.rotation.z=-0.34;
-    var shLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.07,0.58),pGold); shLTrim.position.set(-0.52,-0.07,-0.08); shLTrim.rotation.z=-0.34;
-    var shR=new THREE.Mesh(new THREE.BoxGeometry(0.10,0.32,0.56),pArmor); shR.position.set(0.46,0.04,-0.08); shR.rotation.z=0.34;
-    var shRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.07,0.58),pGold); shRTrim.position.set(0.52,-0.07,-0.08); shRTrim.rotation.z=0.34;
+    var shBack=new THREE.Mesh(new THREE.BoxGeometry(0.88,0.32,0.095),pArmor); shBack.position.set(0,0.02,-0.40); shBack.rotation.x=0.38;
+    var shBackTrim=new THREE.Mesh(new THREE.BoxGeometry(0.90,0.065,0.11),pLacquer); shBackTrim.position.set(0,-0.08,-0.46); shBackTrim.rotation.x=0.38;
+    var shL=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.30,0.52),pArmor); shL.position.set(-0.43,0.04,-0.08); shL.rotation.z=-0.34;
+    var shLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.065,0.54),pGold); shLTrim.position.set(-0.49,-0.06,-0.08); shLTrim.rotation.z=-0.34;
+    var shR=new THREE.Mesh(new THREE.BoxGeometry(0.095,0.30,0.52),pArmor); shR.position.set(0.43,0.04,-0.08); shR.rotation.z=0.34;
+    var shRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.065,0.54),pGold); shRTrim.position.set(0.49,-0.06,-0.08); shRTrim.rotation.z=0.34;
     headGrp.add(shBack,shBackTrim,shL,shLTrim,shR,shRTrim);
     // Maedate sweeping crescent gold horns + forehead emblem
-    var maeBase=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.08,8),pGold); maeBase.rotation.x=Math.PI/2; maeBase.position.set(0,0.34,0.44);
-    var maeCore=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.09,6),pVisor); maeCore.rotation.x=Math.PI/2; maeCore.position.set(0,0.34,0.45);
-    var hornL=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.68,0.07),pGold); hornL.position.set(-0.30,0.64,0.42); hornL.rotation.z=0.58; hornL.rotation.x=0.10;
-    var hornR=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.68,0.07),pGold); hornR.position.set(0.30,0.64,0.42); hornR.rotation.z=-0.58; hornR.rotation.x=0.10;
-    var hornTipL=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.28,4),pSteel); hornTipL.position.set(-0.56,0.92,0.44); hornTipL.rotation.z=0.30;
-    var hornTipR=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.28,4),pSteel); hornTipR.position.set(0.56,0.92,0.44); hornTipR.rotation.z=-0.30;
+    var maeBase=new THREE.Mesh(new THREE.CylinderGeometry(0.105,0.105,0.075,8),pGold); maeBase.rotation.x=Math.PI/2; maeBase.position.set(0,0.32,0.42);
+    var maeCore=new THREE.Mesh(new THREE.CylinderGeometry(0.052,0.052,0.085,6),pVisor); maeCore.rotation.x=Math.PI/2; maeCore.position.set(0,0.32,0.43);
+    var hornL=new THREE.Mesh(new THREE.BoxGeometry(0.105,0.62,0.065),pGold); hornL.position.set(-0.28,0.60,0.40); hornL.rotation.z=0.58; hornL.rotation.x=0.10;
+    var hornR=new THREE.Mesh(new THREE.BoxGeometry(0.105,0.62,0.065),pGold); hornR.position.set(0.28,0.60,0.40); hornR.rotation.z=-0.58; hornR.rotation.x=0.10;
+    var hornTipL=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.25,4),pSteel); hornTipL.position.set(-0.52,0.86,0.42); hornTipL.rotation.z=0.30;
+    var hornTipR=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.25,4),pSteel); hornTipR.position.set(0.52,0.86,0.42); hornTipR.rotation.z=-0.30;
     headGrp.add(maeBase,maeCore,hornL,hornR,hornTipL,hornTipR);
     // Twin fluttering hachimaki scarf tails at back of neck
-    var scarfKnot=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.16,0.16),pLacquer); scarfKnot.position.set(0,0.08,-0.50); headGrp.add(scarfKnot);
-    var scarfTailL=new THREE.Group(); scarfTailL.position.set(-0.08,0.04,-0.54);
-    var stL1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.58,0.04),pLacquer); stL1.position.set(0,-0.28,-0.02);
-    var scarfTipL=new THREE.Group(); scarfTipL.position.set(0,-0.56,-0.02);
-    var stL2=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.54,0.035),pCoat); stL2.position.set(0,-0.26,0);
-    var stLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.06,0.04),pGold); stLTrim.position.set(0,-0.50,0);
+    var scarfKnot=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.15,0.15),pLacquer); scarfKnot.position.set(0,0.08,-0.47); headGrp.add(scarfKnot);
+    var scarfTailL=new THREE.Group(); scarfTailL.position.set(-0.08,0.04,-0.51);
+    var stL1=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.54,0.038),pLacquer); stL1.position.set(0,-0.26,-0.02);
+    var scarfTipL=new THREE.Group(); scarfTipL.position.set(0,-0.52,-0.02);
+    var stL2=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.50,0.034),pCoat); stL2.position.set(0,-0.24,0);
+    var stLTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.055,0.038),pGold); stLTrim.position.set(0,-0.46,0);
     scarfTipL.add(stL2,stLTrim); scarfTailL.add(stL1,scarfTipL); headGrp.add(scarfTailL);
-    var scarfTailR=new THREE.Group(); scarfTailR.position.set(0.08,0.04,-0.54);
-    var stR1=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.50,0.04),pLacquer); stR1.position.set(0,-0.24,-0.02);
-    var scarfTipR=new THREE.Group(); scarfTipR.position.set(0,-0.48,-0.02);
-    var stR2=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.48,0.035),pCoat); stR2.position.set(0,-0.23,0);
-    var stRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.06,0.04),pGold); stRTrim.position.set(0,-0.44,0);
+    var scarfTailR=new THREE.Group(); scarfTailR.position.set(0.08,0.04,-0.51);
+    var stR1=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.46,0.038),pLacquer); stR1.position.set(0,-0.22,-0.02);
+    var scarfTipR=new THREE.Group(); scarfTipR.position.set(0,-0.44,-0.02);
+    var stR2=new THREE.Mesh(new THREE.BoxGeometry(0.11,0.44,0.034),pCoat); stR2.position.set(0,-0.21,0);
+    var stRTrim=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.055,0.038),pGold); stRTrim.position.set(0,-0.40,0);
     scarfTipR.add(stR2,stRTrim); scarfTailR.add(stR1,scarfTipR); headGrp.add(scarfTailR);
     bodyRig.add(headGrp);
 
-    // Dual crossed back katanas on a compact scabbard mount
-    var katMount=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.34,0.12),pLeather); katMount.position.set(0,2.30,-0.40);
-    var katana1=buildSamuraiKatana(1.95,false); katana1.position.set(-0.14,2.36,-0.47); katana1.rotation.z=0.56;
-    var katana2=buildSamuraiKatana(1.82,true);  katana2.position.set( 0.14,2.28,-0.54); katana2.rotation.z=-0.56;
+    // Dual crossed back katanas
+    var katMount=new THREE.Mesh(new THREE.BoxGeometry(0.40,0.32,0.11),pLeather); katMount.position.set(0,2.20,-0.38);
+    var katana1=buildSamuraiKatana(1.86,false); katana1.position.set(-0.14,2.26,-0.45); katana1.rotation.z=0.56;
+    var katana2=buildSamuraiKatana(1.74,true);  katana2.position.set( 0.14,2.18,-0.52); katana2.rotation.z=-0.56;
     bodyRig.add(katMount,katana1,katana2);
 
-    // Articulated arms with tiered sode pauldrons, kote bracers & gloved hands
+    // Articulated arms with tiered sode pauldrons, elbow hijigane, kote bracers & gloved hands
     function buildSamuraiArm(side) {
-      var ag=new THREE.Group(); ag.position.set(side*0.78,2.65,0);
-      var sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.52,0.32),pUndersuit); sleeve.position.y=-0.22;
-      var kote=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.46,0.36),pArmor); kote.position.y=-0.68;
-      var koteTrim=new THREE.Mesh(new THREE.BoxGeometry(0.37,0.07,0.38),pGold); koteTrim.position.y=-0.88;
-      var koteGlow=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.34,0.05),pVisor); koteGlow.position.set(side*0.18,-0.68,0.12);
-      var glove=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.24,0.26),pLeather); glove.position.y=-1.02;
-      var knuckle=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.07,0.10),pSteel); knuckle.position.set(0,-1.04,0.10);
-      ag.add(sleeve,kote,koteTrim,koteGlow,glove,knuckle);
-      // 3-tier cascading sode shoulder armor plates
+      var ag=new THREE.Group(); ag.position.set(side*0.72,2.52,0);
+      var sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.48,0.30),pUndersuit); sleeve.position.y=-0.22;
+      var hiji=new THREE.Mesh(new THREE.BoxGeometry(0.33,0.11,0.33),pGold); hiji.position.y=-0.46;
+      var kote=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.42,0.33),pArmor); kote.position.y=-0.68;
+      var koteTrim=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.06,0.35),pGold); koteTrim.position.y=-0.86;
+      var koteGlow=new THREE.Mesh(new THREE.BoxGeometry(0.045,0.30,0.045),pVisor); koteGlow.position.set(side*0.165,-0.68,0.11);
+      var glove=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.22,0.24),pLeather); glove.position.y=-0.98;
+      var knuckle=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.06,0.09),pSteel); knuckle.position.set(0,-1.00,0.09);
+      ag.add(sleeve,hiji,kote,koteTrim,koteGlow,glove,knuckle);
       for (var sp=0; sp<3; sp++) {
-        var plate=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.15,0.58-sp*0.04), sp===1 ? pLacquer : pArmor);
-        plate.position.set(side*(0.14+sp*0.05), 0.14-sp*0.16, 0);
+        var plate=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.14,0.54-sp*0.04), sp===1 ? pLacquer : pArmor);
+        plate.position.set(side*(0.13+sp*0.045), 0.13-sp*0.15, 0);
         plate.rotation.z = side * (-0.30 - sp*0.06);
-        var pEdge=new THREE.Mesh(new THREE.BoxGeometry(0.48,0.035,0.60-sp*0.04),pGold);
-        pEdge.position.set(side*(0.14+sp*0.05), 0.07-sp*0.16, 0);
+        var pEdge=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.032,0.56-sp*0.04),pGold);
+        pEdge.position.set(side*(0.13+sp*0.045), 0.065-sp*0.15, 0);
         pEdge.rotation.z = side * (-0.30 - sp*0.06);
         ag.add(plate,pEdge);
       }
@@ -4427,44 +4692,46 @@
     }
     var armL=buildSamuraiArm(-1), armR=buildSamuraiArm(1);
 
-    // Articulated legs with shinobi hakama thighs, knee poleyns, suneate shin guards & armored tabi boots
+    // Articulated legs with haidate thigh plates, knee poleyns, suneate & tabi boot gaiter straps
     function buildSamuraiLeg(side) {
-      var lg=new THREE.Group(); lg.position.set(side*0.32,1.32,0);
-      var thigh=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.56,0.44),pUndersuit); thigh.position.y=-0.28;
-      var tStrap=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.09,0.47),pLeather); tStrap.position.y=-0.42;
-      var knee=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.22,0.14),pLacquer); knee.position.set(0,-0.58,0.23);
-      var kneeCap=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.12,0.08),pGold); kneeCap.position.set(0,-0.58,0.29);
-      var suneate=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.52,0.36),pArmor); suneate.position.y=-0.88;
-      var shinBar=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.46,0.06),pSteel); shinBar.position.set(0,-0.88,0.20);
-      var ankleBand=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.07,0.40),pGold); ankleBand.position.y=-1.10;
-      var boot=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.20,0.50),pLeather); boot.position.set(0,-1.22,0.06);
-      var toeCap=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.12,0.18),pArmor); toeCap.position.set(0,-1.25,0.26);
-      lg.add(thigh,tStrap,knee,kneeCap,suneate,shinBar,ankleBand,boot,toeCap);
+      var lg=new THREE.Group(); lg.position.set(side*0.29,1.28,0);
+      var thigh=new THREE.Mesh(new THREE.BoxGeometry(0.38,0.54,0.40),pUndersuit); thigh.position.y=-0.27;
+      var haidate=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.28,0.09),pArmor); haidate.position.set(0,-0.28,0.21);
+      var tStrap=new THREE.Mesh(new THREE.BoxGeometry(0.41,0.08,0.43),pLeather); tStrap.position.y=-0.42;
+      var knee=new THREE.Mesh(new THREE.BoxGeometry(0.30,0.20,0.13),pLacquer); knee.position.set(0,-0.56,0.22);
+      var kneeCap=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.11,0.07),pGold); kneeCap.position.set(0,-0.56,0.27);
+      var suneate=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.50,0.34),pArmor); suneate.position.y=-0.86;
+      var shinBar=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.44,0.055),pSteel); shinBar.position.set(0,-0.86,0.19);
+      var gaiter=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.07,0.37),pLeather); gaiter.position.y=-1.00;
+      var ankleBand=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.065,0.38),pGold); ankleBand.position.y=-1.08;
+      var boot=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.19,0.48),pLeather); boot.position.set(0,-1.185,0.06);
+      var toeCap=new THREE.Mesh(new THREE.BoxGeometry(0.32,0.11,0.17),pArmor); toeCap.position.set(0,-1.215,0.25);
+      lg.add(thigh,haidate,tStrap,knee,kneeCap,suneate,shinBar,gaiter,ankleBand,boot,toeCap);
       return lg;
     }
     var legL=buildSamuraiLeg(-1), legR=buildSamuraiLeg(1);
     bodyRig.add(armL,armR,legL,legR);
 
-    // Feminine Character Variant Parts (toggled cleanly by gender, zero clipping or broken animations)
+    // Feminine Character Variant Parts
     var pHairMat = new THREE.MeshStandardMaterial({ color: 0x1c1412, roughness: 0.72, metalness: 0.12 });
     var femGroupHead = new THREE.Group();
-    var femBangsL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.10), pHairMat); femBangsL.position.set(-0.30, -0.02, 0.28); femBangsL.rotation.z = 0.08;
-    var femBangsR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.10), pHairMat); femBangsR.position.set( 0.30, -0.02, 0.28); femBangsR.rotation.z = -0.08;
-    var femPonytail = new THREE.Group(); femPonytail.position.set(0, 0.28, -0.44);
-    var femTie = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 8), pLacquer); femTie.rotation.x = Math.PI/2;
-    var femPin = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.05), pGold); femPin.position.set(0, 0.04, 0.02); femPin.rotation.z = 0.24;
-    var femTailBody = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.76, 0.20), pHairMat); femTailBody.position.set(0, -0.36, -0.10); femTailBody.rotation.x = 0.22;
-    var femTailTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 4), pHairMat); femTailTip.position.set(0, -0.82, -0.22); femTailTip.rotation.x = Math.PI + 0.22;
+    var femBangsL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.36, 0.095), pHairMat); femBangsL.position.set(-0.28, -0.02, 0.26); femBangsL.rotation.z = 0.08;
+    var femBangsR = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.36, 0.095), pHairMat); femBangsR.position.set( 0.28, -0.02, 0.26); femBangsR.rotation.z = -0.08;
+    var femPonytail = new THREE.Group(); femPonytail.position.set(0, 0.26, -0.42);
+    var femTie = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.11, 8), pLacquer); femTie.rotation.x = Math.PI/2;
+    var femPin = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.048, 0.048), pGold); femPin.position.set(0, 0.04, 0.02); femPin.rotation.z = 0.24;
+    var femTailBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.19), pHairMat); femTailBody.position.set(0, -0.34, -0.10); femTailBody.rotation.x = 0.22;
+    var femTailTip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 4), pHairMat); femTailTip.position.set(0, -0.78, -0.22); femTailTip.rotation.x = Math.PI + 0.22;
     femPonytail.add(femTie, femPin, femTailBody, femTailTip);
     femGroupHead.add(femBangsL, femBangsR, femPonytail);
     headGrp.add(femGroupHead);
 
     var femGroupBody = new THREE.Group();
-    var femObiBowL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.10), pLacquer); femObiBowL.position.set(-0.14, 1.62, -0.40); femObiBowL.rotation.z = 0.26;
-    var femObiBowR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.10), pLacquer); femObiBowR.position.set( 0.14, 1.62, -0.40); femObiBowR.rotation.z = -0.26;
-    var femSkirtL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.66), pCoat); femSkirtL.position.set(-0.56, 1.24, 0); femSkirtL.rotation.z = -0.28;
-    var femSkirtR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.56, 0.66), pCoat); femSkirtR.position.set( 0.56, 1.24, 0); femSkirtR.rotation.z = 0.28;
-    var femSkirtTrim = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.72), pGold); femSkirtTrim.position.set(0, 1.00, 0);
+    var femObiBowL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.17, 0.095), pLacquer); femObiBowL.position.set(-0.14, 1.54, -0.38); femObiBowL.rotation.z = 0.26;
+    var femObiBowR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.17, 0.095), pLacquer); femObiBowR.position.set( 0.14, 1.54, -0.38); femObiBowR.rotation.z = -0.26;
+    var femSkirtL = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.52, 0.62), pCoat); femSkirtL.position.set(-0.54, 1.18, 0); femSkirtL.rotation.z = -0.28;
+    var femSkirtR = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.52, 0.62), pCoat); femSkirtR.position.set( 0.54, 1.18, 0); femSkirtR.rotation.z = 0.28;
+    var femSkirtTrim = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.055, 0.68), pGold); femSkirtTrim.position.set(0, 0.94, 0);
     femGroupBody.add(femObiBowL, femObiBowR, femSkirtL, femSkirtR, femSkirtTrim);
     bodyRig.add(femGroupBody);
 
@@ -4482,7 +4749,7 @@
     var heroTagCtx = heroTagCanvas.getContext("2d");
     var heroTagTex = new THREE.CanvasTexture(heroTagCanvas);
     var heroTagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: heroTagTex, transparent: true, depthTest: false }));
-    heroTagSprite.position.set(0, 4.44, 0); heroTagSprite.scale.set(2.05, 0.45, 1); heroTagSprite.visible = false;
+    heroTagSprite.position.set(0, 4.22, 0); heroTagSprite.scale.set(2.05, 0.45, 1); heroTagSprite.visible = false;
     function refreshHeroNameplate() {
       var nm = (heroCustom.name || "Kage").trim() || "Kage";
       var set = getActiveArmorSet(heroCustom.preset);
@@ -4516,12 +4783,12 @@
       chest.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, isFem ? 0.94 : 1.0);
       chestBack.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, 1.0);
       sash.scale.set(isFem ? 0.86 : 1.0, 1.0, isFem ? 0.90 : 1.0);
-      armL.position.x = isFem ? -0.68 : -0.78;
-      armR.position.x = isFem ?  0.68 :  0.78;
+      armL.position.x = isFem ? -0.64 : -0.72;
+      armR.position.x = isFem ?  0.64 :  0.72;
       armL.scale.set(isFem ? 0.84 : 1.0, isFem ? 0.98 : 1.0, isFem ? 0.86 : 1.0);
       armR.scale.set(isFem ? 0.84 : 1.0, isFem ? 0.98 : 1.0, isFem ? 0.86 : 1.0);
-      legL.position.x = isFem ? -0.28 : -0.32;
-      legR.position.x = isFem ?  0.28 :  0.32;
+      legL.position.x = isFem ? -0.25 : -0.29;
+      legR.position.x = isFem ?  0.25 :  0.29;
       legL.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
       legR.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
       femGroupHead.visible = isFem;
@@ -4611,9 +4878,7 @@
     ];
     var npcFemaleSkirtCols = [0x1e293b, 0x3b1f36, 0x2e2545, 0x4a1d2c, 0x1f3a3a, 0x3f2e3e];
     var npcFemaleHairCols = [0x1c1412, 0x3d2317, 0x5c3621, 0x2a1f36, 0x6b3e26, 0x181316, 0x4a2518];
-    var npcBlushMat = new THREE.MeshBasicMaterial({ color: 0xf48fb1, transparent: true, opacity: 0.55 });
-    var npcEyeMat = new THREE.MeshBasicMaterial({ color: 0x18181b });
-    var npcGoldPinMat = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.28, metalness: 0.85 });
+    // (npcBlushMat, npcEyeMat, npcGoldPinMat hoisted above buildShopOwnerMesh)
     var npcCols = [
       0xe04848, 0x20b2aa, 0x3b82f6, 0xf59e0b, 0xec4899, 0x10b981, 0x8b5cf6,
       0xf97316, 0x06b6d4, 0x84cc16, 0xe11d48, 0x6366f1, 0x14b8a6, 0xeab308
@@ -4739,13 +5004,46 @@
           headGrp.add(hBackBun, topBun, bunTie, kanzashi, bLockL, bLockR);
         }
       } else {
-        var hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.42, 0.22), hairMat); hairBack.position.set(0, 0.06, -0.26);
-        var nVis = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.11, 0.08), new THREE.MeshStandardMaterial({ color: 0x162230, roughness: 0.22, metalness: 0.65 }));
-        nVis.position.set(0, 0.04, 0.30);
-        headGrp.add(hairBack, nVis);
+        var hairBack = new THREE.Mesh(npcGeoPool.hairBack, hairMat); hairBack.position.set(0, 0.06, -0.26);
+        var mEyeL = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); mEyeL.position.set(-0.13, 0.03, 0.30);
+        var mEyeR = new THREE.Mesh(npcGeoPool.eyeM, npcEyeMat); mEyeR.position.set( 0.13, 0.03, 0.30);
+        var mBrwL = new THREE.Mesh(npcGeoPool.brow, hairMat); mBrwL.position.set(-0.13, 0.12, 0.30);
+        var mBrwR = new THREE.Mesh(npcGeoPool.brow, hairMat); mBrwR.position.set( 0.13, 0.12, 0.30);
+        var mNose = new THREE.Mesh(npcGeoPool.nose, skinMat); mNose.position.set(0, -0.05, 0.30);
+        headGrp.add(hairBack, mEyeL, mEyeR, mBrwL, mBrwR, mNose);
+        var mStyle = idx % 4;
+        if (mStyle === 0) {
+          // Side-parted swept fringe
+          var part = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.12), hairMat); part.position.set(0.04, 0.20, 0.28); part.rotation.z = -0.10;
+          headGrp.add(part);
+        } else if (mStyle === 1) {
+          // Spiky anime hair tufts
+          var sp1 = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 4), hairMat); sp1.position.set(-0.16, 0.42, 0.12); sp1.rotation.z = 0.30;
+          var sp2 = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 4), hairMat); sp2.position.set(0.04, 0.44, 0.10);
+          var sp3 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 4), hairMat); sp3.position.set(0.20, 0.40, 0.08); sp3.rotation.z = -0.28;
+          headGrp.add(sp1, sp2, sp3);
+        } else if (mStyle === 2) {
+          // Samurai topknot (chonmage)
+          var knot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.24), hairMat); knot.position.set(0, 0.42, -0.06); knot.rotation.x = 0.35;
+          var kTie = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.06, 0.26), trimMat); kTie.position.set(0, 0.36, -0.08);
+          headGrp.add(knot, kTie);
+        } else {
+          // Athletic cloth headband
+          var hBand = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.08, 0.64), trimMat); hBand.position.set(0, 0.19, 0);
+          headGrp.add(hBand);
+        }
         if (idx % 3 === 1) {
-          var capBrim = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.30), coatMat);
-          capBrim.position.set(0, 0.20, 0.36); headGrp.add(capBrim);
+          var capBrim = new THREE.Mesh(npcGeoPool.capBrim, coatMat);
+          capBrim.position.set(0, 0.22, 0.36); headGrp.add(capBrim);
+        } else if (idx % 3 === 2) {
+          var glL = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glL.position.set(-0.13, 0.03, 0.32);
+          var glR = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); glR.position.set( 0.13, 0.03, 0.32);
+          var glB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); glB.position.set(0, 0.05, 0.32);
+          headGrp.add(glL, glR, glB);
+        }
+        if (idx % 5 === 0) {
+          var mMust = new THREE.Mesh(npcGeoPool.mustache, hairMat); mMust.position.set(0, -0.13, 0.30);
+          headGrp.add(mMust);
         }
       }
 
@@ -4931,7 +5229,7 @@
         cx.fillStyle = "#eab308"; cx.fillRect(142, 0, 4, 512); cx.fillRect(150, 0, 4, 512);
         cx.fillStyle = "rgba(255,255,255,0.72)";
         for (var d = 0; d < 512; d += 72) { cx.fillRect(92, d, 4, 34); cx.fillRect(202, d, 4, 34); }
-        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 9); return t;
+        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 9); t.anisotropy = maxAniso; return t;
       }
       var roxasRoad = new THREE.Mesh(
         new THREE.PlaneGeometry(14, 290),
@@ -4954,7 +5252,7 @@
         }
         // Coastal terracotta accent strip along East curb edge
         cx.fillStyle = "#b84f44"; cx.fillRect(228, 0, 28, 256);
-        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); return t;
+        var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 14); t.anisotropy = maxAniso; return t;
       }
       var baywalkPad = new THREE.Mesh(
         new THREE.BoxGeometry(13.5, 0.44, 276),
@@ -5053,30 +5351,134 @@
         transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending
       });
       var westGlow = new THREE.Sprite(westSunsetGlowMat);
-      westGlow.position.set(-268, 28, 0); westGlow.scale.set(220, 130, 1);
+      westGlow.position.set(-268, 24, 0); westGlow.scale.set(115, 68, 1);
       scene.add(westGlow);
 
-      // 5) 12 Swaying Coconut Palm Trees lining the Baywalk (Photo 1!)
-      var mTrunk = new THREE.MeshStandardMaterial({ color: 0x7c5a3c, roughness: 0.9 });
-      var mFrond = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.65 });
-      [-114, -94, -74, -54, -34, -14, 6, 26, 46, 66, 86, 106].forEach(function(pz, pi) {
-        var pg = new THREE.Group(); pg.position.set(-96.8, 0.36, pz);
-        var lean = (pi % 2 === 0 ? -0.10 : -0.16);
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.36, 9.8, 7), mTrunk);
-        trunk.position.set(-0.6, 4.9, 0); trunk.rotation.z = lean;
-        pg.add(trunk);
-        var crown = new THREE.Group(); crown.position.set(-1.15, 9.6, 0);
-        for (var f = 0; f < 7; f++) {
-          var a = (f / 7) * Math.PI * 2;
-          var frond = new THREE.Mesh(new THREE.ConeGeometry(0.75, 4.4, 4), mFrond);
-          frond.position.set(Math.cos(a) * 1.9, -0.35, Math.sin(a) * 1.9);
-          frond.rotation.order = "YXZ"; frond.rotation.y = -a + Math.PI / 2; frond.rotation.x = 1.18;
-          crown.add(frond);
+      // 5) 12 Instanced Organic Curved Coconut Palm Trees lining the Baywalk (3 draw calls!)
+      var mTrunk = new THREE.MeshStandardMaterial({ color: 0x7d5d3f, roughness: 0.92, metalness: 0.02 });
+      var palmZList = [-114, -94, -74, -54, -34, -14, 6, 26, 46, 66, 86, 106];
+      var PALM_COUNT = palmZList.length;
+      var FRONDS_PER_PALM = 10;
+      var COCOS_PER_PALM = 3;
+
+      // Procedural curved, tapered, bark-ringed coconut trunk geometry (base flush at y=0, tip at x=-1.45, y=10.2)
+      function buildPalmTrunkGeo() {
+        var segsY = 12, segsR = 7;
+        var pos = [], uvs = [], idx = [];
+        for (var iy = 0; iy <= segsY; iy++) {
+          var v = iy / segsY;
+          var cy = v * 10.2;
+          var cx = -Math.sin(v * Math.PI * 0.52) * 1.42;
+          var ringBump = 1.0 + (iy % 2 === 0 ? 0.05 : -0.03);
+          var r = (0.42 * (1.0 - v) + 0.19 * v) * ringBump;
+          for (var ir = 0; ir <= segsR; ir++) {
+            var u = ir / segsR;
+            var ang = u * Math.PI * 2;
+            pos.push(cx + Math.cos(ang) * r, cy, Math.sin(ang) * r);
+            uvs.push(u, v * 5.0);
+          }
         }
-        pg.add(crown); scene.add(pg);
-        bayPalms.push({ crown: crown, phase: pi * 0.9 });
+        var stride = segsR + 1;
+        for (var iy2 = 0; iy2 < segsY; iy2++) {
+          for (var ir2 = 0; ir2 < segsR; ir2++) {
+            var a = iy2 * stride + ir2;
+            var b = a + 1;
+            var c = a + stride;
+            var d = c + 1;
+            idx.push(a, c, b, b, c, d);
+          }
+        }
+        var g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        return g;
+      }
+
+      // Procedural arching V-fold tropical palm frond geometry (extends along +Z from stem origin)
+      function buildPalmFrondGeo() {
+        var segs = 7, pos = [], idx = [];
+        for (var i = 0; i <= segs; i++) {
+          var t = i / segs;
+          var z = t * 4.45;
+          var yCenter = Math.sin(t * Math.PI * 0.85) * 0.95 - t * t * 1.85;
+          var halfW = Math.sin(Math.pow(t, 0.72) * Math.PI) * 0.92 + (i === 0 ? 0.05 : 0.02);
+          var droopY = -halfW * 0.34;
+          pos.push(-halfW, yCenter + droopY, z);
+          pos.push(0.0, yCenter, z);
+          pos.push(halfW, yCenter + droopY, z);
+        }
+        for (var j = 0; j < segs; j++) {
+          var r0 = j * 3, r1 = r0 + 3;
+          idx.push(r0, r1, r0 + 1, r0 + 1, r1, r1 + 1);
+          idx.push(r0 + 1, r1 + 1, r0 + 2, r0 + 2, r1 + 1, r1 + 2);
+        }
+        var fg = new THREE.BufferGeometry();
+        fg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        fg.setIndex(idx);
+        fg.computeVertexNormals();
+        return fg;
+      }
+
+      var palmTrunkIM = new THREE.InstancedMesh(buildPalmTrunkGeo(), mTrunk, PALM_COUNT);
+      var palmFrondMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.02, side: THREE.DoubleSide });
+      var palmFrondIM = new THREE.InstancedMesh(buildPalmFrondGeo(), palmFrondMat, PALM_COUNT * FRONDS_PER_PALM);
+      var palmCocoIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.24, 7, 6), new THREE.MeshStandardMaterial({ color: 0x5c3d22, roughness: 0.78 }), PALM_COUNT * COCOS_PER_PALM);
+      palmTrunkIM.frustumCulled = false; palmFrondIM.frustumCulled = false; palmCocoIM.frustumCulled = false;
+
+      var palmShades = [new THREE.Color(0x2d6a36), new THREE.Color(0x3a823f), new THREE.Color(0x4c9a45), new THREE.Color(0x26592d)];
+      var palmDummy = new THREE.Object3D();
+      var fiCursor = 0, ciCursor = 0;
+      var palmFrondMeta = [];
+
+      palmZList.forEach(function(pz, pi) {
+        var rotY = ((pi % 2 === 0) ? 0.14 : -0.18) + (pi % 3 - 1) * 0.10;
+        var hScale = 0.94 + (pi % 3) * 0.06;
+        palmDummy.position.set(-96.8, 0.36, pz);
+        palmDummy.rotation.set(0, rotY, 0);
+        palmDummy.scale.set(1, hScale, 1);
+        palmDummy.updateMatrix();
+        palmTrunkIM.setMatrixAt(pi, palmDummy.matrix);
+
+        // Crown tip in world space
+        var tipOffX = -1.42 * Math.cos(rotY);
+        var tipOffZ =  1.42 * Math.sin(rotY);
+        var tipX = -96.8 + tipOffX;
+        var tipY = 0.36 + 10.12 * hScale;
+        var tipZ = pz + tipOffZ;
+
+        for (var f = 0; f < FRONDS_PER_PALM; f++) {
+          var isUpper = f >= 6;
+          var ang = (f / FRONDS_PER_PALM) * Math.PI * 2 + (pi * 0.55);
+          var pitch = isUpper ? (-0.28 + (f % 2) * 0.10) : (0.12 + (f % 3) * 0.08);
+          var fScale = isUpper ? 0.82 : (0.94 + (f % 3) * 0.09);
+          palmDummy.position.set(tipX, tipY + (isUpper ? 0.18 : 0.0), tipZ);
+          palmDummy.rotation.set(pitch, ang, 0);
+          palmDummy.scale.set(fScale, fScale, fScale);
+          palmDummy.updateMatrix();
+          palmFrondIM.setMatrixAt(fiCursor, palmDummy.matrix);
+          palmFrondIM.setColorAt(fiCursor, palmShades[(f + pi) % palmShades.length]);
+          palmFrondMeta.push({ x: tipX, y: tipY + (isUpper ? 0.18 : 0.0), z: tipZ, pitch: pitch, ang: ang, sc: fScale, phase: pi * 0.9 + f * 0.4 });
+          fiCursor++;
+        }
+
+        for (var k = 0; k < COCOS_PER_PALM; k++) {
+          var ka = (k / COCOS_PER_PALM) * Math.PI * 2 + pi * 0.7;
+          palmDummy.position.set(tipX + Math.cos(ka) * 0.34, tipY - 0.34, tipZ + Math.sin(ka) * 0.34);
+          palmDummy.rotation.set(0, 0, 0);
+          palmDummy.scale.set(1, 1.12, 1);
+          palmDummy.updateMatrix();
+          palmCocoIM.setMatrixAt(ciCursor++, palmDummy.matrix);
+        }
+
         addCollider(-96.8, pz, 0.85, 0.85, 0, 9.0);
       });
+      palmTrunkIM.instanceMatrix.needsUpdate = true;
+      palmFrondIM.instanceMatrix.needsUpdate = true;
+      if (palmFrondIM.instanceColor) palmFrondIM.instanceColor.needsUpdate = true;
+      palmCocoIM.instanceMatrix.needsUpdate = true;
+      scene.add(palmTrunkIM, palmFrondIM, palmCocoIM);
 
       // 6) 10 Iconic Ornate Manila Bay Starburst Streetlamps (Photo 1!)
       var mLampPost = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.45, metalness: 0.65 });
@@ -5165,23 +5567,83 @@
         cx.fillStyle="#b83832"; [23,32,41].forEach(function(dx){ cx.beginPath(); cx.arc(dx,27,3.6,0,Math.PI*2); cx.fill(); });
         return new THREE.CanvasTexture(c);
       })();
+      var bwSkinCols = [0xf2c9a5, 0xd49a6a, 0xf7d7bc, 0xe8b58a, 0xe3ac7e, 0xb97b52, 0xf2c9a5, 0xd49a6a];
+      var bwHairCols = [0x1c1412, 0x2b2d42, 0x4a2518, 0x171717, 0x5c3621, 0x1c1917, 0x3d2317, 0x241914];
+      var bwShoeMat = getCharMat("bw_shoe", function(){ return new THREE.MeshStandardMaterial({ color: 0x181c22, roughness: 0.62 }); });
+      var bwSunHatMat = getCharMat("bw_sunhat", function(){ return new THREE.MeshStandardMaterial({ color: 0xe6c89a, roughness: 0.85 }); });
+      var bwScarfMat = getCharMat("bw_scarf", function(){ return new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.78 }); });
       BAYWALK_STROLLERS.forEach(function(bs, bi) {
         var ng = new THREE.Group();
-        var sM = new THREE.MeshStandardMaterial({ color: bs[3], roughness: 0.65 });
-        var pM = new THREE.MeshStandardMaterial({ color: bs[4], roughness: 0.72 });
-        var skM = new THREE.MeshStandardMaterial({ color: 0xe6bc98, roughness: 0.72 });
-        var hM = new THREE.MeshStandardMaterial({ color: 0x241914, roughness: 0.85 });
-        var body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.96, 0.42), sM); body.position.y = 1.62;
-        var head = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.52), skM); head.position.y = 2.40;
-        var hair = new THREE.Mesh(new THREE.BoxGeometry(0.60, bs[5] ? 0.52 : 0.24, 0.56), hM); hair.position.set(0, bs[5] ? 2.48 : 2.62, -0.05);
-        var lL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.90, 0.26), pM); lL.position.set(-0.20, 0.45, 0);
-        var lR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.90, 0.26), pM); lR.position.set(0.20, 0.45, 0);
-        var aL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.78, 0.22), sM); aL.position.set(-0.52, 1.56, 0);
-        var aR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.78, 0.22), sM); aR.position.set(0.52, 1.56, 0);
-        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.8, 1.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.9;
+        var isF = !!bs[5];
+        var sM = getCharMat("bw_s_" + bs[3], function(){ return new THREE.MeshStandardMaterial({ color: bs[3], roughness: 0.65 }); });
+        var pM = getCharMat("bw_p_" + bs[4], function(){ return new THREE.MeshStandardMaterial({ color: bs[4], roughness: 0.72 }); });
+        var skM = getCharMat("bw_sk_" + bwSkinCols[bi % bwSkinCols.length], function(){ return new THREE.MeshStandardMaterial({ color: bwSkinCols[bi % bwSkinCols.length], roughness: 0.72 }); });
+        var hM = getCharMat("bw_h_" + bwHairCols[bi % bwHairCols.length], function(){ return new THREE.MeshStandardMaterial({ color: bwHairCols[bi % bwHairCols.length], roughness: 0.85 }); });
+
+        var body = new THREE.Mesh(isF ? npcGeoPool.torsoF : npcGeoPool.torsoM, sM); body.position.y = isF ? 2.08 : 1.94;
+        var head = new THREE.Mesh(npcGeoPool.head, skM); head.position.y = 2.98;
+        var hair = new THREE.Mesh(npcGeoPool.hairTop, hM); hair.position.set(0, 3.22, -0.02);
+        var hairB = new THREE.Mesh(npcGeoPool.hairBack, hM); hairB.position.set(0, 3.04, -0.25);
+        var eyeG = isF ? npcGeoPool.eyeF : npcGeoPool.eyeM;
+        var eL = new THREE.Mesh(eyeG, npcEyeMat); eL.position.set(-0.13, 3.00, 0.30);
+        var eR = new THREE.Mesh(eyeG, npcEyeMat); eR.position.set( 0.13, 3.00, 0.30);
+        var bL = new THREE.Mesh(npcGeoPool.brow, hM); bL.position.set(-0.13, 3.09, 0.30);
+        var bR = new THREE.Mesh(npcGeoPool.brow, hM); bR.position.set( 0.13, 3.09, 0.30);
+        ng.add(body, head, hair, hairB, eL, eR, bL, bR);
+
+        if (isF) {
+          var blL = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blL.position.set(-0.18, 2.91, 0.30);
+          var blR = new THREE.Mesh(npcGeoPool.blush, npcBlushMat); blR.position.set( 0.18, 2.91, 0.30);
+          var skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.56, 0.78, 10), pM); skirt.position.y = 1.20;
+          ng.add(blL, blR, skirt);
+          if (bi % 4 === 0) {
+            var brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.05, 10), bwSunHatMat); brim.position.set(0, 3.30, 0);
+            var hTop = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.22, 8), bwSunHatMat); hTop.position.set(0, 3.42, 0);
+            ng.add(brim, hTop);
+          } else {
+            var fLong = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.88, 0.22), hM); fLong.position.set(0, 2.74, -0.25);
+            var scarf = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.14, 0.54), bwScarfMat); scarf.position.y = 2.54;
+            ng.add(fLong, scarf);
+          }
+        } else {
+          if (bi % 4 === 1) {
+            var mCap = new THREE.Mesh(npcGeoPool.capBrim, pM); mCap.position.set(0, 3.22, 0.36);
+            var sgL = new THREE.Mesh(npcGeoPool.glassLens, npcFrameMat); sgL.position.set(-0.13, 3.00, 0.32);
+            var sgR = new THREE.Mesh(npcGeoPool.glassLens, npcFrameMat); sgR.position.set( 0.13, 3.00, 0.32);
+            ng.add(mCap, sgL, sgR);
+          } else {
+            var sgB = new THREE.Mesh(npcGeoPool.glassBr, npcFrameMat); sgB.position.set(0, 3.01, 0.32);
+            var sgL2 = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); sgL2.position.set(-0.13, 3.00, 0.32);
+            var sgR2 = new THREE.Mesh(npcGeoPool.glassLens, npcGlassLensMat); sgR2.position.set( 0.13, 3.00, 0.32);
+            var mMust = new THREE.Mesh(npcGeoPool.mustache, hM); mMust.position.set(0, 2.86, 0.30);
+            ng.add(sgB, sgL2, sgR2, mMust);
+          }
+        }
+
+        var legX = isF ? 0.20 : 0.24;
+        var lL = new THREE.Group(); lL.position.set(-legX, 1.28, 0);
+        var lLM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lLM.position.y = -0.53;
+        var sLM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, bwShoeMat); sLM.position.set(0, -1.17, 0.05);
+        lL.add(lLM, sLM);
+        var lR = new THREE.Group(); lR.position.set(legX, 1.28, 0);
+        var lRM = new THREE.Mesh(isF ? npcGeoPool.legF : npcGeoPool.legM, pM); lRM.position.y = -0.53;
+        var sRM = new THREE.Mesh(isF ? npcGeoPool.shoeF : npcGeoPool.shoeM, bwShoeMat); sRM.position.set(0, -1.17, 0.05);
+        lR.add(lRM, sRM);
+
+        var armX = isF ? 0.54 : 0.62;
+        var aL = new THREE.Group(); aL.position.set(-armX, 2.48, 0);
+        var aLM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aLM.position.y = -0.40;
+        var hL = new THREE.Mesh(npcGeoPool.hand, skM); hL.position.y = -0.92;
+        aL.add(aLM, hL);
+        var aR = new THREE.Group(); aR.position.set(armX, 2.48, 0);
+        var aRM = new THREE.Mesh(isF ? npcGeoPool.armF : npcGeoPool.armM, sM); aRM.position.y = -0.40;
+        var hR = new THREE.Mesh(npcGeoPool.hand, skM); hR.position.y = -0.92;
+        aR.add(aRM, hR);
+
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.9, 1.8), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 1.95;
         var ind = new THREE.Sprite(new THREE.SpriteMaterial({ map: bwIndTex, transparent: true, opacity: 0.78, depthTest: false }));
-        ind.position.set(0, 3.65, 0); ind.scale.set(0.62, 0.62, 1);
-        ng.add(body, head, hair, lL, lR, aL, aR, hit, ind);
+        ind.position.set(0, 4.18, 0); ind.scale.set(0.62, 0.62, 1);
+        ng.add(lL, lR, aL, aR, hit, ind);
         ng.position.set(bs[6], 0.36, bs[7]); scene.add(ng);
         var npcObj = {
           group: ng, lL: lL, lR: lR, aL: aL, aR: aR, kind: "walker", ind: ind,
@@ -5426,7 +5888,7 @@
       if (!activeShopOwner || !isWorldMode || isPaused) { shopDlgEl.classList.remove("open"); return; }
       if (!shopDlgEl.classList.contains("open")) shopDlgEl.classList.add("open");
       activeShopOwner.group.updateMatrixWorld(true);
-      var anchorY = activeShopOwner.isSensei ? 4.66 : 4.52;
+      var anchorY = activeShopOwner.isSensei ? 4.92 : 4.76;
       shopHeadProj.set(activeShopOwner.wx, anchorY, activeShopOwner.wz);
       shopHeadProj.project(camera);
       var vw = window.innerWidth, vh = window.innerHeight;
@@ -6428,39 +6890,54 @@
     // Dynamic Time-of-Day Sky & Lighting Engine (Madaling Araw, Umaga, Tanghali, Hapon, Gabi — synced to Philippine Time!)
     var TOD_PRESETS = {
       dawn: {
-        bg: 0x261e42, fog: 0x5c3c5a, fogD: 0.0028, exp: 1.18,
-        ambCol: 0xd0a2c8, ambI: 0.72, hemiSky: 0xffb38a, hemiGnd: 0x2c1f3a, hemiI: 0.85,
-        dirCol: 0xff9b70, dirI: 1.32, dirPos: [120, 34, -90],
-        celCol: 0xffc899, haloCol: 0xff7b54, haloOp: 0.45, celPos: [135, 38, -210], celScale: 1.38,
-        starOp: 0.55, winG: 0.78, winT: 0.72, ptMult: 0.90, sqI: 1.85
+        bg: 0x2a2448, fog: 0x6b4f6e, fogD: 0.0022, exp: 1.12,
+        skyTop: 0x1f254f, skyMid: 0x7b5685, skyHoriz: 0xf2a58c, skyBot: 0x231b36,
+        sunDir: [0.54, 0.14, -0.82], sunCol: 0xffd1a9, sunSize: 0.9990, sunGlow: 0.34,
+        cloudOp: 0.26, cloudCol: 0xf7b29c,
+        ambCol: 0xd0b0c8, ambI: 0.76, hemiSky: 0xf5b89e, hemiGnd: 0x32263e, hemiI: 0.90,
+        dirCol: 0xffb38a, dirI: 1.38, dirPos: [120, 34, -90],
+        celCol: 0xffc899, haloCol: 0xff7b54, haloOp: 0.36, celPos: [135, 38, -210], celScale: 1.1,
+        starOp: 0.42, winG: 0.72, winT: 0.66, ptMult: 0.85, sqI: 1.75
       },
       morning: {
-        bg: 0x87c5f7, fog: 0xbde0fe, fogD: 0.0014, exp: 1.12,
-        ambCol: 0xeef7ff, ambI: 0.95, hemiSky: 0xcbe8ff, hemiGnd: 0x859985, hemiI: 1.25,
-        dirCol: 0xfff3cf, dirI: 2.15, dirPos: [95, 92, 32],
-        celCol: 0xfff9e2, haloCol: 0xffe89e, haloOp: 0.34, celPos: [120, 120, -200], celScale: 1.12,
+        bg: 0x7ec0f2, fog: 0xbfe2fc, fogD: 0.0012, exp: 1.08,
+        skyTop: 0x2e7fd6, skyMid: 0x6fb4f0, skyHoriz: 0xdcf0ff, skyBot: 0x8fb0c7,
+        sunDir: [0.46, 0.46, -0.76], sunCol: 0xfff5dc, sunSize: 0.9992, sunGlow: 0.24,
+        cloudOp: 0.28, cloudCol: 0xffffff,
+        ambCol: 0xeef7ff, ambI: 0.95, hemiSky: 0xcce8ff, hemiGnd: 0x849986, hemiI: 1.24,
+        dirCol: 0xfff2d2, dirI: 2.05, dirPos: [95, 92, 32],
+        celCol: 0xfff9e2, haloCol: 0xffe89e, haloOp: 0.24, celPos: [120, 120, -200], celScale: 1.0,
         starOp: 0.0, winG: 0.12, winT: 0.10, ptMult: 0.10, sqI: 0.35
       },
       noon: {
-        bg: 0x3e9be8, fog: 0x88c9f5, fogD: 0.0011, exp: 1.14,
-        ambCol: 0xf7fbff, ambI: 1.05, hemiSky: 0xbce2ff, hemiGnd: 0x7b947c, hemiI: 1.35,
-        dirCol: 0xffffff, dirI: 2.35, dirPos: [10, 155, 18],
-        celCol: 0xfffff2, haloCol: 0xfff2a8, haloOp: 0.30, celPos: [14, 156, -195], celScale: 1.18,
+        bg: 0x4aa1e8, fog: 0xaad8f7, fogD: 0.0010, exp: 1.08,
+        skyTop: 0x1d6ec7, skyMid: 0x52a6ed, skyHoriz: 0xcbe8fc, skyBot: 0x82a7c4,
+        sunDir: [0.06, 0.78, -0.62], sunCol: 0xfffff4, sunSize: 0.9992, sunGlow: 0.20,
+        cloudOp: 0.22, cloudCol: 0xf9fcff,
+        ambCol: 0xf7fbff, ambI: 1.02, hemiSky: 0xbde2ff, hemiGnd: 0x7c957d, hemiI: 1.30,
+        dirCol: 0xffffff, dirI: 2.20, dirPos: [10, 155, 18],
+        celCol: 0xfffff2, haloCol: 0xfff2a8, haloOp: 0.22, celPos: [14, 156, -195], celScale: 1.0,
         starOp: 0.0, winG: 0.08, winT: 0.07, ptMult: 0.08, sqI: 0.25
       },
       afternoon: {
-        bg: 0xe3703f, fog: 0xd96e43, fogD: 0.0017, exp: 1.22,
-        ambCol: 0xffc89e, ambI: 0.90, hemiSky: 0xffa86a, hemiGnd: 0x4d2f34, hemiI: 1.08,
-        dirCol: 0xffae54, dirI: 2.15, dirPos: [-210, 32, 0],
-        celCol: 0xffe49e, haloCol: 0xff6b2b, haloOp: 0.72, celPos: [-265, 24, 0], celScale: 2.65,
-        starOp: 0.06, winG: 0.62, winT: 0.55, ptMult: 0.72, sqI: 1.45
+        bg: 0x3b4d7a, fog: 0xc48b84, fogD: 0.00145, exp: 1.12,
+        skyTop: 0x2b4273, skyMid: 0x996e8f, skyHoriz: 0xf2a979, skyBot: 0x473545,
+        sunDir: [-0.985, 0.115, 0.0], sunCol: 0xffd7a1, sunSize: 0.99905, sunGlow: 0.42,
+        cloudOp: 0.30, cloudCol: 0xf5b39b,
+        ambCol: 0xe6c3b5, ambI: 0.88, hemiSky: 0xf0b28e, hemiGnd: 0x423340, hemiI: 1.02,
+        dirCol: 0xffbd80, dirI: 1.72, dirPos: [-220, 32, 0],
+        celCol: 0xffe4b8, haloCol: 0xffa66e, haloOp: 0.34, celPos: [-265, 24, 0], celScale: 1.15,
+        starOp: 0.08, winG: 0.56, winT: 0.50, ptMult: 0.65, sqI: 1.32
       },
       night: {
-        bg: 0x070c18, fog: 0x0a1122, fogD: 0.0038, exp: 1.28,
-        ambCol: 0x4f6894, ambI: 0.48, hemiSky: 0x3b588a, hemiGnd: 0x1c1428, hemiI: 0.48,
-        dirCol: 0xc2d8ff, dirI: 0.62, dirPos: [30, 98, 26],
-        celCol: 0xf4f2e6, haloCol: 0x89b8ff, haloOp: 0.26, celPos: [85, 118, -210], celScale: 0.96,
-        starOp: 1.0, winG: 1.18, winT: 1.12, ptMult: 1.55, sqI: 3.1
+        bg: 0x070d1c, fog: 0x0b1428, fogD: 0.0032, exp: 1.24,
+        skyTop: 0x040812, skyMid: 0x0a162e, skyHoriz: 0x1b2c4c, skyBot: 0x060a14,
+        sunDir: [0.36, 0.44, -0.82], sunCol: 0xdbe8ff, sunSize: 0.9993, sunGlow: 0.16,
+        cloudOp: 0.10, cloudCol: 0x243658,
+        ambCol: 0x526b96, ambI: 0.50, hemiSky: 0x3b588a, hemiGnd: 0x1c1528, hemiI: 0.50,
+        dirCol: 0xc2d8ff, dirI: 0.64, dirPos: [30, 98, 26],
+        celCol: 0xf4f2e6, haloCol: 0x89b8ff, haloOp: 0.22, celPos: [85, 118, -210], celScale: 0.92,
+        starOp: 1.0, winG: 1.15, winT: 1.10, ptMult: 1.50, sqI: 3.0
       }
     };
     var clock=new THREE.Clock(), animId=null, lastRT=0, FI=1000/30;
@@ -6475,6 +6952,18 @@
       scene.fog.color.setHex(p.fog);
       scene.fog.density = p.fogD;
       if (THREE.ACESFilmicToneMapping) renderer.toneMappingExposure = p.exp;
+      if (typeof skyUniforms !== "undefined") {
+        skyUniforms.uTopCol.value.setHex(p.skyTop);
+        skyUniforms.uMidCol.value.setHex(p.skyMid);
+        skyUniforms.uHorizCol.value.setHex(p.skyHoriz);
+        skyUniforms.uBotCol.value.setHex(p.skyBot);
+        skyUniforms.uSunDir.value.set(p.sunDir[0], p.sunDir[1], p.sunDir[2]).normalize();
+        skyUniforms.uSunCol.value.setHex(p.sunCol);
+        skyUniforms.uSunSize.value = p.sunSize;
+        skyUniforms.uSunGlow.value = p.sunGlow;
+        skyUniforms.uCloudOp.value = p.cloudOp;
+        skyUniforms.uCloudCol.value.setHex(p.cloudCol);
+      }
       ambLight.color.setHex(p.ambCol); ambLight.intensity = p.ambI;
       hemiLight.color.setHex(p.hemiSky); hemiLight.groundColor.setHex(p.hemiGnd); hemiLight.intensity = p.hemiI;
       moonLight.color.setHex(p.dirCol); moonLight.intensity = p.dirI;
@@ -6496,14 +6985,14 @@
       }
       if (inLifeLampGlowMat) inLifeLampGlowMat.color.setHex(key === "night" || key === "dawn" ? 0xfff3c4 : 0xdbeafe);
       if (bayWaterMat) {
-        if (key === "afternoon") { bayWaterMat.color.setHex(0xc96b45); bayWaterMat.emissive.setHex(0x8c3b1e); bayWaterMat.emissiveIntensity = 0.48; }
+        if (key === "afternoon") { bayWaterMat.color.setHex(0x6e5e73); bayWaterMat.emissive.setHex(0x70463d); bayWaterMat.emissiveIntensity = 0.30; }
         else if (key === "dawn") { bayWaterMat.color.setHex(0x6b5b95); bayWaterMat.emissive.setHex(0x3a2a54); bayWaterMat.emissiveIntensity = 0.36; }
         else if (key === "morning") { bayWaterMat.color.setHex(0x2c8db8); bayWaterMat.emissive.setHex(0x134e6f); bayWaterMat.emissiveIntensity = 0.22; }
         else if (key === "noon") { bayWaterMat.color.setHex(0x0077b6); bayWaterMat.emissive.setHex(0x0a4f78); bayWaterMat.emissiveIntensity = 0.20; }
         else { bayWaterMat.color.setHex(0x0f253d); bayWaterMat.emissive.setHex(0x071222); bayWaterMat.emissiveIntensity = 0.18; }
       }
-      if (baySunPathMat) baySunPathMat.opacity = key === "afternoon" ? 0.88 : (key === "dawn" ? 0.24 : 0.0);
-      if (westSunsetGlowMat) westSunsetGlowMat.opacity = key === "afternoon" ? 0.92 : (key === "dawn" ? 0.30 : 0.0);
+      if (baySunPathMat) baySunPathMat.opacity = key === "afternoon" ? 0.56 : (key === "dawn" ? 0.22 : 0.0);
+      if (westSunsetGlowMat) westSunsetGlowMat.opacity = key === "afternoon" ? 0.38 : (key === "dawn" ? 0.16 : 0.0);
       if (bayLampGlowMat) bayLampGlowMat.color.setHex(key === "night" || key === "afternoon" || key === "dawn" ? 0xffd27a : 0xe2e8f0);
       sqGlow.intensity = p.sqI;
       lC1.intensity = 2.0 * p.ptMult;
@@ -6693,12 +7182,12 @@
               cu.ind.material.opacity = 0.98;
               var scCu = 0.68 + Math.sin(t * 4.4 + sc) * 0.05;
               cu.ind.scale.set(scCu, scCu, 1);
-              cu.ind.position.y = 3.22 + Math.sin(t * 3.8 + sc) * 0.09;
+              cu.ind.position.y = 4.24 + Math.sin(t * 3.8 + sc) * 0.09;
             } else if (cuDist <= 28) {
               cu.ind.visible = true;
               cu.ind.material.opacity = 0.68;
               cu.ind.scale.set(0.50, 0.50, 1);
-              cu.ind.position.y = 3.05 + Math.sin(t * 2.4 + sc) * 0.05;
+              cu.ind.position.y = 4.06 + Math.sin(t * 2.4 + sc) * 0.05;
             } else {
               cu.ind.visible = false;
             }
@@ -6758,7 +7247,7 @@
         // Overhead speech-bubble indicator (always subtly visible on nearby street & baywalk strollers, pulsing brightly when nearest)
         if (isWorldMode && !isPaused && !isFlying && np !== activeTalkingNpc) {
           var nDist = Math.hypot(np.group.position.x - playerGroup.position.x, np.group.position.z - playerGroup.position.z);
-          var baseIndY = np.managedByBaywalk ? 3.70 : 4.18;
+          var baseIndY = 4.18;
           if (np === nearestNpc) {
             np.ind.visible = true;
             np.ind.material.opacity = 0.98;
@@ -6786,6 +7275,7 @@
       if (!(isWorldMode && isPaused)) {
         marqueeTex.offset.x+=0.0045;
         if (bayWaterTex) { bayWaterTex.offset.x -= 0.0018; bayWaterTex.offset.y += 0.0006; }
+        if (typeof skyUniforms !== "undefined") skyUniforms.uTime.value = t;
         for (var bp = 0; bp < bayPalms.length; bp++) {
           bayPalms[bp].crown.rotation.z = Math.sin(t * 1.15 + bayPalms[bp].phase) * 0.045;
         }
