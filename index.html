@@ -272,6 +272,42 @@
   .wrb-hint{font-family:var(--font-mono);font-size:.70rem;color:#cbd5e1}
   .wrb-exit{background:rgba(184,56,50,.92);border:1px solid #f59e0b;color:#fff;font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:2px;cursor:pointer}
   .wrb-exit:hover{background:#dc2626}
+  .mp-drawer{position:fixed;top:16px;right:16px;z-index:1360;width:304px;max-width:calc(100vw - 24px);max-height:calc(100vh - 150px);display:none;flex-direction:column;background:rgba(10,16,24,.95);border:1px solid rgba(56,189,248,.68);border-left:4px solid #38bdf8;clip-path:var(--cut-sm);box-shadow:0 14px 36px rgba(0,0,0,.88);font-family:var(--font-mono);color:#e2e8f0;overflow:hidden}
+  body.world-mode .mp-drawer.open{display:flex}
+  body.world-mode.world-paused .mp-drawer,body.world-mode.world-hud-hidden .mp-drawer{display:none!important}
+  .mp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;background:rgba(15,23,36,.96);border-bottom:1px solid rgba(56,189,248,.32)}
+  .mp-title-wrap{display:flex;align-items:center;gap:7px;min-width:0}
+  .mp-status-dot{width:8px;height:8px;border-radius:50%;background:#64748b;flex-shrink:0}
+  .mp-status-dot.online{background:#22c55e}
+  .mp-title{font-size:.76rem;font-weight:800;color:#bae6fd;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-head-btns{display:flex;align-items:center;gap:4px}
+  .mp-mini-btn{background:rgba(30,41,59,.9);border:1px solid rgba(148,163,184,.4);color:#e2e8f0;font-family:var(--font-mono);font-size:.66rem;font-weight:700;padding:3px 7px;border-radius:2px;cursor:pointer}
+  .mp-mini-btn:hover{border-color:#38bdf8;color:#fff}
+  .mp-body{display:flex;flex-direction:column;gap:8px;padding:10px 11px;overflow-y:auto}
+  .mp-note{font-size:.70rem;line-height:1.42;color:#cbd5e1}
+  .mp-err{font-size:.68rem;line-height:1.35;color:#fecaca;background:rgba(127,29,29,.65);border:1px solid rgba(248,113,113,.55);padding:6px 8px;border-radius:2px}
+  .mp-row{display:flex;gap:6px;align-items:center}
+  .mp-input{flex:1;min-width:0;background:rgba(6,11,18,.95);border:1px solid rgba(148,163,184,.45);color:#f8fafc;font-family:var(--font-mono);font-size:.74rem;padding:6px 8px;border-radius:2px;outline:none}
+  .mp-input:focus{border-color:#38bdf8}
+  .mp-btn{background:linear-gradient(180deg,#0284c7,#0369a1);border:1px solid #38bdf8;color:#fff;font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:6px 10px;border-radius:2px;cursor:pointer;white-space:nowrap}
+  .mp-btn:hover{background:linear-gradient(180deg,#0ea5e9,#0284c7)}
+  .mp-btn.warn{background:rgba(153,27,27,.9);border-color:#f87171}
+  .mp-btn.warn:hover{background:#b91c1c}
+  .mp-sec-lbl{font-size:.63rem;letter-spacing:.1em;color:#7dd3fc;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .mp-chip-list{display:flex;flex-wrap:wrap;gap:4px}
+  .mp-user-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,.92);border:1px solid rgba(240,189,117,.5);color:#f8fafc;font-family:var(--font-mono);font-size:.66rem;font-weight:700;padding:3px 7px;border-radius:2px;cursor:pointer}
+  .mp-user-chip:hover{border-color:#38bdf8;background:rgba(14,116,144,.42)}
+  .mp-user-chip.is-me{border-color:#22c55e;cursor:default}
+  .mp-user-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  .mp-emote-row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+  .mp-emote-btn{background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.35);color:#f8fafc;font-size:.86rem;padding:4px 0;border-radius:2px;cursor:pointer;line-height:1.1}
+  .mp-emote-btn:hover{border-color:#fde68a;background:rgba(51,65,85,.85)}
+  .mp-chat-log{height:152px;overflow-y:auto;background:rgba(5,9,15,.88);border:1px solid rgba(148,163,184,.28);border-radius:2px;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
+  .mp-msg{font-size:.69rem;line-height:1.35;color:#e2e8f0;word-break:break-word}
+  .mp-msg-name{font-weight:800;margin-right:4px}
+  .mp-chat-empty{font-size:.68rem;color:#64748b;text-align:center;margin:auto 0}
+  .mp-room-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;background:rgba(15,23,42,.8);border:1px solid rgba(56,189,248,.28);padding:5px 7px;border-radius:2px;font-size:.68rem}
+  .mp-room-code{color:#fde68a;font-weight:800;letter-spacing:.04em}
   .wnp-key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;background:linear-gradient(180deg,#d99a4e,#9e6526);color:#0b1016;font-weight:900;font-size:.76rem;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
   .world-pause-overlay{position:fixed;inset:0;z-index:1450;background:rgba(5,9,14,.74);display:none;align-items:center;justify-content:center;padding:20px}
   body.world-mode .world-pause-overlay.open{display:flex;animation:viewFadeIn .16s ease}
@@ -619,6 +655,7 @@
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('north')">⛩️ North</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('south')">🚉 South</button>
   <button type="button" class="path-btn" id="worldFunParkBtn" style="border-color:rgba(249,115,22,.72);color:#fed7aa;" onclick="setWorldCameraPreset('funpark')" title="Jump to Seaside Fun Park (MOA Eye, Extreme Fall, Pirate Ship)">🎡 Fun Park</button>
+  <button type="button" class="path-btn" id="worldHangoutBtn" style="border-color:rgba(56,189,248,.75);color:#bae6fd;" onclick="toggleMpDrawer()" title="Multiplayer Tagpuan — Meet Coworkers Inside Cyber-Edo">👥 Tagpuan</button>
   <button type="button" class="path-btn" id="worldGamesBtn" style="border-color:rgba(0,229,204,.65);color:#7efae9;" onclick="openMiniGamesHub()" title="Open Cyber-Edo City Mini-Games">🎮 Games</button>
   <button type="button" class="path-btn" onclick="toggleWorldHudBar()" title="Hide HUD Bar (H)">👁️ Hide</button>
   <button type="button" class="path-btn" onclick="toggleWorldPauseMenu()" title="Pause &amp; Options Menu (F1)">⏸️ F1</button>
@@ -638,6 +675,61 @@
   <span class="wrb-hint" id="wrbRidePhase">Drag to Look · Scroll to Zoom</span>
   <span class="wfb-sep">|</span>
   <button type="button" class="wrb-exit" onclick="exitActiveRide()">E / ESC · Exit Ride</button>
+</div>
+<div class="mp-drawer" id="mpHangoutDrawer" role="region" aria-label="Multiplayer Tagpuan">
+  <div class="mp-head">
+    <div class="mp-title-wrap">
+      <span class="mp-status-dot" id="mpStatusDot"></span>
+      <span class="mp-title" id="mpDrawerTitle">👥 TAGPUAN</span>
+    </div>
+    <div class="mp-head-btns">
+      <button type="button" class="mp-mini-btn" onclick="openHeroCustomization()" title="Customize your avatar">🥷</button>
+      <button type="button" class="mp-mini-btn" onclick="toggleMpDrawer(false)" title="Hide Tagpuan">✕</button>
+    </div>
+  </div>
+  <div class="mp-body">
+    <div class="mp-err" id="mpErrBox" style="display:none;"></div>
+    <div id="mpSignedOutView" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="mp-note">Mag-sign in gamit ang Google para makita mo ang mga katrabaho mo sa loob ng Cyber-Edo, may kanya-kanyang character, emotes, at live chat!</div>
+      <button type="button" class="mp-btn" id="mpSignInBtn" onclick="mpSignIn()">Sign in with Google</button>
+    </div>
+    <div id="mpLobbyView" style="display:none;flex-direction:column;gap:8px;">
+      <div class="mp-note">Ilagay ang room code (pareho dapat kayo ng mga katrabaho mo para magkita-kita sa loob).</div>
+      <div class="mp-row">
+        <input type="text" class="mp-input" id="mpRoomInput" maxlength="24" value="dojo-main" placeholder="dojo-main" onkeydown="event.stopPropagation(); if(event.key==='Enter') mpJoinRoom();" aria-label="Room Code">
+        <button type="button" class="mp-btn" id="mpJoinBtn" onclick="mpJoinRoom()">Join</button>
+      </div>
+      <div class="mp-row" style="justify-content:space-between;">
+        <span style="font-size:.66rem;color:#94a3b8;" id="mpSignedInLabel">Signed in</span>
+        <button type="button" class="mp-mini-btn" onclick="mpSignOut()">Sign out</button>
+      </div>
+    </div>
+    <div id="mpRoomView" style="display:none;flex-direction:column;gap:8px;">
+      <div class="mp-room-meta">
+        <span>Room: <span class="mp-room-code" id="mpRoomCodeLbl">dojo-main</span></span>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="mp-mini-btn" onclick="mpCopyRoomCode()">Copy</button>
+          <button type="button" class="mp-btn warn" style="padding:3px 7px;font-size:.64rem;" onclick="mpLeaveRoom()">Leave</button>
+        </div>
+      </div>
+      <div class="mp-sec-lbl"><span>Online Team</span><span id="mpOnlineCountLbl">1 Online</span></div>
+      <div class="mp-chip-list" id="mpUsersList"></div>
+      <div class="mp-sec-lbl"><span>Quick Emotes</span><span>3D Sync</span></div>
+      <div class="mp-emote-row">
+        <button type="button" class="mp-emote-btn" title="Wave" onclick="mpTriggerEmote('wave')">👋</button>
+        <button type="button" class="mp-emote-btn" title="Bow" onclick="mpTriggerEmote('bow')">🙇</button>
+        <button type="button" class="mp-emote-btn" title="Cheer" onclick="mpTriggerEmote('cheer')">🎉</button>
+        <button type="button" class="mp-emote-btn" title="Laugh" onclick="mpTriggerEmote('laugh')">😂</button>
+        <button type="button" class="mp-emote-btn" title="Dance" onclick="mpTriggerEmote('dance')">💃</button>
+        <button type="button" class="mp-emote-btn" title="Jump" onclick="mpTriggerEmote('jump')">🦘</button>
+      </div>
+      <div class="mp-chat-log" id="mpChatLog"><div class="mp-chat-empty">Wala pang message. Say hi sa team!</div></div>
+      <div class="mp-row">
+        <input type="text" class="mp-input" id="mpChatInput" maxlength="160" placeholder="Mag-message sa team..." onkeydown="event.stopPropagation(); if(event.key==='Enter') mpSendChat();" aria-label="Chat message">
+        <button type="button" class="mp-btn" onclick="mpSendChat()">Send</button>
+      </div>
+    </div>
+  </div>
 </div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
   <div class="world-pause-card">
@@ -6314,7 +6406,412 @@
     applyHeroCustomization();
     worldSceneHooks.applyHero = applyHeroCustomization;
 
-    playerGroup.add(bodyRig,hoverBike,groundRing,heroTagSprite); playerGroup.position.set(0,0,12); playerGroup.rotation.y=Math.PI; scene.add(playerGroup);
+    // Local overhead chat bubble sprite (for Tagpuan live chat)
+    var localChatCanvas = document.createElement("canvas"); localChatCanvas.width = 320; localChatCanvas.height = 84;
+    var localChatCtx = localChatCanvas.getContext("2d");
+    var localChatTex = new THREE.CanvasTexture(localChatCanvas);
+    var localChatSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: localChatTex, transparent: true, depthTest: false }));
+    localChatSprite.position.set(0, 4.92, 0); localChatSprite.scale.set(3.2, 0.84, 1); localChatSprite.visible = false;
+    var localChatTimer = 0;
+    function drawBubbleSprite(ctx, tex, text, borderHex) {
+      ctx.clearRect(0, 0, 320, 84);
+      var clean = String(text || "").trim().slice(0, 120);
+      if (!clean) { tex.needsUpdate = true; return; }
+      ctx.font = "700 18px sans-serif";
+      var maxTxtW = 280;
+      var words = clean.split(/\s+/), lines = [], cur = "";
+      for (var wi = 0; wi < words.length; wi++) {
+        var nxt = cur ? (cur + " " + words[wi]) : words[wi];
+        if (ctx.measureText(nxt).width > maxTxtW && cur) { lines.push(cur); cur = words[wi]; }
+        else cur = nxt;
+        if (lines.length === 2) break;
+      }
+      if (cur && lines.length < 2) lines.push(cur);
+      if (lines.length === 2 && ctx.measureText(lines[1]).width > maxTxtW) {
+        while (lines[1].length > 3 && ctx.measureText(lines[1] + "...").width > maxTxtW) lines[1] = lines[1].slice(0, -1);
+        lines[1] = lines[1] + "...";
+      }
+      var bw = 110;
+      for (var li = 0; li < lines.length; li++) bw = Math.max(bw, Math.min(308, ctx.measureText(lines[li]).width + 32));
+      var bh = lines.length === 2 ? 62 : 42;
+      var bx = (320 - bw) * 0.5, by = 70 - bh;
+      ctx.fillStyle = "rgba(9,14,22,0.92)";
+      ctx.strokeStyle = borderHex || "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(152, 70); ctx.lineTo(160, 81); ctx.lineTo(168, 70); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if (lines.length === 1) {
+        ctx.fillText(lines[0], 160, by + bh * 0.5 + 1);
+      } else {
+        ctx.fillText(lines[0], 160, by + 20);
+        ctx.fillText(lines[1], 160, by + 42);
+      }
+      tex.needsUpdate = true;
+    }
+    worldSceneHooks.showLocalChatBubble = function(txt) {
+      var set = getActiveArmorSet(heroCustom.preset);
+      drawBubbleSprite(localChatCtx, localChatTex, txt, set.trim);
+      localChatTimer = 7.5;
+      localChatSprite.visible = true;
+    };
+    worldSceneHooks.triggerLocalEmote = function(key) {
+      var emoMap = { wave:"👋", bow:"🙏", cheer:"🎉", laugh:"😂", dance:"💃", jump:"🦘" };
+      playerReactType = key || "wave";
+      playerReactTimer = 1.65;
+      if (typeof spawnWorldEmote === "function") spawnWorldEmote(playerGroup, emoMap[key] || "👋", false, 0, 4.1);
+      if (sfxEnabled) playWoodTap(680, 0.05);
+    };
+
+    // ---------- Remote Multiplayer Coworker Avatars ----------
+    var remoteAvatars = {};
+    var mpLastSnap = null;
+    var mpSyncAccum = 0;
+    var _mpVecA = new THREE.Vector3();
+    var _mpQuatA = new THREE.Quaternion();
+    var _mpQuatY = new THREE.Quaternion();
+    var _mpUpAxis = new THREE.Vector3(0, 1, 0);
+    var MP_EMOTE_ICONS = { wave:"👋", bow:"🙏", cheer:"🎉", laugh:"😂", dance:"💃", jump:"🦘" };
+
+    function createRemoteAvatar(data) {
+      var root = new THREE.Group();
+      var rig = new THREE.Group();
+      var mUnder = pUndersuit.clone();
+      var mArmor = pArmor.clone();
+      var mAcc = pLacquer.clone();
+      var mCoat = pCoat.clone();
+      var mGold = pGold.clone();
+      var mVisor = pVisor.clone();
+      var mHair = pHairMat.clone();
+      var mLeather = pLeather;
+      var mSteel = pSteel;
+
+      var rTorso = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.28, 0.50), mUnder); rTorso.position.y = 1.92;
+      var rChest = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.78, 0.56), mAcc); rChest.position.y = 2.14;
+      var rBack = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.70, 0.14), mArmor); rBack.position.set(0, 2.16, -0.25);
+      var rSash = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.20, 0.58), mCoat); rSash.position.y = 1.52;
+      var rObi = new THREE.Mesh(new THREE.BoxGeometry(1.00, 0.05, 0.62), mGold); rObi.position.y = 1.52;
+      var rMon = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 8), mGold); rMon.rotation.x = Math.PI/2; rMon.position.set(0, 2.24, 0.30);
+      var rMonDot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.06, 6), mVisor); rMonDot.rotation.x = Math.PI/2; rMonDot.position.set(0, 2.24, 0.31);
+      rig.add(rTorso, rChest, rBack, rSash, rObi, rMon, rMonDot);
+
+      var rHead = new THREE.Group(); rHead.position.y = 2.98;
+      var rHood = new THREE.Mesh(npcGeoPool.head, mUnder);
+      var rMenpo = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.30), mArmor); rMenpo.position.set(0, -0.13, 0.18);
+      var rVis = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.088, 0.075), mVisor); rVis.position.set(0, 0.045, 0.295);
+      var rDome = new THREE.Mesh(new THREE.SphereGeometry(0.39, 10, 7, 0, Math.PI*2, 0, Math.PI*0.60), mArmor);
+      rDome.scale.set(1.04, 0.88, 1.06); rDome.position.set(0, 0.15, -0.02);
+      var rBrim = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.058, 0.29), mAcc); rBrim.position.set(0, 0.17, 0.24); rBrim.rotation.x = 0.22;
+      var rHornL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.52, 0.056), mGold); rHornL.position.set(-0.24, 0.54, 0.36); rHornL.rotation.z = 0.58; rHornL.rotation.x = 0.10;
+      var rHornR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.52, 0.056), mGold); rHornR.position.set(0.24, 0.54, 0.36); rHornR.rotation.z = -0.58; rHornR.rotation.x = 0.10;
+      var rTipL = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.22, 4), mSteel); rTipL.position.set(-0.44, 0.76, 0.38); rTipL.rotation.z = 0.30;
+      var rTipR = new THREE.Mesh(new THREE.ConeGeometry(0.048, 0.22, 4), mSteel); rTipR.position.set(0.44, 0.76, 0.38); rTipR.rotation.z = -0.30;
+      var rScarf = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.04), mAcc); rScarf.position.set(0, -0.25, -0.45);
+      var rFemHead = new THREE.Group();
+      var rBangL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.08), mHair); rBangL.position.set(-0.26, -0.02, 0.24);
+      var rBangR = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.34, 0.08), mHair); rBangR.position.set(0.26, -0.02, 0.24);
+      var rPony = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.16), mHair); rPony.position.set(0, -0.08, -0.48); rPony.rotation.x = 0.22;
+      rFemHead.add(rBangL, rBangR, rPony);
+      rHead.add(rHood, rMenpo, rVis, rDome, rBrim, rHornL, rHornR, rTipL, rTipR, rScarf, rFemHead);
+      rig.add(rHead);
+
+      var rFemBody = new THREE.Group();
+      var rSkirtL = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.48, 0.56), mCoat); rSkirtL.position.set(-0.48, 1.17, 0); rSkirtL.rotation.z = -0.28;
+      var rSkirtR = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.48, 0.56), mCoat); rSkirtR.position.set(0.48, 1.17, 0); rSkirtR.rotation.z = 0.28;
+      rFemBody.add(rSkirtL, rSkirtR);
+      rig.add(rFemBody);
+
+      var rKat1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.72, 0.12), mUnder); rKat1.position.set(-0.12, 2.22, -0.40); rKat1.rotation.z = 0.56;
+      var rKat2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.62, 0.12), mAcc); rKat2.position.set(0.12, 2.14, -0.45); rKat2.rotation.z = -0.56;
+      rig.add(rKat1, rKat2);
+
+      function makeRemArm(side) {
+        var ag = new THREE.Group(); ag.position.set(side * 0.64, 2.48, 0);
+        var sl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.44, 0.26), mUnder); sl.position.y = -0.20;
+        var kt = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.29), mArmor); kt.position.y = -0.62;
+        var gl = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.20, 0.21), mLeather); gl.position.y = -0.94;
+        var sd = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.46), mAcc); sd.position.set(side * 0.12, 0.06, 0); sd.rotation.z = side * -0.32;
+        ag.add(sl, kt, gl, sd);
+        return ag;
+      }
+      function makeRemLeg(side) {
+        var lg = new THREE.Group(); lg.position.set(side * 0.25, 1.28, 0);
+        var th = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.54, 0.35), mUnder); th.position.y = -0.27;
+        var sn = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.50, 0.31), mArmor); sn.position.y = -0.84;
+        var bt = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.19, 0.44), mLeather); bt.position.set(0, -1.17, 0.055);
+        lg.add(th, sn, bt);
+        return lg;
+      }
+      var rArmL = makeRemArm(-1), rArmR = makeRemArm(1);
+      var rLegL = makeRemLeg(-1), rLegR = makeRemLeg(1);
+      rig.add(rArmL, rArmR, rLegL, rLegR);
+
+      var rBike = new THREE.Group(); rBike.visible = false;
+      var rbHull = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 3.8), mArmor); rbHull.position.y = 0.75;
+      var rbWing = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 1.4), mCoat); rbWing.position.set(0, 0.68, -0.2);
+      var rbThr = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.32, 0.2), mVisor); rbThr.position.set(0, 0.72, -1.95);
+      rBike.add(rbHull, rbWing, rbThr);
+
+      var tagCanvas = document.createElement("canvas"); tagCanvas.width = 256; tagCanvas.height = 56;
+      var tagCtx = tagCanvas.getContext("2d");
+      var tagTex = new THREE.CanvasTexture(tagCanvas);
+      var tagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex, transparent: true, depthTest: false }));
+      tagSprite.position.set(0, 4.08, 0); tagSprite.scale.set(2.05, 0.45, 1);
+
+      var chatCanvas = document.createElement("canvas"); chatCanvas.width = 320; chatCanvas.height = 84;
+      var chatCtx = chatCanvas.getContext("2d");
+      var chatTex = new THREE.CanvasTexture(chatCanvas);
+      var chatSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: chatTex, transparent: true, depthTest: false }));
+      chatSprite.position.set(0, 4.92, 0); chatSprite.scale.set(3.2, 0.84, 1); chatSprite.visible = false;
+
+      root.add(rig, rBike, tagSprite, chatSprite);
+      root.position.set(data.x || 0, data.y || 0, data.z || 12);
+      root.rotation.y = data.rotY || 0;
+      scene.add(root);
+
+      return {
+        uid: data.uid,
+        group: root, rig: rig, bike: rBike,
+        aL: rArmL, aR: rArmR, lL: rLegL, lR: rLegR,
+        torso: rTorso, chest: rChest, back: rBack, sash: rSash,
+        hornL: rHornL, hornR: rHornR, tipL: rTipL, tipR: rTipR,
+        femHead: rFemHead, femBody: rFemBody,
+        mats: { mUnder: mUnder, mArmor: mArmor, mAcc: mAcc, mCoat: mCoat, mGold: mGold, mVisor: mVisor, mHair: mHair },
+        tagCtx: tagCtx, tagTex: tagTex, tagSprite: tagSprite,
+        chatCtx: chatCtx, chatTex: chatTex, chatSprite: chatSprite,
+        chatTimer: 0, lastChatSeq: data.chatSeq || 0, lastEmoteSeq: data.emoteSeq || 0,
+        reactType: "", reactTimer: 0, walkPhase: 0,
+        metaKey: "", targetX: data.x || 0, targetY: data.y || 0, targetZ: data.z || 12,
+        targetRotY: data.rotY || 0, mode: data.mode || "walk",
+        rideId: data.rideId || "", rideSeat: data.rideSeat !== undefined ? data.rideSeat : -1,
+        moving: !!data.moving, name: data.name || "Kage", preset: data.preset || "crimson_samurai",
+        trimColor: "#e8b35e", glowColor: "#ff6b4a"
+      };
+    }
+
+    function applyRemoteAvatarMeta(av, data) {
+      var key = data.name + "|" + data.gender + "|" + data.preset;
+      if (av.metaKey === key) return;
+      av.metaKey = key;
+      av.name = data.name;
+      av.preset = data.preset;
+      var set = getActiveArmorSet(data.preset);
+      var isFem = data.gender === "female";
+      av.trimColor = set.trim;
+      av.glowColor = set.glow;
+      av.mats.mUnder.color.set(set.undersuit);
+      av.mats.mArmor.color.set(set.armor);
+      av.mats.mAcc.color.set(set.accent);
+      av.mats.mCoat.color.set(set.coat);
+      av.mats.mGold.color.set(set.trim);
+      av.mats.mVisor.color.set(set.glow);
+      av.mats.mHair.color.set(set.hair);
+      av.torso.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.90 : 1.0);
+      av.chest.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, isFem ? 0.94 : 1.0);
+      av.back.scale.set(isFem ? 0.88 : 1.0, isFem ? 0.92 : 1.0, 1.0);
+      av.sash.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.90 : 1.0);
+      av.aL.position.x = isFem ? -0.56 : -0.64; av.aR.position.x = isFem ? 0.56 : 0.64;
+      av.aL.scale.set(isFem ? 0.86 : 1.0, isFem ? 0.99 : 1.0, isFem ? 0.88 : 1.0);
+      av.aR.scale.set(isFem ? 0.86 : 1.0, isFem ? 0.99 : 1.0, isFem ? 0.88 : 1.0);
+      av.lL.position.x = isFem ? -0.21 : -0.25; av.lR.position.x = isFem ? 0.21 : 0.25;
+      av.lL.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
+      av.lR.scale.set(isFem ? 0.88 : 1.0, 1.0, isFem ? 0.88 : 1.0);
+      av.femHead.visible = isFem; av.femBody.visible = isFem;
+      var hs = set.hornStyle;
+      var hScaleY = hs === "sleek" ? 0.78 : (hs === "mystic" ? 1.14 : (hs === "modern" ? 0.94 : 1.02));
+      var hRotZ = hs === "modern" ? 0.76 : (hs === "sleek" ? 0.44 : (hs === "mystic" ? 0.36 : 0.58));
+      av.hornL.scale.set(1, hScaleY, 1); av.hornR.scale.set(1, hScaleY, 1);
+      av.hornL.rotation.z = hRotZ; av.hornR.rotation.z = -hRotZ;
+      av.tipL.position.set(hs === "modern" ? -0.56 : -0.46, 0.64 + 0.19 * hScaleY, 0.40);
+      av.tipR.position.set(hs === "modern" ? 0.56 : 0.46, 0.64 + 0.19 * hScaleY, 0.40);
+      // Nameplate sprite
+      var ctx = av.tagCtx;
+      ctx.clearRect(0, 0, 256, 56);
+      ctx.font = "700 20px sans-serif";
+      var nm = (data.name || "Kage").trim() || "Kage";
+      var pillW = Math.min(238, Math.max(96, ctx.measureText(nm).width + 36));
+      var pillX = (256 - pillW) / 2;
+      ctx.fillStyle = "rgba(9,14,22,0.82)"; ctx.strokeStyle = set.trim; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(pillX, 11, pillW, 34, 9); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      fitCanvasText(ctx, nm, 128, 28.5, pillW - 20, "700", 20, 12, "sans-serif");
+      av.tagTex.needsUpdate = true;
+    }
+
+    function disposeRemoteAvatar(av) {
+      scene.remove(av.group);
+      Object.keys(av.mats).forEach(function(k) { if (av.mats[k] && av.mats[k].dispose) av.mats[k].dispose(); });
+      if (av.tagTex) av.tagTex.dispose();
+      if (av.chatTex) av.chatTex.dispose();
+    }
+
+    worldSceneHooks.syncRemotePlayers = function(snap) {
+      mpLastSnap = snap;
+      var myUid = snap && snap.uid ? snap.uid : "";
+      var seen = {};
+      var list = (snap && snap.connected && Array.isArray(snap.players)) ? snap.players : [];
+      for (var i = 0; i < list.length; i++) {
+        var p = list[i];
+        if (!p || !p.uid || p.uid === myUid) continue;
+        seen[p.uid] = true;
+        var av = remoteAvatars[p.uid];
+        if (!av) {
+          av = createRemoteAvatar(p);
+          remoteAvatars[p.uid] = av;
+          if (typeof showDojoToast === "function" && isWorldMode) showDojoToast("👥 " + p.name + " joined Cyber-Edo!");
+        }
+        applyRemoteAvatarMeta(av, p);
+        av.targetX = p.x; av.targetY = p.y; av.targetZ = p.z; av.targetRotY = p.rotY;
+        av.mode = p.mode || "walk";
+        av.rideId = p.rideId || "";
+        av.rideSeat = (p.rideSeat !== undefined) ? p.rideSeat : -1;
+        av.moving = !!p.moving;
+        if (p.emoteSeq > av.lastEmoteSeq) {
+          av.lastEmoteSeq = p.emoteSeq;
+          av.reactType = p.emote || "wave";
+          av.reactTimer = 1.65;
+          if (typeof spawnWorldEmote === "function") spawnWorldEmote(av.group, MP_EMOTE_ICONS[av.reactType] || "👋", false, 0, 4.1);
+        }
+        if (p.chatSeq > av.lastChatSeq && p.chatBubble) {
+          av.lastChatSeq = p.chatSeq;
+          drawBubbleSprite(av.chatCtx, av.chatTex, p.chatBubble, av.trimColor || "#38bdf8");
+          av.chatTimer = 7.5;
+          av.chatSprite.visible = true;
+        }
+      }
+      Object.keys(remoteAvatars).forEach(function(uid) {
+        if (!seen[uid]) {
+          disposeRemoteAvatar(remoteAvatars[uid]);
+          delete remoteAvatars[uid];
+        }
+      });
+    };
+
+    worldSceneHooks.teleportToCoworker = function(uid) {
+      var av = remoteAvatars[uid];
+      if (!av) return;
+      if (activePlayerRide) exitActiveRide(true);
+      if (activeShopOwner) closeActiveShopDialog(true);
+      if (activeTalkingNpc) closeRpgDialog();
+      var tx = av.group.position.x + 2.4;
+      var tz = av.group.position.z + 2.4;
+      var ty = av.mode === "fly" ? Math.max(3.5, av.group.position.y) : 0;
+      if (av.mode === "fly" && !isFlying) setFlightState(true, true);
+      if (av.mode !== "fly" && isFlying) setFlightState(false, true);
+      pTargetPos.set(tx, ty, tz);
+      ensureNotTrapped(pTargetPos, isFlying);
+      playerGroup.position.copy(pTargetPos);
+      if (typeof showDojoToast === "function") showDojoToast("✨ Teleported near " + av.name + "!");
+    };
+
+    function updateMultiplayerFrame(dt, t, damp) {
+      if (localChatTimer > 0) {
+        localChatTimer = Math.max(0, localChatTimer - dt);
+        localChatSprite.visible = isWorldMode && !isPaused && localChatTimer > 0;
+      } else {
+        localChatSprite.visible = false;
+      }
+
+      // Send throttled local player state to /src/multiplayer.ts
+      mpSyncAccum += dt;
+      if (mpSyncAccum >= 0.14 && window.dojoMP && typeof window.dojoMP.syncLocalState === "function") {
+        mpSyncAccum = 0;
+        var seatIdx = -1;
+        var rId = "";
+        var curMode = "walk";
+        if (activePlayerRide) {
+          curMode = "ride"; rId = activePlayerRide.id || "";
+          if (activePlayerSeat && activePlayerRide.seats) seatIdx = activePlayerRide.seats.indexOf(activePlayerSeat);
+        } else if (isFlying) {
+          curMode = "fly";
+        }
+        var isMv = Math.hypot(playerGroup.position.x - pTargetPos.x, playerGroup.position.z - pTargetPos.z) > 0.08;
+        window.dojoMP.syncLocalState({
+          name: (heroCustom && heroCustom.name) || "Kage",
+          gender: (heroCustom && heroCustom.gender) || "male",
+          preset: (heroCustom && heroCustom.preset) || "crimson_samurai",
+          x: playerGroup.position.x,
+          y: playerGroup.position.y,
+          z: playerGroup.position.z,
+          rotY: pRotY,
+          mode: curMode,
+          rideId: rId,
+          rideSeat: seatIdx,
+          moving: isMv
+        });
+      }
+
+      // Smoothly interpolate & animate remote coworkers
+      var kPos = damp(0.18);
+      var kDec = damp(0.24);
+      var uids = Object.keys(remoteAvatars);
+      for (var i = 0; i < uids.length; i++) {
+        var av = remoteAvatars[uids[i]];
+        var seated = false;
+        if (av.mode === "ride" && av.rideId && tpRideById[av.rideId] && av.rideSeat >= 0) {
+          var rObj = tpRideById[av.rideId];
+          var rSeat = rObj.seats && rObj.seats[av.rideSeat];
+          if (rSeat && rSeat.anchor) {
+            rSeat.anchor.getWorldPosition(_mpVecA);
+            rSeat.anchor.getWorldQuaternion(_mpQuatA);
+            av.group.position.copy(_mpVecA);
+            _mpQuatY.setFromAxisAngle(_mpUpAxis, rSeat.ry);
+            av.group.quaternion.copy(_mpQuatA).multiply(_mpQuatY);
+            av.bike.visible = false;
+            av.lL.rotation.x = -1.38; av.lR.rotation.x = -1.38;
+            av.aL.rotation.x = -0.85; av.aR.rotation.x = -0.85;
+            seated = true;
+          }
+        }
+        if (!seated) {
+          av.group.quaternion.identity();
+          var dx = av.targetX - av.group.position.x;
+          var dy = av.targetY - av.group.position.y;
+          var dz = av.targetZ - av.group.position.z;
+          var dXZ = Math.hypot(dx, dz);
+          av.group.position.x += dx * kPos;
+          av.group.position.y += dy * kPos;
+          av.group.position.z += dz * kPos;
+          var rDiff = ((av.targetRotY - av.group.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          av.group.rotation.y += rDiff * kPos;
+          av.bike.visible = (av.mode === "fly");
+          if (av.mode === "fly") {
+            av.lL.rotation.x = -0.45; av.lR.rotation.x = -0.45;
+            av.aL.rotation.x = -0.78; av.aR.rotation.x = -0.78;
+            av.rig.position.y = Math.sin(t * 4.5 + i) * 0.08;
+          } else if (av.moving || dXZ > 0.22) {
+            av.rig.position.y = 0;
+            av.walkPhase += dt * 10.5;
+            var sw = Math.sin(av.walkPhase) * 0.56;
+            av.lL.rotation.x = sw; av.lR.rotation.x = -sw;
+            av.aL.rotation.x = -sw * 0.68; av.aR.rotation.x = sw * 0.68;
+          } else {
+            av.rig.position.y = 0;
+            av.lL.rotation.x *= (1 - kDec); av.lR.rotation.x *= (1 - kDec);
+            av.aL.rotation.x *= (1 - kDec); av.aR.rotation.x *= (1 - kDec);
+          }
+        }
+        if (av.reactTimer > 0) {
+          av.reactTimer = Math.max(0, av.reactTimer - dt);
+          if (av.reactType === "wave") { av.aR.rotation.x = -2.35 + Math.sin(t * 14) * 0.44; }
+          else if (av.reactType === "bow") { av.rig.rotation.x = 0.26 * Math.sin(Math.min(1, av.reactTimer / 0.5) * Math.PI * 0.5); }
+          else if (av.reactType === "cheer") { av.aL.rotation.x = -2.55 + Math.sin(t * 13) * 0.25; av.aR.rotation.x = -2.55 - Math.sin(t * 13) * 0.25; }
+          else if (av.reactType === "laugh") { av.aL.rotation.x = -0.5; av.aR.rotation.x = -0.5; av.rig.rotation.x = Math.sin(t * 20) * 0.08; }
+          else if (av.reactType === "dance") { av.aL.rotation.x = -1.4 + Math.sin(t * 12) * 0.85; av.aR.rotation.x = -1.4 - Math.sin(t * 12) * 0.85; }
+          else if (av.reactType === "jump") { if (!seated) av.rig.position.y = Math.abs(Math.sin(t * 9.5)) * 0.55; av.aL.rotation.x = -2.15; av.aR.rotation.x = -2.15; }
+          if (av.reactTimer <= 0) { av.reactType = ""; av.rig.rotation.x = 0; if (!seated) av.rig.position.y = 0; }
+        }
+        if (av.chatTimer > 0) {
+          av.chatTimer = Math.max(0, av.chatTimer - dt);
+          av.chatSprite.visible = isWorldMode && !isPaused && av.chatTimer > 0;
+        } else {
+          av.chatSprite.visible = false;
+        }
+        av.tagSprite.visible = isWorldMode && !isPaused;
+      }
+    }
+
+    playerGroup.add(bodyRig,hoverBike,groundRing,heroTagSprite,localChatSprite); playerGroup.position.set(0,0,12); playerGroup.rotation.y=Math.PI; scene.add(playerGroup);
 
     // 28 MOVING RPG NPCs WITH ONLINE SAMURAI PROCTOR TIPS
     var PROCTOR_TIPS = [
@@ -6854,16 +7351,26 @@
       }
       return [];
     }
-    function pickRandomOtherDoor(curId) {
-      var opts = PED_DOORS.filter(function(id) { return id !== curId; });
+    function canNpcRide(npc) {
+      return !!npc && npc.kind !== "stroller" && npc.kind !== "dog";
+    }
+    function pickRandomOtherDoor(curId, npc) {
+      var allowRides = !npc || canNpcRide(npc);
+      var opts = PED_DOORS.filter(function(id) {
+        if (id === curId) return false;
+        if (!allowRides && PED_NODES[id] && PED_NODES[id].rideId) return false;
+        return true;
+      });
+      if (!opts.length) opts = PED_DOORS.filter(function(id) { return id !== curId; });
       return opts[Math.floor(Math.random() * opts.length)];
     }
 
     // Spread all 28 street NPCs across real sidewalks & routes immediately
     npcs.forEach(function(np, idx) {
-      var startDoor = PED_DOORS[idx % PED_DOORS.length];
-      var destDoor = PED_DOORS[(idx * 5 + 3) % PED_DOORS.length];
-      if (destDoor === startDoor) destDoor = pickRandomOtherDoor(startDoor);
+      var allowedDoors = canNpcRide(np) ? PED_DOORS : PED_DOORS.filter(function(id) { return !(PED_NODES[id] && PED_NODES[id].rideId); });
+      var startDoor = allowedDoors[idx % allowedDoors.length];
+      var destDoor = allowedDoors[(idx * 5 + 3) % allowedDoors.length];
+      if (destDoor === startDoor) destDoor = pickRandomOtherDoor(startDoor, np);
       var path = findPedPath(startDoor, destDoor);
       np.curNode = startDoor; np.targetDoor = destDoor; np.path = path;
       // Place smoothly along their initial path so the city is lively on frame 1!
@@ -8587,6 +9094,7 @@
       return null;
     }
     function boardNpcOnRide(npc, ride) {
+      if (!canNpcRide(npc)) return false;
       var seat = findFreeSeat(ride);
       if (!seat) return false;
       seat.occupant = npc;
@@ -8610,7 +9118,7 @@
         npc.group.position.set(ride.boardX + (Math.random() - 0.5) * 1.4, ride.boardY, ride.boardZ + (Math.random() - 0.5) * 1.4);
         npc.curNode = "d_tp_" + ride.id;
       }
-      var nextDest = pickRandomOtherDoor(npc.curNode);
+      var nextDest = pickRandomOtherDoor(npc.curNode, npc);
       npc.targetDoor = nextDest;
       npc.path = findPedPath(npc.curNode, nextDest);
       npc.pathIdx = 0;
@@ -11433,7 +11941,7 @@
             np.lL.rotation.x *= cuDec; np.lR.rotation.x *= cuDec;
             if (np.kind === "walker") { np.aL.rotation.x = Math.sin(t * 1.6 + iN) * 0.08; np.aR.rotation.x = -Math.sin(t * 1.6 + iN) * 0.08; }
             if (np.stayTimer <= 0) {
-              var nxtH = pickRandomOtherDoor(np.curNode);
+              var nxtH = pickRandomOtherDoor(np.curNode, np);
               np.targetDoor = nxtH; np.path = findPedPath(np.curNode, nxtH); np.pathIdx = 0;
               np.pedState = "walking";
             }
@@ -11442,7 +11950,7 @@
             np.group.visible = false;
             np.stayTimer -= dt;
             if (np.stayTimer <= 0) {
-              var nextDest = pickRandomOtherDoor(np.curNode);
+              var nextDest = pickRandomOtherDoor(np.curNode, np);
               np.targetDoor = nextDest;
               np.path = findPedPath(np.curNode, nextDest);
               np.pathIdx = 0;
@@ -11478,7 +11986,7 @@
               var arrNode = PED_NODES[np.curNode];
               if (arrNode && arrNode.rideId && tpRideById[arrNode.rideId]) {
                 if (!boardNpcOnRide(np, tpRideById[arrNode.rideId])) {
-                  var nxtR = pickRandomOtherDoor(np.curNode);
+                  var nxtR = pickRandomOtherDoor(np.curNode, np);
                   np.targetDoor = nxtR; np.path = findPedPath(np.curNode, nxtR); np.pathIdx = 0;
                 }
               } else if (arrNode && arrNode.openAir) {
@@ -11810,6 +12318,7 @@
         }
         heroTagSprite.visible = isWorldMode && !isPaused && !activeShopOwner;
         if (typeof updateThemePark === "function") updateThemePark(dt, t, damp);
+        if (typeof updateMultiplayerFrame === "function") updateMultiplayerFrame(dt, t, damp);
         haloRing.rotation.z = t * 0.22; shHalo.rotation.z = -t * 0.25;
         _ptcTick++;
         if (_ptcTick % 2 === 0 || !isWorldMode) {
@@ -11992,6 +12501,19 @@
         var scP = seCustomers[sciM].group.position;
         mmCtx.fillRect(mx(scP.x) - 1, my(scP.z) - 1, 2, 2);
       }
+      // Online coworkers (Multiplayer Tagpuan)
+      if (typeof remoteAvatars === "object") {
+        var mpKeys = Object.keys(remoteAvatars);
+        for (var mpi = 0; mpi < mpKeys.length; mpi++) {
+          var mav = remoteAvatars[mpKeys[mpi]];
+          if (!mav || !mav.group) continue;
+          var rx = mx(mav.group.position.x), ry = my(mav.group.position.z);
+          mmCtx.save(); mmCtx.translate(rx, ry); mmCtx.rotate(Math.PI * 0.25);
+          mmCtx.fillStyle = mav.glowColor || "#38bdf8"; mmCtx.strokeStyle = "#ffffff"; mmCtx.lineWidth = 1;
+          mmCtx.fillRect(-3, -3, 6, 6); mmCtx.strokeRect(-3, -3, 6, 6);
+          mmCtx.restore();
+        }
+      }
       // Active mini-game tokens (collect mode)
       if (mgState && mgState.id === "collect") {
         mmCtx.fillStyle = "#ffcf54";
@@ -12026,7 +12548,165 @@
     renderPolicyDropdown(); renderGenerator(); renderPoliciesTable(); updateSidebarLinks("view-home");
     initCyberEdoStacks3D();
   });
+
+  // ---------- Tagpuan Multiplayer UI Bridge ----------
+  var mpDrawerOpen = false;
+  var mpLastMsgCount = 0;
+  function mpGetColorForPreset(key) {
+    var set = getActiveArmorSet(key);
+    return (set && set.glow) ? set.glow : "#38bdf8";
+  }
+  window.toggleMpDrawer = function(force) {
+    var el = document.getElementById("mpHangoutDrawer");
+    if (!el) return;
+    mpDrawerOpen = (typeof force === "boolean") ? force : !mpDrawerOpen;
+    el.classList.toggle("open", mpDrawerOpen);
+    if (mpDrawerOpen && window.dojoMP && typeof window.dojoMP.getStatus === "function") {
+      window.onDojoMPUpdate(window.dojoMP.getStatus());
+    }
+  };
+  window.mpSignIn = function() {
+    if (window.dojoMP) window.dojoMP.signIn();
+  };
+  window.mpSignOut = function() {
+    if (window.dojoMP) window.dojoMP.signOut();
+  };
+  window.mpJoinRoom = function() {
+    var inp = document.getElementById("mpRoomInput");
+    var code = inp ? inp.value : "dojo-main";
+    if (window.dojoMP) window.dojoMP.joinRoom(code);
+  };
+  window.mpLeaveRoom = function() {
+    if (window.dojoMP) window.dojoMP.leaveRoom();
+  };
+  window.mpCopyRoomCode = function() {
+    var lbl = document.getElementById("mpRoomCodeLbl");
+    var code = lbl ? lbl.textContent : "dojo-main";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(function() {});
+    }
+    if (typeof showDojoToast === "function") showDojoToast("📋 Room code copied: " + code);
+  };
+  window.mpSendChat = function() {
+    var inp = document.getElementById("mpChatInput");
+    if (!inp) return;
+    var txt = inp.value.trim();
+    if (!txt || !window.dojoMP) return;
+    inp.value = "";
+    window.dojoMP.sendChat(txt).then(function(ok) {
+      if (ok && worldSceneHooks.showLocalChatBubble) worldSceneHooks.showLocalChatBubble(txt);
+    });
+  };
+  window.mpTriggerEmote = function(key) {
+    if (worldSceneHooks.triggerLocalEmote) worldSceneHooks.triggerLocalEmote(key);
+    if (window.dojoMP) window.dojoMP.sendEmote(key);
+  };
+  window.onDojoMPUpdate = function(snap) {
+    if (!snap) return;
+    if (worldSceneHooks.syncRemotePlayers) worldSceneHooks.syncRemotePlayers(snap);
+
+    var hudBtn = document.getElementById("worldHangoutBtn");
+    if (hudBtn) {
+      hudBtn.textContent = snap.connected ? ("👥 Tagpuan · " + snap.onlineCount) : "👥 Tagpuan";
+    }
+    var dot = document.getElementById("mpStatusDot");
+    if (dot) dot.classList.toggle("online", !!snap.connected);
+    var titleEl = document.getElementById("mpDrawerTitle");
+    if (titleEl) {
+      titleEl.textContent = snap.connected ? ("👥 " + snap.roomId + " (" + snap.onlineCount + ")") : "👥 TAGPUAN";
+    }
+    var errBox = document.getElementById("mpErrBox");
+    if (errBox) {
+      if (snap.error) { errBox.style.display = "block"; errBox.textContent = snap.error; }
+      else { errBox.style.display = "none"; errBox.textContent = ""; }
+    }
+
+    var vOut = document.getElementById("mpSignedOutView");
+    var vLobby = document.getElementById("mpLobbyView");
+    var vRoom = document.getElementById("mpRoomView");
+    if (vOut && vLobby && vRoom) {
+      if (!snap.signedIn) {
+        vOut.style.display = "flex"; vLobby.style.display = "none"; vRoom.style.display = "none";
+      } else if (!snap.connected) {
+        vOut.style.display = "none"; vLobby.style.display = "flex"; vRoom.style.display = "none";
+        var lbl = document.getElementById("mpSignedInLabel");
+        if (lbl) lbl.textContent = snap.displayLabel || "Signed in";
+        var joinBtn = document.getElementById("mpJoinBtn");
+        if (joinBtn) joinBtn.textContent = snap.connecting ? "..." : "Join";
+        var rInp = document.getElementById("mpRoomInput");
+        if (rInp && document.activeElement !== rInp && snap.roomId) rInp.value = snap.roomId;
+      } else {
+        vOut.style.display = "none"; vLobby.style.display = "none"; vRoom.style.display = "flex";
+        var rc = document.getElementById("mpRoomCodeLbl");
+        if (rc) rc.textContent = snap.roomId;
+        var oc = document.getElementById("mpOnlineCountLbl");
+        if (oc) oc.textContent = snap.onlineCount + " Online";
+
+        var uList = document.getElementById("mpUsersList");
+        if (uList) {
+          uList.innerHTML = "";
+          var players = snap.players || [];
+          for (var i = 0; i < players.length; i++) {
+            var p = players[i];
+            var isMe = p.uid === snap.uid;
+            var chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "mp-user-chip" + (isMe ? " is-me" : "");
+            chip.title = isMe ? "Ikaw ito" : ("Click to jump near " + p.name);
+            var uDot = document.createElement("span");
+            uDot.className = "mp-user-dot";
+            uDot.style.background = mpGetColorForPreset(p.preset);
+            var uTxt = document.createElement("span");
+            var rideTag = (p.mode === "ride" && p.rideId) ? " 🎡" : (p.mode === "fly" ? " 🛸" : "");
+            uTxt.textContent = p.name + (isMe ? " (You)" : rideTag);
+            chip.appendChild(uDot);
+            chip.appendChild(uTxt);
+            if (!isMe) {
+              (function(targetUid) {
+                chip.onclick = function() {
+                  if (worldSceneHooks.teleportToCoworker) worldSceneHooks.teleportToCoworker(targetUid);
+                };
+              })(p.uid);
+            }
+            uList.appendChild(chip);
+          }
+        }
+
+        var log = document.getElementById("mpChatLog");
+        if (log) {
+          var msgs = snap.messages || [];
+          log.innerHTML = "";
+          if (!msgs.length) {
+            var em = document.createElement("div");
+            em.className = "mp-chat-empty";
+            em.textContent = "Wala pang message. Say hi sa team!";
+            log.appendChild(em);
+          } else {
+            for (var m = 0; m < msgs.length; m++) {
+              var msg = msgs[m];
+              var row = document.createElement("div");
+              row.className = "mp-msg";
+              var nm = document.createElement("span");
+              nm.className = "mp-msg-name";
+              nm.style.color = mpGetColorForPreset(msg.senderPreset);
+              nm.textContent = msg.senderName + ":";
+              var tx = document.createElement("span");
+              tx.textContent = msg.text;
+              row.appendChild(nm);
+              row.appendChild(tx);
+              log.appendChild(row);
+            }
+            if (msgs.length !== mpLastMsgCount) {
+              mpLastMsgCount = msgs.length;
+              log.scrollTop = log.scrollHeight;
+            }
+          }
+        }
+      }
+    }
+  };
 })();
 </script>
+<script type="module" src="/src/multiplayer.ts"></script>
 </body>
 </html>
