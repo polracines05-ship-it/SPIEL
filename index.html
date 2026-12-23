@@ -263,6 +263,15 @@
   .wfb-btn{background:var(--metal-recessed);border:1px solid rgba(217,154,78,.62);color:var(--brass-bright);font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:5px 11px;border-radius:2px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:background .12s ease,border-color .12s ease,color .12s ease}
   .wfb-btn:hover,.wfb-btn.pressed{background:rgba(0,229,204,.2);border-color:#00e5cc;color:#fff}
   .wfb-sep{color:rgba(255,255,255,.22);font-family:var(--font-mono);font-size:.72rem;user-select:none}
+  .world-ride-bar{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1335;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.94);border:1px solid rgba(240,189,117,.75);border-left:4px solid #f97316;clip-path:var(--cut-sm);padding:7px 14px;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
+  body.world-mode.is-riding .world-ride-bar{display:inline-flex}
+  body.world-mode.world-paused .world-ride-bar{display:none!important}
+  body.world-mode.world-hud-hidden .world-ride-bar{bottom:20px}
+  body.world-mode.is-riding .world-npc-prompt,body.world-mode.is-riding .world-flight-bar{display:none!important}
+  .wrb-name{font-family:var(--font-mono);font-size:.78rem;font-weight:800;color:#fde68a;letter-spacing:.05em}
+  .wrb-hint{font-family:var(--font-mono);font-size:.70rem;color:#cbd5e1}
+  .wrb-exit{background:rgba(184,56,50,.92);border:1px solid #f59e0b;color:#fff;font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:2px;cursor:pointer}
+  .wrb-exit:hover{background:#dc2626}
   .wnp-key{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;background:linear-gradient(180deg,#d99a4e,#9e6526);color:#0b1016;font-weight:900;font-size:.76rem;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
   .world-pause-overlay{position:fixed;inset:0;z-index:1450;background:rgba(5,9,14,.74);display:none;align-items:center;justify-content:center;padding:20px}
   body.world-mode .world-pause-overlay.open{display:flex;animation:viewFadeIn .16s ease}
@@ -609,6 +618,7 @@
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('crossing')">🚸 Scramble</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('north')">⛩️ North</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('south')">🚉 South</button>
+  <button type="button" class="path-btn" id="worldFunParkBtn" style="border-color:rgba(249,115,22,.72);color:#fed7aa;" onclick="setWorldCameraPreset('funpark')" title="Jump to Seaside Fun Park (MOA Eye, Extreme Fall, Pirate Ship)">🎡 Fun Park</button>
   <button type="button" class="path-btn" id="worldGamesBtn" style="border-color:rgba(0,229,204,.65);color:#7efae9;" onclick="openMiniGamesHub()" title="Open Cyber-Edo City Mini-Games">🎮 Games</button>
   <button type="button" class="path-btn" onclick="toggleWorldHudBar()" title="Hide HUD Bar (H)">👁️ Hide</button>
   <button type="button" class="path-btn" onclick="toggleWorldPauseMenu()" title="Pause &amp; Options Menu (F1)">⏸️ F1</button>
@@ -621,7 +631,14 @@
   <button type="button" class="wfb-btn" id="wfbUpBtn" title="Ascend (hold Space or click)">▲ Up · Space</button>
   <button type="button" class="wfb-btn" id="wfbDownBtn" title="Descend (hold C, X, Q, Ctrl, or click)">▼ Down · C/Q/Ctrl</button>
 </div>
-<div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span>Press E for Policy Reminder</span></div>
+<div class="world-npc-prompt" id="worldNpcPrompt" role="status" aria-live="polite"><span class="wnp-key">E</span><span id="worldNpcPromptText">Press E for Policy Reminder</span></div>
+<div class="world-ride-bar" id="worldRideBar" role="region" aria-label="Theme Park Ride Controls">
+  <span class="wrb-name" id="wrbRideName">🎡 Bayside Eye</span>
+  <span class="wfb-sep">|</span>
+  <span class="wrb-hint" id="wrbRidePhase">Drag to Look · Scroll to Zoom</span>
+  <span class="wfb-sep">|</span>
+  <button type="button" class="wrb-exit" onclick="exitActiveRide()">E / ESC · Exit Ride</button>
+</div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
   <div class="world-pause-card">
     <div>
@@ -6768,10 +6785,19 @@
       d_arcade: { x:  28.0, z: -20.8, y: 0.45, door: true, openAir: true, faceX:  28.0, faceZ: -18.8, hangSpreadX: 2.0, hangSpreadZ: 0.35, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Arcade Plaza" },
       park_ent: { x: -61.5, z:  19.8, y: 0.45 },
       d_park:   { x: -61.5, z:  28.5, y: 0.48, door: true, openAir: true, faceX: -61.5, faceZ: 42.0, label: "Dojo Park" },
+      tp_w1:    { x: -73.6, z:  19.8, y: 0.45 },
+      tp_w2:    { x: -73.6, z:  55.8, y: 0.45 },
+      tp_gate:  { x: -60.0, z:  56.8, y: 0.48 },
+      tp_w_mid: { x: -68.0, z:  76.5, y: 0.48 },
+      tp_s_mid: { x: -68.0, z: 102.5, y: 0.48 },
+      tp_g_mid: { x: -68.0, z: 127.0, y: 0.48 },
+      d_tp_wheel:{ x: -65.2, z:  76.5, y: 0.48, door: true, rideId: "wheel", label: "Bayside Eye" },
+      d_tp_drop: { x: -64.4, z: 102.5, y: 0.48, door: true, rideId: "drop",  label: "Extreme Fall" },
+      d_tp_ship: { x: -65.0, z: 127.0, y: 0.48, door: true, rideId: "ship",  label: "Baywalk Galleon" },
       court_ent:{ x:  62.5, z:  19.8, y: 0.45 },
       d_court:  { x:  62.5, z:  27.2, y: 0.48, door: true, openAir: true, faceX:  62.5, faceZ: 41.0, label: "Streetball Court" }
     };
-    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court"];
+    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court","d_tp_wheel","d_tp_drop","d_tp_ship"];
     var PED_ADJ = {};
     function linkPed(a, b, crossType) {
       if (!PED_ADJ[a]) PED_ADJ[a] = [];
@@ -6795,6 +6821,10 @@
     linkPed("ne", "d_arcade"); linkPed("d_arcade", "ne_mid"); linkPed("ne_mid", "d_sago");
     linkPed("ne_mid", "e_711_c"); linkPed("e_711_c", "e_711_f"); linkPed("e_711_f", "d_711");
     linkPed("sw", "sw_mid"); linkPed("sw_mid", "d_pares"); linkPed("sw_mid", "park_ent"); linkPed("park_ent", "d_park");
+    linkPed("park_ent", "tp_w1"); linkPed("tp_w1", "tp_w2"); linkPed("tp_w2", "tp_gate");
+    linkPed("tp_gate", "tp_w_mid"); linkPed("tp_w_mid", "d_tp_wheel");
+    linkPed("tp_w_mid", "tp_s_mid"); linkPed("tp_s_mid", "d_tp_drop");
+    linkPed("tp_s_mid", "tp_g_mid"); linkPed("tp_g_mid", "d_tp_ship");
     linkPed("se", "se_mid"); linkPed("se_mid", "d_siomai"); linkPed("se_mid", "court_ent"); linkPed("court_ent", "d_court");
 
     function findPedPath(startId, goalId) {
@@ -8089,6 +8119,636 @@
       return new THREE.CanvasTexture(c);
     })();
 
+    // =========================================================================
+    // MOA SEASIDE FUN PARK (SW Coastal Block, South of Dojo Park along Roxas Blvd)
+    // Bayside Eye Ferris Wheel (42m), Extreme Fall Drop Tower (58m), Baywalk Galleon!
+    // Reuses existing crossing NPCs + MC rideable with cinematic orbitable camera.
+    // =========================================================================
+    var tpGroup = new THREE.Group(); scene.add(tpGroup);
+    var tpNightMats = [], tpChaseMats = [], tpPools = [], tpRides = [];
+    var tpRideById = {};
+    var activePlayerRide = null, activePlayerSeat = null, activePlayerRidePhase = "";
+    var nearestRide = null, ridePrevCam = { yaw: 0, pitch: 0.04, dist: 15, topView: false };
+    var tpWheelPivot = null, tpWheelGondolas = [], tpWheelAngle = 0;
+    var tpDropCarriage = null, tpDropState = { phase: "climb", timer: 0, y: 1.8, vel: 0, peakHold: 2.2, boardHold: 3.4, beaconMat: null };
+    var tpShipPivot = null, tpShipFlag = null, tpShipState = { phase: 0, angle: 0, maxAng: 0.88 };
+    var _tpVecA = new THREE.Vector3(), _tpVecB = new THREE.Vector3(), _tpQuatA = new THREE.Quaternion(), _tpQuatY = new THREE.Quaternion(), _tpUpAxis = new THREE.Vector3(0, 1, 0);
+    var rideBarEl = document.getElementById("worldRideBar");
+    var wrbRideNameEl = document.getElementById("wrbRideName");
+    var wrbRidePhaseEl = document.getElementById("wrbRidePhase");
+    var npcPromptTextEl = document.getElementById("worldNpcPromptText");
+
+    function registerRideClick(mesh, ride) {
+      mesh.userData = { kind: "ride", ride: ride, title: ride.name, desc: ride.desc };
+      clickableMeshes.push(mesh);
+    }
+
+    function mkTpSignTex(bg, border, title, sub, subCol) {
+      var cv = document.createElement("canvas"); cv.width = 512; cv.height = 128;
+      var cx = cv.getContext("2d");
+      cx.fillStyle = bg; cx.fillRect(0, 0, 512, 128);
+      cx.strokeStyle = border; cx.lineWidth = 8; cx.strokeRect(6, 6, 500, 116);
+      cx.fillStyle = "#ffffff"; cx.font = "900 40px sans-serif"; cx.textAlign = "center";
+      cx.fillText(title, 256, 60);
+      cx.fillStyle = subCol || "#fde68a"; cx.font = "700 20px monospace";
+      cx.fillText(sub, 256, 96);
+      return prepSignTex(cv);
+    }
+
+    function buildSeasideBeam(a, b, rad, mat, parent) {
+      var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+      var len = Math.hypot(dx, dy, dz);
+      if (len < 0.01) return null;
+      var mesh = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len, 6), mat);
+      mesh.position.set((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, (a.z + b.z) * 0.5);
+      _tpVecA.set(0, 1, 0);
+      _tpVecB.set(dx / len, dy / len, dz / len);
+      mesh.quaternion.setFromUnitVectors(_tpVecA, _tpVecB);
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function buildSeasideThemePark() {
+      var dY = 0.48; // Flush top surface with sidewalks & Dojo Park
+      var mWhiteSteel = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.30, metalness: 0.45 });
+      var mLightGray = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.42, metalness: 0.55 });
+      var mNavySteel = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.40, metalness: 0.68 });
+      var mRedRide = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.32 });
+      var mGoldTrim = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.24, metalness: 0.85 });
+      var mYellowSeat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.36, metalness: 0.14 });
+      var mWoodHull = new THREE.MeshStandardMaterial({ color: 0x6b3f1d, roughness: 0.82, metalness: 0.05 });
+      var mWoodDark = new THREE.MeshStandardMaterial({ color: 0x452611, roughness: 0.86, metalness: 0.04 });
+      var mDeckWood = new THREE.MeshStandardMaterial({ color: 0x9c6639, roughness: 0.78, metalness: 0.04 });
+      var mGlass = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.08, metalness: 0.30, transparent: true, opacity: 0.52 });
+      var mSail = new THREE.MeshStandardMaterial({ color: 0xf8f3e6, roughness: 0.90, metalness: 0.02, side: THREE.DoubleSide });
+      var mConcrete = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.86, metalness: 0.06 });
+      var mBulbGold = new THREE.MeshBasicMaterial({ color: 0xffe08a });
+      var mBulbCyan = new THREE.MeshBasicMaterial({ color: 0x5ef7e5 });
+      var mBulbCoral = new THREE.MeshBasicMaterial({ color: 0xff7eb3 });
+      var mBulbRed = new THREE.MeshBasicMaterial({ color: 0xff4d4f });
+      tpNightMats.push(
+        { mat: mBulbGold, day: 0xd8c9a8, night: 0xffe08a },
+        { mat: mBulbCyan, day: 0x9ad8d8, night: 0x5ef7e5 },
+        { mat: mBulbCoral, day: 0xd8a8be, night: 0xff7eb3 },
+        { mat: mBulbRed, day: 0x993030, night: 0xff4d4f }
+      );
+      var chaseCols = [0x38bdf8, 0xfacc15, 0xf472b6, 0x34d399];
+      for (var cc = 0; cc < 4; cc++) {
+        var cm = new THREE.MeshBasicMaterial({ color: chaseCols[cc] });
+        tpChaseMats.push({ mat: cm, base: chaseCols[cc] });
+      }
+
+      // 1) Festive MOA Seaside Promenade Deck (tiled boardwalk texture)
+      function mkCarnivalDeckTex() {
+        var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256; var cx = cv.getContext("2d");
+        cx.fillStyle = "#b8a996"; cx.fillRect(0, 0, 256, 256);
+        for (var y = 0; y < 256; y += 32) {
+          for (var x = 0; x < 256; x += 32) {
+            var alt = ((x / 32) + (y / 32)) % 2 === 0;
+            cx.fillStyle = alt ? "#d8cbb8" : "#c0a894";
+            cx.fillRect(x + 1, y + 1, 30, 30);
+          }
+        }
+        cx.strokeStyle = "rgba(180,75,55,0.22)"; cx.lineWidth = 4; cx.strokeRect(4, 4, 248, 248);
+        var tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(5, 11); tx.anisotropy = maxAniso;
+        return tx;
+      }
+      var deckMat = new THREE.MeshStandardMaterial({ map: mkCarnivalDeckTex(), roughness: 0.78, metalness: 0.06 });
+      // Main North-Mid section (flush with Roxas Blvd sidewalk x=-74.5..-44.0, z=56.5..112.0)
+      var deckMain = new THREE.Mesh(new THREE.BoxGeometry(30.5, 0.56, 55.5), deckMat);
+      deckMain.position.set(-59.25, 0.20, 84.25); tpGroup.add(deckMain);
+      // Tapered South section (clears Roxas South turnaround x=-73.8!) x=-72.0..-44.0, z=112.0..145.0
+      var deckSouth = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.56, 33.0), deckMat);
+      deckSouth.position.set(-58.0, 0.20, 128.5); tpGroup.add(deckSouth);
+      // Colored seaside promenade border curb (terracotta stripe)
+      var borderMat = new THREE.MeshStandardMaterial({ color: 0xb84f44, roughness: 0.74, metalness: 0.08 });
+      var bEast = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.62, 88.5), borderMat); bEast.position.set(-44.1, 0.24, 100.75);
+      var bSouth = new THREE.Mesh(new THREE.BoxGeometry(28.4, 0.62, 0.45), borderMat); bSouth.position.set(-58.0, 0.24, 144.9);
+      tpGroup.add(bEast, bSouth);
+      // Central red-terracotta N-S walkway carpet leading from entrance arch to all 3 rides
+      var walkMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.80, metalness: 0.06 });
+      var walkStrip = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 78.0), walkMat);
+      walkStrip.position.set(-68.0, dY + 0.02, 95.5); tpGroup.add(walkStrip);
+
+      // 2) North Main Entrance Arch ("SEASIDE FUN PARK") & West Roxas Entrance Arch
+      function buildParkArch(x, z, ry, title, sub) {
+        var ag = new THREE.Group(); ag.position.set(x, dY, z); ag.rotation.y = ry;
+        var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 7.6, 8), mWhiteSteel); pL.position.set(-5.0, 3.8, 0);
+        var pR = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 7.6, 8), mWhiteSteel); pR.position.set( 5.0, 3.8, 0);
+        var bL = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.9, 8), mRedRide); bL.position.set(-5.0, 0.45, 0);
+        var bR = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.9, 8), mRedRide); bR.position.set( 5.0, 0.45, 0);
+        var sign = new THREE.Mesh(
+          new THREE.BoxGeometry(11.4, 2.5, 0.42),
+          new THREE.MeshBasicMaterial({ map: mkTpSignTex("#0f2544", "#f59e0b", title, sub, "#7efae9") })
+        );
+        sign.position.set(0, 7.8, 0);
+        var topCap = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.28, 0.62), mRedRide); topCap.position.set(0, 9.15, 0);
+        ag.add(pL, pR, bL, bR, sign, topCap);
+        for (var bi = -4; bi <= 4; bi++) {
+          var blb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), bi % 2 === 0 ? mBulbGold : mBulbCyan);
+          blb.position.set(bi * 1.25, 6.45, 0.26); ag.add(blb);
+        }
+        tpGroup.add(ag);
+      }
+      buildParkArch(-60.0, 57.5, 0, "SEASIDE FUN PARK", "MOA EYE · EXTREME FALL · GALLEON");
+      addCollider(-65.0, 57.5, 0.9, 0.9, 0, 8.0);
+      addCollider(-55.0, 57.5, 0.9, 0.9, 0, 8.0);
+      buildParkArch(-73.7, 72.0, Math.PI / 2, "FUN PARK ENTRANCE", "FREE RIDES · PRESS E TO BOARD");
+
+      // Ticket booth (decorative landmark right inside North gate)
+      var tbG = new THREE.Group(); tbG.position.set(-49.0, dY, 61.5);
+      var tbBase = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 2.8), mRedRide); tbBase.position.y = 0.65;
+      var tbWin = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.4, 2.5), mGlass); tbWin.position.y = 2.0;
+      var tbRoof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 1.5, 4), mGoldTrim); tbRoof.rotation.y = Math.PI / 4; tbRoof.position.y = 3.45;
+      var tbSign = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 0.16), new THREE.MeshBasicMaterial({ map: mkTpSignTex("#7f1d1d", "#fde047", "TICKETS", "FREE PASS · MC & NPC", "#fde68a") }));
+      tbSign.position.set(0, 2.9, -1.42); tbSign.rotation.y = Math.PI;
+      tbG.add(tbBase, tbWin, tbRoof, tbSign); tpGroup.add(tbG);
+      addCollider(-49.0, 61.5, 3.6, 3.0, 0, 4.4);
+
+      // Perimeter safety railing posts along East/South sides & festoon carnival lamps along West promenade
+      var railBarGeo = new THREE.BoxGeometry(0.14, 0.10, 10.0);
+      for (var rz = 62; rz <= 138; rz += 10) {
+        var rPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 1.15, 6), mWhiteSteel); rPost.position.set(-44.1, dY + 0.58, rz);
+        var rBar = new THREE.Mesh(railBarGeo, mWhiteSteel); rBar.position.set(-44.1, dY + 1.05, rz + 5.0);
+        if (rz < 138) tpGroup.add(rBar);
+        tpGroup.add(rPost);
+      }
+      var lampZArr = [61, 72, 84, 96, 108, 120, 132, 141];
+      var poolGeoTp = new THREE.CircleGeometry(6.8, 18);
+      var poolMatTp = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.0, depthWrite: false });
+      tpPools.push({ mat: poolMatTp, maxOp: 0.24 });
+      lampZArr.forEach(function(lz, li) {
+        var lx = lz >= 112 ? -71.2 : -73.0;
+        var lGrp = new THREE.Group(); lGrp.position.set(lx, dY, lz);
+        var lPole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 6.2, 7), mNavySteel); lPole.position.y = 3.1;
+        var lGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), li % 2 === 0 ? mBulbGold : mBulbCyan); lGlobe.position.y = 6.35;
+        lGrp.add(lPole, lGlobe); tpGroup.add(lGrp);
+        var pl = new THREE.Mesh(poolGeoTp, poolMatTp); pl.rotation.x = -Math.PI / 2; pl.position.set(lx + 2.4, dY + 0.05, lz); pl.visible = false;
+        tpGroup.add(pl); tpPools[0].meshes = tpPools[0].meshes || []; tpPools[0].meshes.push(pl);
+        if (li < lampZArr.length - 1) {
+          var nextLz = lampZArr[li + 1];
+          var nextLx = nextLz >= 112 ? -71.2 : -73.0;
+          for (var s = 1; s <= 3; s++) {
+            var frac = s / 4;
+            var fb = new THREE.Mesh(new THREE.SphereGeometry(0.15, 6, 6), (li + s) % 3 === 0 ? mBulbCoral : ((li + s) % 2 === 0 ? mBulbGold : mBulbCyan));
+            fb.position.set(lx + (nextLx - lx) * frac, dY + 5.75 - Math.sin(frac * Math.PI) * 0.65, lz + (nextLz - lz) * frac);
+            tpGroup.add(fb);
+          }
+        }
+      });
+
+      // Helper: build a clean interactive boarding kiosk/sign next to each ride
+      function buildRideStationSign(x, z, ry, title, sub, ride) {
+        var sg = new THREE.Group(); sg.position.set(x, dY, z); sg.rotation.y = ry;
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.2, 7), mNavySteel); post.position.y = 1.6;
+        var board = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.15, 0.22), new THREE.MeshBasicMaterial({ map: mkTpSignTex("#0b192c", "#00e5cc", title, sub, "#fde047") }));
+        board.position.set(0, 3.35, 0);
+        var ring = new THREE.Mesh(new THREE.RingGeometry(1.15, 1.48, 22), new THREE.MeshBasicMaterial({ color: 0x00e5cc, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(-1.3, 0.06, 0);
+        sg.add(post, board, ring); tpGroup.add(sg);
+        registerRideClick(board, ride);
+        registerRideClick(ring, ride);
+      }
+
+      // =========================================================================
+      // RIDE 1: BAYSIDE EYE (MOA Eye Ferris Wheel — 38m Diameter, 42m Peak!)
+      // Matches user reference photo: white tubular A-frame & star-truss spokes!
+      // =========================================================================
+      var wCX = -57.2, wHubY = 23.2, wCZ = 76.5, wR = 19.0, wHalfW = 2.8;
+      var wheelRide = {
+        id: "wheel", name: "Bayside Eye", icon: "🎡",
+        desc: "42m MOA-Style Ferris Wheel · Manila Bay View",
+        boardX: -65.2, boardY: dY, boardZ: 76.5, exitRy: -Math.PI * 0.5,
+        seats: [], npcQueueMax: 5
+      };
+      var wGroup = new THREE.Group(); wGroup.position.set(wCX, 0, wCZ); tpGroup.add(wGroup);
+
+      // Raised steel concrete foundation & boarding platform under the wheel
+      var wBase = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.75, 16.5), mConcrete);
+      wBase.position.set(0, dY + 0.35, 0); wGroup.add(wBase);
+      var wDeck = new THREE.Mesh(new THREE.BoxGeometry(8.8, 1.45, 9.5), mWhiteSteel);
+      wDeck.position.set(0, dY + 1.05, 0); wGroup.add(wDeck);
+      // West-side boarding ramp facing the central promenade
+      var wRamp = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.25, 4.0), mDeckWood);
+      wRamp.position.set(-6.0, dY + 0.72, 0); wRamp.rotation.z = 0.26; wGroup.add(wRamp);
+
+      // Twin White A-Frame Steel Support Towers (matching reference photo!)
+      [-wHalfW - 1.25, wHalfW + 1.25].forEach(function(sx) {
+        var footN = { x: sx, y: dY + 0.4, z: -10.2 };
+        var footS = { x: sx, y: dY + 0.4, z:  10.2 };
+        var midN  = { x: sx * 0.96, y: wHubY * 0.56, z: -4.8 };
+        var midS  = { x: sx * 0.96, y: wHubY * 0.56, z:  4.8 };
+        var topP  = { x: sx * 0.90, y: wHubY, z: 0 };
+        buildSeasideBeam(footN, topP, 0.52, mWhiteSteel, wGroup);
+        buildSeasideBeam(footS, topP, 0.52, mWhiteSteel, wGroup);
+        // Inner secondary A-brace legs (exact MOA Eye twin-tube look!)
+        buildSeasideBeam({ x: sx, y: dY + 0.4, z: -6.8 }, { x: sx * 0.92, y: wHubY * 0.86, z: -1.1 }, 0.26, mWhiteSteel, wGroup);
+        buildSeasideBeam({ x: sx, y: dY + 0.4, z:  6.8 }, { x: sx * 0.92, y: wHubY * 0.86, z:  1.1 }, 0.26, mWhiteSteel, wGroup);
+        buildSeasideBeam(midN, midS, 0.24, mWhiteSteel, wGroup);
+        buildSeasideBeam(footN, midS, 0.14, mLightGray, wGroup);
+        buildSeasideBeam(footS, midN, 0.14, mLightGray, wGroup);
+      });
+      // Main Hub Axle Drum
+      var wAxle = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, (wHalfW + 1.6) * 2, 16), mWhiteSteel);
+      wAxle.rotation.z = Math.PI / 2; wAxle.position.set(0, wHubY, 0); wGroup.add(wAxle);
+      var wHubCapL = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.55, 14), mGoldTrim);
+      wHubCapL.rotation.z = Math.PI / 2; wHubCapL.position.set(-wHalfW - 1.45, wHubY, 0); wGroup.add(wHubCapL);
+      var wHubCapR = wHubCapL.clone(); wHubCapR.position.x = wHalfW + 1.45; wGroup.add(wHubCapR);
+      // Colliders only on A-frame foot pads (leave promenade clear!)
+      addCollider(wCX, wCZ - 9.8, 10.2, 2.4, 0, 12);
+      addCollider(wCX, wCZ + 9.8, 10.2, 2.4, 0, 12);
+      addCollider(wCX + 3.8, wCZ, 2.2, 16.5, 0, 4.5);
+
+      // Rotating Wheel Assembly (YZ plane, rotation.x!)
+      tpWheelPivot = new THREE.Group(); tpWheelPivot.position.set(0, wHubY, 0); wGroup.add(tpWheelPivot);
+      // Double outer rim rings & inner star-truss rings (inspired directly by MOA Eye photo!)
+      [-1.35, 1.35].forEach(function(rxOff, ri) {
+        var rimOuter = new THREE.Mesh(new THREE.TorusGeometry(wR, 0.28, 8, 48), mWhiteSteel);
+        rimOuter.rotation.y = Math.PI / 2; rimOuter.position.x = rxOff; tpWheelPivot.add(rimOuter);
+        var rimInner = new THREE.Mesh(new THREE.TorusGeometry(wR - 1.8, 0.18, 6, 48), mLightGray);
+        rimInner.rotation.y = Math.PI / 2; rimInner.position.x = rxOff; tpWheelPivot.add(rimInner);
+        // LED neon rim chase band
+        var ledRim = new THREE.Mesh(new THREE.TorusGeometry(wR + 0.14, 0.11, 6, 48), tpChaseMats[ri % tpChaseMats.length].mat);
+        ledRim.rotation.y = Math.PI / 2; ledRim.position.x = rxOff * 1.05; tpWheelPivot.add(ledRim);
+      });
+      // Iconic white star-truss spokes (16 radial spokes + criss-cross star braces!)
+      var spokeCount = 16;
+      for (var sp = 0; sp < spokeCount; sp++) {
+        var angS = (sp / spokeCount) * Math.PI * 2;
+        var angN = ((sp + 2) / spokeCount) * Math.PI * 2;
+        var sy1 = Math.sin(angS) * wR, sz1 = Math.cos(angS) * wR;
+        var syMid = Math.sin(angS) * (wR * 0.56), szMid = Math.cos(angS) * (wR * 0.56);
+        var nyMid = Math.sin(angN) * (wR * 0.56), nzMid = Math.cos(angN) * (wR * 0.56);
+        var sy2 = Math.sin(angN) * wR, sz2 = Math.cos(angN) * wR;
+        buildSeasideBeam({ x: -1.35, y: 0, z: 0 }, { x: -1.35, y: sy1, z: sz1 }, 0.14, mWhiteSteel, tpWheelPivot);
+        buildSeasideBeam({ x:  1.35, y: 0, z: 0 }, { x:  1.35, y: sy1, z: sz1 }, 0.14, mWhiteSteel, tpWheelPivot);
+        buildSeasideBeam({ x: -1.35, y: sy1, z: sz1 }, { x:  1.35, y: sy1, z: sz1 }, 0.13, mLightGray, tpWheelPivot);
+        if (sp % 2 === 0) {
+          buildSeasideBeam({ x: -1.35, y: syMid, z: szMid }, { x: -1.35, y: nyMid, z: nzMid }, 0.13, mWhiteSteel, tpWheelPivot);
+          buildSeasideBeam({ x:  1.35, y: syMid, z: szMid }, { x:  1.35, y: nyMid, z: nzMid }, 0.13, mWhiteSteel, tpWheelPivot);
+          buildSeasideBeam({ x: -1.35, y: syMid, z: szMid }, { x: -1.35, y: sy2, z: sz2 }, 0.10, mLightGray, tpWheelPivot);
+          buildSeasideBeam({ x:  1.35, y: syMid, z: szMid }, { x:  1.35, y: sy2, z: sz2 }, 0.10, mLightGray, tpWheelPivot);
+        }
+        // Enclosed white panoramic gondola cabin (proportioned to 3.55m adult riders!)
+        var gPivot = new THREE.Group();
+        gPivot.position.set(0, Math.sin(angS) * (wR + 0.1), Math.cos(angS) * (wR + 0.1));
+        var hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.72, 6), mLightGray); hanger.position.y = -0.35;
+        var gFloor = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.28, 3.2), mWhiteSteel); gFloor.position.y = -3.75;
+        var gWallL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.35, 3.1), mWhiteSteel); gWallL.position.set(-1.62, -2.95, 0);
+        var gWallR = gWallL.clone(); gWallR.position.x = 1.62;
+        var gWinF  = new THREE.Mesh(new THREE.BoxGeometry(3.15, 1.65, 0.12), mGlass); gWinF.position.set(0, -2.05, 1.50);
+        var gWinB  = gWinF.clone(); gWinB.position.z = -1.50;
+        var gRoof  = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.34, 3.35), mWhiteSteel); gRoof.position.y = -0.78;
+        var gTrim  = new THREE.Mesh(new THREE.BoxGeometry(3.62, 0.14, 3.42), tpChaseMats[sp % tpChaseMats.length].mat); gTrim.position.y = -0.62;
+        var gBench = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.55, 0.90), mRedRide); gBench.position.set(0, -3.32, 0.92);
+        var gBench2 = gBench.clone(); gBench2.position.z = -0.92;
+        var seatAnchor = new THREE.Object3D(); seatAnchor.position.set(0, -4.08, 0.0);
+        gPivot.add(hanger, gFloor, gWallL, gWallR, gWinF, gWinB, gRoof, gTrim, gBench, gBench2, seatAnchor);
+        registerRideClick(gFloor, wheelRide); registerRideClick(gRoof, wheelRide); registerRideClick(gWinF, wheelRide);
+        tpWheelPivot.add(gPivot);
+        tpWheelGondolas.push(gPivot);
+        wheelRide.seats.push({ anchor: seatAnchor, ry: -Math.PI * 0.5, occupant: null, isPlayer: false, timer: 0, armMode: "calm" });
+      }
+      buildRideStationSign(-65.4, 73.2, -Math.PI * 0.5, "BAYSIDE EYE", "42M WHEEL · PRESS E", wheelRide);
+      tpRides.push(wheelRide); tpRideById.wheel = wheelRide;
+
+      // =========================================================================
+      // RIDE 2: EXTREME FALL (58m Towering Drop Tower — Tallest on West Skyline!)
+      // =========================================================================
+      var dCX = -57.5, dCZ = 102.5, dH = 58.0;
+      var dropRide = {
+        id: "drop", name: "Extreme Fall", icon: "⚡",
+        desc: "58m Freefall Drop Tower · Manila Skyline Plunge",
+        boardX: -64.4, boardY: dY, boardZ: 102.5, exitRy: -Math.PI * 0.5,
+        seats: [], npcQueueMax: 4
+      };
+      var dGroup = new THREE.Group(); dGroup.position.set(dCX, dY, dCZ); tpGroup.add(dGroup);
+      var dPad = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.8, 0.55, 16), mConcrete); dPad.position.y = 0.27; dGroup.add(dPad);
+      var dRing = new THREE.Mesh(new THREE.RingGeometry(4.3, 4.9, 24), mBulbRed); dRing.rotation.x = -Math.PI / 2; dRing.position.y = 0.58; dGroup.add(dRing);
+
+      // Steel Lattice Spine (4 corner masts + horizontal bays + diagonal X-braces!)
+      var tHalf = 1.45;
+      [[-tHalf, -tHalf], [tHalf, -tHalf], [-tHalf, tHalf], [tHalf, tHalf]].forEach(function(cn) {
+        var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, dH, 7), mWhiteSteel);
+        mast.position.set(cn[0], dH * 0.5, cn[1]); dGroup.add(mast);
+      });
+      var bays = 12, bayH = dH / bays;
+      for (var bi = 0; bi < bays; bi++) {
+        var y0 = bi * bayH, y1 = (bi + 1) * bayH;
+        var bCol = bi % 2 === 0 ? mRedRide : mWhiteSteel;
+        buildSeasideBeam({ x: -tHalf, y: y1, z: -tHalf }, { x:  tHalf, y: y1, z: -tHalf }, 0.14, bCol, dGroup);
+        buildSeasideBeam({ x: -tHalf, y: y1, z:  tHalf }, { x:  tHalf, y: y1, z:  tHalf }, 0.14, bCol, dGroup);
+        buildSeasideBeam({ x: -tHalf, y: y1, z: -tHalf }, { x: -tHalf, y: y1, z:  tHalf }, 0.14, bCol, dGroup);
+        buildSeasideBeam({ x:  tHalf, y: y1, z: -tHalf }, { x:  tHalf, y: y1, z:  tHalf }, 0.14, bCol, dGroup);
+        // X cross-braces on West & East faces
+        buildSeasideBeam({ x: -tHalf, y: y0, z: -tHalf }, { x: -tHalf, y: y1, z:  tHalf }, 0.09, mLightGray, dGroup);
+        buildSeasideBeam({ x:  tHalf, y: y0, z: -tHalf }, { x:  tHalf, y: y1, z:  tHalf }, 0.09, mLightGray, dGroup);
+        buildSeasideBeam({ x: -tHalf, y: y0, z: -tHalf }, { x:  tHalf, y: y1, z: -tHalf }, 0.09, mLightGray, dGroup);
+        buildSeasideBeam({ x: -tHalf, y: y0, z:  tHalf }, { x:  tHalf, y: y1, z:  tHalf }, 0.09, mLightGray, dGroup);
+      }
+      // Summit Crown Sign & Aviation Beacon
+      var crown = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.4, 2.4, 8), mRedRide); crown.position.y = dH + 1.0; dGroup.add(crown);
+      var crownLed = new THREE.Mesh(new THREE.TorusGeometry(3.55, 0.20, 6, 20), mBulbGold); crownLed.rotation.x = Math.PI / 2; crownLed.position.y = dH + 0.1; dGroup.add(crownLed);
+      var spirePole = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.20, 6.0, 6), mWhiteSteel); spirePole.position.y = dH + 4.8; dGroup.add(spirePole);
+      var beaconMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 }); tpDropState.beaconMat = beaconMat;
+      var beaconBall = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 8), beaconMat); beaconBall.position.y = dH + 7.9; dGroup.add(beaconBall);
+      registerRideClick(crown, dropRide);
+      addCollider(dCX, dCZ, 3.6, 3.6, 0, dH + 4);
+
+      // Moving Circular 8-Seat Drop Gondola Carriage!
+      tpDropCarriage = new THREE.Group(); tpDropCarriage.position.y = 1.8; dGroup.add(tpDropCarriage);
+      var cRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.34, 8, 20), mNavySteel); cRing.rotation.x = Math.PI / 2; tpDropCarriage.add(cRing);
+      var cTop = new THREE.Mesh(new THREE.TorusGeometry(2.70, 0.16, 6, 20), mBulbCyan); cTop.rotation.x = Math.PI / 2; cTop.position.y = 2.6; tpDropCarriage.add(cTop);
+      var cBase = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.4, 0.32, 16), mRedRide); cBase.position.y = -0.35; tpDropCarriage.add(cBase);
+      for (var ds = 0; ds < 8; ds++) {
+        var dAng = (ds / 8) * Math.PI * 2;
+        var sx = Math.sin(dAng) * 2.95, sz = Math.cos(dAng) * 2.95;
+        var sGrp = new THREE.Group(); sGrp.position.set(sx, 0, sz); sGrp.rotation.y = dAng;
+        var seatBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 0.92), mYellowSeat); seatBase.position.set(0, 0.68, 0.22);
+        var seatBack = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.95, 0.22), mYellowSeat); seatBack.position.set(0, 1.65, -0.22);
+        var harness  = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.65), mRedRide); harness.position.set(0, 1.85, 0.32);
+        var seatAnchorD = new THREE.Object3D(); seatAnchorD.position.set(0, -0.32, 0.38);
+        sGrp.add(seatBase, seatBack, harness, seatAnchorD);
+        tpDropCarriage.add(sGrp);
+        registerRideClick(seatBack, dropRide);
+        dropRide.seats.push({ anchor: seatAnchorD, ry: dAng, occupant: null, isPlayer: false, timer: 0, armMode: "scream" });
+      }
+      registerRideClick(cBase, dropRide);
+      buildRideStationSign(-64.6, 99.0, -Math.PI * 0.5, "EXTREME FALL", "58M DROP · PRESS E", dropRide);
+      tpRides.push(dropRide); tpRideById.drop = dropRide;
+
+      // =========================================================================
+      // RIDE 3: BAYWALK GALLEON (Swinging Pirate Ship — "Barko na Pabalik-balik")
+      // =========================================================================
+      var sCX = -57.2, sCZ = 128.0, sPivotY = 21.8, sArmLen = 15.8;
+      var shipRide = {
+        id: "ship", name: "Baywalk Galleon", icon: "🏴‍☠️",
+        desc: "Swinging Pirate Ship · Back & Forth Thrill",
+        boardX: -65.0, boardY: dY, boardZ: 127.0, exitRy: -Math.PI * 0.5,
+        seats: [], npcQueueMax: 4
+      };
+      var sGroup = new THREE.Group(); sGroup.position.set(sCX, dY, sCZ); tpGroup.add(sGroup);
+      var sBase = new THREE.Mesh(new THREE.BoxGeometry(10.5, 0.55, 22.0), mConcrete); sBase.position.y = 0.27; sGroup.add(sBase);
+
+      // Twin Navy/Gold A-Frame Steel Gantries
+      [-4.2, 4.2].forEach(function(gx) {
+        buildSeasideBeam({ x: gx, y: 0.4, z: -8.6 }, { x: gx * 0.78, y: sPivotY, z: 0 }, 0.46, mNavySteel, sGroup);
+        buildSeasideBeam({ x: gx, y: 0.4, z:  8.6 }, { x: gx * 0.78, y: sPivotY, z: 0 }, 0.46, mNavySteel, sGroup);
+        buildSeasideBeam({ x: gx * 0.90, y: sPivotY * 0.48, z: -4.4 }, { x: gx * 0.90, y: sPivotY * 0.48, z: 4.4 }, 0.22, mGoldTrim, sGroup);
+        var bulbG = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), mBulbGold); bulbG.position.set(gx * 0.78, sPivotY + 0.85, 0); sGroup.add(bulbG);
+      });
+      var sAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 8.2, 12), mGoldTrim);
+      sAxle.rotation.z = Math.PI / 2; sAxle.position.y = sPivotY; sGroup.add(sAxle);
+      addCollider(sCX - 4.2, sCZ - 8.4, 1.4, 1.4, 0, 12);
+      addCollider(sCX + 4.2, sCZ - 8.4, 1.4, 1.4, 0, 12);
+      addCollider(sCX - 4.2, sCZ + 8.4, 1.4, 1.4, 0, 12);
+      addCollider(sCX + 4.2, sCZ + 8.4, 1.4, 1.4, 0, 12);
+
+      // Swinging Pendulum Arm & Detailed Wooden Galleon Hull (swings along Z around X axis!)
+      tpShipPivot = new THREE.Group(); tpShipPivot.position.y = sPivotY; sGroup.add(tpShipPivot);
+      [-1.95, 1.95].forEach(function(ax) {
+        buildSeasideBeam({ x: ax, y: 0, z: 0 }, { x: ax, y: -sArmLen, z: -3.2 }, 0.22, mRedRide, tpShipPivot);
+        buildSeasideBeam({ x: ax, y: 0, z: 0 }, { x: ax, y: -sArmLen, z:  3.2 }, 0.22, mRedRide, tpShipPivot);
+      });
+
+      var hullGrp = new THREE.Group(); hullGrp.position.y = -sArmLen; tpShipPivot.add(hullGrp);
+      // Curved wooden galleon side profile via ExtrudeGeometry!
+      var shipShape = new THREE.Shape();
+      shipShape.moveTo(-7.2, -1.6);
+      shipShape.quadraticCurveTo(0, -2.55, 7.2, -1.6);
+      shipShape.lineTo(9.4, 1.95);
+      shipShape.lineTo(7.4, 1.65);
+      shipShape.lineTo(6.2, 0.45);
+      shipShape.lineTo(-6.2, 0.45);
+      shipShape.lineTo(-7.4, 1.95);
+      shipShape.lineTo(-9.4, 2.35);
+      shipShape.closePath();
+      var hullGeo = new THREE.ExtrudeGeometry(shipShape, { depth: 4.2, bevelEnabled: true, bevelThickness: 0.22, bevelSize: 0.14, bevelSegments: 2 });
+      hullGeo.rotateY(Math.PI / 2); // align length along Z axis!
+      hullGeo.translate(-2.1, 0, 0);
+      var hullMesh = new THREE.Mesh(hullGeo, mWoodHull); hullGrp.add(hullMesh);
+      registerRideClick(hullMesh, shipRide);
+      // Gold keel trim, raised bow/stern decks & glowing porthole windows
+      var keel = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.28, 14.2), mGoldTrim); keel.position.set(0, -0.1, 0); hullGrp.add(keel);
+      var bowSprit = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.22, 4.6, 7), mWoodDark); bowSprit.rotation.x = Math.PI * 0.40; bowSprit.position.set(0, 2.45, 9.8); hullGrp.add(bowSprit);
+      var sternLantern = new THREE.Mesh(new THREE.SphereGeometry(0.38, 8, 8), mBulbGold); sternLantern.position.set(0, 3.0, -8.8); hullGrp.add(sternLantern);
+      [-4.2, -2.1, 0, 2.1, 4.2].forEach(function(pz) {
+        [-2.28, 2.28].forEach(function(px) {
+          var port = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 8), mBulbGold);
+          port.rotation.z = Math.PI / 2; port.position.set(px, -0.65, pz); hullGrp.add(port);
+        });
+      });
+      // Center mast, furled sail & fluttering red pirate pennant
+      var mast = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 8.6, 8), mWoodDark); mast.position.set(0, 4.4, 0); hullGrp.add(mast);
+      var yard = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 5.2, 7), mWoodDark); yard.rotation.z = Math.PI / 2; yard.position.set(0, 6.4, 0.2); hullGrp.add(yard);
+      var sail = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.3), mSail); sail.position.set(0, 5.3, 0.32); hullGrp.add(sail);
+      tpShipFlag = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 2.1), mRedRide); tpShipFlag.position.set(0, 8.45, -1.0); hullGrp.add(tpShipFlag);
+      // Deck seating benches (4 rows facing outward/forward for MC + crossing NPCs!)
+      [-4.0, -1.5, 1.5, 4.0].forEach(function(bz, bi) {
+        var bench = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.42, 0.85), mRedRide); bench.position.set(0, 0.72, bz); hullGrp.add(bench);
+        var lapBar = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.10, 0.12), mGoldTrim); lapBar.position.set(0, 1.55, bz + (bz > 0 ? -0.42 : 0.42)); hullGrp.add(lapBar);
+        [-0.95, 0.95].forEach(function(sxOff) {
+          var anchorS = new THREE.Object3D(); anchorS.position.set(sxOff, -0.18, bz);
+          hullGrp.add(anchorS);
+          shipRide.seats.push({ anchor: anchorS, ry: bz > 0 ? Math.PI : 0, occupant: null, isPlayer: false, timer: 0, armMode: "scream" });
+        });
+      });
+      buildRideStationSign(-65.0, 123.5, -Math.PI * 0.5, "BAYWALK GALLEON", "SWINGING SHIP · PRESS E", shipRide);
+      tpRides.push(shipRide); tpRideById.ship = shipRide;
+
+      // Immediately seat 6 EXISTING crossing NPCs onto the rides so the park is ALIVE on frame 1! (Zero new NPCs created!)
+      var starterWalkers = [];
+      for (var nsi = 0; nsi < npcs.length; nsi++) {
+        var cand = npcs[nsi];
+        if (!cand.managedByPark && !cand.managedByCourt && !cand.managedByBaywalk && cand.kind === "walker") starterWalkers.push(cand);
+      }
+      var starterAssignments = [
+        { r: wheelRide, s: 0, dur: 24 }, { r: wheelRide, s: 8, dur: 30 },
+        { r: dropRide,  s: 1, dur: 20 }, { r: dropRide,  s: 5, dur: 26 },
+        { r: shipRide,  s: 0, dur: 22 }, { r: shipRide,  s: 5, dur: 28 }
+      ];
+      starterAssignments.forEach(function(asgn, idx) {
+        var nObj = starterWalkers[idx];
+        var st = asgn.r.seats[asgn.s];
+        if (!nObj || !st) return;
+        st.occupant = nObj; st.timer = asgn.dur;
+        nObj.pedState = "riding"; nObj.rideObj = asgn.r; nObj.rideSeat = st;
+        nObj.group.visible = true; nObj.group.scale.setScalar(1.0);
+        nObj.curNode = "d_tp_" + asgn.r.id;
+      });
+    }
+    buildSeasideThemePark();
+
+    function findFreeSeat(ride) {
+      if (!ride || !ride.seats) return null;
+      for (var i = 0; i < ride.seats.length; i++) {
+        if (!ride.seats[i].occupant && !ride.seats[i].isPlayer) return ride.seats[i];
+      }
+      return null;
+    }
+    function boardNpcOnRide(npc, ride) {
+      var seat = findFreeSeat(ride);
+      if (!seat) return false;
+      seat.occupant = npc;
+      seat.timer = 14 + Math.random() * 14;
+      npc.pedState = "riding";
+      npc.rideObj = ride;
+      npc.rideSeat = seat;
+      npc.group.visible = true;
+      npc.group.scale.setScalar(1.0);
+      npc.curSpeed = 0;
+      if (npc === activeTalkingNpc) closeRpgDialog();
+      return true;
+    }
+    function dismountNpcFromRide(npc) {
+      var ride = npc.rideObj;
+      if (npc.rideSeat) { npc.rideSeat.occupant = null; npc.rideSeat = null; }
+      npc.rideObj = null;
+      npc.group.quaternion.identity();
+      npc.group.rotation.set(0, 0, 0);
+      if (ride) {
+        npc.group.position.set(ride.boardX + (Math.random() - 0.5) * 1.4, ride.boardY, ride.boardZ + (Math.random() - 0.5) * 1.4);
+        npc.curNode = "d_tp_" + ride.id;
+      }
+      var nextDest = pickRandomOtherDoor(npc.curNode);
+      npc.targetDoor = nextDest;
+      npc.path = findPedPath(npc.curNode, nextDest);
+      npc.pathIdx = 0;
+      npc.pedState = "walking";
+    }
+    function boardThemeParkRide(ride) {
+      if (!ride || activePlayerRide) return;
+      if (activeShopOwner) closeActiveShopDialog(true);
+      if (activeTalkingNpc) closeRpgDialog();
+      if (isFlying) setFlightState(false, true);
+      var seat = findFreeSeat(ride);
+      if (!seat) { showDojoToast(ride.icon + " " + ride.name + " is full right now — try again in a moment!"); return; }
+      ridePrevCam.yaw = tCamYaw; ridePrevCam.pitch = tCamPitch; ridePrevCam.dist = tCamDist; ridePrevCam.topView = isTopView;
+      isTopView = false; topViewBlend = 0;
+      activePlayerRide = ride; activePlayerSeat = seat; seat.isPlayer = true;
+      groundRing.visible = false;
+      tCamYaw = ride.id === "wheel" ? Math.PI * 0.52 : (ride.id === "drop" ? Math.PI * 0.45 : Math.PI * 0.38);
+      tCamPitch = ride.id === "wheel" ? 0.04 : 0.14;
+      tCamDist = ride.id === "wheel" ? 11.5 : (ride.id === "drop" ? 15.5 : 19.5);
+      document.body.classList.add("is-riding");
+      if (wrbRideNameEl) wrbRideNameEl.textContent = ride.icon + " " + ride.name;
+      if (sfxEnabled) playWoodTap(720, 0.08);
+      showDojoToast(ride.icon + " All aboard " + ride.name + "! Drag to look around Manila Bay.");
+    }
+    function exitActiveRide(quiet) {
+      if (!activePlayerRide) return;
+      var ride = activePlayerRide;
+      if (activePlayerSeat) { activePlayerSeat.isPlayer = false; activePlayerSeat = null; }
+      activePlayerRide = null; activePlayerRidePhase = "";
+      document.body.classList.remove("is-riding");
+      groundRing.visible = true;
+      pTargetPos.set(ride.boardX, 0, ride.boardZ);
+      playerGroup.position.copy(pTargetPos);
+      playerGroup.quaternion.identity();
+      playerGroup.rotation.set(0, ride.exitRy || 0, 0);
+      bodyRig.rotation.x = 0; bodyRig.position.y = 0;
+      pRotY = ride.exitRy || 0;
+      ensureNotTrapped(pTargetPos, false);
+      tCamYaw = ridePrevCam.yaw; tCamPitch = ridePrevCam.pitch; tCamDist = ridePrevCam.dist; isTopView = ridePrevCam.topView;
+      if (!quiet && sfxEnabled) playWoodTap(520, 0.06);
+      if (!quiet) showDojoToast("👋 Exited " + ride.name + " safely!");
+    }
+    window.exitActiveRide = exitActiveRide;
+
+    function getNearestRide(maxDist) {
+      var best = null, bestD = maxDist || 10.5;
+      for (var i = 0; i < tpRides.length; i++) {
+        var r = tpRides[i];
+        var d = Math.hypot(playerGroup.position.x - r.boardX, playerGroup.position.z - r.boardZ);
+        if (d < bestD) { bestD = d; best = r; }
+      }
+      return best;
+    }
+
+    function updateThemePark(dt, t, damp) {
+      // 1) Bayside Eye Ferris Wheel — steady smooth rotation keeping every gondola upright!
+      if (tpWheelPivot) {
+        tpWheelAngle += dt * 0.14;
+        tpWheelPivot.rotation.x = tpWheelAngle;
+        for (var gi = 0; gi < tpWheelGondolas.length; gi++) tpWheelGondolas[gi].rotation.x = -tpWheelAngle;
+      }
+      // 2) Extreme Fall 58m Drop Tower — climb -> suspense hold -> thrilling gravity drop -> bounce -> board!
+      if (tpDropCarriage) {
+        var ds = tpDropState;
+        if (ds.phase === "board") {
+          ds.timer -= dt; ds.y += (1.8 - ds.y) * damp(0.18);
+          if (ds.timer <= 0) { ds.phase = "climb"; ds.vel = 0; }
+        } else if (ds.phase === "climb") {
+          ds.y += dt * 5.2;
+          if (ds.y >= 49.5) { ds.y = 49.5; ds.phase = "hold"; ds.timer = ds.peakHold; }
+        } else if (ds.phase === "hold") {
+          ds.timer -= dt;
+          if (ds.timer <= 0) { ds.phase = "drop"; ds.vel = 0; }
+        } else if (ds.phase === "drop") {
+          ds.vel -= 32.0 * dt;
+          ds.y += ds.vel * dt;
+          if (ds.y <= 3.1) { ds.y = 3.1; ds.vel = Math.abs(ds.vel) * 0.24; ds.phase = "bounce"; }
+        } else if (ds.phase === "bounce") {
+          ds.vel -= 22.0 * dt;
+          ds.y += ds.vel * dt;
+          if (ds.y <= 2.4 && ds.vel < 0) { ds.y = 2.4; ds.phase = "board"; ds.timer = ds.boardHold; }
+        }
+        tpDropCarriage.position.y = ds.y;
+        if (ds.beaconMat && currentNightGlow > 0.04) {
+          var flashOn = Math.sin(t * 4.2) > 0;
+          ds.beaconMat.color.setHex(flashOn ? 0xff3b30 : 0x551212);
+        }
+      }
+      // 3) Baywalk Galleon Swinging Pirate Ship — authentic smooth pendulum motion!
+      if (tpShipPivot) {
+        tpShipState.phase += dt * 1.18;
+        var env = 0.72 + 0.28 * Math.abs(Math.sin(t * 0.11));
+        tpShipState.angle = Math.sin(tpShipState.phase) * tpShipState.maxAng * env;
+        tpShipPivot.rotation.x = tpShipState.angle;
+        if (tpShipFlag) tpShipFlag.rotation.y = Math.sin(t * 5.2) * 0.25;
+      }
+      // 4) Sync LED chase lights softly at dusk/night
+      if (tpChaseMats.length && currentNightGlow > 0.04) {
+        var chaseStep = Math.floor(t * 2.2) % tpChaseMats.length;
+        for (var ci = 0; ci < tpChaseMats.length; ci++) {
+          var active = (ci === chaseStep || ci === (chaseStep + 2) % tpChaseMats.length);
+          tpChaseMats[ci].mat.color.setHex(tpChaseMats[ci].base).multiplyScalar(active ? 1.0 : 0.42);
+        }
+      }
+      // 5) Update seated NPCs on all 3 rides (zero allocations!)
+      var isDropThrill = tpDropState.phase === "drop" || tpDropState.phase === "hold";
+      var isShipHigh = Math.abs(tpShipState.angle) > 0.55;
+      for (var ri = 0; ri < tpRides.length; ri++) {
+        var ride = tpRides[ri];
+        for (var si = 0; si < ride.seats.length; si++) {
+          var st = ride.seats[si];
+          if (!st.occupant) continue;
+          var npc = st.occupant;
+          st.timer -= dt;
+          if (st.timer <= 0) { dismountNpcFromRide(npc); continue; }
+          st.anchor.getWorldPosition(_tpVecA);
+          st.anchor.getWorldQuaternion(_tpQuatA);
+          npc.group.position.copy(_tpVecA);
+          _tpQuatY.setFromAxisAngle(_tpUpAxis, st.ry);
+          npc.group.quaternion.copy(_tpQuatA).multiply(_tpQuatY);
+          npc.lL.rotation.x = -1.38; npc.lR.rotation.x = -1.38;
+          if ((ride.id === "drop" && isDropThrill) || (ride.id === "ship" && isShipHigh)) {
+            npc.aL.rotation.x = -2.45 + Math.sin(t * 11 + si) * 0.16;
+            npc.aR.rotation.x = -2.45 - Math.sin(t * 11 + si) * 0.16;
+          } else {
+            npc.aL.rotation.x = -0.85; npc.aR.rotation.x = -0.85;
+          }
+        }
+      }
+      // 6) Update ride HUD phase label if player is currently riding
+      if (activePlayerRide && wrbRidePhaseEl) {
+        var pTxt = activePlayerRide.id === "wheel" ? "Panorama · Manila Bay"
+          : (activePlayerRide.id === "drop" ? ("Status: " + tpDropState.phase.toUpperCase() + " · " + Math.round(tpDropCarriage ? tpDropCarriage.position.y : 0) + "m")
+          : ("Swing Angle: " + Math.round(Math.abs(tpShipState.angle) * 57.3) + "°"));
+        if (pTxt !== activePlayerRidePhase) { activePlayerRidePhase = pTxt; wrbRidePhaseEl.textContent = pTxt + " · Drag to Look"; }
+      }
+    }
+
     var carTrimMat     = new THREE.MeshStandardMaterial({ color: 0x1e242c, roughness: 0.72, metalness: 0.25 });
     var carChromeMat   = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.92 });
     var carGoldRimMat  = new THREE.MeshStandardMaterial({ color: 0xf0bd75, roughness: 0.22, metalness: 0.90 });
@@ -8921,7 +9581,7 @@
     }
     function ensureNotTrapped(pos, flyingMode) {
       var r = flyingMode ? 1.45 : 0.85, h = flyingMode ? BIKE_HALF_H : PLAYER_HALF_H;
-      var maxX = flyingMode ? 142 : 134, maxZ = flyingMode ? 135 : 128;
+      var maxX = flyingMode ? 142 : 134, maxZ = flyingMode ? 160 : 152;
       if (flyingMode && hitsColliderAt(pos.x, pos.z, pos.y, h, r)) {
         // Prefer clearing overhead bridges gracefully or pushing out horizontally
         if (!hitsColliderAt(pos.x, pos.z, pos.y + 3.2, h, r) && pos.y + 3.2 <= 44) pos.y += 3.2;
@@ -8985,11 +9645,21 @@
       syncFlightBarPos();
       if (activeTalkingNpc) updateRpgBubblePos();
       if (activeShopOwner) updateShopBubblePos();
+      if (rideBarEl && !document.body.classList.contains("world-hud-hidden")) {
+        rideBarEl.style.bottom = Math.round(getWorldHudTopOffset() + 14) + "px";
+      }
     };
     function updateNpcPromptUI() {
       if (!npcPromptEl) return;
-      var show = isWorldMode && !isPaused && !isFlying && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
+      var showNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
+      var showRide = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !!nearestRide && !activeTalkingNpc && !activeShopOwner;
+      var show = showNpc || showRide;
       npcPromptEl.classList.toggle("visible", show);
+      if (show && npcPromptTextEl) {
+        npcPromptTextEl.textContent = showRide
+          ? (nearestRide.icon + " Press E to Ride " + nearestRide.name)
+          : "Press E for Policy Reminder";
+      }
       if (show) syncNpcPromptPos();
     }
 
@@ -9227,8 +9897,9 @@
       },
       exit:function(){
         isWorldMode=false; isPaused=false; isTopView=false; topViewBlend=0;
+        if (typeof exitActiveRide === "function") exitActiveRide(true);
         closeActiveShopDialog(true);
-        setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null;
+        setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null; nearestRide=null;
         closeRpgDialog(); canvas.classList.remove("is-hovering","is-dragging");
         if (hoverPill) hoverPill.classList.remove("visible");
         if (npcPromptEl) npcPromptEl.classList.remove("visible");
@@ -9254,14 +9925,16 @@
         if (sfxEnabled) playWoodTap(isTopView ? 620 : 460, 0.045);
       },
       isTopView:function(){ return isTopView; },
-      toggleFlight:function(){ if (!isWorldMode || isPaused) return; setFlightState(!isFlying); },
+      toggleFlight:function(){ if (!isWorldMode || isPaused || activePlayerRide) return; setFlightState(!isFlying); },
       preset:function(n){
         if (isPaused) return;
+        if (typeof exitActiveRide === "function") exitActiveRide(true);
         setFlightState(false, true);
         if (n==="crossing"){ pTargetPos.set(0,0,8); tCamYaw=0; tCamPitch=0.04; tCamDist=15; }
         else if (n==="north"){ pTargetPos.set(0,0,-32); tCamYaw=0; tCamPitch=-0.04; tCamDist=14; }
         else if (n==="south"){ pTargetPos.set(0,0,32); tCamYaw=Math.PI; tCamPitch=-0.04; tCamDist=14; }
         else if (n==="inlife"){ pTargetPos.set(78,0,6); tCamYaw=Math.PI*0.58; tCamPitch=-0.10; tCamDist=22; pRotY=Math.PI*0.5; }
+        else if (n==="funpark"){ pTargetPos.set(-66.5,0,59.5); pRotY=0.1; tCamYaw=Math.PI*0.78; tCamPitch=0.08; tCamDist=26; }
         ensureNotTrapped(pTargetPos, false);
       },
       focusClient:function(pIdx){
@@ -9926,6 +10599,7 @@
           else if (u.kind==="landmark") hoverPill.textContent="🏢 "+u.title+" — "+u.desc;
           else if (u.kind==="parking") hoverPill.textContent="🅿️ "+u.title+" — "+u.desc;
           else if (u.kind==="shop711") hoverPill.textContent="🏪 "+u.title+" — "+u.desc;
+          else if (u.kind==="ride") hoverPill.textContent=u.ride.icon+" "+u.title+" — Click or Press E to Ride!";
           else hoverPill.textContent="🔍 "+u.clientName+" ("+u.sector+") — Click for Policies";
           hoverPill.classList.add("visible");
         }
@@ -9966,6 +10640,7 @@
           else if (u.kind==="landmark") { showDojoToast("🏢 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(580,0.06); }
           else if (u.kind==="parking") { showDojoToast("🅿️ "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(660,0.05); }
           else if (u.kind==="shop711") { showDojoToast("🏪 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(700,0.05); }
+          else if (u.kind==="ride") { if (activePlayerRide === u.ride) exitActiveRide(); else { if (activePlayerRide) exitActiveRide(true); boardThemeParkRide(u.ride); } }
           else if (u.policyIndex>=0) { if (!mgHandleBillboardClick(u.policyIndex, u.clientName)) { if (sfxEnabled) playWoodTap(520,0.055); window.openWorldPolicyDrawer(u.policyIndex,u.sector); } }
         }
       }
@@ -9996,12 +10671,17 @@
       if (/INPUT|TEXTAREA|SELECT/i.test((ev.target&&ev.target.tagName)||"")) return;
       var k=ev.key.toLowerCase();
       if (ev.key==="Escape") {
+        if (activePlayerRide) { exitActiveRide(); return; }
         if (activeTalkingNpc) { closeRpgDialog(); return; }
         if (activeShopOwner) { closeActiveShopDialog(false); return; }
         window.exitWorldView();
         return;
       }
       if (isPaused) { ev.preventDefault(); return; }
+      if (activePlayerRide) {
+        if (k==="e") exitActiveRide();
+        return;
+      }
       if (activeShopOwner) {
         if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)!==-1) ev.preventDefault();
         if (k==="e") closeActiveShopDialog(false);
@@ -10015,6 +10695,7 @@
           if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
           else if (!mgHandleNpcInteract(nearestNpc)) { if (activeTalkingNpc === nearestNpc) closeRpgDialog(); else openNpcDialog(nearestNpc); }
         }
+        else if (nearestRide && !isFlying) { boardThemeParkRide(nearestRide); }
         else if (!isFlying && Math.hypot(playerGroup.position.x - ARCADE_POS.x, playerGroup.position.z - ARCADE_POS.z) < 6.5) { window.startMiniGame("quiz"); }
       }
       else if (k==="v") window.toggleWorldTopView();
@@ -10270,6 +10951,18 @@
         }
       }
 
+      // Auto-lit MOA Seaside Fun Park carnival bulbs, chasing LEDs & promenade pools
+      if (typeof tpNightMats !== "undefined" && tpNightMats.length) {
+        for (var tnm = 0; tnm < tpNightMats.length; tnm++) {
+          _lerpHexColor(tpNightMats[tnm].mat.color, tpNightMats[tnm].day, tpNightMats[tnm].night, nightGlow);
+        }
+        for (var tpp = 0; tpp < tpPools.length; tpp++) {
+          var poolObj = tpPools[tpp];
+          poolObj.mat.opacity = nightGlow * poolObj.maxOp;
+          if (poolObj.meshes) for (var pm = 0; pm < poolObj.meshes.length; pm++) poolObj.meshes[pm].visible = lightsOn;
+        }
+      }
+
       // Smart PointLight culling — truly OFF (visible=false) during bright daylight!
       var ptMult = _lerpNum(A.ptMult, B.ptMult, f);
       var sqI = _lerpNum(A.sqI, B.sqI, f);
@@ -10301,7 +10994,21 @@
       if (isWorldMode) {
         if (!isPaused) {
           var mLen = 0;
-          if (!activeShopOwner) {
+          if (activePlayerRide && activePlayerSeat) {
+            // MC seated inside the active ride with dynamic pose
+            activePlayerSeat.anchor.getWorldPosition(_tpVecA);
+            activePlayerSeat.anchor.getWorldQuaternion(_tpQuatA);
+            playerGroup.position.copy(_tpVecA);
+            pTargetPos.copy(_tpVecA);
+            _tpQuatY.setFromAxisAngle(_tpUpAxis, activePlayerSeat.ry);
+            playerGroup.quaternion.copy(_tpQuatA).multiply(_tpQuatY);
+            legL.rotation.x = -1.38; legR.rotation.x = -1.38;
+            var thrillMC = (activePlayerRide.id === "drop" && (tpDropState.phase === "drop" || tpDropState.phase === "hold"))
+              || (activePlayerRide.id === "ship" && Math.abs(tpShipState.angle) > 0.55);
+            if (thrillMC) { armL.rotation.x = -2.48 + Math.sin(t * 12) * 0.16; armR.rotation.x = -2.48 - Math.sin(t * 12) * 0.16; }
+            else { armL.rotation.x = -0.82; armR.rotation.x = -0.82; }
+            bodyRig.position.y = 0;
+          } else if (!activeShopOwner) {
             var spd = (isFlying ? (keysDown["shift"] ? 1.35 : 0.85) : (keysDown["shift"] ? 0.92 : 0.48)) * dtScale;
             var fwdX = Math.sin(cCamYaw), fwdZ = -Math.cos(cCamYaw), rgtX = Math.cos(cCamYaw), rgtZ = Math.sin(cCamYaw), mx = 0, mz = 0;
             if (keysDown["w"] || keysDown["arrowup"]) { mx += fwdX; mz += fwdZ; }
@@ -10322,7 +11029,7 @@
               mx /= mLen; mz /= mLen;
               var colR = isFlying ? 1.45 : 0.85;
               var colH = isFlying ? BIKE_HALF_H : PLAYER_HALF_H;
-              var bMaxX = isFlying ? 142 : 134, bMaxZ = isFlying ? 135 : 128;
+              var bMaxX = isFlying ? 142 : 134, bMaxZ = isFlying ? 160 : 152;
               resolveHorizontalMove(pTargetPos, pTargetPos.x + mx * spd, pTargetPos.z + mz * spd, colR, colH, bMaxX, bMaxZ);
               var dRot = Math.atan2(mx, mz), diff = ((dRot - pRotY + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
               pRotY += diff * damp(0.24);
@@ -10370,7 +11077,9 @@
           scarfTailR.rotation.x = scarfBase + Math.sin(t * (isFlying ? 11 : 4.2) + 0.9) * scarfAmp;
           scarfTipR.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 0.2) * scarfAmp;
           if (femPonytail.visible) { femPonytail.rotation.x = (scarfBase * 0.45) + scWave * (scarfAmp * 0.65); }
-          playerGroup.position.lerp(pTargetPos, damp(0.28)); playerGroup.rotation.y = pRotY;
+          if (!activePlayerRide) {
+            playerGroup.position.lerp(pTargetPos, damp(0.28)); playerGroup.rotation.y = pRotY;
+          }
 
           if (seStoreLight) {
             var _sd7 = Math.hypot(playerGroup.position.x - 60, playerGroup.position.z + 30);
@@ -10404,14 +11113,14 @@
             camera.lookAt(camLookCur);
           }
 
-          nearestNpc = null; var minD = 5.5;
-          if (!isFlying && !activeShopOwner) {
+          nearestNpc = null; nearestRide = null; var minD = 5.5;
+          if (!isFlying && !activeShopOwner && !activePlayerRide) {
             for (var si = 0; si < shopOwners.length; si++) {
               var sd = Math.hypot(shopOwners[si].wx - playerGroup.position.x, shopOwners[si].wz - playerGroup.position.z);
               if (sd < 7.2 && sd < minD + 1.8) { minD = sd; nearestNpc = shopOwners[si]; }
             }
             for (var ni = 0; ni < npcs.length; ni++) {
-              if (!npcs[ni].group.visible || npcs[ni].pedState === "inside") continue;
+              if (!npcs[ni].group.visible || npcs[ni].pedState === "inside" || npcs[ni].pedState === "riding") continue;
               var nd = Math.hypot(npcs[ni].group.position.x - playerGroup.position.x, npcs[ni].group.position.z - playerGroup.position.z);
               if (nd < minD) { minD = nd; nearestNpc = npcs[ni]; }
             }
@@ -10419,6 +11128,7 @@
               var scd = Math.hypot(seCustomers[sci].group.position.x - playerGroup.position.x, seCustomers[sci].group.position.z - playerGroup.position.z);
               if (scd < minD) { minD = scd; nearestNpc = seCustomers[sci]; }
             }
+            if (!nearestNpc) nearestRide = getNearestRide(10.5);
           }
           updateNpcPromptUI();
           mgTick(dt, t);
@@ -10753,6 +11463,8 @@
               np.pedState = "inside";
               np.stayTimer = 2.8 + Math.random() * 4.5;
             }
+          } else if (np.pedState === "riding") {
+            // Position & posture smoothly updated by updateThemePark() each frame
           } else {
             if (np.pedState === "exiting") {
               np.doorFade = Math.min(1.0, np.doorFade + dt * 2.1);
@@ -10761,10 +11473,15 @@
             }
             var step = np.path && np.path[np.pathIdx];
             if (!step) {
-              // Arrived at building doorway or open-air park/court hangout!
+              // Arrived at building doorway, theme park ride station, or open-air hangout!
               np.curNode = np.targetDoor || np.curNode;
               var arrNode = PED_NODES[np.curNode];
-              if (arrNode && arrNode.openAir) {
+              if (arrNode && arrNode.rideId && tpRideById[arrNode.rideId]) {
+                if (!boardNpcOnRide(np, tpRideById[arrNode.rideId])) {
+                  var nxtR = pickRandomOtherDoor(np.curNode);
+                  np.targetDoor = nxtR; np.path = findPedPath(np.curNode, nxtR); np.pathIdx = 0;
+                }
+              } else if (arrNode && arrNode.openAir) {
                 np.pedState = "hangout";
                 var sMin = (arrNode.stayMin !== undefined) ? arrNode.stayMin : 5.0;
                 var sMax = (arrNode.stayMax !== undefined) ? arrNode.stayMax : 10.0;
@@ -11092,6 +11809,7 @@
           if (t - lastTodAppliedAt > 3 || lastTodAppliedAt < 0) applyTimeOfDay(false);
         }
         heroTagSprite.visible = isWorldMode && !isPaused && !activeShopOwner;
+        if (typeof updateThemePark === "function") updateThemePark(dt, t, damp);
         haloRing.rotation.z = t * 0.22; shHalo.rotation.z = -t * 0.25;
         _ptcTick++;
         if (_ptcTick % 2 === 0 || !isWorldMode) {
@@ -11210,6 +11928,19 @@
       sc.strokeRect(bx(51.5), bz(-38), 17 * MM_SCALE, 16 * MM_SCALE);
       sc.fillStyle = "#008060"; sc.font = "bold 7px Arial";
       sc.fillText("7", bx(66.2), bz(-30));
+      // MOA Seaside Fun Park (SW Coastal Deck + 3 Rides)
+      sc.fillStyle = "#5c4033"; sc.strokeStyle = "#f97316"; sc.lineWidth = 1;
+      sc.fillRect(bx(-74.5), bz(56.5), 30.5 * MM_SCALE, 55.5 * MM_SCALE);
+      sc.strokeRect(bx(-74.5), bz(56.5), 30.5 * MM_SCALE, 55.5 * MM_SCALE);
+      sc.fillRect(bx(-72.0), bz(112.0), 28.0 * MM_SCALE, 33.0 * MM_SCALE);
+      sc.strokeRect(bx(-72.0), bz(112.0), 28.0 * MM_SCALE, 33.0 * MM_SCALE);
+      // Bayside Eye Ferris Wheel icon
+      sc.strokeStyle = "#7efae9"; sc.lineWidth = 1.5;
+      sc.beginPath(); sc.arc(bx(-57.2), bz(76.5), 4.0, 0, Math.PI * 2); sc.stroke();
+      // Extreme Fall Drop Tower icon
+      sc.fillStyle = "#ef4444"; sc.fillRect(bx(-57.5) - 2.5, bz(102.5) - 2.5, 5, 5);
+      // Baywalk Galleon Ship icon
+      sc.fillStyle = "#facc15"; sc.fillRect(bx(-57.2) - 2, bz(128.0) - 4, 4, 8);
     }
 
     function drawWorldMinimap(t) {
