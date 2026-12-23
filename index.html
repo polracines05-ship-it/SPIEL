@@ -291,8 +291,11 @@
   .mp-input:focus{border-color:#38bdf8}
   .mp-btn{background:linear-gradient(180deg,#0284c7,#0369a1);border:1px solid #38bdf8;color:#fff;font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:6px 10px;border-radius:2px;cursor:pointer;white-space:nowrap}
   .mp-btn:hover{background:linear-gradient(180deg,#0ea5e9,#0284c7)}
+  .mp-btn:disabled{opacity:.68;cursor:wait}
   .mp-btn.warn{background:rgba(153,27,27,.9);border-color:#f87171}
   .mp-btn.warn:hover{background:#b91c1c}
+  .mp-hint{font-size:.66rem;line-height:1.38;color:#bae6fd;background:rgba(12,74,110,.45);border:1px solid rgba(56,189,248,.4);padding:6px 8px;border-radius:2px;display:flex;flex-direction:column;gap:6px}
+  body.world-mode.mp-drawer-open .world-minimap{display:none!important}
   .mp-sec-lbl{font-size:.63rem;letter-spacing:.1em;color:#7dd3fc;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
   .mp-chip-list{display:flex;flex-wrap:wrap;gap:4px}
   .mp-user-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(15,23,42,.92);border:1px solid rgba(240,189,117,.5);color:#f8fafc;font-family:var(--font-mono);font-size:.66rem;font-weight:700;padding:3px 7px;border-radius:2px;cursor:pointer}
@@ -692,6 +695,10 @@
     <div id="mpSignedOutView" style="display:flex;flex-direction:column;gap:8px;">
       <div class="mp-note">Mag-sign in gamit ang Google para makita mo ang mga katrabaho mo sa loob ng Cyber-Edo, may kanya-kanyang character, emotes, at live chat!</div>
       <button type="button" class="mp-btn" id="mpSignInBtn" onclick="mpSignIn()">Sign in with Google</button>
+      <div class="mp-hint" id="mpSignInHint" style="display:none;">
+        <span>Walang lumabas na Google window? I-allow ang popups sa browser o buksan ang app sa bagong tab, tapos subukan ulit.</span>
+        <button type="button" class="mp-mini-btn" style="align-self:flex-start;" onclick="mpResetSignIn()">Cancel / Try Again</button>
+      </div>
     </div>
     <div id="mpLobbyView" style="display:none;flex-direction:column;gap:8px;">
       <div class="mp-note">Ilagay ang room code (pareho dapat kayo ng mga katrabaho mo para magkita-kita sa loob).</div>
@@ -1995,7 +2002,7 @@
     window.syncPauseMenuUI();
   };
   window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); };
-  window.exitWorldView = function() { if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
+  window.exitWorldView = function() { if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk","mp-drawer-open"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
   window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
   window.toggleWorldFlight = function() { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.toggleFlight(); };
@@ -12556,17 +12563,43 @@
     var set = getActiveArmorSet(key);
     return (set && set.glow) ? set.glow : "#38bdf8";
   }
+  function mpShowLocalErr(msg) {
+    var errBox = document.getElementById("mpErrBox");
+    if (!errBox) return;
+    if (msg) { errBox.style.display = "block"; errBox.textContent = msg; }
+    else { errBox.style.display = "none"; errBox.textContent = ""; }
+  }
   window.toggleMpDrawer = function(force) {
     var el = document.getElementById("mpHangoutDrawer");
     if (!el) return;
     mpDrawerOpen = (typeof force === "boolean") ? force : !mpDrawerOpen;
     el.classList.toggle("open", mpDrawerOpen);
-    if (mpDrawerOpen && window.dojoMP && typeof window.dojoMP.getStatus === "function") {
-      window.onDojoMPUpdate(window.dojoMP.getStatus());
+    document.body.classList.toggle("mp-drawer-open", mpDrawerOpen);
+    if (mpDrawerOpen) {
+      if (window.dojoMP && typeof window.dojoMP.getStatus === "function") {
+        window.onDojoMPUpdate(window.dojoMP.getStatus());
+      } else {
+        mpShowLocalErr("Naglo-load pa ang Tagpuan login module. Kung hindi mawala ito, i-refresh ang page (Ctrl+R / F5).");
+      }
     }
   };
   window.mpSignIn = function() {
-    if (window.dojoMP) window.dojoMP.signIn();
+    if (!window.dojoMP || typeof window.dojoMP.signIn !== "function") {
+      mpShowLocalErr("Hindi pa na-load ang Tagpuan login module. I-refresh ang page (Ctrl+R / F5) at subukan ulit.");
+      return;
+    }
+    mpShowLocalErr("");
+    window.dojoMP.signIn();
+  };
+  window.mpResetSignIn = function() {
+    if (window.dojoMP && typeof window.dojoMP.resetSignIn === "function") {
+      window.dojoMP.resetSignIn();
+    } else {
+      var btn = document.getElementById("mpSignInBtn");
+      if (btn) { btn.disabled = false; btn.textContent = "Sign in with Google"; }
+      var hint = document.getElementById("mpSignInHint");
+      if (hint) hint.style.display = "none";
+    }
   };
   window.mpSignOut = function() {
     if (window.dojoMP) window.dojoMP.signOut();
@@ -12627,6 +12660,13 @@
     if (vOut && vLobby && vRoom) {
       if (!snap.signedIn) {
         vOut.style.display = "flex"; vLobby.style.display = "none"; vRoom.style.display = "none";
+        var siBtn = document.getElementById("mpSignInBtn");
+        if (siBtn) {
+          siBtn.disabled = !!snap.signingIn;
+          siBtn.textContent = snap.signingIn ? "Opening Google Sign-In..." : "Sign in with Google";
+        }
+        var siHint = document.getElementById("mpSignInHint");
+        if (siHint) siHint.style.display = (snap.signingIn && snap.signInSlow) ? "flex" : "none";
       } else if (!snap.connected) {
         vOut.style.display = "none"; vLobby.style.display = "flex"; vRoom.style.display = "none";
         var lbl = document.getElementById("mpSignedInLabel");
