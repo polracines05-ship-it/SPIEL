@@ -760,7 +760,10 @@
         <div class="arc-status-ov hidden" id="tetStatusOv">
           <div class="arc-title" id="tetStatusTitle">PAUSED</div>
           <div style="font-size:.78rem;color:#cbd5e1;" id="tetStatusSub"></div>
-          <button type="button" class="arc-btn primary" id="tetStatusBtn" onclick="tetrisStart()">↻ Play Again</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="arc-btn primary" id="tetResumeBtn" onclick="tetrisTogglePause()" style="display:none;">▶ Resume</button>
+            <button type="button" class="arc-btn primary" id="tetStatusBtn" onclick="tetrisStart()">↻ Play Again</button>
+          </div>
         </div>
       </div>
       <div class="tetris-side">
@@ -2089,7 +2092,7 @@
     window.syncPauseMenuUI();
   };
   window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); };
-  window.exitWorldView = function() { if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk","sword-drawn","in-arena-wave","in-hover-race"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
+  window.exitWorldView = function() { if (worldCamControl && worldCamControl.captureBeforeExit) worldCamControl.captureBeforeExit(); if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk","sword-drawn","in-arena-wave","in-hover-race","is-riding"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
   window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
   window.toggleWorldFlight = function() { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.toggleFlight(); };
@@ -10240,17 +10243,169 @@
     };
     worldSceneHooks.closeShop = closeActiveShopDialog;
 
+    var citySession = null;
+    function captureCitySession() {
+      if (!isWorldMode) return;
+      var wpdEl = document.getElementById("worldPolicyDrawer");
+      var wpdSecEl = document.getElementById("wpdSector");
+      var arcGame = (typeof window.getActiveArcGame === "function") ? window.getActiveArcGame() : null;
+      var rideSeatIdx = (activePlayerRide && activePlayerSeat && activePlayerRide.seats) ? activePlayerRide.seats.indexOf(activePlayerSeat) : -1;
+      var mgSnap = null;
+      if (mgState) {
+        mgSnap = {
+          state: Object.assign({}, mgState),
+          gotFlags: mgState.id === "collect" ? collectMeshes.map(function(c){ return !!c.got; }) : null
+        };
+      }
+      citySession = {
+        px: pTargetPos.x, py: pTargetPos.y, pz: pTargetPos.z,
+        pRotY: pRotY,
+        yaw: tCamYaw, pitch: tCamPitch, dist: tCamDist,
+        topView: !!isTopView, topViewDist: topViewDist,
+        lookX: camLookCur.x, lookY: camLookCur.y, lookZ: camLookCur.z,
+        isFlying: !!isFlying,
+        swordDrawn: !!swordDrawn,
+        arcGame: arcGame,
+        rideId: activePlayerRide ? activePlayerRide.id : null,
+        rideSeatIdx: rideSeatIdx,
+        ridePovMode: !!ridePovMode,
+        ridePrevCam: { yaw: ridePrevCam.yaw, pitch: ridePrevCam.pitch, dist: ridePrevCam.dist, topView: !!ridePrevCam.topView },
+        inHoverRace: !!isHoverRacing,
+        hrState: isHoverRacing ? Object.assign({}, hrState) : null,
+        hrAi: isHoverRacing ? hrAiModels.map(function(a){ return { u: a.u, lap: a.lap }; }) : null,
+        inArenaWave: !!arenaWaveActive,
+        arenaWave: arenaWave, arenaScore: arenaScore, arenaTimeLeft: arenaTimeLeft,
+        arenaBots: arenaWaveActive ? arenaBots.map(function(b){ return { x: b.x, z: b.z, hp: b.hp, phase: b.phase, spd: b.spd }; }) : null,
+        mg: mgSnap,
+        policyOpen: !!(wpdEl && wpdEl.classList.contains("open")),
+        policyIdx: activeWorldPolicyIdx,
+        policySector: wpdSecEl ? wpdSecEl.textContent.replace(/\s*\/\/\s*SPONSOR POLICY$/i, "") : ""
+      };
+    }
+
     worldCamControl={
+      captureBeforeExit: captureCitySession,
       enter:function(){
-        isWorldMode=true; isPaused=false; isTopView=false; topViewBlend=0; topViewDist=44;
+        isWorldMode=true; isPaused=false;
         closeActiveShopDialog(true);
-        setFlightState(false, true); pTargetPos.set(0,0,12); playerGroup.position.copy(pTargetPos); pRotY=Math.PI; playerGroup.rotation.y=pRotY;
-        tCamYaw=0; cCamYaw=0; tCamPitch=0.04; cCamPitch=0.04; tCamDist=14.5; cCamDist=14.5;
-        camLookCur.set(0, 2.8, 12);
         var sel=document.getElementById("worldFlySelect"); if (sel) sel.value="";
+        if (citySession) {
+          var s = citySession; citySession = null;
+          isTopView = !!s.topView; topViewBlend = isTopView ? 1 : 0; topViewDist = s.topViewDist || 44;
+          setFlightState(!!s.isFlying, true);
+          pTargetPos.set(s.px, s.py, s.pz); playerGroup.position.copy(pTargetPos);
+          pRotY = s.pRotY; playerGroup.rotation.y = pRotY;
+          tCamYaw = s.yaw; cCamYaw = s.yaw; tCamPitch = s.pitch; cCamPitch = s.pitch;
+          tCamDist = s.dist; cCamDist = s.dist;
+          camLookCur.set(s.lookX, s.lookY, s.lookZ);
+          playerGroup.visible = true; groundRing.visible = true;
+
+          if (s.inHoverRace && s.hrState) {
+            isHoverRacing = true; isTopView = false; topViewBlend = 0; setFlightState(false, true);
+            document.body.classList.add("in-hover-race");
+            hrState = Object.assign({}, s.hrState);
+            if (hrPlayerCraft) hrPlayerCraft.visible = true;
+            if (s.hrAi) {
+              for (var ai = 0; ai < hrAiModels.length && ai < s.hrAi.length; ai++) {
+                hrAiModels[ai].u = s.hrAi[ai].u;
+                hrAiModels[ai].lap = s.hrAi[ai].lap;
+                hrAiModels[ai].grp.visible = true;
+              }
+            }
+            playerGroup.visible = false;
+            groundRing.visible = false;
+            heroTagSprite.visible = false;
+          } else if (s.rideId && tpRideById[s.rideId]) {
+            var ride = tpRideById[s.rideId];
+            var seat = (s.rideSeatIdx >= 0 && ride.seats && ride.seats[s.rideSeatIdx] && !ride.seats[s.rideSeatIdx].occupant) ? ride.seats[s.rideSeatIdx] : findFreeSeat(ride);
+            if (seat) {
+              isTopView = false; topViewBlend = 0; setFlightState(false, true);
+              ridePrevCam.yaw = s.ridePrevCam.yaw; ridePrevCam.pitch = s.ridePrevCam.pitch;
+              ridePrevCam.dist = s.ridePrevCam.dist; ridePrevCam.topView = s.ridePrevCam.topView;
+              activePlayerRide = ride; activePlayerSeat = seat; seat.isPlayer = true;
+              ridePovMode = !!s.ridePovMode;
+              groundRing.visible = false;
+              playerGroup.visible = !ridePovMode;
+              heroTagSprite.visible = false;
+              if (wrbCamBtnEl) wrbCamBtnEl.textContent = ridePovMode ? "🎥 POV (V)" : "🌍 Orbit (V)";
+              if (wrbRideNameEl) wrbRideNameEl.textContent = ride.icon + " " + ride.name;
+              document.body.classList.add("is-riding");
+              activePlayerRidePhase = "";
+            }
+          } else if (s.inArenaWave) {
+            clearArenaBots();
+            arenaWaveActive = true; arenaWave = s.arenaWave; arenaScore = s.arenaScore; arenaTimeLeft = s.arenaTimeLeft;
+            document.body.classList.add("in-arena-wave");
+            if (!swordDrawn && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(true, true);
+            if (s.arenaBots && s.arenaBots.length) {
+              for (var bi = 0; bi < s.arenaBots.length; bi++) {
+                var bd = s.arenaBots[bi];
+                spawnArenaBot(bi);
+                var nb = arenaBots[arenaBots.length - 1];
+                if (nb) {
+                  nb.x = bd.x; nb.z = bd.z; nb.hp = bd.hp; nb.phase = bd.phase; nb.spd = bd.spd;
+                  nb.grp.position.set(bd.x, 0.28, bd.z);
+                }
+              }
+            }
+          } else {
+            if (s.swordDrawn && !s.isFlying && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(true, true);
+            if (s.mg && s.mg.state) {
+              mgState = s.mg.state;
+              lastMgId = mgState.id;
+              if (mgState.id === "collect") {
+                for (var ci = 0; ci < collectMeshes.length; ci++) {
+                  var isGot = !!(s.mg.gotFlags && s.mg.gotFlags[ci]);
+                  collectMeshes[ci].got = isGot;
+                  collectMeshes[ci].grp.visible = !isGot;
+                }
+                if (mgHudEl) mgHudEl.classList.add("active");
+                if (mgHudName) mgHudName.textContent = "🏮 LANTERN COLLECT";
+              } else if (mgState.id === "scavenger") {
+                if (mgHudEl) mgHudEl.classList.add("active");
+                if (mgHudName) mgHudName.textContent = "🔍 POLICY SCAVENGER";
+                if (mgTimerBar) mgTimerBar.style.display = "block";
+              } else if (mgState.id === "delivery") {
+                if (mgHudEl) mgHudEl.classList.add("active");
+                if (mgHudName) mgHudName.textContent = "🍜 FOOD DELIVERY RUN";
+                if (mgTimerBar) mgTimerBar.style.display = "block";
+                if (mgState.stage === "pickup" && mgState.stall) setMgBeacon(mgState.stall.x, 0.2, mgState.stall.z, 0xffb74d, 5.2);
+                else if (mgState.npc) setMgBeacon(mgState.npc.group.position.x, 0, mgState.npc.group.position.z, 0x00e5cc, 6.2);
+              } else if (mgState.id === "patrol") {
+                if (mgHudEl) mgHudEl.classList.add("active");
+                if (mgHudName) mgHudName.textContent = "🚨 NPC PATROL ALERT";
+                if (mgTimerBar) mgTimerBar.style.display = "block";
+                if (mgState.npc) setMgBeacon(mgState.npc.group.position.x, 0, mgState.npc.group.position.z, 0xe63b2e, 6.2);
+                if (mgState.modalOpen && !mgState.answered) openPatrolModal();
+              } else if (mgState.id === "quiz") {
+                var savedQT = mgState.qTime;
+                var qmEl = document.getElementById("mgQuizModal");
+                if (qmEl) qmEl.classList.add("open");
+                renderQuizQuestion();
+                if (typeof savedQT === "number") mgState.qTime = savedQT;
+              }
+            }
+            if (s.policyOpen && s.policyIdx >= 0 && typeof window.openWorldPolicyDrawer === "function") {
+              window.openWorldPolicyDrawer(s.policyIdx, s.policySector);
+            }
+          }
+
+          if (s.arcGame === "tetris" && typeof window.openTetrisGame === "function") window.openTetrisGame();
+          else if (s.arcGame === "slots" && typeof window.openSlotsGame === "function") window.openSlotsGame();
+          else if (s.arcGame === "shuriken" && typeof window.openShurikenGame === "function") window.openShurikenGame();
+
+          showDojoToast("↩️ Resumed right where you left off!");
+        } else {
+          isTopView=false; topViewBlend=0; topViewDist=44;
+          setFlightState(false, true); pTargetPos.set(0,0,12); playerGroup.position.copy(pTargetPos); pRotY=Math.PI; playerGroup.rotation.y=pRotY;
+          playerGroup.visible=true; groundRing.visible=true;
+          tCamYaw=0; cCamYaw=0; tCamPitch=0.04; cCamPitch=0.04; tCamDist=14.5; cCamDist=14.5;
+          camLookCur.set(0, 2.8, 12);
+        }
         updateNpcPromptUI();
       },
       exit:function(){
+        if (isWorldMode && !citySession) captureCitySession();
         isWorldMode=false; isPaused=false; isTopView=false; topViewBlend=0;
         if (typeof exitActiveRide === "function") exitActiveRide(true);
         if (typeof window.exitHoverRace === "function") window.exitHoverRace(true);
@@ -13537,6 +13692,7 @@
   "use strict";
   window.__arcModalOpen = false;
   var activeArcGame = null;
+  window.getActiveArcGame = function() { return activeArcGame; };
   var arcAudioCtx = null;
   function arcTone(freq, dur, type, vol, slide) {
     try {
@@ -13565,7 +13721,7 @@
   // =========================================================================
   // GAME 1: EDO TETRIS (10x20, 7-Bag, Hold, Next, Ghost, Wall Kicks, Levels)
   // =========================================================================
-  var TET_W = 10, TET_H = 20, TET_SZ = 24, TET_KEY = "dojo_tetris_best_v1";
+  var TET_W = 10, TET_H = 20, TET_SZ = 24, TET_KEY = "dojo_tetris_best_v1", TET_SAVE_KEY = "dojo_tetris_save_v1";
   var TET_SHAPES = {
     I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
     O: [[1,1],[1,1]],
@@ -13652,16 +13808,82 @@
     if (tetCollides(tetCur.m, tetCur.x, tetCur.y)) tetGameOver();
     tetSyncUI();
   }
+  function tetHasActiveRun() {
+    return !tetOver && tetBoard.length === TET_H && !!tetCur;
+  }
+  function tetSaveState() {
+    if (!tetHasActiveRun()) return;
+    try {
+      localStorage.setItem(TET_SAVE_KEY, JSON.stringify({
+        board: tetBoard,
+        bag: tetBag,
+        cur: tetCur,
+        next: tetNext,
+        hold: tetHold,
+        canHold: !!tetCanHold,
+        score: tetScore,
+        lines: tetLines,
+        level: tetLevel,
+        dropTimer: tetDropTimer
+      }));
+    } catch (e) {}
+  }
+  function tetClearSave() {
+    try { localStorage.removeItem(TET_SAVE_KEY); } catch (e) {}
+  }
+  function tetLoadState() {
+    try {
+      var raw = localStorage.getItem(TET_SAVE_KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.board) || d.board.length !== TET_H || !d.cur || !Array.isArray(d.cur.m) || !TET_SHAPES[d.cur.type]) return false;
+      tetBoard = d.board;
+      tetBag = Array.isArray(d.bag) ? d.bag : [];
+      tetCur = d.cur;
+      tetNext = TET_SHAPES[d.next] ? d.next : tetPull();
+      tetHold = (d.hold && TET_SHAPES[d.hold]) ? d.hold : null;
+      tetCanHold = d.canHold !== false;
+      tetScore = Number(d.score || 0);
+      tetLines = Number(d.lines || 0);
+      tetLevel = Math.max(1, Number(d.level || 1));
+      tetDropTimer = Number(d.dropTimer || 0);
+      tetPaused = true;
+      tetOver = false;
+      tetLastTs = 0;
+      return true;
+    } catch (e) { return false; }
+  }
+  function tetSyncStatusOv() {
+    var ov = document.getElementById("tetStatusOv");
+    var titleEl = document.getElementById("tetStatusTitle");
+    var subEl = document.getElementById("tetStatusSub");
+    var resBtn = document.getElementById("tetResumeBtn");
+    var statusBtn = document.getElementById("tetStatusBtn");
+    var pb = document.getElementById("tetPauseBtn");
+    if (pb) pb.textContent = tetPaused ? "▶ Resume" : "⏸ Pause";
+    if (!ov) return;
+    if (tetOver) {
+      var best = Math.max(getBest(TET_KEY), tetScore);
+      ov.classList.remove("hidden");
+      if (titleEl) titleEl.textContent = "GAME OVER";
+      if (subEl) subEl.textContent = "Score: " + tetScore + " · Best: " + best;
+      if (resBtn) resBtn.style.display = "none";
+      if (statusBtn) { statusBtn.textContent = "↻ Play Again"; statusBtn.className = "arc-btn primary"; }
+    } else if (tetPaused) {
+      ov.classList.remove("hidden");
+      if (titleEl) titleEl.textContent = "PAUSED";
+      if (subEl) subEl.textContent = "Score: " + tetScore + " · Press P or Resume";
+      if (resBtn) resBtn.style.display = "";
+      if (statusBtn) { statusBtn.textContent = "↻ Restart"; statusBtn.className = "arc-btn"; }
+    } else {
+      ov.classList.add("hidden");
+    }
+  }
   function tetGameOver() {
     tetOver = true;
-    var best = saveBest(TET_KEY, tetScore);
-    var ov = document.getElementById("tetStatusOv");
-    if (ov) {
-      ov.classList.remove("hidden");
-      document.getElementById("tetStatusTitle").textContent = "GAME OVER";
-      document.getElementById("tetStatusSub").textContent = "Score: " + tetScore + " · Best: " + best;
-      document.getElementById("tetStatusBtn").textContent = "↻ Play Again";
-    }
+    tetClearSave();
+    saveBest(TET_KEY, tetScore);
+    tetSyncStatusOv();
     arcTone(240, 0.4, "sawtooth", 0.05, 80);
     tetSyncUI();
   }
@@ -13786,25 +14008,23 @@
     if (!on) tetSoftTimer = 0;
   };
   window.tetrisStart = function() {
+    tetClearSave();
     tetBoard = []; for (var y = 0; y < TET_H; y++) tetBoard.push(new Array(TET_W).fill(null));
     tetBag = []; tetScore = 0; tetLines = 0; tetLevel = 1; tetPaused = false; tetOver = false; tetHold = null; tetCanHold = true;
     tetCur = tetMakePiece(tetPull()); tetNext = tetPull(); tetDropTimer = 0; tetLastTs = 0; tetResetInput();
-    var ov = document.getElementById("tetStatusOv"); if (ov) ov.classList.add("hidden");
-    var pb = document.getElementById("tetPauseBtn"); if (pb) pb.textContent = "⏸ Pause";
+    tetSyncStatusOv();
     tetSyncUI(); tetDraw();
   };
   window.tetrisTogglePause = function() {
     if (tetOver) return;
     tetPaused = !tetPaused;
-    if (tetPaused) tetResetInput();
-    var ov = document.getElementById("tetStatusOv");
-    if (ov) {
-      ov.classList.toggle("hidden", !tetPaused);
-      document.getElementById("tetStatusTitle").textContent = "PAUSED";
-      document.getElementById("tetStatusSub").textContent = "Press P or Pause to resume";
-      document.getElementById("tetStatusBtn").textContent = "↻ Restart";
+    if (tetPaused) {
+      tetResetInput();
+      tetSaveState();
+    } else {
+      tetLastTs = 0;
     }
-    var pb = document.getElementById("tetPauseBtn"); if (pb) pb.textContent = tetPaused ? "▶ Resume" : "⏸ Pause";
+    tetSyncStatusOv();
   };
   window.tetrisMove = function(dx) { tetStepMove(dx, false); };
   window.tetrisRotate = function() {
@@ -13826,17 +14046,29 @@
   window.openTetrisGame = function() {
     activeArcGame = "tetris"; window.__arcModalOpen = true;
     document.getElementById("tetrisModal").classList.add("open");
-    window.tetrisStart();
+    if (!tetHasActiveRun()) tetLoadState();
+    if (tetHasActiveRun()) {
+      tetPaused = true; tetLastTs = 0; tetResetInput();
+      tetSyncUI(); tetDraw(); tetSyncStatusOv();
+    } else {
+      window.tetrisStart();
+    }
     if (tetRaf) cancelAnimationFrame(tetRaf);
     tetRaf = requestAnimationFrame(tetLoop);
   };
   window.closeTetrisGame = function(quiet) {
     tetResetInput();
+    if (tetHasActiveRun()) {
+      tetPaused = true;
+      tetSaveState();
+      tetSyncStatusOv();
+    }
     if (activeArcGame === "tetris") { activeArcGame = null; window.__arcModalOpen = false; }
     if (tetRaf) { cancelAnimationFrame(tetRaf); tetRaf = 0; }
     var m = document.getElementById("tetrisModal"); if (m) m.classList.remove("open");
     if (!quiet) arcTone(300, 0.04, "triangle", 0.03);
   };
+  window.addEventListener("beforeunload", function() { if (tetHasActiveRun()) tetSaveState(); });
 
   // =========================================================================
   // GAME 2: EDO SLOTS (Lightweight Slot Machine · 5,000 Default · 70% Win)
