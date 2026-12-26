@@ -313,6 +313,35 @@
   .arc-btn.primary{background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#38bdf8;color:#fff}
   .arc-btn.danger{background:rgba(153,27,27,.92);border-color:#f87171;color:#fff}
   .arc-canvas{display:block;background:#060c14;border:2px solid rgba(0,229,204,.45);border-radius:2px;touch-action:none}
+  .pac-dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px;justify-content:center;margin-top:2px}
+  .pool-wrap{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .pool-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%;background:rgba(7,12,20,.88);border:1px solid rgba(217,154,78,.32);padding:8px 12px;border-radius:4px}
+  .pool-power-wrap{display:flex;align-items:center;gap:8px;min-width:210px;flex:1;max-width:310px}
+  .pool-cue-track{position:relative;flex:1;height:26px;background:linear-gradient(90deg,#09111c,#102136);border:1px solid rgba(0,229,204,.45);border-radius:14px;overflow:hidden;cursor:pointer;touch-action:none}
+  .pool-cue-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);opacity:.78;pointer-events:none;width:0%}
+  .pool-cue-stick{position:absolute;top:50%;height:7px;width:94px;transform:translateY(-50%);background:linear-gradient(90deg,#f59e0b 0%,#fde68a 20%,#78350f 65%,#1e293b 100%);border-radius:4px;pointer-events:none;left:6px;box-shadow:0 0 6px rgba(0,0,0,.7)}
+  .pool-spin-box{display:flex;align-items:center;gap:7px}
+  .pool-spin-ball{position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffffff 0%,#e2e8f0 68%,#94a3b8 100%);border:2px solid #f0bd75;cursor:crosshair;touch-action:none;flex-shrink:0}
+  .pool-spin-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#ef4444;border:1.5px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}
+  .pool-rack{display:flex;gap:3px;align-items:center;min-height:18px;flex-wrap:wrap}
+  .pool-pip{width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;color:#0f172a;border:1px solid rgba(255,255,255,.45)}
+  .pool-pip.stripe{box-shadow:inset 0 0 0 3px #f8fafc}
+  .pool-pip.dark{color:#fff}
+  .pool-pip.potted{opacity:.2}
+  .chess-layout{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+  .chess-side{width:210px;display:flex;flex-direction:column;gap:8px}
+  .chess-panel{background:rgba(7,12,20,.88);border:1px solid rgba(217,154,78,.32);padding:8px 10px;border-radius:3px}
+  .chess-bot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;max-width:740px}
+  .chess-bot-card{background:linear-gradient(160deg,#152236,#0b1320);border:1px solid rgba(110,168,184,.38);border-radius:4px;padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;text-align:left;color:#e2e8f0;font-family:var(--font-mono);transition:border-color .14s,background .14s}
+  .chess-bot-card:hover,.chess-bot-card.selected{border-color:#fde047;background:linear-gradient(160deg,#1c2e48,#101d31)}
+  .chess-bot-top{display:flex;align-items:center;gap:8px}
+  .chess-bot-ava{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem;background:rgba(0,229,204,.14);border:1px solid rgba(240,189,117,.55);flex-shrink:0}
+  .chess-bot-elo{font-size:.63rem;color:#7efae9;font-weight:800}
+  .chess-bot-desc{font-size:.62rem;color:#94a3b8;line-height:1.3}
+  .chess-bot-tag{font-size:.58rem;font-weight:800;color:#4ade80}
+  .chess-moves{max-height:175px;overflow-y:auto;font-size:.67rem;line-height:1.5;color:#cbd5e1;display:grid;grid-template-columns:28px 1fr 1fr;gap:1px 6px}
+  .chess-promo-bar{display:none;gap:6px;justify-content:center;background:rgba(15,23,42,.96);border:1px solid #fde047;padding:6px 10px;border-radius:4px}
+  .chess-promo-bar.open{display:flex}
   .tetris-layout{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
   .tetris-side{display:flex;flex-direction:column;gap:8px;min-width:112px}
   .tetris-box{background:rgba(6,11,18,.92);border:1px solid rgba(148,163,184,.32);border-radius:2px;padding:7px 9px;display:flex;flex-direction:column;gap:3px}
@@ -742,11 +771,13 @@
   <div class="arc-card">
     <div class="arc-head">
       <div><div class="arc-sub">EDO ARCADE DOME // CABINET 01</div><div class="arc-title">🧱 EDO TETRIS</div></div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="arc-btn" onclick="tetrisSaveManual()" id="tetSaveBtn" title="Save current progress locally">💾 Save Game</button>
         <button type="button" class="arc-btn" onclick="tetrisTogglePause()" id="tetPauseBtn">⏸ Pause</button>
         <button type="button" class="arc-btn danger" onclick="closeTetrisGame()">✕ Exit</button>
       </div>
     </div>
+    <div id="tetSaveNote" style="font-size:.66rem;color:#7efae9;text-align:right;min-height:14px;margin:-4px 0 4px;"></div>
     <div class="tetris-layout">
       <div class="tetris-side">
         <div class="tetris-box"><span class="tetris-lbl">Hold (C)</span><canvas id="tetHoldCanvas" width="92" height="64" class="arc-canvas"></canvas></div>
@@ -762,6 +793,7 @@
           <div style="font-size:.78rem;color:#cbd5e1;" id="tetStatusSub"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
             <button type="button" class="arc-btn primary" id="tetResumeBtn" onclick="tetrisTogglePause()" style="display:none;">▶ Resume</button>
+            <button type="button" class="arc-btn" id="tetOvSaveBtn" onclick="tetrisSaveManual()" style="display:none;">💾 Save Game</button>
             <button type="button" class="arc-btn primary" id="tetStatusBtn" onclick="tetrisStart()">↻ Play Again</button>
           </div>
         </div>
@@ -772,7 +804,8 @@
           <span class="tetris-lbl">Controls</span>
           ← / → (Hold) Move<br>↑ / X Rotate<br>↓ (Hold) Fast Drop<br>Space Instant Drop<br>C Hold Piece<br>P Pause
         </div>
-        <button type="button" class="arc-btn primary" onclick="tetrisStart()">↻ Restart</button>
+        <button type="button" class="arc-btn" onclick="tetrisSaveManual()">💾 Save Game</button>
+        <button type="button" class="arc-btn primary" onclick="tetrisStart()">↻ New Game</button>
       </div>
     </div>
     <div class="tetris-touch">
@@ -846,6 +879,171 @@
       </div>
     </div>
     <div style="font-size:.66rem;color:#94a3b8;text-align:center;">WASD/Arrows or Drag to fly · Auto-throw Shurikens · Space / B: EMP Bomb</div>
+  </div>
+</div>
+<!-- CABINET 06: CYBER-EDO PAC-MAN (UNLIMITED LEVELS) -->
+<div class="arc-overlay" id="pacmanModal" role="dialog" aria-modal="true" aria-label="Cyber-Edo Pac-Man" onclick="if(event.target===this) closePacmanGame()">
+  <div class="arc-card">
+    <div class="arc-head">
+      <div><div class="arc-sub">EDO ARCADE DOME // CABINET 06</div><div class="arc-title">🟡 CYBER PAC-MAN</div></div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="arc-btn" onclick="pacmanTogglePause()" id="pacPauseBtn">⏸ Pause</button>
+        <button type="button" class="arc-btn primary" onclick="pacmanStart()">↻ New Game</button>
+        <button type="button" class="arc-btn danger" onclick="closePacmanGame()">✕ Exit</button>
+      </div>
+    </div>
+    <div class="arc-stats-bar">
+      <span>SCORE <span class="arc-stat-hl" id="pacScoreVal">0</span></span>
+      <span>LEVEL <span class="arc-stat-hl" id="pacLevelVal">1</span></span>
+      <span>LIVES <span class="arc-stat-hl" id="pacLivesVal">●●●</span></span>
+      <span>BEST <span class="arc-stat-hl" id="pacBestVal">0</span></span>
+      <span>MAX LVL <span class="arc-stat-hl" id="pacMaxLvlVal">1</span></span>
+    </div>
+    <div class="arc-board-wrap">
+      <canvas id="pacmanCanvas" width="418" height="462" class="arc-canvas" style="width:100%;max-width:418px;height:auto;"></canvas>
+      <div class="arc-status-ov hidden" id="pacStatusOv">
+        <div class="arc-title" id="pacStatusTitle">CYBER PAC-MAN</div>
+        <div style="font-size:.76rem;color:#cbd5e1;" id="pacStatusSub">Clear all pellets! Unlimited levels · Eat glowing orbs to hunt ghosts!</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="arc-btn primary" id="pacResumeBtn" onclick="pacmanTogglePause()" style="display:none;">▶ Resume</button>
+          <button type="button" class="arc-btn primary" id="pacStartBtn" onclick="pacmanStart()">▶ Play</button>
+        </div>
+      </div>
+    </div>
+    <div class="pac-dpad">
+      <div></div><button type="button" class="arc-btn" onclick="pacmanSetDir(0,-1)">▲</button><div></div>
+      <button type="button" class="arc-btn" onclick="pacmanSetDir(-1,0)">◀</button>
+      <button type="button" class="arc-btn" onclick="pacmanSetDir(0,1)">▼</button>
+      <button type="button" class="arc-btn" onclick="pacmanSetDir(1,0)">▶</button>
+    </div>
+    <div style="font-size:.63rem;color:#94a3b8;text-align:center;">WASD / Arrows to steer · P Pause · Unlimited Progressive Levels</div>
+  </div>
+</div>
+<!-- CABINET 07: 8-BALL BILLIARDS VS COMPUTER -->
+<div class="arc-overlay" id="poolModal" role="dialog" aria-modal="true" aria-label="8-Ball Billiards" onclick="if(event.target===this) closePoolGame()">
+  <div class="arc-card" style="max-width:920px;">
+    <div class="arc-head">
+      <div><div class="arc-sub">EDO ARCADE DOME // CABINET 07 · FB-STYLE PHYSICS</div><div class="arc-title">🎱 8-BALL BILLIARDS</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="arc-btn" onclick="poolNewMatch(true)" title="Retry current level">↻ Rack</button>
+        <button type="button" class="arc-btn primary" onclick="poolNewMatch(false)" id="poolNextLvlBtn" style="display:none;">▶ Next Level</button>
+        <button type="button" class="arc-btn danger" onclick="closePoolGame()">✕ Exit</button>
+      </div>
+    </div>
+    <div class="arc-stats-bar">
+      <span>LVL <span class="arc-stat-hl" id="poolLvlVal">1 · Rookie</span></span>
+      <span id="poolTurnVal" style="color:#4ade80;">YOUR TURN</span>
+      <span>YOU: <span class="arc-stat-hl" id="poolPlayerGrp">OPEN</span> <span class="pool-rack" id="poolPlayerRack"></span></span>
+      <span>CPU: <span class="arc-stat-hl" id="poolCpuGrp">OPEN</span> <span class="pool-rack" id="poolCpuRack"></span></span>
+      <span>WINS <span class="arc-stat-hl" id="poolWinsVal">0</span></span>
+    </div>
+    <div class="pool-wrap">
+      <div class="arc-board-wrap" style="width:100%;">
+        <canvas id="poolCanvas" width="840" height="460" class="arc-canvas" style="width:100%;max-width:840px;height:auto;cursor:crosshair;"></canvas>
+        <div class="arc-status-ov hidden" id="poolStatusOv">
+          <div class="arc-title" id="poolStatusTitle">YOU WIN!</div>
+          <div style="font-size:.78rem;color:#cbd5e1;" id="poolStatusSub"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button type="button" class="arc-btn primary" id="poolOvBtn" onclick="poolOvAction()">▶ Next Level</button>
+            <button type="button" class="arc-btn" onclick="poolNewMatch(true)">↻ Rematch</button>
+          </div>
+        </div>
+      </div>
+      <div class="pool-controls">
+        <div class="pool-power-wrap">
+          <span style="font-size:.66rem;color:#fde047;font-weight:800;">PULL</span>
+          <div class="pool-cue-track" id="poolCueTrack" title="Pull back to charge shot power, release to strike">
+            <div class="pool-cue-fill" id="poolCueFill"></div>
+            <div class="pool-cue-stick" id="poolCueStick"></div>
+          </div>
+          <span style="font-size:.7rem;color:#7efae9;min-width:34px;text-align:right;" id="poolPowerPct">0%</span>
+        </div>
+        <div class="pool-spin-box" title="Click or drag red dot on cue ball to set Top/Back/Side English spin">
+          <span style="font-size:.64rem;color:#cbd5e1;font-weight:800;">SPIN</span>
+          <div class="pool-spin-ball" id="poolSpinBall"><div class="pool-spin-dot" id="poolSpinDot"></div></div>
+          <button type="button" class="arc-btn" style="padding:3px 6px;font-size:.6rem;" onclick="poolResetSpin()">Reset</button>
+        </div>
+        <div style="font-size:.63rem;color:#94a3b8;max-width:250px;line-height:1.35;" id="poolMsgVal">
+          Move cursor to aim · Pull the Cue bar (or drag backward) &amp; release to shoot!
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- CABINET 08: DOJO CHESS VS CHARACTER AI (CHESS.COM STYLE) -->
+<div class="arc-overlay" id="chessModal" role="dialog" aria-modal="true" aria-label="Dojo Chess" onclick="if(event.target===this) closeChessGame()">
+  <div class="arc-card" style="max-width:780px;">
+    <div class="arc-head">
+      <div><div class="arc-sub">EDO ARCADE DOME // CABINET 08</div><div class="arc-title">♟️ DOJO CHESS</div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="arc-btn" onclick="chessShowPicker()" id="chessPickBtn">🤖 Characters</button>
+        <button type="button" class="arc-btn" onclick="chessUndo()" id="chessUndoBtn" style="display:none;">↶ Undo</button>
+        <button type="button" class="arc-btn" onclick="chessFlip()" id="chessFlipBtn" style="display:none;">⇅ Flip</button>
+        <button type="button" class="arc-btn primary" onclick="chessRestart()" id="chessRestartBtn" style="display:none;">↻ New</button>
+        <button type="button" class="arc-btn danger" onclick="closeChessGame()">✕ Exit</button>
+      </div>
+    </div>
+    <!-- Character / Difficulty Picker View -->
+    <div id="chessPickerView" style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:.7rem;color:#cbd5e1;">
+        <span>Choose your opponent character (progressive Elo ladder):</span>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <span>Play as:</span>
+          <button type="button" class="arc-btn primary" id="chessSideW" onclick="chessSetSide('w')">♔ White</button>
+          <button type="button" class="arc-btn" id="chessSideR" onclick="chessSetSide('r')">🎲 Random</button>
+          <button type="button" class="arc-btn" id="chessSideB" onclick="chessSetSide('b')">♚ Black</button>
+        </div>
+      </div>
+      <div class="chess-bot-grid" id="chessBotGrid"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:.66rem;color:#7efae9;" id="chessProgSummary">Defeated: 0 / 8 Characters</span>
+        <button type="button" class="arc-btn primary" style="padding:8px 18px;font-size:.78rem;" onclick="chessStartMatch()">⚔️ Play Match</button>
+      </div>
+    </div>
+    <!-- Active Board View -->
+    <div id="chessPlayView" class="chess-layout" style="display:none;">
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:448px;font-size:.72rem;">
+          <span id="chessTopLabel" style="font-weight:800;color:#fde047;">Bot</span>
+          <span id="chessTopCap" style="color:#cbd5e1;"></span>
+        </div>
+        <div class="arc-board-wrap">
+          <canvas id="chessCanvas" width="448" height="448" class="arc-canvas" style="width:100%;max-width:448px;height:auto;cursor:pointer;"></canvas>
+          <div class="arc-status-ov hidden" id="chessStatusOv">
+            <div class="arc-title" id="chessStatusTitle">CHECKMATE</div>
+            <div style="font-size:.78rem;color:#cbd5e1;" id="chessStatusSub"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button type="button" class="arc-btn primary" id="chessNextBotBtn" onclick="chessNextBot()" style="display:none;">▶ Next Opponent</button>
+              <button type="button" class="arc-btn primary" onclick="chessRestart()">↻ Rematch</button>
+              <button type="button" class="arc-btn" onclick="chessShowPicker()">🤖 Characters</button>
+            </div>
+          </div>
+        </div>
+        <div class="chess-promo-bar" id="chessPromoBar">
+          <span style="font-size:.68rem;color:#fde047;align-self:center;">PROMOTE:</span>
+          <button type="button" class="arc-btn" onclick="chessPickPromo('q')">♕ Q</button>
+          <button type="button" class="arc-btn" onclick="chessPickPromo('r')">♖ R</button>
+          <button type="button" class="arc-btn" onclick="chessPickPromo('b')">♗ B</button>
+          <button type="button" class="arc-btn" onclick="chessPickPromo('n')">♘ N</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:448px;font-size:.72rem;">
+          <span id="chessBotLabel" style="font-weight:800;color:#4ade80;">You</span>
+          <span id="chessBotCap" style="color:#cbd5e1;"></span>
+        </div>
+      </div>
+      <div class="chess-side">
+        <div class="chess-panel" id="chessStatusBox">
+          <div style="font-size:.66rem;color:#94a3b8;">STATUS</div>
+          <div style="font-size:.78rem;font-weight:800;color:#7efae9;margin-top:2px;" id="chessTurnTxt">White to move</div>
+          <div style="font-size:.64rem;color:#cbd5e1;margin-top:3px;" id="chessBotQuote"></div>
+        </div>
+        <div class="chess-panel">
+          <div style="font-size:.66rem;color:#94a3b8;margin-bottom:4px;">MOVES</div>
+          <div class="chess-moves" id="chessMoveList"></div>
+        </div>
+        <button type="button" class="arc-btn danger" onclick="chessResign()">🏳 Resign</button>
+      </div>
+    </div>
   </div>
 </div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
@@ -928,7 +1126,7 @@
           <button type="button" class="seal-btn" onclick="applyHeroCustomizationDraft()">Apply Changes</button>
         </div>
       </div>
-      <button type="button" class="path-btn" style="border-color:rgba(0,229,204,.62);color:#7efae9;" onclick="closeWorldPauseMenu();openMiniGamesHub();">🎮 Arcade &amp; City Games (9)</button>
+      <button type="button" class="path-btn" style="border-color:rgba(0,229,204,.62);color:#7efae9;" onclick="closeWorldPauseMenu();openMiniGamesHub();">🎮 Arcade &amp; City Games (13)</button>
       <button type="button" class="path-btn" style="border-color:rgba(184,56,50,.68);color:#f2a8a2;" onclick="exitWorldView()">⛩️ Return to Main Menu (ESC)</button>
     </div>
     <div class="wp-keys-note">Right-Click / G: Draw &amp; Sheathe Dual Katanas &middot; Left-Click: Attack (3 Hits → Spin) &middot; E: Interact &middot; F: Hoverbike &middot; V: Top View &middot; ESC: Exit</div>
@@ -10393,6 +10591,9 @@
           if (s.arcGame === "tetris" && typeof window.openTetrisGame === "function") window.openTetrisGame();
           else if (s.arcGame === "slots" && typeof window.openSlotsGame === "function") window.openSlotsGame();
           else if (s.arcGame === "shuriken" && typeof window.openShurikenGame === "function") window.openShurikenGame();
+          else if (s.arcGame === "pacman" && typeof window.openPacmanGame === "function") window.openPacmanGame();
+          else if (s.arcGame === "pool" && typeof window.openPoolGame === "function") window.openPoolGame();
+          else if (s.arcGame === "chess" && typeof window.openChessGame === "function") window.openChessGame();
 
           showDojoToast("↩️ Resumed right where you left off!");
         } else {
@@ -10413,6 +10614,9 @@
         if (typeof window.closeTetrisGame === "function") window.closeTetrisGame(true);
         if (typeof window.closeSlotsGame === "function") window.closeSlotsGame(true);
         if (typeof window.closeShurikenGame === "function") window.closeShurikenGame(true);
+        if (typeof window.closePacmanGame === "function") window.closePacmanGame(true);
+        if (typeof window.closePoolGame === "function") window.closePoolGame(true);
+        if (typeof window.closeChessGame === "function") window.closeChessGame(true);
         if (swordDrawn && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(false, true);
         closeActiveShopDialog(true);
         setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null; nearestRide=null; nearestArcadeCab=null; nearArenaGong=false;
@@ -10584,6 +10788,9 @@
       { id: "hoverrace", icon: "🏎️", title: "Hover Grand Prix 3D", tag: "SKY CIRCUIT · 3 LAPS", desc: "Race 3 AI hoverbikes on the elevated sky track with boost pads, turbo nitro & checkpoint arches!" },
       { id: "slots", icon: "🎰", title: "Edo Slots", tag: "5,000 COINS · 70% WIN", desc: "Cyber-Edo lucky slot machine with 5,000 starting coins, quick coin top-ups, and a 70% win rate!" },
       { id: "shuriken", icon: "🌀", title: "Shuriken Storm", tag: "NEON SHOOTER · WAVES", desc: "Fast vertical cyber-samurai shooter with triple-spread power-ups, drone waves & EMP bombs!" },
+      { id: "pacman", icon: "🟡", title: "Cyber Pac-Man", tag: "UNLIMITED LEVELS · CHASE", desc: "Classic neon maze chase with 4 smart ghost AIs, power pellets, warp tunnels & unlimited levels!" },
+      { id: "pool", icon: "🎱", title: "8-Ball Billiards", tag: "VS CPU · SPIN & PHYSICS", desc: "Accurate FB-style 8-ball pool with ghost-ball aim guide, cue English spin, pull-back power & progressive AI!" },
+      { id: "chess", icon: "♟️", title: "Dojo Chess", tag: "8 BOTS · ELO LADDER", desc: "Chess.com-style character selector from Mina (450) to Shogun (2200) with legal rules & progressive unlocks!" },
       { id: "arena", icon: "🥋", title: "Blade Arena Waves", tag: "3D COMBAT · KATANA", desc: "Jump straight to the East Blade Arena to slice dummies, drones & Cyber-Oni bots with your katana!" },
       { id: "scavenger", icon: "🔍", title: "Policy Scavenger Hunt", tag: "BILLBOARDS · 5 ROUNDS", desc: "Read the policy clue and click the matching client billboard in the city before time runs out." },
       { id: "patrol", icon: "🚨", title: "NPC Patrol / Incident Response", tag: "NPCs · 4 ALERTS", desc: "Chase crimson sky beacons to alerted NPCs, press E (or click), and pick the right proctor call!" },
@@ -11043,13 +11250,16 @@
       var wallArt = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(wc), side: THREE.DoubleSide }));
       wallArt.position.set(11.05, 6.4, 0); wallArt.rotation.y = -Math.PI / 2; ed.add(wallArt);
 
-      // 5 Interactive 3D Arcade Cabinets inside!
+      // 8 Interactive 3D Arcade Cabinets inside!
       var cabSpecs = [
-        { id: "tetris",    icon: "🧱", title: "Edo Tetris",       sub: "CAB 01", col: "#00e5cc", hex: 0x00e5cc, lx: 8.6,  lz: -6.4, ry: -Math.PI / 2 },
-        { id: "hoverrace", icon: "🏎️", title: "Hover Grand Prix", sub: "CAB 02", col: "#38bdf8", hex: 0x38bdf8, lx: 8.6,  lz:  0.0, ry: -Math.PI / 2 },
-        { id: "slots",     icon: "🎰", title: "Edo Slots",        sub: "CAB 03", col: "#fde047", hex: 0xfde047, lx: 8.6,  lz:  6.4, ry: -Math.PI / 2 },
-        { id: "shuriken",  icon: "🌀", title: "Shuriken Storm",   sub: "CAB 04", col: "#ff4fa3", hex: 0xff4fa3, lx: 1.5,  lz: -7.8, ry: 0 },
-        { id: "quiz",      icon: "🕹️", title: "Quiz Duel",        sub: "CAB 05", col: "#a78bfa", hex: 0xa78bfa, lx: 1.5,  lz:  7.8, ry: Math.PI }
+        { id: "tetris",    icon: "🧱", title: "Edo Tetris",       sub: "CAB 01", col: "#00e5cc", hex: 0x00e5cc, lx:  8.6, lz: -6.4, ry: -Math.PI / 2 },
+        { id: "hoverrace", icon: "🏎️", title: "Hover Grand Prix", sub: "CAB 02", col: "#38bdf8", hex: 0x38bdf8, lx:  8.6, lz:  0.0, ry: -Math.PI / 2 },
+        { id: "slots",     icon: "🎰", title: "Edo Slots",        sub: "CAB 03", col: "#fde047", hex: 0xfde047, lx:  8.6, lz:  6.4, ry: -Math.PI / 2 },
+        { id: "shuriken",  icon: "🌀", title: "Shuriken Storm",   sub: "CAB 04", col: "#ff4fa3", hex: 0xff4fa3, lx:  1.5, lz: -7.8, ry: 0 },
+        { id: "quiz",      icon: "🕹️", title: "Quiz Duel",        sub: "CAB 05", col: "#a78bfa", hex: 0xa78bfa, lx:  1.5, lz:  7.8, ry: Math.PI },
+        { id: "pacman",    icon: "🟡", title: "Cyber Pac-Man",    sub: "CAB 06", col: "#facc15", hex: 0xfacc15, lx: -3.2, lz: -7.8, ry: 0 },
+        { id: "pool",      icon: "🎱", title: "8-Ball Pool",      sub: "CAB 07", col: "#10b981", hex: 0x10b981, lx: -3.2, lz:  7.8, ry: Math.PI },
+        { id: "chess",     icon: "♟️", title: "Dojo Chess",       sub: "CAB 08", col: "#f8fafc", hex: 0xf8fafc, lx: -7.9, lz: -7.8, ry: 0 }
       ];
       cabSpecs.forEach(function(sp) {
         var cg = new THREE.Group(); cg.position.set(sp.lx, 0.24, sp.lz); cg.rotation.y = sp.ry;
@@ -11642,6 +11852,9 @@
         return sv.toLocaleString("en-US") + " COINS";
       }
       if (id === "shuriken") { try { v = Math.max(Number(v || 0), Number(localStorage.getItem("dojo_shuriken_best_v1") || 0)) || null; } catch (e) {} }
+      if (id === "pacman") { try { var pb = Number(localStorage.getItem("dojo_pacman_best_v1") || 0), pl = Number(localStorage.getItem("dojo_pacman_lvl_v1") || 1); return pb > 0 ? ("BEST " + pb + " · LVL " + pl) : "UNLIMITED"; } catch (e) {} }
+      if (id === "pool") { try { var pwl = Number(localStorage.getItem("dojo_pool_level_v1") || 1); return "LVL " + pwl; } catch (e) {} }
+      if (id === "chess") { try { var cp = JSON.parse(localStorage.getItem("dojo_chess_prog_v1") || "{}"); var cnt = Object.keys(cp.beaten || {}).length; return cnt + "/8 BOTS"; } catch (e) { return "0/8 BOTS"; } }
       if (id === "arena") { try { v = Math.max(Number(v || 0), Number(localStorage.getItem("dojo_arena_best_v1") || 0)) || null; } catch (e) {} }
       if (v === undefined || v === null) return "NO BEST";
       if (id === "collect" || id === "hoverrace") return "BEST " + Number(v).toFixed(1) + "s";
@@ -11928,6 +12141,12 @@
         if (typeof window.openSlotsGame === "function") window.openSlotsGame();
       } else if (id === "shuriken") {
         if (typeof window.openShurikenGame === "function") window.openShurikenGame();
+      } else if (id === "pacman") {
+        if (typeof window.openPacmanGame === "function") window.openPacmanGame();
+      } else if (id === "pool") {
+        if (typeof window.openPoolGame === "function") window.openPoolGame();
+      } else if (id === "chess") {
+        if (typeof window.openChessGame === "function") window.openChessGame();
       } else if (id === "hoverrace") {
         window.startHoverRace();
       } else if (id === "arena") {
@@ -13811,6 +14030,12 @@
   function tetHasActiveRun() {
     return !tetOver && tetBoard.length === TET_H && !!tetCur;
   }
+  function tetSetSaveNote(msg, isErr) {
+    var el = document.getElementById("tetSaveNote");
+    if (!el) return;
+    el.style.color = isErr ? "#fca5a5" : "#7efae9";
+    el.textContent = msg || "";
+  }
   function tetSaveState() {
     if (!tetHasActiveRun()) return;
     try {
@@ -13828,6 +14053,14 @@
       }));
     } catch (e) {}
   }
+  window.tetrisSaveManual = function() {
+    if (!tetHasActiveRun()) { tetSetSaveNote("Start a run first before saving.", true); return; }
+    tetPaused = true;
+    tetResetInput();
+    tetSaveState();
+    tetSyncStatusOv();
+    tetSetSaveNote("✓ Progress saved locally!");
+  };
   function tetClearSave() {
     try { localStorage.removeItem(TET_SAVE_KEY); } catch (e) {}
   }
@@ -13858,6 +14091,7 @@
     var titleEl = document.getElementById("tetStatusTitle");
     var subEl = document.getElementById("tetStatusSub");
     var resBtn = document.getElementById("tetResumeBtn");
+    var ovSaveBtn = document.getElementById("tetOvSaveBtn");
     var statusBtn = document.getElementById("tetStatusBtn");
     var pb = document.getElementById("tetPauseBtn");
     if (pb) pb.textContent = tetPaused ? "▶ Resume" : "⏸ Pause";
@@ -13868,13 +14102,15 @@
       if (titleEl) titleEl.textContent = "GAME OVER";
       if (subEl) subEl.textContent = "Score: " + tetScore + " · Best: " + best;
       if (resBtn) resBtn.style.display = "none";
+      if (ovSaveBtn) ovSaveBtn.style.display = "none";
       if (statusBtn) { statusBtn.textContent = "↻ Play Again"; statusBtn.className = "arc-btn primary"; }
     } else if (tetPaused) {
       ov.classList.remove("hidden");
       if (titleEl) titleEl.textContent = "PAUSED";
       if (subEl) subEl.textContent = "Score: " + tetScore + " · Press P or Resume";
       if (resBtn) resBtn.style.display = "";
-      if (statusBtn) { statusBtn.textContent = "↻ Restart"; statusBtn.className = "arc-btn"; }
+      if (ovSaveBtn) ovSaveBtn.style.display = "";
+      if (statusBtn) { statusBtn.textContent = "↻ New Game"; statusBtn.className = "arc-btn"; }
     } else {
       ov.classList.add("hidden");
     }
@@ -14387,6 +14623,1966 @@
     if (!quiet) arcTone(300, 0.04, "triangle", 0.03);
   };
 
+  // =========================================================================
+  // CABINET 06: CYBER-EDO PAC-MAN (UNLIMITED LEVELS)
+  // =========================================================================
+  var PAC_COLS = 19, PAC_ROWS = 21, PAC_TILE = 22;
+  var PAC_BEST_KEY = "dojo_pacman_best_v1", PAC_LVL_KEY = "dojo_pacman_lvl_v1";
+  var PAC_MAZE_SRC = [
+    "###################",
+    "#........#........#",
+    "#o##.###.#.###.##o#",
+    "#.................#",
+    "#.##.#.#####.#.##.#",
+    "#....#...#...#....#",
+    "####.### # ###.####",
+    "   #.#       #.#   ",
+    "####.# ##-## #.####",
+    "    .  #   #  .    ",
+    "####.# ##### #.####",
+    "   #.#       #.#   ",
+    "####.# ##### #.####",
+    "#........#........#",
+    "#.##.###.#.###.##.#",
+    "#o.#..... .....#.o#",
+    "##.#.#.#####.#.#.##",
+    "#....#...#...#....#",
+    "#.######.#.######.#",
+    "#.................#",
+    "###################"
+  ];
+  var PAC_THEMES = [
+    { wall: "#0ea5e9", fill: "#0c2238", dot: "#fde047", pel: "#facc15" },
+    { wall: "#e11d48", fill: "#2a0e1b", dot: "#fef08a", pel: "#38bdf8" },
+    { wall: "#10b981", fill: "#0a2820", dot: "#fde68a", pel: "#fb7185" },
+    { wall: "#a855f7", fill: "#1f1035", dot: "#f9a8d4", pel: "#5eead4" },
+    { wall: "#f59e0b", fill: "#2b1c08", dot: "#e0f2fe", pel: "#f43f5e" },
+    { wall: "#22d3ee", fill: "#082830", dot: "#fde047", pel: "#c084fc" }
+  ];
+  var PAC_FRUITS = ["🍒", "🍓", "🍊", "🍎", "🍈", "💎"];
+  var pacCanvas = document.getElementById("pacmanCanvas");
+  var pacCtx = pacCanvas ? pacCanvas.getContext("2d") : null;
+  var pacRaf = 0, pacLastTs = 0, pacRunning = false, pacPaused = false;
+  var pacGrid = [], pacDotsLeft = 0, pacTotalDots = 0;
+  var pacScore = 0, pacLevel = 1, pacLives = 3, pacEatCombo = 0;
+  var pacFrightTimer = 0, pacFrightMax = 7, pacLevelFlash = 0, pacDeathTimer = 0, pacAnim = 0;
+  var pacFruit = null, pacFruitSpawned = 0;
+  var pacPlayer = { x: 9, y: 15, dx: -1, dy: 0, ndx: -1, ndy: 0 };
+  var pacGhosts = [];
+  var pacPops = [];
+
+  function pacIsWall(c, r, allowDoor) {
+    if (r === 9 && (c < 0 || c >= PAC_COLS)) return false;
+    if (r < 0 || r >= PAC_ROWS || c < 0 || c >= PAC_COLS) return true;
+    var ch = pacGrid[r][c];
+    if (ch === "#") return true;
+    if (ch === "-" && !allowDoor) return true;
+    return false;
+  }
+  function pacResetActors() {
+    pacPlayer = { x: 9, y: 15, dx: 0, dy: 0, ndx: -1, ndy: 0 };
+    var spdBase = Math.min(6.4, 3.6 + (pacLevel - 1) * 0.24);
+    pacGhosts = [
+      { id: 0, name: "Blinky", color: "#ef4444", x: 9, y: 7, dx: -1, dy: 0, mode: "chase", fright: false, eaten: false, release: 0, spd: spdBase },
+      { id: 1, name: "Pinky",  color: "#f472b6", x: 9, y: 9, dx: 0, dy: -1, mode: "house", fright: false, eaten: false, release: Math.max(0.8, 2.2 - pacLevel * 0.12), spd: spdBase * 0.96 },
+      { id: 2, name: "Inky",   color: "#22d3ee", x: 8, y: 9, dx: 1, dy: 0,  mode: "house", fright: false, eaten: false, release: Math.max(1.6, 4.5 - pacLevel * 0.2),  spd: spdBase * 0.94 },
+      { id: 3, name: "Clyde",  color: "#f59e0b", x: 10, y: 9, dx: -1, dy: 0, mode: "house", fright: false, eaten: false, release: Math.max(2.6, 6.8 - pacLevel * 0.28), spd: spdBase * 0.91 }
+    ];
+    pacFrightTimer = 0; pacEatCombo = 0; pacDeathTimer = 0;
+  }
+  function pacBuildLevel(lvl) {
+    pacLevel = lvl;
+    pacGrid = PAC_MAZE_SRC.map(function(row) { return row.split(""); });
+    pacDotsLeft = 0;
+    for (var r = 0; r < PAC_ROWS; r++) {
+      for (var c = 0; c < PAC_COLS; c++) {
+        if (pacGrid[r][c] === "." || pacGrid[r][c] === "o") pacDotsLeft++;
+      }
+    }
+    pacTotalDots = pacDotsLeft;
+    pacFrightMax = Math.max(2.2, 7.2 - (lvl - 1) * 0.45);
+    pacFruit = null; pacFruitSpawned = 0; pacPops = [];
+    if (lvl > getBest(PAC_LVL_KEY)) saveBest(PAC_LVL_KEY, lvl);
+    pacResetActors();
+    pacSyncUI();
+  }
+  function pacSyncUI() {
+    var s = document.getElementById("pacScoreVal"); if (s) s.textContent = String(pacScore);
+    var l = document.getElementById("pacLevelVal"); if (l) l.textContent = String(pacLevel);
+    var lv = document.getElementById("pacLivesVal"); if (lv) lv.textContent = "●".repeat(Math.max(0, pacLives)) || "—";
+    var b = document.getElementById("pacBestVal"); if (b) b.textContent = String(Math.max(pacScore, getBest(PAC_BEST_KEY)));
+    var ml = document.getElementById("pacMaxLvlVal"); if (ml) ml.textContent = String(Math.max(pacLevel, getBest(PAC_LVL_KEY) || 1));
+    var pb = document.getElementById("pacPauseBtn"); if (pb) pb.textContent = pacPaused ? "▶ Resume" : "⏸ Pause";
+  }
+  function pacShowOv(title, sub, showResume, startLabel) {
+    var ov = document.getElementById("pacStatusOv"); if (!ov) return;
+    document.getElementById("pacStatusTitle").textContent = title;
+    document.getElementById("pacStatusSub").textContent = sub;
+    var rb = document.getElementById("pacResumeBtn"); if (rb) rb.style.display = showResume ? "inline-flex" : "none";
+    var sb = document.getElementById("pacStartBtn"); if (sb) sb.textContent = startLabel || "▶ Play";
+    ov.classList.remove("hidden");
+  }
+  function pacHideOv() {
+    var ov = document.getElementById("pacStatusOv"); if (ov) ov.classList.add("hidden");
+  }
+  function pacMoveEntity(ent, spd, dt, isGhost) {
+    if (ent.dx === 0 && ent.dy === 0) return;
+    var step = spd * dt;
+    while (step > 0) {
+      var chunk = Math.min(step, 0.14);
+      step -= chunk;
+      var nx = ent.x + ent.dx * chunk;
+      var ny = ent.y + ent.dy * chunk;
+      // Snap perpendicular axis cleanly to tile center
+      if (ent.dx !== 0) ny = Math.round(ent.y);
+      if (ent.dy !== 0) nx = Math.round(ent.x);
+      // Tunnel wrap
+      if (Math.round(ny) === 9) {
+        if (nx < -0.5) nx = PAC_COLS - 0.5;
+        else if (nx > PAC_COLS - 0.5) nx = -0.5;
+      }
+      var checkC = Math.floor(nx + 0.5 + ent.dx * 0.48);
+      var checkR = Math.floor(ny + 0.5 + ent.dy * 0.48);
+      var allowDoor = isGhost && (ent.eaten || ent.mode === "exit");
+      if (pacIsWall(checkC, checkR, allowDoor)) {
+        ent.x = Math.round(ent.x);
+        ent.y = Math.round(ent.y);
+        if (!isGhost) { ent.dx = 0; ent.dy = 0; }
+        break;
+      }
+      ent.x = nx; ent.y = ny;
+    }
+  }
+  function pacStepPlayer(dt) {
+    var p = pacPlayer;
+    var spd = Math.min(6.0, 4.7 + (pacLevel - 1) * 0.12);
+    var cx = Math.round(p.x), cy = Math.round(p.y);
+    // Allow immediate reversal
+    if ((p.ndx === -p.dx && p.dx !== 0) || (p.ndy === -p.dy && p.dy !== 0)) {
+      p.dx = p.ndx; p.dy = p.ndy;
+    }
+    // Check buffered turn near tile center
+    if ((p.ndx !== 0 || p.ndy !== 0) && (p.ndx !== p.dx || p.ndy !== p.dy)) {
+      if (Math.abs(p.x - cx) < 0.22 && Math.abs(p.y - cy) < 0.22) {
+        if (!pacIsWall(cx + p.ndx, cy + p.ndy, false)) {
+          p.x = cx; p.y = cy;
+          p.dx = p.ndx; p.dy = p.ndy;
+        }
+      }
+    }
+    pacMoveEntity(p, spd, dt, false);
+    // Eat pellets
+    var pr = Math.round(p.y), pc = Math.round(p.x);
+    if (pr >= 0 && pr < PAC_ROWS && pc >= 0 && pc < PAC_COLS) {
+      var cell = pacGrid[pr][pc];
+      if (cell === ".") {
+        pacGrid[pr][pc] = " ";
+        pacDotsLeft--; pacScore += 10;
+        arcTone(420 + (pacDotsLeft % 2) * 70, 0.035, "sine", 0.025);
+        pacCheckFruitSpawn();
+        pacSyncUI();
+      } else if (cell === "o") {
+        pacGrid[pr][pc] = " ";
+        pacDotsLeft--; pacScore += 50;
+        pacFrightTimer = pacFrightMax;
+        pacEatCombo = 0;
+        for (var i = 0; i < pacGhosts.length; i++) {
+          var g = pacGhosts[i];
+          if (!g.eaten) {
+            g.fright = true;
+            if (g.mode === "chase") { g.dx = -g.dx; g.dy = -g.dy; }
+          }
+        }
+        arcTone(280, 0.18, "sawtooth", 0.04, 620);
+        pacCheckFruitSpawn();
+        pacSyncUI();
+      }
+    }
+    // Eat bonus fruit
+    if (pacFruit && Math.hypot(p.x - pacFruit.x, p.y - pacFruit.y) < 0.65) {
+      pacScore += pacFruit.pts;
+      pacPops.push({ x: pacFruit.x, y: pacFruit.y, txt: "+" + pacFruit.pts, t: 1.0, col: "#fde047" });
+      arcTone(720, 0.16, "triangle", 0.05, 1180);
+      pacFruit = null;
+      pacSyncUI();
+    }
+    if (pacScore > getBest(PAC_BEST_KEY)) saveBest(PAC_BEST_KEY, pacScore);
+    if (pacDotsLeft <= 0) {
+      pacLevelFlash = 1.4;
+      pacScore += 250 + pacLevel * 50;
+      if (pacScore > getBest(PAC_BEST_KEY)) saveBest(PAC_BEST_KEY, pacScore);
+      arcTone(520, 0.25, "triangle", 0.05, 1040);
+      pacSyncUI();
+    }
+  }
+  function pacCheckFruitSpawn() {
+    var cleared = pacTotalDots - pacDotsLeft;
+    if ((pacFruitSpawned === 0 && cleared >= Math.floor(pacTotalDots * 0.32)) ||
+        (pacFruitSpawned === 1 && cleared >= Math.floor(pacTotalDots * 0.72))) {
+      pacFruitSpawned++;
+      var idx = Math.min(PAC_FRUITS.length - 1, (pacLevel - 1) % PAC_FRUITS.length);
+      pacFruit = { x: 9, y: 11, icon: PAC_FRUITS[idx], pts: 100 * Math.min(10, pacLevel), life: 11 };
+    }
+  }
+  function pacGhostTarget(g) {
+    if (g.eaten) return { x: 9, y: 9 };
+    if (g.mode === "exit") return { x: 9, y: 7 };
+    var p = pacPlayer;
+    if (g.id === 0) return { x: p.x, y: p.y };
+    if (g.id === 1) return { x: p.x + p.dx * 3, y: p.y + p.dy * 3 };
+    if (g.id === 2) {
+      var bl = pacGhosts[0];
+      var ax = p.x + p.dx * 2, ay = p.y + p.dy * 2;
+      return { x: ax + (ax - bl.x), y: ay + (ay - bl.y) };
+    }
+    var dist = Math.hypot(g.x - p.x, g.y - p.y);
+    return dist > 5 ? { x: p.x, y: p.y } : { x: 1, y: 19 };
+  }
+  function pacChooseGhostDir(g) {
+    var cx = Math.round(g.x), cy = Math.round(g.y);
+    var allowDoor = g.eaten || g.mode === "exit";
+    var dirs = [{ dx: 0, dy: -1 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 1, dy: 0 }];
+    var opts = [];
+    for (var i = 0; i < 4; i++) {
+      var d = dirs[i];
+      if (d.dx === -g.dx && d.dy === -g.dy) continue;
+      if (!pacIsWall(cx + d.dx, cy + d.dy, allowDoor)) opts.push(d);
+    }
+    if (!opts.length) {
+      for (var j = 0; j < 4; j++) {
+        if (!pacIsWall(cx + dirs[j].dx, cy + dirs[j].dy, allowDoor)) opts.push(dirs[j]);
+      }
+    }
+    if (!opts.length) return;
+    if (g.fright && !g.eaten) {
+      var pick = opts[Math.floor(Math.random() * opts.length)];
+      g.dx = pick.dx; g.dy = pick.dy;
+      return;
+    }
+    var tgt = pacGhostTarget(g);
+    var bestD = opts[0], bestDist = 1e9;
+    for (var k = 0; k < opts.length; k++) {
+      var o = opts[k];
+      var nx = cx + o.dx, ny = cy + o.dy;
+      var dist = (nx - tgt.x) * (nx - tgt.x) + (ny - tgt.y) * (ny - tgt.y);
+      if (dist < bestDist) { bestDist = dist; bestD = o; }
+    }
+    g.dx = bestD.dx; g.dy = bestD.dy;
+  }
+  function pacStepGhosts(dt) {
+    for (var i = 0; i < pacGhosts.length; i++) {
+      var g = pacGhosts[i];
+      if (g.mode === "house") {
+        g.release -= dt;
+        g.y = 9 + Math.sin(pacAnim * 5 + g.id) * 0.25;
+        if (g.release <= 0) {
+          g.mode = "exit";
+          g.x = 9; g.y = 9; g.dx = 0; g.dy = -1;
+        }
+        continue;
+      }
+      var cx = Math.round(g.x), cy = Math.round(g.y);
+      var atCenter = Math.abs(g.x - cx) < 0.14 && Math.abs(g.y - cy) < 0.14;
+      if (g.mode === "exit" && cx === 9 && cy <= 7) {
+        g.mode = "chase"; g.x = 9; g.y = 7; g.dx = Math.random() < 0.5 ? -1 : 1; g.dy = 0;
+      } else if (g.eaten && cx === 9 && cy === 9) {
+        g.eaten = false; g.fright = false; g.mode = "exit"; g.x = 9; g.y = 9; g.dx = 0; g.dy = -1;
+      } else if (atCenter && g.lastTile !== (cx + "," + cy)) {
+        g.lastTile = cx + "," + cy;
+        pacChooseGhostDir(g);
+      }
+      var spd = g.eaten ? 8.2 : (g.fright ? g.spd * 0.55 : g.spd);
+      pacMoveEntity(g, spd, dt, true);
+      // Collision with player
+      if (!g.eaten && Math.hypot(g.x - pacPlayer.x, g.y - pacPlayer.y) < 0.62) {
+        if (g.fright) {
+          g.eaten = true; g.fright = false; g.lastTile = "";
+          pacEatCombo++;
+          var bonus = 200 * Math.pow(2, Math.min(3, pacEatCombo - 1));
+          pacScore += bonus;
+          pacPops.push({ x: g.x, y: g.y, txt: "+" + bonus, t: 0.9, col: "#38bdf8" });
+          arcTone(320, 0.14, "square", 0.04, 880);
+          pacSyncUI();
+        } else {
+          pacLives--;
+          pacDeathTimer = 1.1;
+          arcTone(240, 0.35, "sawtooth", 0.05, 80);
+          pacSyncUI();
+          return;
+        }
+      }
+    }
+  }
+  function pacDraw() {
+    if (!pacCtx) return;
+    var ctx = pacCtx, T = PAC_TILE;
+    var th = PAC_THEMES[(pacLevel - 1) % PAC_THEMES.length];
+    var flash = pacLevelFlash > 0 && Math.floor(pacLevelFlash * 8) % 2 === 0;
+    ctx.fillStyle = "#040812";
+    ctx.fillRect(0, 0, pacCanvas.width, pacCanvas.height);
+    // Draw maze
+    for (var r = 0; r < PAC_ROWS; r++) {
+      for (var c = 0; c < PAC_COLS; c++) {
+        var ch = pacGrid[r][c];
+        var x = c * T, y = r * T;
+        if (ch === "#") {
+          ctx.fillStyle = flash ? "#1e3a5f" : th.fill;
+          ctx.fillRect(x + 1, y + 1, T - 2, T - 2);
+          ctx.strokeStyle = flash ? "#f8fafc" : th.wall;
+          ctx.lineWidth = 1.8;
+          ctx.strokeRect(x + 2, y + 2, T - 4, T - 4);
+        } else if (ch === "-") {
+          ctx.fillStyle = "#f472b6";
+          ctx.fillRect(x, y + T * 0.42, T, 4);
+        } else if (ch === ".") {
+          ctx.fillStyle = th.dot;
+          ctx.beginPath();
+          ctx.arc(x + T / 2, y + T / 2, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (ch === "o") {
+          var pr = 5 + Math.sin(pacAnim * 7) * 1.4;
+          ctx.fillStyle = th.pel;
+          ctx.beginPath();
+          ctx.arc(x + T / 2, y + T / 2, pr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    // Bonus fruit
+    if (pacFruit) {
+      ctx.font = "16px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(pacFruit.icon, (pacFruit.x + 0.5) * T, (pacFruit.y + 0.5) * T + 1);
+    }
+    // Player
+    var px = (pacPlayer.x + 0.5) * T, py = (pacPlayer.y + 0.5) * T;
+    var ang = 0;
+    if (pacPlayer.dx < 0) ang = Math.PI;
+    else if (pacPlayer.dy < 0) ang = -Math.PI / 2;
+    else if (pacPlayer.dy > 0) ang = Math.PI / 2;
+    var mouth = pacDeathTimer > 0
+      ? Math.min(Math.PI, (1.1 - pacDeathTimer) * 2.8)
+      : (0.08 + Math.abs(Math.sin(pacAnim * 13)) * 0.46);
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.arc(px, py, T * 0.43, ang + mouth, ang + Math.PI * 2 - mouth);
+    ctx.closePath();
+    ctx.fill();
+    // Ghosts
+    for (var i = 0; i < pacGhosts.length; i++) {
+      var g = pacGhosts[i];
+      var gx = (g.x + 0.5) * T, gy = (g.y + 0.5) * T, gr = T * 0.42;
+      if (!g.eaten) {
+        var blink = pacFrightTimer < 2.1 && Math.floor(pacFrightTimer * 10) % 2 === 0;
+        ctx.fillStyle = g.fright ? (blink ? "#f8fafc" : "#2563eb") : g.color;
+        ctx.beginPath();
+        ctx.arc(gx, gy - 1, gr, Math.PI, 0);
+        ctx.lineTo(gx + gr, gy + gr);
+        ctx.lineTo(gx + gr * 0.45, gy + gr * 0.65);
+        ctx.lineTo(gx, gy + gr);
+        ctx.lineTo(gx - gr * 0.45, gy + gr * 0.65);
+        ctx.lineTo(gx - gr, gy + gr);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Eyes
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(gx - 3.5, gy - 2, 2.7, 0, Math.PI * 2); ctx.arc(gx + 3.5, gy - 2, 2.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = g.fright && !g.eaten ? "#f43f5e" : "#0f172a";
+      var ex = g.dx * 1.1, ey = g.dy * 1.1;
+      ctx.beginPath(); ctx.arc(gx - 3.5 + ex, gy - 2 + ey, 1.4, 0, Math.PI * 2); ctx.arc(gx + 3.5 + ex, gy - 2 + ey, 1.4, 0, Math.PI * 2); ctx.fill();
+    }
+    // Floating score popups
+    ctx.font = "bold 12px monospace"; ctx.textAlign = "center";
+    for (var pIdx = 0; pIdx < pacPops.length; pIdx++) {
+      var pop = pacPops[pIdx];
+      ctx.globalAlpha = Math.max(0, Math.min(1, pop.t));
+      ctx.fillStyle = pop.col;
+      ctx.fillText(pop.txt, (pop.x + 0.5) * T, (pop.y + 0.5) * T - (1 - pop.t) * 18);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function pacLoop(ts) {
+    if (activeArcGame !== "pacman") return;
+    if (!pacLastTs) pacLastTs = ts;
+    var dt = Math.min(0.05, (ts - pacLastTs) / 1000);
+    pacLastTs = ts;
+    if (pacRunning && !pacPaused) {
+      pacAnim += dt;
+      if (pacLevelFlash > 0) {
+        pacLevelFlash -= dt;
+        if (pacLevelFlash <= 0) pacBuildLevel(pacLevel + 1);
+      } else if (pacDeathTimer > 0) {
+        pacDeathTimer -= dt;
+        if (pacDeathTimer <= 0) {
+          if (pacLives <= 0) {
+            pacRunning = false;
+            pacShowOv("GAME OVER", "Score: " + pacScore + " · Reached Level " + pacLevel, false, "↻ Play Again");
+          } else {
+            pacResetActors();
+          }
+        }
+      } else {
+        if (pacFrightTimer > 0) {
+          pacFrightTimer -= dt;
+          if (pacFrightTimer <= 0) {
+            for (var i = 0; i < pacGhosts.length; i++) pacGhosts[i].fright = false;
+          }
+        }
+        if (pacFruit) { pacFruit.life -= dt; if (pacFruit.life <= 0) pacFruit = null; }
+        pacStepPlayer(dt);
+        if (pacLevelFlash <= 0) pacStepGhosts(dt);
+      }
+      for (var j = pacPops.length - 1; j >= 0; j--) {
+        pacPops[j].t -= dt;
+        if (pacPops[j].t <= 0) pacPops.splice(j, 1);
+      }
+    }
+    pacDraw();
+    pacRaf = requestAnimationFrame(pacLoop);
+  }
+  window.pacmanSetDir = function(dx, dy) {
+    pacPlayer.ndx = dx; pacPlayer.ndy = dy;
+    if (pacPlayer.dx === 0 && pacPlayer.dy === 0 && !pacIsWall(Math.round(pacPlayer.x) + dx, Math.round(pacPlayer.y) + dy, false)) {
+      pacPlayer.dx = dx; pacPlayer.dy = dy;
+    }
+  };
+  window.pacmanTogglePause = function() {
+    if (!pacRunning) return;
+    pacPaused = !pacPaused;
+    if (pacPaused) pacShowOv("PAUSED", "Level " + pacLevel + " · Score " + pacScore, true, "↻ Restart");
+    else { pacHideOv(); pacLastTs = 0; }
+    pacSyncUI();
+  };
+  window.pacmanStart = function() {
+    pacScore = 0; pacLives = 3; pacPaused = false; pacRunning = true; pacLevelFlash = 0; pacLastTs = 0;
+    pacBuildLevel(1);
+    pacHideOv();
+    pacSyncUI();
+  };
+  window.openPacmanGame = function() {
+    activeArcGame = "pacman"; window.__arcModalOpen = true;
+    document.getElementById("pacmanModal").classList.add("open");
+    pacSyncUI();
+    if (!pacRunning) {
+      pacBuildLevel(1);
+      pacShowOv("CYBER PAC-MAN", "Clear all pellets! Unlimited levels · Eat orbs to hunt ghosts!", false, "▶ Play");
+    } else if (pacPaused) {
+      pacShowOv("PAUSED", "Level " + pacLevel + " · Score " + pacScore, true, "↻ Restart");
+    } else {
+      pacHideOv();
+    }
+    pacLastTs = 0;
+    if (pacRaf) cancelAnimationFrame(pacRaf);
+    pacRaf = requestAnimationFrame(pacLoop);
+  };
+  window.closePacmanGame = function(quiet) {
+    if (activeArcGame === "pacman") { activeArcGame = null; window.__arcModalOpen = false; }
+    if (pacRaf) { cancelAnimationFrame(pacRaf); pacRaf = 0; }
+    var m = document.getElementById("pacmanModal"); if (m) m.classList.remove("open");
+    if (!quiet) arcTone(300, 0.04, "triangle", 0.03);
+  };
+
+  // =========================================================================
+  // CABINET 07: 8-BALL BILLIARDS VS COMPUTER (FB-STYLE PHYSICS)
+  // =========================================================================
+  var POOL_LVL_KEY = "dojo_pool_level_v1", POOL_WINS_KEY = "dojo_pool_wins_v1";
+  var POOL_NAMES = ["Rookie", "Amateur", "Club", "Hustler", "Shark", "Pro", "Master", "Grandmaster"];
+  var POOL_COLORS = {
+    0: "#f8fafc",
+    1: "#eab308", 2: "#2563eb", 3: "#dc2626", 4: "#7c3aed", 5: "#f97316", 6: "#16a34a", 7: "#7f1d1d",
+    8: "#111827",
+    9: "#eab308", 10: "#2563eb", 11: "#dc2626", 12: "#7c3aed", 13: "#f97316", 14: "#16a34a", 15: "#7f1d1d"
+  };
+  var PT_X = 48, PT_Y = 48, PT_W = 744, PT_H = 364, PR = 11;
+  var P_POCKETS = [
+    { x: PT_X + 2, y: PT_Y + 2, r: 22 },
+    { x: PT_X + PT_W / 2, y: PT_Y - 3, r: 20 },
+    { x: PT_X + PT_W - 2, y: PT_Y + 2, r: 22 },
+    { x: PT_X + 2, y: PT_Y + PT_H - 2, r: 22 },
+    { x: PT_X + PT_W / 2, y: PT_Y + PT_H + 3, r: 20 },
+    { x: PT_X + PT_W - 2, y: PT_Y + PT_H - 2, r: 22 }
+  ];
+  var P_HEAD_X = PT_X + PT_W * 0.25;
+  var poolCanvas = document.getElementById("poolCanvas");
+  var poolCtx = poolCanvas ? poolCanvas.getContext("2d") : null;
+  var poolRaf = 0, poolLastTs = 0;
+  var poolLevel = Math.max(1, getBest(POOL_LVL_KEY) || 1);
+  var poolWins = getBest(POOL_WINS_KEY) || 0;
+  var poolBalls = [];
+  var poolTurn = "player"; // "player" | "cpu"
+  var poolPlayerGrp = null, poolCpuGrp = null; // "solid" | "stripe" | null
+  var poolState = "aim"; // "aim" | "shooting" | "moving" | "aiThink" | "over"
+  var poolOverWin = false;
+  var poolIsBreak = true, poolBallInHand = true, poolMovingCue = false;
+  var poolAimAngle = 0, poolPower = 0;
+  var poolSpinX = 0, poolSpinY = 0; // [-1, 1] left/right English, back/top spin
+  var poolCuePulling = false, poolPullOrigin = null, poolSliderPull = false;
+  var poolStrikeAnim = 0, poolStrikeAngle = 0, poolStrikePower = 0;
+  var poolAiTimer = 0, poolAiPlan = null;
+  var poolFirstHit = null, poolPocketedThisShot = [], poolRailAfterHit = false;
+  var poolCuePreHitDir = null, poolCueSpinRemain = 0;
+  var poolHitSoundCd = 0;
+
+  function poolLevelName(lvl) {
+    return lvl <= POOL_NAMES.length ? POOL_NAMES[lvl - 1] : ("Legend " + lvl);
+  }
+  function poolBallGroup(id) {
+    if (id >= 1 && id <= 7) return "solid";
+    if (id >= 9 && id <= 15) return "stripe";
+    if (id === 8) return "eight";
+    return "cue";
+  }
+  function poolGetCue() {
+    for (var i = 0; i < poolBalls.length; i++) if (poolBalls[i].id === 0) return poolBalls[i];
+    return null;
+  }
+  function poolGroupLeft(grp) {
+    if (!grp) return 7;
+    var n = 0;
+    for (var i = 0; i < poolBalls.length; i++) {
+      var b = poolBalls[i];
+      if (!b.pocketed && poolBallGroup(b.id) === grp) n++;
+    }
+    return n;
+  }
+  function poolSetMsg(msg) {
+    var el = document.getElementById("poolMsgVal"); if (el) el.textContent = msg;
+  }
+  function poolSyncPowerUI(pct) {
+    var p = Math.max(0, Math.min(1, pct));
+    var f = document.getElementById("poolCueFill"); if (f) f.style.width = (p * 100).toFixed(0) + "%";
+    var st = document.getElementById("poolCueStick"); if (st) st.style.left = (p * 100).toFixed(1) + "%";
+    var tx = document.getElementById("poolPowerPct"); if (tx) tx.textContent = Math.round(p * 100) + "%";
+  }
+  function poolSyncSpinUI() {
+    var d = document.getElementById("poolSpinDot");
+    if (d) {
+      d.style.left = (50 + poolSpinX * 36) + "%";
+      d.style.top = (50 - poolSpinY * 36) + "%";
+    }
+  }
+  function poolRenderRack(elId, grp) {
+    var el = document.getElementById(elId); if (!el) return;
+    if (!grp) { el.innerHTML = ""; return; }
+    var start = grp === "solid" ? 1 : 9, end = grp === "solid" ? 7 : 15;
+    var html = "";
+    for (var id = start; id <= end; id++) {
+      var b = null;
+      for (var i = 0; i < poolBalls.length; i++) if (poolBalls[i].id === id) { b = poolBalls[i]; break; }
+      var col = POOL_COLORS[id];
+      var pocketed = b && b.pocketed;
+      var style = grp === "stripe"
+        ? "background:linear-gradient(180deg,#f8fafc 24%," + col + " 24%," + col + " 76%,#f8fafc 76%);"
+        : "background:" + col + ";";
+      html += '<span class="pool-pip' + (pocketed ? " pocketed" : "") + '" style="' + style + '"></span>';
+    }
+    el.innerHTML = html;
+  }
+  function poolSyncUI() {
+    var lv = document.getElementById("poolLvlVal"); if (lv) lv.textContent = poolLevel + " · " + poolLevelName(poolLevel);
+    var w = document.getElementById("poolWinsVal"); if (w) w.textContent = String(poolWins);
+    var tv = document.getElementById("poolTurnVal");
+    if (tv) {
+      if (poolState === "over") { tv.textContent = poolOverWin ? "YOU WIN!" : "CPU WINS"; tv.style.color = poolOverWin ? "#4ade80" : "#f87171"; }
+      else if (poolTurn === "player") { tv.textContent = poolBallInHand ? "YOUR TURN · BALL IN HAND" : "YOUR TURN"; tv.style.color = "#4ade80"; }
+      else { tv.textContent = "CPU THINKING..."; tv.style.color = "#fbbf24"; }
+    }
+    var pg = document.getElementById("poolPlayerGrp"); if (pg) pg.textContent = poolPlayerGrp ? poolPlayerGrp.toUpperCase() : "OPEN";
+    var cg = document.getElementById("poolCpuGrp"); if (cg) cg.textContent = poolCpuGrp ? poolCpuGrp.toUpperCase() : "OPEN";
+    poolRenderRack("poolPlayerRack", poolPlayerGrp);
+    poolRenderRack("poolCpuRack", poolCpuGrp);
+    var nb = document.getElementById("poolNextLvlBtn"); if (nb) nb.style.display = (poolState === "over" && poolOverWin) ? "inline-flex" : "none";
+  }
+  function poolSetupRack() {
+    poolBalls = [];
+    // Cue ball
+    poolBalls.push({ id: 0, x: PT_X + PT_W * 0.24, y: PT_Y + PT_H / 2, vx: 0, vy: 0, pocketed: false, spinX: 0, spinY: 0 });
+    // Standard 15-ball equilateral triangle rack with 8-ball in exact center
+    var rackIds = [
+      1,
+      9, 2,
+      10, 8, 3,
+      4, 11, 5, 12,
+      13, 6, 14, 7, 15
+    ];
+    var footX = PT_X + PT_W * 0.72, footY = PT_Y + PT_H / 2;
+    var gap = PR * 2 + 0.45;
+    var dx = gap * Math.cos(Math.PI / 6);
+    var idx = 0;
+    for (var row = 0; row < 5; row++) {
+      for (var col = 0; col <= row; col++) {
+        var bx = footX + row * dx;
+        var by = footY + (col - row / 2) * gap;
+        poolBalls.push({ id: rackIds[idx++], x: bx, y: by, vx: 0, vy: 0, pocketed: false, spinX: 0, spinY: 0 });
+      }
+    }
+    poolTurn = "player"; poolPlayerGrp = null; poolCpuGrp = null;
+    poolState = "aim"; poolIsBreak = true; poolBallInHand = true; poolMovingCue = false;
+    poolAimAngle = 0; poolPower = 0; poolOverWin = false;
+    poolFirstHit = null; poolPocketedThisShot = []; poolRailAfterHit = false;
+    poolResetSpin();
+    poolSyncPowerUI(0);
+    var ov = document.getElementById("poolStatusOv"); if (ov) ov.classList.add("hidden");
+    poolSetMsg("Break shot! Drag cue ball behind the line, aim, pull & release to break.");
+    poolSyncUI();
+  }
+  window.poolResetSpin = function() {
+    poolSpinX = 0; poolSpinY = 0; poolSyncSpinUI();
+  };
+  window.poolNewMatch = function(sameLevel) {
+    if (!sameLevel && poolOverWin) {
+      poolLevel++;
+      saveBest(POOL_LVL_KEY, poolLevel);
+    }
+    poolSetupRack();
+  };
+  window.poolOvAction = function() {
+    if (poolOverWin) window.poolNewMatch(false);
+    else window.poolNewMatch(true);
+  };
+  function poolIsPosClear(x, y, restrictBreak) {
+    var maxX = restrictBreak ? P_HEAD_X - PR : PT_X + PT_W - PR;
+    if (x < PT_X + PR || x > maxX || y < PT_Y + PR || y > PT_Y + PT_H - PR) return false;
+    for (var i = 0; i < poolBalls.length; i++) {
+      var b = poolBalls[i];
+      if (b.id === 0 || b.pocketed) continue;
+      if (Math.hypot(x - b.x, y - b.y) < PR * 2 + 1.5) return false;
+    }
+    return true;
+  }
+  function poolFireShot(angle, power, sx, sy) {
+    var cue = poolGetCue();
+    if (!cue || cue.pocketed) return;
+    var p = Math.max(0.08, Math.min(1, power));
+    var speed = 260 + p * 860;
+    cue.vx = Math.cos(angle) * speed;
+    cue.vy = Math.sin(angle) * speed;
+    cue.spinX = sx; cue.spinY = sy;
+    poolCuePreHitDir = { x: Math.cos(angle), y: Math.sin(angle) };
+    poolCueSpinRemain = sy * speed * 0.48;
+    poolFirstHit = null; poolPocketedThisShot = []; poolRailAfterHit = false;
+    poolBallInHand = false; poolMovingCue = false;
+    poolState = "moving";
+    poolStrikeAnim = 0; poolPower = 0;
+    poolSyncPowerUI(0);
+    arcTone(180 + p * 140, 0.09, "triangle", 0.05 + p * 0.04, 90);
+  }
+  function poolStartStrike(angle, power) {
+    if (power < 0.06) { poolSyncPowerUI(0); return; }
+    poolStrikeAngle = angle;
+    poolStrikePower = power;
+    poolStrikeAnim = 0.14;
+    poolState = "shooting";
+  }
+  function poolCheckNearPocket(x, y) {
+    for (var i = 0; i < P_POCKETS.length; i++) {
+      var pk = P_POCKETS[i];
+      if (Math.hypot(x - pk.x, y - pk.y) < pk.r + 7) return true;
+    }
+    return false;
+  }
+  function poolStepPhysics(dt) {
+    var subSteps = 8;
+    var sdt = dt / subSteps;
+    if (poolHitSoundCd > 0) poolHitSoundCd -= dt;
+    var friction = Math.pow(0.986, sdt * 60);
+    for (var s = 0; s < subSteps; s++) {
+      // Integrate & cushion collisions
+      for (var i = 0; i < poolBalls.length; i++) {
+        var b = poolBalls[i];
+        if (b.pocketed) continue;
+        b.x += b.vx * sdt;
+        b.y += b.vy * sdt;
+        // Pocket capture check first
+        var dropped = false;
+        for (var pkI = 0; pkI < P_POCKETS.length; pkI++) {
+          var pk = P_POCKETS[pkI];
+          var pd = Math.hypot(b.x - pk.x, b.y - pk.y);
+          if (pd < pk.r + 3) {
+            if (pd < pk.r - 3) {
+              b.pocketed = true; b.vx = 0; b.vy = 0;
+              poolPocketedThisShot.push(b.id);
+              arcTone(b.id === 0 ? 150 : 520, 0.12, "sine", 0.05, 190);
+              dropped = true;
+              break;
+            } else {
+              // Subtle funnel pull at pocket lip
+              b.vx += ((pk.x - b.x) / (pd + 0.001)) * 180 * sdt;
+              b.vy += ((pk.y - b.y) / (pd + 0.001)) * 180 * sdt;
+            }
+          }
+        }
+        if (dropped) continue;
+        // Rail bounces (skip exact pocket mouths)
+        var nearPk = poolCheckNearPocket(b.x, b.y);
+        if (!nearPk) {
+          var hitRail = false;
+          if (b.x < PT_X + PR) {
+            b.x = PT_X + PR; b.vx = Math.abs(b.vx) * 0.81; hitRail = true;
+            if (b.id === 0 && b.spinX !== 0) b.vy += b.spinX * Math.abs(b.vx) * 0.28;
+          } else if (b.x > PT_X + PT_W - PR) {
+            b.x = PT_X + PT_W - PR; b.vx = -Math.abs(b.vx) * 0.81; hitRail = true;
+            if (b.id === 0 && b.spinX !== 0) b.vy -= b.spinX * Math.abs(b.vx) * 0.28;
+          }
+          if (b.y < PT_Y + PR) {
+            b.y = PT_Y + PR; b.vy = Math.abs(b.vy) * 0.81; hitRail = true;
+            if (b.id === 0 && b.spinX !== 0) b.vx -= b.spinX * Math.abs(b.vy) * 0.28;
+          } else if (b.y > PT_Y + PT_H - PR) {
+            b.y = PT_Y + PT_H - PR; b.vy = -Math.abs(b.vy) * 0.81; hitRail = true;
+            if (b.id === 0 && b.spinX !== 0) b.vx += b.spinX * Math.abs(b.vy) * 0.28;
+          }
+          if (hitRail) {
+            if (b.id === 0) b.spinX *= 0.45;
+            if (poolFirstHit !== null) poolRailAfterHit = true;
+            if (poolHitSoundCd <= 0 && Math.hypot(b.vx, b.vy) > 45) {
+              poolHitSoundCd = 0.05;
+              arcTone(130, 0.04, "triangle", 0.025);
+            }
+          }
+        }
+        // Apply follow/draw spin after cue ball hits first object ball
+        if (b.id === 0 && poolFirstHit !== null && poolCuePreHitDir && Math.abs(poolCueSpinRemain) > 1) {
+          var apply = poolCueSpinRemain * Math.min(1, sdt * 9.5);
+          b.vx += poolCuePreHitDir.x * apply;
+          b.vy += poolCuePreHitDir.y * apply;
+          poolCueSpinRemain -= apply;
+        }
+        b.vx *= friction; b.vy *= friction;
+        if (b.vx * b.vx + b.vy * b.vy < 12) { b.vx = 0; b.vy = 0; }
+      }
+      // Ball-ball elastic collisions
+      for (var aI = 0; aI < poolBalls.length; aI++) {
+        var a = poolBalls[aI];
+        if (a.pocketed) continue;
+        for (var bI = aI + 1; bI < poolBalls.length; bI++) {
+          var c = poolBalls[bI];
+          if (c.pocketed) continue;
+          var dx = c.x - a.x, dy = c.y - a.y;
+          var d2 = dx * dx + dy * dy;
+          var minD = PR * 2;
+          if (d2 > 0 && d2 < minD * minD) {
+            var d = Math.sqrt(d2);
+            var nx = dx / d, ny = dy / d;
+            var overlap = (minD - d) * 0.501;
+            a.x -= nx * overlap; a.y -= ny * overlap;
+            c.x += nx * overlap; c.y += ny * overlap;
+            var rvx = c.vx - a.vx, rvy = c.vy - a.vy;
+            var vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              var e = 0.96;
+              var j = -(1 + e) * vn * 0.5;
+              a.vx -= j * nx; a.vy -= j * ny;
+              c.vx += j * nx; c.vy += j * ny;
+              if (poolFirstHit === null && (a.id === 0 || c.id === 0)) {
+                poolFirstHit = a.id === 0 ? c.id : a.id;
+              }
+              if (poolHitSoundCd <= 0 && Math.abs(vn) > 30) {
+                poolHitSoundCd = 0.04;
+                arcTone(680 + Math.min(400, Math.abs(vn) * 0.5), 0.032, "triangle", Math.min(0.055, Math.abs(vn) * 0.0001));
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  function poolAllStopped() {
+    for (var i = 0; i < poolBalls.length; i++) {
+      var b = poolBalls[i];
+      if (!b.pocketed && (b.vx !== 0 || b.vy !== 0)) return false;
+    }
+    return true;
+  }
+  function poolResolveTurn() {
+    var actor = poolTurn;
+    var other = actor === "player" ? "cpu" : "player";
+    var actorGrp = actor === "player" ? poolPlayerGrp : poolCpuGrp;
+    var cueScratched = poolPocketedThisShot.indexOf(0) !== -1;
+    var eightDown = poolPocketedThisShot.indexOf(8) !== -1;
+    var solidsDown = [], stripesDown = [];
+    for (var i = 0; i < poolPocketedThisShot.length; i++) {
+      var pid = poolPocketedThisShot[i];
+      if (pid >= 1 && pid <= 7) solidsDown.push(pid);
+      else if (pid >= 9 && pid <= 15) stripesDown.push(pid);
+    }
+    var remainingGroup = actorGrp ? poolGroupLeft(actorGrp) : 7;
+    // Check foul
+    var foul = false, foulMsg = "";
+    if (cueScratched) { foul = true; foulMsg = "Scratch!"; }
+    else if (poolFirstHit === null) { foul = true; foulMsg = "No ball hit!"; }
+    else {
+      var fg = poolBallGroup(poolFirstHit);
+      if (actorGrp && remainingGroup > 0 && fg !== actorGrp) {
+        foul = true; foulMsg = "Wrong ball hit first!";
+      } else if (actorGrp && remainingGroup === 0 && fg !== "eight") {
+        foul = true; foulMsg = "Must hit the 8-ball!";
+      } else if (!actorGrp && fg === "eight" && !poolIsBreak) {
+        foul = true; foulMsg = "Hit 8-ball on open table!";
+      }
+    }
+    // Check 8-ball outcome
+    if (eightDown) {
+      var legal8 = actorGrp && remainingGroup === 0 && !foul;
+      var playerWon = legal8 ? (actor === "player") : (actor === "cpu");
+      poolEndMatch(playerWon, legal8 ? (playerWon ? "You legally sank the 8-ball!" : "CPU sank the 8-ball!") : (actor === "player" ? "Early 8-ball / foul on the 8-ball!" : "CPU fouled on the 8-ball!"));
+      return;
+    }
+    // Respawn cue ball if scratched
+    if (cueScratched) {
+      var cue = poolGetCue();
+      if (cue) {
+        cue.pocketed = false; cue.vx = 0; cue.vy = 0;
+        var rx = PT_X + PT_W * 0.24, ry = PT_Y + PT_H / 2;
+        for (var tryI = 0; tryI < 20; tryI++) {
+          if (poolIsPosClear(rx, ry, false)) break;
+          ry = PT_Y + 60 + Math.random() * (PT_H - 120);
+        }
+        cue.x = rx; cue.y = ry;
+      }
+    }
+    // Assign solids/stripes if open table and non-foul legal pot
+    var pottedOwn = false;
+    if (!foul) {
+      if (!poolPlayerGrp && !poolIsBreak && (solidsDown.length > 0 || stripesDown.length > 0)) {
+        var chosen = solidsDown.length >= stripesDown.length ? "solid" : "stripe";
+        if (actor === "player") { poolPlayerGrp = chosen; poolCpuGrp = chosen === "solid" ? "stripe" : "solid"; }
+        else { poolCpuGrp = chosen; poolPlayerGrp = chosen === "solid" ? "stripe" : "solid"; }
+        pottedOwn = true;
+        poolSetMsg((actor === "player" ? "You are " : "CPU is ") + chosen.toUpperCase() + "S!");
+      } else if (actorGrp === "solid" && solidsDown.length > 0) pottedOwn = true;
+      else if (actorGrp === "stripe" && stripesDown.length > 0) pottedOwn = true;
+      else if (!actorGrp && (solidsDown.length > 0 || stripesDown.length > 0)) pottedOwn = true;
+    }
+    poolIsBreak = false;
+    if (foul) {
+      poolTurn = other;
+      poolBallInHand = true;
+      poolSetMsg(foulMsg + " " + (other === "player" ? "Ball in hand! Move cue ball anywhere." : "CPU gets ball in hand."));
+    } else if (pottedOwn) {
+      poolSetMsg((actor === "player" ? "Nice pot! Your turn continues." : "CPU pots again..."));
+    } else {
+      poolTurn = other;
+      poolSetMsg(other === "player" ? "Your turn! Aim, set spin & pull back to shoot." : "CPU lining up a shot...");
+    }
+    if (poolTurn === "cpu") {
+      poolState = "aiThink"; poolAiTimer = 0.9; poolAiPlan = null;
+    } else {
+      poolState = "aim";
+    }
+    poolSyncUI();
+  }
+  function poolEndMatch(win, reason) {
+    poolState = "over"; poolOverWin = win;
+    if (win) {
+      poolWins++; saveBest(POOL_WINS_KEY, poolWins);
+      arcTone(520, 0.25, "triangle", 0.06, 980);
+    } else {
+      arcTone(220, 0.3, "sawtooth", 0.05, 95);
+    }
+    var ov = document.getElementById("poolStatusOv");
+    if (ov) {
+      document.getElementById("poolStatusTitle").textContent = win ? "🏆 YOU WIN!" : "CPU WINS";
+      document.getElementById("poolStatusSub").textContent = reason + (win ? (" · Ready for Level " + (poolLevel + 1) + " (" + poolLevelName(poolLevel + 1) + ")!") : "");
+      var ob = document.getElementById("poolOvBtn"); if (ob) ob.textContent = win ? ("▶ Next Level (" + (poolLevel + 1) + ")") : "↻ Retry Level";
+      ov.classList.remove("hidden");
+    }
+    poolSyncUI();
+  }
+  // Ray-circle intersection helper (returns distance t or null)
+  function poolRayCircle(ox, oy, dx, dy, cx, cy, r) {
+    var fx = ox - cx, fy = oy - cy;
+    var b = 2 * (fx * dx + fy * dy);
+    var c = fx * fx + fy * fy - r * r;
+    var disc = b * b - 4 * c;
+    if (disc < 0) return null;
+    var t = (-b - Math.sqrt(disc)) * 0.5;
+    return t > 0.001 ? t : null;
+  }
+  function poolComputeAimGuide(angle) {
+    var cue = poolGetCue();
+    if (!cue || cue.pocketed) return null;
+    var dx = Math.cos(angle), dy = Math.sin(angle);
+    var bestT = 1e9, hitBall = null;
+    for (var i = 0; i < poolBalls.length; i++) {
+      var b = poolBalls[i];
+      if (b.id === 0 || b.pocketed) continue;
+      var t = poolRayCircle(cue.x, cue.y, dx, dy, b.x, b.y, PR * 2);
+      if (t !== null && t < bestT) { bestT = t; hitBall = b; }
+    }
+    // Rail distance
+    var wallT = 1e9, wallAxis = "";
+    if (dx > 0.0001) { var tx = (PT_X + PT_W - PR - cue.x) / dx; if (tx < wallT) { wallT = tx; wallAxis = "x"; } }
+    else if (dx < -0.0001) { var tx2 = (PT_X + PR - cue.x) / dx; if (tx2 < wallT) { wallT = tx2; wallAxis = "x"; } }
+    if (dy > 0.0001) { var ty = (PT_Y + PT_H - PR - cue.y) / dy; if (ty < wallT) { wallT = ty; wallAxis = "y"; } }
+    else if (dy < -0.0001) { var ty2 = (PT_Y + PR - cue.y) / dy; if (ty2 < wallT) { wallT = ty2; wallAxis = "y"; } }
+    if (hitBall && bestT < wallT) {
+      var gx = cue.x + dx * bestT, gy = cue.y + dy * bestT;
+      var nx = (hitBall.x - gx) / (PR * 2), ny = (hitBall.y - gy) / (PR * 2);
+      // Tangent deflection + spin preview bias
+      var dot = dx * nx + dy * ny;
+      var txV = dx - dot * nx, tyV = dy - dot * ny;
+      var tl = Math.hypot(txV, tyV);
+      if (tl > 0.001) { txV /= tl; tyV /= tl; }
+      var spinBiasX = txV + dx * poolSpinY * 0.85;
+      var spinBiasY = tyV + dy * poolSpinY * 0.85;
+      var sl = Math.hypot(spinBiasX, spinBiasY) || 1;
+      var grp = poolBallGroup(hitBall.id);
+      var legal = !poolPlayerGrp
+        ? (grp !== "eight" || poolIsBreak)
+        : (poolGroupLeft(poolPlayerGrp) > 0 ? grp === poolPlayerGrp : grp === "eight");
+      return {
+        type: "ball", gx: gx, gy: gy, ball: hitBall, legal: legal,
+        nx: nx, ny: ny, cx: spinBiasX / sl, cy: spinBiasY / sl
+      };
+    }
+    var wx = cue.x + dx * wallT, wy = cue.y + dy * wallT;
+    return {
+      type: "wall", gx: wx, gy: wy,
+      rx: wallAxis === "x" ? -dx : dx,
+      ry: wallAxis === "y" ? -dy : dy
+    };
+  }
+  function poolLineClear(x1, y1, x2, y2, ignoreA, ignoreB) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.hypot(dx, dy);
+    if (len < 1) return true;
+    dx /= len; dy /= len;
+    for (var i = 0; i < poolBalls.length; i++) {
+      var b = poolBalls[i];
+      if (b.pocketed || b.id === ignoreA || b.id === ignoreB) continue;
+      var t = poolRayCircle(x1, y1, dx, dy, b.x, b.y, PR * 2.05);
+      if (t !== null && t < len - PR) return false;
+    }
+    return true;
+  }
+  function poolPlanAiShot() {
+    var cue = poolGetCue();
+    if (!cue) return { angle: 0, power: 0.6 };
+    // Place cue ball if AI has ball in hand
+    if (poolBallInHand) {
+      for (var t = 0; t < 25; t++) {
+        var cx = PT_X + 70 + Math.random() * (PT_W - 140);
+        var cy = PT_Y + 60 + Math.random() * (PT_H - 120);
+        if (poolIsPosClear(cx, cy, false)) { cue.x = cx; cue.y = cy; break; }
+      }
+      poolBallInHand = false;
+    }
+    var targetGrp = poolCpuGrp;
+    var rem = targetGrp ? poolGroupLeft(targetGrp) : 7;
+    var targets = [];
+    for (var i = 0; i < poolBalls.length; i++) {
+      var b = poolBalls[i];
+      if (b.id === 0 || b.pocketed) continue;
+      var g = poolBallGroup(b.id);
+      if (!targetGrp && g !== "eight") targets.push(b);
+      else if (targetGrp && rem > 0 && g === targetGrp) targets.push(b);
+      else if (targetGrp && rem === 0 && g === "eight") targets.push(b);
+    }
+    if (!targets.length) return { angle: 0, power: 0.55 };
+    var bestScore = -1e9, bestAngle = 0, bestPow = 0.6;
+    for (var ti = 0; ti < targets.length; ti++) {
+      var tb = targets[ti];
+      for (var pi = 0; pi < P_POCKETS.length; pi++) {
+        var pk = P_POCKETS[pi];
+        var pDx = pk.x - tb.x, pDy = pk.y - tb.y;
+        var pLen = Math.hypot(pDx, pDy) || 1;
+        var ux = pDx / pLen, uy = pDy / pLen;
+        var gx = tb.x - ux * PR * 2, gy = tb.y - uy * PR * 2;
+        if (gx < PT_X + PR || gx > PT_X + PT_W - PR || gy < PT_Y + PR || gy > PT_Y + PT_H - PR) continue;
+        var cDx = gx - cue.x, cDy = gy - cue.y;
+        var cLen = Math.hypot(cDx, cDy) || 1;
+        var cuX = cDx / cLen, cuY = cDy / cLen;
+        var cutDot = cuX * ux + cuY * uy;
+        if (cutDot < 0.24) continue;
+        if (!poolLineClear(cue.x, cue.y, gx, gy, 0, tb.id)) continue;
+        if (!poolLineClear(tb.x, tb.y, pk.x, pk.y, 0, tb.id)) continue;
+        var score = cutDot * 120 - (cLen + pLen) * 0.14;
+        if (score > bestScore) {
+          bestScore = score;
+          bestAngle = Math.atan2(cDy, cDx);
+          bestPow = Math.max(0.32, Math.min(0.88, (cLen + pLen) / 760 + 0.22));
+        }
+      }
+    }
+    if (bestScore < -1e8) {
+      // Fallback: hit closest legal target
+      var fb = targets[0];
+      bestAngle = Math.atan2(fb.y - cue.y, fb.x - cue.x);
+      bestPow = 0.56;
+    }
+    // Progressive accuracy jitter based on level (Lv.1 Rookie misses often, Lv.8+ Grandmaster is razor sharp)
+    var jitter = Math.max(0.005, 0.095 - (poolLevel - 1) * 0.013);
+    bestAngle += (Math.random() - 0.5) * jitter;
+    bestPow = Math.max(0.28, Math.min(0.92, bestPow + (Math.random() - 0.5) * jitter * 2.2));
+    return { angle: bestAngle, power: bestPow };
+  }
+  function poolDraw() {
+    if (!poolCtx) return;
+    var ctx = poolCtx, W = poolCanvas.width, H = poolCanvas.height;
+    // Outer hardwood frame
+    ctx.fillStyle = "#2b160c";
+    ctx.fillRect(0, 0, W, H);
+    var frameG = ctx.createLinearGradient(0, 0, 0, H);
+    frameG.addColorStop(0, "#4a2513"); frameG.addColorStop(0.5, "#33180b"); frameG.addColorStop(1, "#241007");
+    ctx.fillStyle = frameG;
+    ctx.fillRect(14, 14, W - 28, H - 28);
+    ctx.strokeStyle = "#d99a4e"; ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, W - 28, H - 28);
+    // Green tournament felt
+    var feltG = ctx.createRadialGradient(W / 2, H / 2, 60, W / 2, H / 2, 460);
+    feltG.addColorStop(0, "#15803d"); feltG.addColorStop(1, "#0b4f26");
+    ctx.fillStyle = feltG;
+    ctx.fillRect(PT_X, PT_Y, PT_W, PT_H);
+    // Inner cushion border bevel
+    ctx.strokeStyle = "#063a1c"; ctx.lineWidth = 5;
+    ctx.strokeRect(PT_X, PT_Y, PT_W, PT_H);
+    // Rail diamond sights
+    ctx.fillStyle = "#f0bd75";
+    for (var di = 1; di <= 7; di++) {
+      if (di === 4) continue;
+      var dx = PT_X + (PT_W / 8) * di;
+      ctx.beginPath(); ctx.arc(dx, 30, 3, 0, Math.PI * 2); ctx.arc(dx, H - 30, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var dj = 1; dj <= 3; dj++) {
+      var dy = PT_Y + (PT_H / 4) * dj;
+      ctx.beginPath(); ctx.arc(30, dy, 3, 0, Math.PI * 2); ctx.arc(W - 30, dy, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    // Head string & foot spot
+    ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(P_HEAD_X, PT_Y); ctx.lineTo(P_HEAD_X, PT_Y + PT_H); ctx.stroke();
+    if (poolBallInHand && poolTurn === "player" && poolIsBreak) {
+      ctx.fillStyle = "rgba(126,250,233,0.06)";
+      ctx.fillRect(PT_X, PT_Y, P_HEAD_X - PT_X, PT_H);
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.beginPath(); ctx.arc(PT_X + PT_W * 0.72, PT_Y + PT_H / 2, 3, 0, Math.PI * 2); ctx.fill();
+    // 6 pockets
+    for (var pi = 0; pi < P_POCKETS.length; pi++) {
+      var pk = P_POCKETS[pi];
+      ctx.fillStyle = "#d99a4e";
+      ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r + 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#04070b";
+      ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2); ctx.fill();
+    }
+    // Aim guide & cue stick
+    var cue = poolGetCue();
+    if (cue && !cue.pocketed && (poolState === "aim" || poolState === "shooting") && poolTurn === "player") {
+      var guide = poolComputeAimGuide(poolAimAngle);
+      if (guide) {
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(255,255,255,0.68)";
+        ctx.beginPath(); ctx.moveTo(cue.x, cue.y); ctx.lineTo(guide.gx, guide.gy); ctx.stroke();
+        ctx.setLineDash([]);
+        if (guide.type === "ball") {
+          ctx.strokeStyle = guide.legal ? "rgba(74,222,128,0.9)" : "rgba(248,113,113,0.95)";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(guide.gx, guide.gy, PR, 0, Math.PI * 2); ctx.stroke();
+          // Target ball travel line
+          ctx.beginPath();
+          ctx.moveTo(guide.ball.x, guide.ball.y);
+          ctx.lineTo(guide.ball.x + guide.nx * 96, guide.ball.y + guide.ny * 96);
+          ctx.stroke();
+          // Cue ball deflection line (with spin preview!)
+          ctx.strokeStyle = "rgba(255,255,255,0.6)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(guide.gx, guide.gy);
+          ctx.lineTo(guide.gx + guide.cx * 58, guide.gy + guide.cy * 58);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = "rgba(253,224,71,0.75)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(guide.gx, guide.gy, PR, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(guide.gx, guide.gy);
+          ctx.lineTo(guide.gx + guide.rx * 78, guide.gy + guide.ry * 78);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    // Draw all balls
+    for (var bi = 0; bi < poolBalls.length; bi++) {
+      var b = poolBalls[bi];
+      if (b.pocketed) continue;
+      // Soft contact shadow
+      ctx.fillStyle = "rgba(0,0,0,0.38)";
+      ctx.beginPath(); ctx.arc(b.x + 2, b.y + 3, PR, 0, Math.PI * 2); ctx.fill();
+      var col = POOL_COLORS[b.id];
+      if (b.id >= 9 && b.id <= 15) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.arc(b.x, b.y, PR, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        ctx.beginPath(); ctx.arc(b.x, b.y, PR, 0, Math.PI * 2); ctx.clip();
+        ctx.fillStyle = col;
+        ctx.fillRect(b.x - PR, b.y - PR * 0.56, PR * 2, PR * 1.12);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(b.x, b.y, PR, 0, Math.PI * 2); ctx.fill();
+      }
+      // Subtle specular gloss
+      ctx.fillStyle = "rgba(255,255,255,0.38)";
+      ctx.beginPath(); ctx.arc(b.x - 3.5, b.y - 3.5, 3, 0, Math.PI * 2); ctx.fill();
+      // Number label
+      if (b.id !== 0) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath(); ctx.arc(b.x, b.y, 4.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 7.4px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(b.id), b.x, b.y + 0.4);
+      } else if (poolBallInHand && poolTurn === "player") {
+        ctx.strokeStyle = "rgba(126,250,233,0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(b.x, b.y, PR + 4, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    // Draw Cue Stick
+    if (cue && !cue.pocketed && (poolState === "aim" || poolState === "shooting") && poolTurn === "player") {
+      var pullPx = poolState === "shooting"
+        ? (poolStrikePower * 72) * (poolStrikeAnim / 0.14)
+        : poolPower * 88;
+      var ang = poolState === "shooting" ? poolStrikeAngle : poolAimAngle;
+      ctx.save();
+      ctx.translate(cue.x, cue.y);
+      ctx.rotate(ang + Math.PI);
+      var tipX = PR + 6 + pullPx;
+      // Tip
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(tipX, -2.1, 4, 4.2);
+      // Ferrule
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(tipX + 4, -2.3, 6, 4.6);
+      // Shaft
+      ctx.fillStyle = "#e7cfa0";
+      ctx.beginPath();
+      ctx.moveTo(tipX + 10, -2.3); ctx.lineTo(tipX + 128, -3.9);
+      ctx.lineTo(tipX + 128, 3.9); ctx.lineTo(tipX + 10, 2.3);
+      ctx.closePath(); ctx.fill();
+      // Butt wrap
+      ctx.fillStyle = "#7f1d1d";
+      ctx.beginPath();
+      ctx.moveTo(tipX + 128, -3.9); ctx.lineTo(tipX + 204, -5.2);
+      ctx.lineTo(tipX + 204, 5.2); ctx.lineTo(tipX + 128, 3.9);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#d99a4e";
+      ctx.fillRect(tipX + 128, -4.1, 4, 8.2);
+      ctx.restore();
+    }
+  }
+  function poolLoop(ts) {
+    if (activeArcGame !== "pool") return;
+    if (!poolLastTs) poolLastTs = ts;
+    var dt = Math.min(0.035, (ts - poolLastTs) / 1000);
+    poolLastTs = ts;
+    if (poolState === "shooting") {
+      poolStrikeAnim -= dt;
+      if (poolStrikeAnim <= 0) poolFireShot(poolStrikeAngle, poolStrikePower, poolSpinX, poolSpinY);
+    } else if (poolState === "moving") {
+      poolStepPhysics(dt);
+      if (poolAllStopped()) poolResolveTurn();
+    } else if (poolState === "aiThink") {
+      poolAiTimer -= dt;
+      if (poolAiTimer <= 0) {
+        poolAiPlan = poolPlanAiShot();
+        poolAimAngle = poolAiPlan.angle;
+        var aiSpinX = (Math.random() - 0.5) * (poolLevel >= 5 ? 0.35 : 0.08);
+        var aiSpinY = (Math.random() - 0.5) * (poolLevel >= 4 ? 0.45 : 0.1);
+        poolFireShot(poolAiPlan.angle, poolAiPlan.power, aiSpinX, aiSpinY);
+      }
+    }
+    poolDraw();
+    poolRaf = requestAnimationFrame(poolLoop);
+  }
+  function poolCanvasPt(ev) {
+    var rect = poolCanvas.getBoundingClientRect();
+    return {
+      x: (ev.clientX - rect.left) * (poolCanvas.width / rect.width),
+      y: (ev.clientY - rect.top) * (poolCanvas.height / rect.height)
+    };
+  }
+  if (poolCanvas) {
+    poolCanvas.addEventListener("pointerdown", function(ev) {
+      if (activeArcGame !== "pool" || poolState !== "aim" || poolTurn !== "player") return;
+      var pt = poolCanvasPt(ev);
+      var cue = poolGetCue(); if (!cue) return;
+      if (poolBallInHand && Math.hypot(pt.x - cue.x, pt.y - cue.y) <= PR + 10) {
+        poolMovingCue = true;
+        poolCanvas.setPointerCapture(ev.pointerId);
+        return;
+      }
+      // Pull-back shot gesture
+      poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+      poolCuePulling = true;
+      poolPullOrigin = pt;
+      poolPower = 0;
+      poolCanvas.setPointerCapture(ev.pointerId);
+    });
+    poolCanvas.addEventListener("pointermove", function(ev) {
+      if (activeArcGame !== "pool" || poolState !== "aim" || poolTurn !== "player") return;
+      var pt = poolCanvasPt(ev);
+      var cue = poolGetCue(); if (!cue) return;
+      if (poolMovingCue) {
+        var maxX = poolIsBreak ? P_HEAD_X - PR : PT_X + PT_W - PR;
+        var nx = Math.max(PT_X + PR, Math.min(maxX, pt.x));
+        var ny = Math.max(PT_Y + PR, Math.min(PT_Y + PT_H - PR, pt.y));
+        if (poolIsPosClear(nx, ny, poolIsBreak)) { cue.x = nx; cue.y = ny; }
+        return;
+      }
+      if (poolCuePulling && poolPullOrigin) {
+        var bDx = -Math.cos(poolAimAngle), bDy = -Math.sin(poolAimAngle);
+        var proj = (pt.x - poolPullOrigin.x) * bDx + (pt.y - poolPullOrigin.y) * bDy;
+        poolPower = Math.max(0, Math.min(1, proj / 150));
+        poolSyncPowerUI(poolPower);
+      } else {
+        poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+      }
+    });
+    poolCanvas.addEventListener("pointerup", function() {
+      if (poolMovingCue) { poolMovingCue = false; return; }
+      if (poolCuePulling) {
+        poolCuePulling = false; poolPullOrigin = null;
+        if (poolPower >= 0.06) poolStartStrike(poolAimAngle, poolPower);
+        else { poolPower = 0; poolSyncPowerUI(0); }
+      }
+    });
+  }
+  // Cue Power Bar Slider pull-back
+  var poolCueTrack = document.getElementById("poolCueTrack");
+  function poolUpdateSlider(ev) {
+    if (!poolCueTrack) return;
+    var r = poolCueTrack.getBoundingClientRect();
+    poolPower = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    poolSyncPowerUI(poolPower);
+  }
+  if (poolCueTrack) {
+    poolCueTrack.addEventListener("pointerdown", function(ev) {
+      if (activeArcGame !== "pool" || poolState !== "aim" || poolTurn !== "player") return;
+      poolSliderPull = true;
+      poolCueTrack.setPointerCapture(ev.pointerId);
+      poolUpdateSlider(ev);
+    });
+    poolCueTrack.addEventListener("pointermove", function(ev) {
+      if (!poolSliderPull) return;
+      poolUpdateSlider(ev);
+    });
+    poolCueTrack.addEventListener("pointerup", function() {
+      if (!poolSliderPull) return;
+      poolSliderPull = false;
+      if (poolPower >= 0.06 && poolState === "aim" && poolTurn === "player") poolStartStrike(poolAimAngle, poolPower);
+      else { poolPower = 0; poolSyncPowerUI(0); }
+    });
+  }
+  // Cue-ball Spin / English selector
+  var poolSpinBall = document.getElementById("poolSpinBall");
+  var poolSpinDrag = false;
+  function poolUpdateSpin(ev) {
+    if (!poolSpinBall) return;
+    var r = poolSpinBall.getBoundingClientRect();
+    var sx = ((ev.clientX - r.left) / r.width - 0.5) * 2.2;
+    var sy = -((ev.clientY - r.top) / r.height - 0.5) * 2.2;
+    var mag = Math.hypot(sx, sy);
+    if (mag > 0.92) { sx = (sx / mag) * 0.92; sy = (sy / mag) * 0.92; }
+    poolSpinX = sx; poolSpinY = sy;
+    poolSyncSpinUI();
+  }
+  if (poolSpinBall) {
+    poolSpinBall.addEventListener("pointerdown", function(ev) { poolSpinDrag = true; poolSpinBall.setPointerCapture(ev.pointerId); poolUpdateSpin(ev); });
+    poolSpinBall.addEventListener("pointermove", function(ev) { if (poolSpinDrag) poolUpdateSpin(ev); });
+    poolSpinBall.addEventListener("pointerup", function() { poolSpinDrag = false; });
+  }
+  window.openPoolGame = function() {
+    activeArcGame = "pool"; window.__arcModalOpen = true;
+    document.getElementById("poolModal").classList.add("open");
+    if (!poolBalls.length) poolSetupRack();
+    else poolSyncUI();
+    poolLastTs = 0;
+    if (poolRaf) cancelAnimationFrame(poolRaf);
+    poolRaf = requestAnimationFrame(poolLoop);
+  };
+  window.closePoolGame = function(quiet) {
+    if (activeArcGame === "pool") { activeArcGame = null; window.__arcModalOpen = false; }
+    if (poolRaf) { cancelAnimationFrame(poolRaf); poolRaf = 0; }
+    var m = document.getElementById("poolModal"); if (m) m.classList.remove("open");
+    if (!quiet) arcTone(300, 0.04, "triangle", 0.03);
+  };
+
+  // =========================================================================
+  // CABINET 08: DOJO CHESS VS CHARACTER AI (CHESS.COM STYLE)
+  // =========================================================================
+  var CHESS_PROG_KEY = "dojo_chess_prog_v1";
+  var CHESS_BOTS = [
+    { id: "mina",   name: "Mina",   elo: 450,  ava: "👧", tag: "Beginner",    desc: "Just learned how knights move. Friendly practice!", quote: "Wait, can your rook go there?!",        depth: 1, noise: 380, blunder: 0.42 },
+    { id: "taro",   name: "Taro",   elo: 700,  ava: "🧒", tag: "Casual",      desc: "Loves early queen raids and sneaky forks.",          quote: "Hehe, let's see if you spot my trick!",  depth: 1, noise: 210, blunder: 0.25 },
+    { id: "hana",   name: "Hana",   elo: 950,  ava: "👩", tag: "Club",        desc: "Solid center control and clean tactics.",             quote: "Good opening! Now stay sharp.",          depth: 2, noise: 150, blunder: 0.16 },
+    { id: "kenji",  name: "Kenji",  elo: 1200, ava: "🥋", tag: "Tactician",   desc: "Punishes hanging pieces with swift combinations.",    quote: "Every careless move leaves a scar.",     depth: 2, noise: 85,  blunder: 0.08 },
+    { id: "sora",   name: "Sora",   elo: 1450, ava: "🦊", tag: "Strategist",  desc: "Patient positional play with deadly endgames.",       quote: "Control the shadows, control the board.", depth: 2, noise: 42,  blunder: 0.03 },
+    { id: "akira",  name: "Akira",  elo: 1700, ava: "⚔️", tag: "Veteran",     desc: "Aggressive attacking style honed in dojo duels.",     quote: "Your king looks very lonely right now.", depth: 3, noise: 34,  blunder: 0.02 },
+    { id: "rei",    name: "Rei",    elo: 1950, ava: "🎭", tag: "Master",      desc: "Sharp calculation and relentless positional squeeze.", quote: "Impressive... let's play deeper.",       depth: 3, noise: 14,  blunder: 0.005 },
+    { id: "shogun", name: "Shogun", elo: 2200, ava: "👑", tag: "Grandmaster", desc: "Supreme dojo grandmaster. Zero mercy.",               quote: "Show me mastery worthy of the crown.",   depth: 3, noise: 4,   blunder: 0 }
+  ];
+  var CHESS_GLYPHS = {
+    wp: "♙", wn: "♘", wb: "♗", wr: "♖", wq: "♕", wk: "♔",
+    bp: "♟", bn: "♞", bb: "♝", br: "♜", bq: "♛", bk: "♚"
+  };
+  var CHESS_VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+  var CHESS_PST = {
+    p: [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,22,22,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0],
+    n: [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50],
+    b: [-20,-10,-10,-10,-10,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,10,10,5,0,-10, -10,5,5,10,10,5,5,-10, -10,0,10,10,10,10,0,-10, -10,10,10,10,10,10,10,-10, -10,5,0,0,0,0,5,-10, -20,-10,-10,-10,-10,-10,-10,-20],
+    r: [0,0,0,0,0,0,0,0, 5,10,10,10,10,10,10,5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, -5,0,0,0,0,0,0,-5, 0,0,0,5,5,0,0,0],
+    q: [-20,-10,-10,-5,-5,-10,-10,-20, -10,0,0,0,0,0,0,-10, -10,0,5,5,5,5,0,-10, -5,0,5,5,5,5,0,-5, 0,0,5,5,5,5,0,-5, -10,5,5,5,5,5,0,-10, -10,0,5,0,0,0,0,-10, -20,-10,-10,-5,-5,-10,-10,-20],
+    k: [-30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -30,-40,-40,-50,-50,-40,-40,-30, -20,-30,-30,-40,-40,-30,-30,-20, -10,-20,-20,-20,-20,-20,-20,-10, 20,20,0,0,0,0,20,20, 20,30,10,0,0,10,30,20]
+  };
+  var FILES = "abcdefgh";
+  var chessCanvas = document.getElementById("chessCanvas");
+  var chessCtx = chessCanvas ? chessCanvas.getContext("2d") : null;
+  var chessSQ = 56;
+  var chessProg = (function() {
+    try { var d = JSON.parse(localStorage.getItem(CHESS_PROG_KEY) || "null"); if (d && d.beaten) return d; } catch (e) {}
+    return { beaten: {}, wins: 0 };
+  })();
+  var chessBotIdx = 0, chessSidePref = "w", chessPlayerColor = "w", chessFlipped = false;
+  var chessState = null, chessHistory = [], chessSanList = [];
+  var chessSelected = null, chessLegalSel = [], chessLastMove = null;
+  var chessPendingPromo = null, chessThinking = false, chessGameOver = false, chessAiTimeout = 0;
+
+  function chessSaveProg() {
+    try { localStorage.setItem(CHESS_PROG_KEY, JSON.stringify(chessProg)); } catch (e) {}
+  }
+  function chessInitState() {
+    var b = [
+      ["br","bn","bb","bq","bk","bb","bn","br"],
+      ["bp","bp","bp","bp","bp","bp","bp","bp"],
+      ["","","","","","","",""],
+      ["","","","","","","",""],
+      ["","","","","","","",""],
+      ["","","","","","","",""],
+      ["wp","wp","wp","wp","wp","wp","wp","wp"],
+      ["wr","wn","wb","wq","wk","wb","wn","wr"]
+    ];
+    return { board: b, turn: "w", castle: { wK: true, wQ: true, bK: true, bQ: true }, ep: null, half: 0, full: 1 };
+  }
+  function chessClone(st) {
+    return {
+      board: st.board.map(function(r) { return r.slice(); }),
+      turn: st.turn,
+      castle: { wK: st.castle.wK, wQ: st.castle.wQ, bK: st.castle.bK, bQ: st.castle.bQ },
+      ep: st.ep ? { r: st.ep.r, c: st.ep.c } : null,
+      half: st.half, full: st.full
+    };
+  }
+  function chessFindKing(board, col) {
+    var target = col + "k";
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) if (board[r][c] === target) return { r: r, c: c };
+    return null;
+  }
+  function chessAttacked(board, tr, tc, byCol) {
+    var dr, dc, r, c, p;
+    // Pawn
+    var pDir = byCol === "w" ? 1 : -1;
+    r = tr + pDir;
+    if (r >= 0 && r < 8) {
+      if (tc - 1 >= 0 && board[r][tc - 1] === byCol + "p") return true;
+      if (tc + 1 < 8 && board[r][tc + 1] === byCol + "p") return true;
+    }
+    // Knight
+    var kD = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+    for (var i = 0; i < 8; i++) {
+      r = tr + kD[i][0]; c = tc + kD[i][1];
+      if (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r][c] === byCol + "n") return true;
+    }
+    // King
+    for (dr = -1; dr <= 1; dr++) for (dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      r = tr + dr; c = tc + dc;
+      if (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r][c] === byCol + "k") return true;
+    }
+    // Rook / Queen
+    var oD = [[-1,0],[1,0],[0,-1],[0,1]];
+    for (var oi = 0; oi < 4; oi++) {
+      r = tr + oD[oi][0]; c = tc + oD[oi][1];
+      while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        p = board[r][c];
+        if (p) { if (p === byCol + "r" || p === byCol + "q") return true; break; }
+        r += oD[oi][0]; c += oD[oi][1];
+      }
+    }
+    // Bishop / Queen
+    var dD = [[-1,-1],[-1,1],[1,-1],[1,1]];
+    for (var di = 0; di < 4; di++) {
+      r = tr + dD[di][0]; c = tc + dD[di][1];
+      while (r >= 0 && r < 8 && c >= 0 && c < 8) {
+        p = board[r][c];
+        if (p) { if (p === byCol + "b" || p === byCol + "q") return true; break; }
+        r += dD[di][0]; c += dD[di][1];
+      }
+    }
+    return false;
+  }
+  function chessInCheck(board, col) {
+    var kp = chessFindKing(board, col);
+    return kp ? chessAttacked(board, kp.r, kp.c, col === "w" ? "b" : "w") : false;
+  }
+  function chessApplyMove(st, m) {
+    var n = chessClone(st);
+    var b = n.board;
+    var p = b[m.fr][m.fc];
+    var col = p[0], pt = p[1];
+    var target = b[m.tr][m.tc];
+    n.ep = null;
+    if (m.ep) {
+      b[m.fr][m.tc] = "";
+    }
+    b[m.tr][m.tc] = m.promo ? (col + m.promo) : p;
+    b[m.fr][m.fc] = "";
+    if (pt === "p" && Math.abs(m.tr - m.fr) === 2) {
+      n.ep = { r: (m.fr + m.tr) / 2, c: m.fc };
+    }
+    if (m.castle === "K") { b[m.tr][5] = b[m.tr][7]; b[m.tr][7] = ""; }
+    else if (m.castle === "Q") { b[m.tr][3] = b[m.tr][0]; b[m.tr][0] = ""; }
+    // Update castling rights
+    if (p === "wk") { n.castle.wK = false; n.castle.wQ = false; }
+    if (p === "bk") { n.castle.bK = false; n.castle.bQ = false; }
+    if (m.fr === 7 && m.fc === 0 || m.tr === 7 && m.tc === 0) n.castle.wQ = false;
+    if (m.fr === 7 && m.fc === 7 || m.tr === 7 && m.tc === 7) n.castle.wK = false;
+    if (m.fr === 0 && m.fc === 0 || m.tr === 0 && m.tc === 0) n.castle.bQ = false;
+    if (m.fr === 0 && m.fc === 7 || m.tr === 0 && m.tc === 7) n.castle.bK = false;
+    n.half = (pt === "p" || target || m.ep) ? 0 : (st.half + 1);
+    if (col === "b") n.full++;
+    n.turn = col === "w" ? "b" : "w";
+    return n;
+  }
+  function chessGenMoves(st, onlyCaptures) {
+    var col = st.turn, opp = col === "w" ? "b" : "w";
+    var b = st.board, moves = [];
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var p = b[r][c];
+        if (!p || p[0] !== col) continue;
+        var pt = p[1];
+        if (pt === "p") {
+          var dir = col === "w" ? -1 : 1;
+          var startR = col === "w" ? 6 : 1;
+          var promoR = col === "w" ? 0 : 7;
+          var r1 = r + dir;
+          if (r1 >= 0 && r1 < 8) {
+            if (!onlyCaptures && !b[r1][c]) {
+              if (r1 === promoR) {
+                var prs = ["q","r","b","n"];
+                for (var pi = 0; pi < 4; pi++) moves.push({ fr: r, fc: c, tr: r1, tc: c, promo: prs[pi] });
+              } else {
+                moves.push({ fr: r, fc: c, tr: r1, tc: c });
+                if (r === startR && !b[r + dir * 2][c]) moves.push({ fr: r, fc: c, tr: r + dir * 2, tc: c });
+              }
+            }
+            for (var dc = -1; dc <= 1; dc += 2) {
+              var nc = c + dc;
+              if (nc < 0 || nc >= 8) continue;
+              if (b[r1][nc] && b[r1][nc][0] === opp) {
+                if (r1 === promoR) {
+                  var prc = ["q","r","b","n"];
+                  for (var pci = 0; pci < 4; pci++) moves.push({ fr: r, fc: c, tr: r1, tc: nc, cap: b[r1][nc], promo: prc[pci] });
+                } else moves.push({ fr: r, fc: c, tr: r1, tc: nc, cap: b[r1][nc] });
+              } else if (st.ep && st.ep.r === r1 && st.ep.c === nc) {
+                moves.push({ fr: r, fc: c, tr: r1, tc: nc, cap: opp + "p", ep: true });
+              }
+            }
+          }
+        } else if (pt === "n") {
+          var nD = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (var ni = 0; ni < 8; ni++) {
+            var nr = r + nD[ni][0], nc2 = c + nD[ni][1];
+            if (nr < 0 || nr >= 8 || nc2 < 0 || nc2 >= 8) continue;
+            var t = b[nr][nc2];
+            if (!t && !onlyCaptures) moves.push({ fr: r, fc: c, tr: nr, tc: nc2 });
+            else if (t && t[0] === opp) moves.push({ fr: r, fc: c, tr: nr, tc: nc2, cap: t });
+          }
+        } else if (pt === "b" || pt === "r" || pt === "q") {
+          var sD = [];
+          if (pt === "b" || pt === "q") sD.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (pt === "r" || pt === "q") sD.push([-1,0],[1,0],[0,-1],[0,1]);
+          for (var si = 0; si < sD.length; si++) {
+            var sr = r + sD[si][0], sc = c + sD[si][1];
+            while (sr >= 0 && sr < 8 && sc >= 0 && sc < 8) {
+              var stgt = b[sr][sc];
+              if (!stgt) { if (!onlyCaptures) moves.push({ fr: r, fc: c, tr: sr, tc: sc }); }
+              else { if (stgt[0] === opp) moves.push({ fr: r, fc: c, tr: sr, tc: sc, cap: stgt }); break; }
+              sr += sD[si][0]; sc += sD[si][1];
+            }
+          }
+        } else if (pt === "k") {
+          for (var kr = -1; kr <= 1; kr++) for (var kc = -1; kc <= 1; kc++) {
+            if (kr === 0 && kc === 0) continue;
+            var tr = r + kr, tc = c + kc;
+            if (tr < 0 || tr >= 8 || tc < 0 || tc >= 8) continue;
+            var kt = b[tr][tc];
+            if (!kt && !onlyCaptures) moves.push({ fr: r, fc: c, tr: tr, tc: tc });
+            else if (kt && kt[0] === opp) moves.push({ fr: r, fc: c, tr: tr, tc: tc, cap: kt });
+          }
+          // Castling
+          if (!onlyCaptures && !chessInCheck(b, col)) {
+            var row = col === "w" ? 7 : 0;
+            if (r === row && c === 4) {
+              var canK = col === "w" ? st.castle.wK : st.castle.bK;
+              var canQ = col === "w" ? st.castle.wQ : st.castle.bQ;
+              if (canK && !b[row][5] && !b[row][6] && !chessAttacked(b, row, 5, opp) && !chessAttacked(b, row, 6, opp)) {
+                moves.push({ fr: row, fc: 4, tr: row, tc: 6, castle: "K" });
+              }
+              if (canQ && !b[row][3] && !b[row][2] && !b[row][1] && !chessAttacked(b, row, 3, opp) && !chessAttacked(b, row, 2, opp)) {
+                moves.push({ fr: row, fc: 4, tr: row, tc: 2, castle: "Q" });
+              }
+            }
+          }
+        }
+      }
+    }
+    var legal = [];
+    for (var li = 0; li < moves.length; li++) {
+      var ns = chessApplyMove(st, moves[li]);
+      if (!chessInCheck(ns.board, col)) legal.push(moves[li]);
+    }
+    return legal;
+  }
+  function chessMoveToSAN(st, m, nextSt) {
+    if (m.castle === "K") var san = "O-O";
+    else if (m.castle === "Q") san = "O-O-O";
+    else {
+      var p = st.board[m.fr][m.fc][1];
+      var prefix = p === "p" ? (m.cap ? FILES[m.fc] : "") : p.toUpperCase();
+      san = prefix + (m.cap ? "x" : "") + FILES[m.tc] + (8 - m.tr);
+      if (m.promo) san += "=" + m.promo.toUpperCase();
+    }
+    if (chessInCheck(nextSt.board, nextSt.turn)) {
+      var nextLegal = chessGenMoves(nextSt, false);
+      san += nextLegal.length === 0 ? "#" : "+";
+    }
+    return san;
+  }
+  function chessEvaluate(st) {
+    var score = 0;
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var p = st.board[r][c];
+        if (!p) continue;
+        var col = p[0], pt = p[1];
+        var idx = col === "w" ? (r * 8 + c) : ((7 - r) * 8 + c);
+        var val = CHESS_VAL[pt] + (CHESS_PST[pt] ? CHESS_PST[pt][idx] : 0);
+        score += col === "w" ? val : -val;
+      }
+    }
+    return st.turn === "w" ? score : -score;
+  }
+  function chessOrderMoves(moves) {
+    return moves.sort(function(a, b) {
+      var sa = (a.cap ? (CHESS_VAL[a.cap[1]] * 10) : 0) + (a.promo ? 800 : 0) + (a.castle ? 50 : 0);
+      var sb = (b.cap ? (CHESS_VAL[b.cap[1]] * 10) : 0) + (b.promo ? 800 : 0) + (b.castle ? 50 : 0);
+      return sb - sa;
+    });
+  }
+  function chessQuiesce(st, alpha, beta, depth) {
+    var stand = chessEvaluate(st);
+    if (stand >= beta) return beta;
+    if (stand > alpha) alpha = stand;
+    if (depth <= 0) return stand;
+    var caps = chessOrderMoves(chessGenMoves(st, true));
+    for (var i = 0; i < caps.length; i++) {
+      var sc = -chessQuiesce(chessApplyMove(st, caps[i]), -beta, -alpha, depth - 1);
+      if (sc >= beta) return beta;
+      if (sc > alpha) alpha = sc;
+    }
+    return alpha;
+  }
+  function chessSearch(st, depth, alpha, beta, qDepth) {
+    if (depth <= 0) return qDepth > 0 ? chessQuiesce(st, alpha, beta, qDepth) : chessEvaluate(st);
+    var moves = chessOrderMoves(chessGenMoves(st, false));
+    if (!moves.length) {
+      return chessInCheck(st.board, st.turn) ? (-19000 - depth * 100) : 0;
+    }
+    var best = -1e9;
+    for (var i = 0; i < moves.length; i++) {
+      var sc = -chessSearch(chessApplyMove(st, moves[i]), depth - 1, -beta, -alpha, qDepth);
+      if (sc > best) best = sc;
+      if (sc > alpha) alpha = sc;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+  function chessPickBotMove() {
+    var bot = CHESS_BOTS[chessBotIdx];
+    var moves = chessOrderMoves(chessGenMoves(chessState, false));
+    if (!moves.length) return null;
+    if (bot.blunder > 0 && Math.random() < bot.blunder) {
+      return moves[Math.floor(Math.random() * moves.length)];
+    }
+    var qDepth = bot.elo >= 1450 ? 2 : (bot.elo >= 950 ? 1 : 0);
+    var scored = [];
+    for (var i = 0; i < moves.length; i++) {
+      var m = moves[i];
+      var sc = -chessSearch(chessApplyMove(chessState, m), bot.depth - 1, -1e9, 1e9, qDepth);
+      if (bot.noise > 0) sc += (Math.random() - 0.5) * bot.noise;
+      scored.push({ m: m, sc: sc });
+    }
+    scored.sort(function(a, b) { return b.sc - a.sc; });
+    return scored[0].m;
+  }
+  function chessIsInsufficient(board) {
+    var pieces = [];
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var p = board[r][c];
+      if (p && p[1] !== "k") pieces.push({ p: p, sq: (r + c) % 2 });
+    }
+    if (pieces.length === 0) return true;
+    if (pieces.length === 1 && (pieces[0].p[1] === "n" || pieces[0].p[1] === "b")) return true;
+    if (pieces.length === 2 && pieces[0].p[1] === "b" && pieces[1].p[1] === "b" && pieces[0].sq === pieces[1].sq) return true;
+    return false;
+  }
+  function chessComputeCaptures() {
+    var start = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+    var wHave = { p: 0, n: 0, b: 0, r: 0, q: 0 }, bHave = { p: 0, n: 0, b: 0, r: 0, q: 0 };
+    var mat = 0;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var p = chessState.board[r][c];
+      if (!p || p[1] === "k") continue;
+      if (p[0] === "w") { wHave[p[1]]++; mat += CHESS_VAL[p[1]] / 100; }
+      else { bHave[p[1]]++; mat -= CHESS_VAL[p[1]] / 100; }
+    }
+    var wCap = "", bCap = "", order = ["q","r","b","n","p"];
+    for (var i = 0; i < order.length; i++) {
+      var t = order[i];
+      for (var wc = 0; wc < Math.max(0, start[t] - bHave[t]); wc++) wCap += CHESS_GLYPHS["b" + t];
+      for (var bc = 0; bc < Math.max(0, start[t] - wHave[t]); bc++) bCap += CHESS_GLYPHS["w" + t];
+    }
+    var diff = Math.round(mat);
+    if (diff > 0) wCap += " +" + diff;
+    else if (diff < 0) bCap += " +" + (-diff);
+    return { w: wCap, b: bCap };
+  }
+  function chessCheckEnd() {
+    var legal = chessGenMoves(chessState, false);
+    var inChk = chessInCheck(chessState.board, chessState.turn);
+    if (legal.length === 0) {
+      if (inChk) {
+        var winner = chessState.turn === "w" ? "b" : "w";
+        var playerWon = winner === chessPlayerColor;
+        chessEndMatch(playerWon ? "win" : "loss", "CHECKMATE!", playerWon ? ("You defeated " + CHESS_BOTS[chessBotIdx].name + " (" + CHESS_BOTS[chessBotIdx].elo + ")!") : (CHESS_BOTS[chessBotIdx].name + " wins by checkmate."));
+      } else {
+        chessEndMatch("draw", "STALEMATE", "Draw — no legal moves left.");
+      }
+      return true;
+    }
+    if (chessState.half >= 100) { chessEndMatch("draw", "DRAW", "50-move rule draw."); return true; }
+    if (chessIsInsufficient(chessState.board)) { chessEndMatch("draw", "DRAW", "Insufficient material."); return true; }
+    return false;
+  }
+  function chessEndMatch(res, title, sub) {
+    chessGameOver = true; chessThinking = false;
+    var bot = CHESS_BOTS[chessBotIdx];
+    if (res === "win") {
+      chessProg.beaten[bot.id] = true;
+      chessProg.wins = (chessProg.wins || 0) + 1;
+      chessSaveProg();
+      arcTone(540, 0.25, "triangle", 0.06, 1020);
+    } else if (res === "loss") {
+      arcTone(210, 0.28, "sawtooth", 0.05, 95);
+    }
+    var ov = document.getElementById("chessStatusOv");
+    if (ov) {
+      document.getElementById("chessStatusTitle").textContent = title;
+      document.getElementById("chessStatusSub").textContent = sub;
+      var nb = document.getElementById("chessNextBotBtn");
+      if (nb) nb.style.display = (res === "win" && chessBotIdx < CHESS_BOTS.length - 1) ? "inline-flex" : "none";
+      ov.classList.remove("hidden");
+    }
+    chessRenderBots();
+    chessSyncUI();
+  }
+  function chessExecuteMove(m) {
+    chessHistory.push({ state: chessClone(chessState), last: chessLastMove, sanLen: chessSanList.length });
+    var nextSt = chessApplyMove(chessState, m);
+    var san = chessMoveToSAN(chessState, m, nextSt);
+    chessSanList.push(san);
+    chessState = nextSt;
+    chessLastMove = { fr: m.fr, fc: m.fc, tr: m.tr, tc: m.tc };
+    chessSelected = null; chessLegalSel = [];
+    arcTone(m.cap ? 290 : 480, 0.06, "triangle", 0.04, m.cap ? 140 : 320);
+    chessSyncUI();
+    chessDraw();
+    if (chessCheckEnd()) return;
+    if (chessState.turn !== chessPlayerColor) {
+      chessQueueAiMove();
+    }
+  }
+  function chessQueueAiMove() {
+    chessThinking = true;
+    chessSyncUI();
+    if (chessAiTimeout) clearTimeout(chessAiTimeout);
+    chessAiTimeout = setTimeout(function() {
+      if (activeArcGame !== "chess" || chessGameOver || chessState.turn === chessPlayerColor) { chessThinking = false; return; }
+      var m = chessPickBotMove();
+      chessThinking = false;
+      if (m) chessExecuteMove(m);
+    }, 240);
+  }
+  function chessDraw() {
+    if (!chessCtx) return;
+    var ctx = chessCtx, S = chessSQ;
+    var inChkCol = chessInCheck(chessState.board, chessState.turn) ? chessState.turn : null;
+    for (var dr = 0; dr < 8; dr++) {
+      for (var dc = 0; dc < 8; dc++) {
+        var r = chessFlipped ? (7 - dr) : dr;
+        var c = chessFlipped ? (7 - dc) : dc;
+        var x = dc * S, y = dr * S;
+        var light = (r + c) % 2 === 0;
+        ctx.fillStyle = light ? "#cfd8d3" : "#3a5a52";
+        ctx.fillRect(x, y, S, S);
+        // Last move highlight
+        if (chessLastMove && ((chessLastMove.fr === r && chessLastMove.fc === c) || (chessLastMove.tr === r && chessLastMove.tc === c))) {
+          ctx.fillStyle = "rgba(250,204,21,0.34)";
+          ctx.fillRect(x, y, S, S);
+        }
+        // Selected square
+        if (chessSelected && chessSelected.r === r && chessSelected.c === c) {
+          ctx.fillStyle = "rgba(56,189,248,0.45)";
+          ctx.fillRect(x, y, S, S);
+        }
+        // King in check pulse
+        var piece = chessState.board[r][c];
+        if (inChkCol && piece === inChkCol + "k") {
+          ctx.fillStyle = "rgba(239,68,68,0.6)";
+          ctx.fillRect(x, y, S, S);
+        }
+        // Coordinate labels
+        if (dc === 0) {
+          ctx.fillStyle = light ? "#2d4a43" : "#e2e8f0";
+          ctx.font = "bold 9px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillText(String(8 - r), x + 2, y + 2);
+        }
+        if (dr === 7) {
+          ctx.fillStyle = light ? "#2d4a43" : "#e2e8f0";
+          ctx.font = "bold 9px sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+          ctx.fillText(FILES[c], x + S - 2, y + S - 2);
+        }
+        // Piece glyph
+        if (piece) {
+          ctx.font = "41px 'Segoe UI Symbol', 'Noto Sans Symbols', serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.lineWidth = 2.4;
+          if (piece[0] === "w") {
+            ctx.strokeStyle = "#0f172a"; ctx.strokeText(CHESS_GLYPHS[piece], x + S / 2, y + S / 2 + 2);
+            ctx.fillStyle = "#f8fafc"; ctx.fillText(CHESS_GLYPHS[piece], x + S / 2, y + S / 2 + 2);
+          } else {
+            ctx.strokeStyle = "rgba(248,250,252,0.55)"; ctx.strokeText(CHESS_GLYPHS[piece], x + S / 2, y + S / 2 + 2);
+            ctx.fillStyle = "#0f172a"; ctx.fillText(CHESS_GLYPHS[piece], x + S / 2, y + S / 2 + 2);
+          }
+        }
+      }
+    }
+    // Legal move hints
+    for (var i = 0; i < chessLegalSel.length; i++) {
+      var m = chessLegalSel[i];
+      var hdr = chessFlipped ? (7 - m.tr) : m.tr;
+      var hdc = chessFlipped ? (7 - m.tc) : m.tc;
+      var hx = hdc * S + S / 2, hy = hdr * S + S / 2;
+      if (m.cap || chessState.board[m.tr][m.tc]) {
+        ctx.strokeStyle = "rgba(15,23,42,0.65)"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(hx, hy, S * 0.41, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.fillStyle = "rgba(15,23,42,0.42)";
+        ctx.beginPath(); ctx.arc(hx, hy, 8.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  function chessSyncUI() {
+    if (!chessState) return;
+    var bot = CHESS_BOTS[chessBotIdx];
+    var caps = chessComputeCaptures();
+    var topIsBot = (!chessFlipped && chessPlayerColor === "w") || (chessFlipped && chessPlayerColor === "b");
+    var tl = document.getElementById("chessTopLabel"), bl = document.getElementById("chessBotLabel");
+    var tc = document.getElementById("chessTopCap"), bc = document.getElementById("chessBotCap");
+    var botTxt = bot.ava + " " + bot.name + " (" + bot.elo + ")";
+    var youTxt = "You (" + (chessPlayerColor === "w" ? "White" : "Black") + ")";
+    if (tl) tl.textContent = topIsBot ? botTxt : youTxt;
+    if (bl) bl.textContent = topIsBot ? youTxt : botTxt;
+    var botCap = chessPlayerColor === "w" ? caps.b : caps.w;
+    var youCap = chessPlayerColor === "w" ? caps.w : caps.b;
+    if (tc) tc.textContent = topIsBot ? botCap : youCap;
+    if (bc) bc.textContent = topIsBot ? youCap : botCap;
+    var tt = document.getElementById("chessTurnTxt");
+    if (tt) {
+      if (chessGameOver) tt.textContent = "Match Finished";
+      else if (chessThinking) tt.textContent = bot.name + " is thinking...";
+      else {
+        var chk = chessInCheck(chessState.board, chessState.turn) ? " · CHECK!" : "";
+        tt.textContent = (chessState.turn === "w" ? "White" : "Black") + " to move" + chk;
+      }
+    }
+    var bq = document.getElementById("chessBotQuote"); if (bq) bq.textContent = '"' + bot.quote + '"';
+    var ml = document.getElementById("chessMoveList");
+    if (ml) {
+      var out = "";
+      for (var i = 0; i < chessSanList.length; i += 2) {
+        out += "<div><span>" + (i / 2 + 1) + ". " + chessSanList[i] + "</span><span>" + (chessSanList[i + 1] || "") + "</span></div>";
+      }
+      ml.innerHTML = out || '<span style="color:#64748b;">No moves yet</span>';
+      ml.scrollTop = ml.scrollHeight;
+    }
+  }
+  function chessRenderBots() {
+    var grid = document.getElementById("chessBotGrid"); if (!grid) return;
+    var beatenCount = 0;
+    var html = "";
+    for (var i = 0; i < CHESS_BOTS.length; i++) {
+      var b = CHESS_BOTS[i];
+      var beat = !!chessProg.beaten[b.id];
+      if (beat) beatenCount++;
+      html += '<div class="chess-bot-card' + (i === chessBotIdx ? " selected" : "") + (beat ? " beaten" : "") + '" onclick="chessSelectBot(' + i + ')">'
+        + '<div class="chess-bot-top"><span class="chess-bot-ava">' + b.ava + '</span>'
+        + '<div><div style="font-size:.82rem;font-weight:800;color:#f8fafc;">' + b.name + (beat ? " ✓" : "") + '</div>'
+        + '<div class="chess-bot-elo">ELO ' + b.elo + '</div></div></div>'
+        + '<div class="chess-bot-desc">' + b.desc + '</div>'
+        + '<div class="chess-bot-tag">' + b.tag + (beat ? " · DEFEATED" : "") + '</div></div>';
+    }
+    grid.innerHTML = html;
+    var ps = document.getElementById("chessProgSummary");
+    if (ps) ps.textContent = "Defeated: " + beatenCount + " / " + CHESS_BOTS.length + " Characters · Wins: " + (chessProg.wins || 0);
+  }
+  window.chessSelectBot = function(idx) {
+    chessBotIdx = idx;
+    chessRenderBots();
+  };
+  window.chessSetSide = function(s) {
+    chessSidePref = s;
+    ["W","R","B"].forEach(function(code) {
+      var btn = document.getElementById("chessSide" + code);
+      if (btn) btn.classList.toggle("primary", code.toLowerCase() === s);
+    });
+  };
+  window.chessShowPicker = function() {
+    if (chessAiTimeout) { clearTimeout(chessAiTimeout); chessAiTimeout = 0; }
+    chessThinking = false;
+    var pv = document.getElementById("chessPickerView"), av = document.getElementById("chessPlayView");
+    if (pv) pv.style.display = "flex";
+    if (av) av.style.display = "none";
+    ["chessUndoBtn","chessFlipBtn","chessRestartBtn"].forEach(function(id) {
+      var el = document.getElementById(id); if (el) el.style.display = "none";
+    });
+    chessRenderBots();
+  };
+  window.chessStartMatch = function() {
+    chessPlayerColor = chessSidePref === "r" ? (Math.random() < 0.5 ? "w" : "b") : chessSidePref;
+    chessFlipped = chessPlayerColor === "b";
+    chessState = chessInitState();
+    chessHistory = []; chessSanList = [];
+    chessSelected = null; chessLegalSel = []; chessLastMove = null;
+    chessPendingPromo = null; chessGameOver = false; chessThinking = false;
+    var pv = document.getElementById("chessPickerView"), av = document.getElementById("chessPlayView");
+    if (pv) pv.style.display = "none";
+    if (av) av.style.display = "flex";
+    ["chessUndoBtn","chessFlipBtn","chessRestartBtn"].forEach(function(id) {
+      var el = document.getElementById(id); if (el) el.style.display = "inline-flex";
+    });
+    var ov = document.getElementById("chessStatusOv"); if (ov) ov.classList.add("hidden");
+    var pb = document.getElementById("chessPromoBar"); if (pb) pb.classList.remove("open");
+    chessSyncUI();
+    chessDraw();
+    if (chessPlayerColor === "b") chessQueueAiMove();
+  };
+  window.chessRestart = function() { window.chessStartMatch(); };
+  window.chessNextBot = function() {
+    if (chessBotIdx < CHESS_BOTS.length - 1) chessBotIdx++;
+    window.chessStartMatch();
+  };
+  window.chessFlip = function() {
+    chessFlipped = !chessFlipped;
+    chessSyncUI();
+    chessDraw();
+  };
+  window.chessUndo = function() {
+    if (!chessHistory.length || chessThinking) return;
+    if (chessAiTimeout) { clearTimeout(chessAiTimeout); chessAiTimeout = 0; }
+    var steps = (chessState.turn === chessPlayerColor && chessHistory.length >= 2) ? 2 : 1;
+    var snap = null;
+    for (var i = 0; i < steps && chessHistory.length; i++) snap = chessHistory.pop();
+    if (snap) {
+      chessState = snap.state;
+      chessLastMove = snap.last;
+      chessSanList = chessSanList.slice(0, snap.sanLen);
+      chessGameOver = false; chessSelected = null; chessLegalSel = [];
+      var ov = document.getElementById("chessStatusOv"); if (ov) ov.classList.add("hidden");
+      chessSyncUI();
+      chessDraw();
+    }
+  };
+  window.chessResign = function() {
+    if (chessGameOver) return;
+    chessEndMatch("loss", "RESIGNED", "You resigned against " + CHESS_BOTS[chessBotIdx].name + ".");
+  };
+  window.chessPickPromo = function(pieceType) {
+    if (!chessPendingPromo) return;
+    var m = { fr: chessPendingPromo.fr, fc: chessPendingPromo.fc, tr: chessPendingPromo.tr, tc: chessPendingPromo.tc, cap: chessPendingPromo.cap, promo: pieceType };
+    chessPendingPromo = null;
+    var pb = document.getElementById("chessPromoBar"); if (pb) pb.classList.remove("open");
+    chessExecuteMove(m);
+  };
+  if (chessCanvas) {
+    chessCanvas.addEventListener("pointerdown", function(ev) {
+      if (activeArcGame !== "chess" || chessGameOver || chessThinking || chessPendingPromo) return;
+      if (!chessState || chessState.turn !== chessPlayerColor) return;
+      var rect = chessCanvas.getBoundingClientRect();
+      var x = (ev.clientX - rect.left) * (chessCanvas.width / rect.width);
+      var y = (ev.clientY - rect.top) * (chessCanvas.height / rect.height);
+      var dc = Math.floor(x / chessSQ), dr = Math.floor(y / chessSQ);
+      if (dc < 0 || dc > 7 || dr < 0 || dr > 7) return;
+      var r = chessFlipped ? (7 - dr) : dr;
+      var c = chessFlipped ? (7 - dc) : dc;
+      // If clicking a highlighted legal destination
+      if (chessSelected) {
+        var matched = [];
+        for (var i = 0; i < chessLegalSel.length; i++) {
+          if (chessLegalSel[i].tr === r && chessLegalSel[i].tc === c) matched.push(chessLegalSel[i]);
+        }
+        if (matched.length > 0) {
+          if (matched[0].promo) {
+            chessPendingPromo = matched[0];
+            var pb = document.getElementById("chessPromoBar"); if (pb) pb.classList.add("open");
+            return;
+          }
+          chessExecuteMove(matched[0]);
+          return;
+        }
+      }
+      var p = chessState.board[r][c];
+      if (p && p[0] === chessPlayerColor) {
+        chessSelected = { r: r, c: c };
+        var all = chessGenMoves(chessState, false);
+        chessLegalSel = [];
+        for (var j = 0; j < all.length; j++) if (all[j].fr === r && all[j].fc === c) chessLegalSel.push(all[j]);
+        chessDraw();
+      } else {
+        chessSelected = null; chessLegalSel = []; chessDraw();
+      }
+    });
+  }
+  window.openChessGame = function() {
+    activeArcGame = "chess"; window.__arcModalOpen = true;
+    document.getElementById("chessModal").classList.add("open");
+    if (!chessState) window.chessShowPicker();
+    else { chessSyncUI(); chessDraw(); }
+  };
+  window.closeChessGame = function(quiet) {
+    if (chessAiTimeout) { clearTimeout(chessAiTimeout); chessAiTimeout = 0; }
+    chessThinking = false;
+    if (activeArcGame === "chess") { activeArcGame = null; window.__arcModalOpen = false; }
+    var m = document.getElementById("chessModal"); if (m) m.classList.remove("open");
+    if (!quiet) arcTone(300, 0.04, "triangle", 0.03);
+  };
+
   // Global key routing for active Arcade Modals
   window.addEventListener("keydown", function(ev) {
     if (!activeArcGame) return;
@@ -14396,6 +16592,9 @@
       if (activeArcGame === "tetris") window.closeTetrisGame();
       else if (activeArcGame === "slots") window.closeSlotsGame();
       else if (activeArcGame === "shuriken") window.closeShurikenGame();
+      else if (activeArcGame === "pacman") window.closePacmanGame();
+      else if (activeArcGame === "pool") window.closePoolGame();
+      else if (activeArcGame === "chess") window.closeChessGame();
       return;
     }
     if (activeArcGame === "slots") {
@@ -14415,6 +16614,16 @@
       shkKeys[k] = true;
       if (["arrowleft","arrowright","arrowdown","arrowup"," "].indexOf(k) !== -1) ev.preventDefault();
       if (k === " " || k === "b") shkUseEmp();
+    } else if (activeArcGame === "pacman") {
+      if (["arrowleft","arrowright","arrowdown","arrowup"," "].indexOf(k) !== -1) ev.preventDefault();
+      if (k === "arrowup" || k === "w") window.pacmanSetDir(0, -1);
+      else if (k === "arrowdown" || k === "s") window.pacmanSetDir(0, 1);
+      else if (k === "arrowleft" || k === "a") window.pacmanSetDir(-1, 0);
+      else if (k === "arrowright" || k === "d") window.pacmanSetDir(1, 0);
+      else if (k === "p" && !ev.repeat) window.pacmanTogglePause();
+    } else if (activeArcGame === "pool") {
+      if (k === "arrowleft" || k === "a") { ev.preventDefault(); poolAimAngle -= 0.025; }
+      else if (k === "arrowright" || k === "d") { ev.preventDefault(); poolAimAngle += 0.025; }
     }
   });
   window.addEventListener("keyup", function(ev) {
