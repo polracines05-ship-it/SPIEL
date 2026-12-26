@@ -11562,7 +11562,7 @@
         ev.stopPropagation();
         if (!isWorldMode || isPaused || isFlying || activeTalkingNpc || activeShopOwner || window.__arcModalOpen) return;
         if (nearestArcadeCab) { window.startMiniGame(nearestArcadeCab.id); }
-        else if (nearestOkadaStation && typeof window.openOkadaStation === "function") { window.openOkadaStation(nearestOkadaStation); }
+        else if (nearestOkadaStation && typeof window.openOkadaStation === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openOkadaStation(nearestOkadaStation); }
         else if (nearArenaGong && !arenaWaveActive) { window.startArenaWave(); }
         else if (nearestNpc) {
           if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
@@ -13901,16 +13901,17 @@
       else if (k==="g") window.toggleSwordDraw();
       else if (k==="j") window.triggerSwordSlash();
       else if (k==="k") window.triggerSwordSpin();
-      else if (k==="e") {
-        if (nearestArcadeCab && !isFlying) { window.startMiniGame(nearestArcadeCab.id); }
-        else if (nearestOkadaStation && !isFlying && typeof window.openOkadaStation === "function") { window.openOkadaStation(nearestOkadaStation); }
+      else if (k==="e" || ev.code==="KeyE") {
+        if (ev.repeat) return;
+        if (nearestArcadeCab && !isFlying) { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.startMiniGame(nearestArcadeCab.id); }
+        else if (nearestOkadaStation && !isFlying && typeof window.openOkadaStation === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openOkadaStation(nearestOkadaStation); }
         else if (nearArenaGong && !isFlying && !arenaWaveActive) { window.startArenaWave(); }
         else if (nearestNpc && !isFlying) {
           if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
           else if (!mgHandleNpcInteract(nearestNpc)) { if (activeTalkingNpc === nearestNpc) closeRpgDialog(); else openNpcDialog(nearestNpc); }
         }
         else if (nearestRide && !isFlying) { boardThemeParkRide(nearestRide); }
-        else if (!isFlying && Math.hypot(playerGroup.position.x - ARCADE_POS.x, playerGroup.position.z - ARCADE_POS.z) < 6.5) { window.startMiniGame("quiz"); }
+        else if (!isFlying && Math.hypot(playerGroup.position.x - ARCADE_POS.x, playerGroup.position.z - ARCADE_POS.z) < 6.5) { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.startMiniGame("quiz"); }
       }
       else if (k==="v") window.toggleWorldTopView();
       else if (k==="r") worldCamControl.preset("crossing");
@@ -18596,7 +18597,7 @@
   // =========================================================================
   // OKADA MANILA CASINO SUITE (Dealers + Blackjack 21 + 00 Roulette + Baccarat)
   // =========================================================================
-  var activeOkadaStation = null, okadaTipIdx = 0, okadaChatHist = [];
+  var activeOkadaStation = null, okadaTipIdx = 0, okadaChatHist = [], okadaOpenedAt = 0;
   var OKADA_PERSONAS = {
     concierge: {
       hi: "Welcome to Okada Manila! I'm Mina. Ask me about Certiverse, proctoring tips, or claim +2,500 VIP chips anytime!",
@@ -18727,7 +18728,7 @@
     if (!st) return;
     if (st.isSlot) { window.openSlotsGame(st.theme || "gold"); return; }
     activeOkadaStation = st; okadaTipIdx = 0; okadaChatHist = [];
-    activeArcGame = "okada_counter"; window.__arcModalOpen = true;
+    activeArcGame = "okada_counter"; window.__arcModalOpen = true; okadaOpenedAt = performance.now();
     var av = document.getElementById("okadaCntAv"), sub = document.getElementById("okadaCntSub"), ttl = document.getElementById("okadaCntTitle"), rl = document.getElementById("okadaCntRole"), pb = document.getElementById("okadaCntPlayBtn");
     if (av) av.textContent = st.icon || "🎩";
     if (sub) sub.textContent = "OKADA MANILA // " + (st.signSub || "GRAND CASINO");
@@ -19102,7 +19103,7 @@
       return;
     }
     if (/INPUT|TEXTAREA|SELECT/i.test((ev.target && ev.target.tagName) || "")) return;
-    if (activeArcGame === "okada_counter" && k === "e" && !ev.repeat) { ev.preventDefault(); window.closeOkadaCounter(); return; }
+    if (activeArcGame === "okada_counter" && (k === "e" || ev.code === "KeyE") && !ev.repeat) { if (performance.now() - okadaOpenedAt < 120) return; ev.preventDefault(); window.closeOkadaCounter(); return; }
     if (activeArcGame === "slots") {
       if ((k === " " || k === "enter") && !ev.repeat) { ev.preventDefault(); window.slotsSpin(); }
       return;
