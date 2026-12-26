@@ -251,7 +251,8 @@
   .world-show-hud-btn:hover{background:var(--metal-plate-hover);border-color:var(--brass-bright);color:#fff;transform:translateY(-1px)}
   body.world-mode.world-hud-hidden .world-show-hud-btn{display:inline-flex}
   body.world-mode.world-paused .world-show-hud-btn{display:none!important}
-  .world-npc-prompt{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1330;display:none;align-items:center;gap:9px;background:rgba(10,16,24,.94);border:1px solid rgba(0,229,204,.72);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:8px 18px;font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#f5f0e6;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
+  .world-npc-prompt{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1330;display:none;align-items:center;gap:9px;background:rgba(10,16,24,.94);border:1px solid rgba(0,229,204,.72);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:8px 18px;font-family:var(--font-mono);font-size:.82rem;font-weight:700;letter-spacing:.04em;color:#f5f0e6;pointer-events:auto;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease,border-color .14s ease}
+  .world-npc-prompt:hover{border-color:#fde047}
   body.world-mode .world-npc-prompt.visible{display:inline-flex}
   body.world-mode.world-hud-hidden .world-npc-prompt{bottom:20px}
   body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill,body.world-mode.world-paused .world-flight-bar,body.world-mode.world-paused .shop-dialog-panel{display:none!important}
@@ -607,6 +608,15 @@
   .okada-quick-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
   .okada-quick-btn{background:rgba(28,18,30,.92);border:1px solid rgba(217,164,65,.45);color:#fef3c7;font-family:var(--font-mono);font-size:.61rem;font-weight:800;padding:6px 4px;border-radius:5px;cursor:pointer;text-align:center}
   .okada-quick-btn:hover{border-color:#facc15;background:rgba(124,45,100,.45)}
+  .okada-chat-log{background:rgba(9,13,20,.92);border:1px solid rgba(217,164,65,.38);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;max-height:142px;overflow-y:auto}
+  .okada-chat-msg{font-size:.76rem;line-height:1.4;padding:5px 8px;border-radius:6px;color:#f3ede2;background:rgba(36,21,34,.85);border-left:3px solid #d9a441}
+  .okada-chat-msg.user{background:rgba(14,74,69,.72);border-left:none;border-right:3px solid #5eead4;align-self:flex-end;text-align:right;max-width:88%;color:#e6fffa}
+  .okada-act-row{display:flex;gap:5px;flex-wrap:wrap}
+  .okada-act-btn{background:rgba(24,20,34,.94);border:1px solid rgba(217,164,65,.42);color:#fde68a;font-family:var(--font-mono);font-size:.62rem;font-weight:700;padding:4px 8px;border-radius:99px;cursor:pointer;transition:border-color .14s,background .14s}
+  .okada-act-btn:hover{border-color:#5eead4;background:rgba(124,45,100,.42);color:#fff}
+  .okada-chat-form{display:flex;gap:6px;align-items:center}
+  .okada-chat-in{flex:1;background:rgba(6,10,16,.95);border:1px solid rgba(217,164,65,.48);border-radius:6px;padding:6px 9px;color:#f8fafc;font-family:var(--font-body);font-size:.76rem;outline:none}
+  .okada-chat-in:focus{border-color:#5eead4}
   .cas-felt{background:radial-gradient(ellipse at 50% 42%,#0e6b4a 0%,#08422e 68%,#05291d 100%);border:4px solid #8a5a2b;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 28px rgba(0,0,0,.55)}
   .cas-felt.bac{background:radial-gradient(ellipse at 50% 42%,#5b1626 0%,#350c17 70%,#1f060d 100%);border-color:#c9963d}
   .cas-hand-label{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:.68rem;font-weight:800;color:#f8e7b9;letter-spacing:.06em}
@@ -1123,7 +1133,7 @@
 </div>
 <!-- OKADA MANILA INTERACTIVE DEALER / COUNTER MODAL -->
 <div class="arc-overlay" id="okadaCounterModal" role="dialog" aria-modal="true" aria-label="Okada Manila Counter" onclick="if(event.target===this) closeOkadaCounter()">
-  <div class="arc-card okada-card" style="max-width:480px;width:95vw;">
+  <div class="arc-card okada-card" style="max-width:520px;width:96vw;">
     <div class="arc-head">
       <div class="okada-dealer-row">
         <div class="okada-dealer-av" id="okadaCntAv">🎩</div>
@@ -1142,11 +1152,25 @@
       <div class="okada-tip-tag" id="okadaCntTipTag">CERTIVERSE // PROCTORING TIP 1 / 4</div>
       <div class="okada-tip-text" id="okadaCntTipText">Welcome to Okada Manila!</div>
     </div>
+    <div class="okada-chat-log" id="okadaChatLog"></div>
+    <div class="okada-act-row">
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('certiverse')">🏢 Certiverse</button>
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('tip')">💡 Next Tip</button>
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('rules')">📜 Rules</button>
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('joke')">😂 Joke</button>
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('wave')">👋 Wave</button>
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('cheers')">🥂 Cheers</button>
+      <button type="button" class="okada-act-btn" onclick="okadaQuickAction('chips')" style="border-color:#4ade80;color:#86efac;">🪙 +2,500</button>
+    </div>
+    <form class="okada-chat-form" onsubmit="event.preventDefault();okadaSendChat();">
+      <input type="text" class="okada-chat-in" id="okadaChatIn" placeholder="Ask this dealer anything (e.g. hi, tips, rules, joke)..." autocomplete="off" />
+      <button type="submit" class="arc-btn primary">Send</button>
+    </form>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
       <button type="button" class="arc-btn" onclick="okadaNextTip()">💡 Next Certiverse Tip</button>
       <button type="button" class="arc-btn primary" id="okadaCntPlayBtn" onclick="okadaLaunchStationGame()">▶ Play Game</button>
     </div>
-    <div style="font-family:var(--font-mono);font-size:.58rem;color:#f5c76b;letter-spacing:.08em;margin-top:2px;">QUICK JUMP TO ANY OKADA GAME:</div>
+    <div style="font-family:var(--font-mono);font-size:.58rem;color:#f5c76b;letter-spacing:.08em;margin-top:2px;">PLAY ANY OKADA GAME DIRECTLY:</div>
     <div class="okada-quick-bar">
       <button type="button" class="okada-quick-btn" onclick="closeOkadaCounter(true);openSlotsGame('gold')">👑 Gold 777</button>
       <button type="button" class="okada-quick-btn" onclick="closeOkadaCounter(true);openSlotsGame('sakura')">🌸 Sakura</button>
@@ -1155,7 +1179,7 @@
       <button type="button" class="okada-quick-btn" onclick="closeOkadaCounter(true);openRouletteGame()">🎡 Roulette</button>
       <button type="button" class="okada-quick-btn" onclick="closeOkadaCounter(true);openBaccaratGame()">🂡 Baccarat</button>
     </div>
-    <div style="font-size:.61rem;color:#c9b8a2;text-align:center;" id="okadaCntFooter">Click any dealer or cabinet in 3D, or press E · Esc to close</div>
+    <div style="font-size:.61rem;color:#c9b8a2;text-align:center;" id="okadaCntFooter">Click any dealer or cabinet in 3D, press E, or tap the prompt pill · Esc to close</div>
   </div>
 </div>
 <!-- OKADA BLACKJACK 21 -->
@@ -4048,7 +4072,7 @@
 
     var CITY_TOWERS = [[-30,-30,18,46,18],[30,-30,18,48,18],[-30,30,18,46,18],[30,30,18,48,18],[-60,-28,16,38,16],[60,-28,16,40,16],[-60,28,16,40,16],[60,28,16,38,16],[-30,-56,16,42,16],[30,-56,16,44,16],[-32,-82,17,48,17],[32,-82,17,46,17],[-34,-108,18,52,18],[34,-108,18,50,18],[-30,56,16,42,16],[30,56,16,44,16],[-32,82,17,48,17],[32,82,17,46,17],[-34,108,18,52,18],[34,108,18,50,18]];
     CITY_TOWERS.forEach(function(sp, idx) {
-      if (idx === 4 || idx === 5 || idx === 6 || idx === 7 || idx === 12 || idx === 13 || idx === 18) return; // idx 4: Okada Manila, 5: CTP+7-Eleven, 6: Dojo Park, 7: Streetball, 12: Heritage Fountain Plaza (San Sebastian moved to NW Plaza!), 13: The Ruins, 18: Metropolitan Theater!
+      if (idx === 4 || idx === 5 || idx === 6 || idx === 7 || idx === 12 || idx === 13 || idx === 18 || idx === 19) return; // idx 4: Okada Manila, 5: CTP+7-Eleven, 6: Dojo Park, 7: Streetball, 12: Heritage Fountain Plaza, 13: The Ruins, 18: South Heritage Plaza, 19: freed for flagship SM City Nuvali!
       pushM(idx%2===0 ? gM : tM, sp[0], sp[3]/2, sp[1], sp[2], sp[3], sp[4]);
       pushM(sM, sp[0], sp[3]+0.6, sp[1], sp[2]*1.06, 1.2, sp[4]*1.06);
       pushM(rM, sp[0], sp[3]+3.2, sp[1], sp[2]*1.18, 5.2, sp[4]*1.18, 0, Math.PI/4, 0);
@@ -4136,9 +4160,13 @@
       var c = document.createElement("canvas"); c.width = 512; c.height = 128; var cx = c.getContext("2d");
       cx.fillStyle = bg || "#2a0e22"; cx.fillRect(0, 0, 512, 128);
       cx.strokeStyle = accent || "#e8b44c"; cx.lineWidth = 6; cx.strokeRect(6, 6, 500, 116);
-      cx.fillStyle = textCol || "#fef3c7"; cx.font = "900 44px Georgia,serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
-      cx.fillText(text, 256, sub ? 52 : 66);
-      if (sub) { cx.fillStyle = accent || "#f5c76b"; cx.font = "700 20px monospace"; cx.fillText(sub, 256, 94); }
+      cx.textAlign = "center"; cx.textBaseline = "middle";
+      cx.fillStyle = textCol || "#fef3c7";
+      fitCanvasText(cx, String(text || ""), 256, sub ? 52 : 66, 462, "900", 40, 18, "Georgia,serif");
+      if (sub) {
+        cx.fillStyle = accent || "#f5c76b";
+        fitCanvasText(cx, String(sub), 256, 94, 462, "700", 20, 12, "monospace");
+      }
       var t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; return t;
     }
 
@@ -4256,11 +4284,19 @@
       var mSign = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.7), new THREE.MeshBasicMaterial({ map: mkOkadaSignTex("OKADA MANILA", "SLOTS · BLACKJACK · 00 ROULETTE · BACCARAT", "#2a0e22", "#e8b44c", "#fef3c7") }));
       mSign.position.set(0, 8.2, 14.52); og.add(mSign);
 
-      // Iconic curved teal glass porte-cochère canopy (front driveway)
-      var canGeo = new THREE.CylinderGeometry(5.6, 5.6, 9.8, 14, 1, true, 0, Math.PI);
-      var canopy = new THREE.Mesh(canGeo, mTealCanopy);
-      canopy.rotation.z = Math.PI / 2; canopy.rotation.y = Math.PI / 2;
-      canopy.position.set(0, 3.6, 18.6); canopy.scale.set(1, 1, 0.62); og.add(canopy);
+      // Sleek horizontal luxury porte-cochère canopy resting flush on 4 gold columns (max y=6.02, clear below marquee sign)
+      var canBase = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.30, 7.4), mGoldTrim);
+      canBase.position.set(0, 5.30, 18.4); og.add(canBase);
+      var canSoffit = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.08, 6.6), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+      canSoffit.position.set(0, 5.13, 18.4); og.add(canSoffit);
+      var canTier1 = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.22, 6.8), mTealCanopy);
+      canTier1.position.set(0, 5.55, 18.4); og.add(canTier1);
+      var canTier2 = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.20, 5.6), mTealCanopy);
+      canTier2.position.set(0, 5.76, 18.4); og.add(canTier2);
+      var canTier3 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 4.2), mTealCanopy);
+      canTier3.position.set(0, 5.94, 18.4); og.add(canTier3);
+      var canCrown = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.06, 4.4), mGoldTrim);
+      canCrown.position.set(0, 6.02, 18.4); og.add(canCrown);
       [[-4.7, 15.2], [4.7, 15.2], [-4.7, 21.6], [4.7, 21.6]].forEach(function(cp) {
         var col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 5.2, 8), mGoldTrim);
         col.position.set(cp[0], 2.6, cp[1]); og.add(col);
@@ -4301,9 +4337,9 @@
       var roofSign = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 2.7), new THREE.MeshBasicMaterial({ map: mnTex }));
       roofSign.position.set(3.2, 23.8, 7.6); og.add(roofSign);
 
-      // Register landmark clickable hit proxy
-      var hitProxy = new THREE.Mesh(new THREE.BoxGeometry(28, 36, 26), new THREE.MeshBasicMaterial({ visible: false }));
-      hitProxy.position.set(0, 22, 0);
+      // Register landmark clickable hit proxy strictly ABOVE podium roof so it NEVER blocks clicks inside Okada lobby!
+      var hitProxy = new THREE.Mesh(new THREE.BoxGeometry(28, 28, 26), new THREE.MeshBasicMaterial({ visible: false }));
+      hitProxy.position.set(0, 26, 0);
       hitProxy.userData = { kind: "landmark", title: "Okada Manila Resort & Casino", desc: "Walk inside for Slots, Blackjack, 00 Roulette, Baccarat & Certiverse VIP Dealers!" };
       og.add(hitProxy); clickableMeshes.push(hitProxy);
 
@@ -4855,10 +4891,7 @@
       [-2.3, 0, 2.3].forEach(function(dx) {
         var door = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.1, 0.25), mMetDark); door.position.set(dx, 1.95, 5.0); g.add(door);
       });
-      // Subtle glowing marquee sign banner
-      var metSign = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.2), new THREE.MeshBasicMaterial({ map: mkOkadaSignTex("METROPOLITAN THEATER", "MANILA ART DECO · EST. 1931", "#3a1e26", "#f0c878", "#fff5ea") }));
-      metSign.position.set(0, 9.2, 4.68); g.add(metSign);
-      // Warm sidewalk railings on front plaza
+      // Warm sidewalk railings on front plaza (clipped facade banner removed cleanly per feedback)
       var railF = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.16, 0.16), mGold); railF.position.set(0, 1.05, 8.2); g.add(railF);
 
       addCollider(POS.x, POS.z, 22.0, 17.5, 0, 20);
@@ -4867,90 +4900,128 @@
       g.add(proxy); clickableMeshes.push(proxy);
     })();
 
-    // --- LANDMARK 5: SM NUVALI (Santa Rosa, Laguna — Modern Eco-Mall Campus!) ---
+    // --- LANDMARK 5: SM CITY NUVALI (Flagship Santa Rosa, Laguna Mega Eco-Mall!) ---
     (function buildSmNuvali() {
-      var POS = { x: 72, z: 114 };
+      var POS = { x: 69, z: 120 };
       var g = new THREE.Group(); g.position.set(POS.x, 0.12, POS.z); scene.add(g);
 
-      // SM NUVALI sky-blue glass tile pylon texture
+      // SM NUVALI sky-blue glass tile pylon texture (auto-fitted text, zero clipping)
       var pyCv = document.createElement("canvas"); pyCv.width = 512; pyCv.height = 256; var px = pyCv.getContext("2d");
       var pGrad = px.createLinearGradient(0, 0, 512, 256);
-      pGrad.addColorStop(0, "#cfe8f5"); pGrad.addColorStop(0.5, "#9ecce4"); pGrad.addColorStop(1, "#7bb3d4");
+      pGrad.addColorStop(0, "#d7eef9"); pGrad.addColorStop(0.5, "#9ecce4"); pGrad.addColorStop(1, "#6ea8cc");
       px.fillStyle = pGrad; px.fillRect(0, 0, 512, 256);
       px.strokeStyle = "rgba(255,255,255,0.45)"; px.lineWidth = 2;
       for (var ix = 32; ix < 512; ix += 32) { px.beginPath(); px.moveTo(ix, 0); px.lineTo(ix, 256); px.stroke(); }
       for (var iy = 32; iy < 256; iy += 32) { px.beginPath(); px.moveTo(0, iy); px.lineTo(512, iy); px.stroke(); }
-      // Iconic blue SM circle emblem
       px.fillStyle = "#0047ab"; px.beginPath(); px.arc(256, 86, 54, 0, Math.PI * 2); px.fill();
       px.strokeStyle = "#ffffff"; px.lineWidth = 8; px.stroke();
-      px.fillStyle = "#ffffff"; px.font = "900 52px Arial,sans-serif"; px.textAlign = "center"; px.textBaseline = "middle";
-      px.fillText("SM", 256, 88);
-      px.fillStyle = "#003d99"; px.font = "900 66px Arial,sans-serif"; px.fillText("NUVALI", 256, 192);
+      px.fillStyle = "#ffffff"; px.textAlign = "center"; px.textBaseline = "middle";
+      fitCanvasText(px, "SM", 256, 88, 92, "900", 52, 34, "Arial,sans-serif");
+      px.fillStyle = "#003d99";
+      fitCanvasText(px, "NUVALI", 256, 192, 440, "900", 66, 36, "Arial,sans-serif");
       var smPylonTex = new THREE.CanvasTexture(pyCv); smPylonTex.anisotropy = maxAniso;
 
-      // Illuminated modern mall storefront & dining glass curtain texture
-      var glCv = document.createElement("canvas"); glCv.width = 512; glCv.height = 192; var gx = glCv.getContext("2d");
-      gx.fillStyle = "#1d354d"; gx.fillRect(0, 0, 512, 192);
-      for (var fl = 0; fl < 2; fl++) {
-        var fy = fl === 0 ? 18 : 106;
-        for (var bx = 14; bx < 498; bx += 60) {
-          var g2 = gx.createLinearGradient(0, fy, 0, fy + 68);
-          g2.addColorStop(0, fl === 0 ? "#8ec5e8" : "#ffe6b0");
-          g2.addColorStop(1, fl === 0 ? "#24567c" : "#d99242");
-          gx.fillStyle = g2; gx.fillRect(bx, fy, 50, 68);
+      // Illuminated 3-story modern mall storefront & dining glass curtain texture
+      var glCv = document.createElement("canvas"); glCv.width = 512; glCv.height = 256; var gx = glCv.getContext("2d");
+      gx.fillStyle = "#162c42"; gx.fillRect(0, 0, 512, 256);
+      for (var fl = 0; fl < 3; fl++) {
+        var fy = 12 + fl * 82;
+        for (var bx = 12; bx < 498; bx += 54) {
+          var g2 = gx.createLinearGradient(0, fy, 0, fy + 64);
+          if (fl === 0) { g2.addColorStop(0, "#9ad0f0"); g2.addColorStop(1, "#225277"); }
+          else if (fl === 1) { g2.addColorStop(0, "#ffe4a8"); g2.addColorStop(1, "#cf8234"); }
+          else { g2.addColorStop(0, "#b8e3f5"); g2.addColorStop(1, "#386b8f"); }
+          gx.fillStyle = g2; gx.fillRect(bx, fy, 44, 64);
+          gx.fillStyle = "rgba(255,255,255,0.22)"; gx.fillRect(bx + 3, fy + 3, 12, 58);
         }
       }
-      var smGlassTex = new THREE.CanvasTexture(glCv); smGlassTex.wrapS = THREE.RepeatWrapping; smGlassTex.repeat.set(2, 1); smGlassTex.anisotropy = maxAniso;
+      var smGlassTex = new THREE.CanvasTexture(glCv); smGlassTex.wrapS = THREE.RepeatWrapping; smGlassTex.repeat.set(3, 1); smGlassTex.anisotropy = maxAniso;
 
-      var mSmWhite = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.48, metalness: 0.14 });
-      var mSmGlass = new THREE.MeshStandardMaterial({ map: smGlassTex, roughness: 0.22, metalness: 0.58, emissive: 0x3b3022, emissiveIntensity: 0.24 });
-      var mSmOrange = new THREE.MeshStandardMaterial({ color: 0xd9480f, roughness: 0.40, metalness: 0.15 });
-      var mSmAmber = new THREE.MeshStandardMaterial({ color: 0xe68a24, roughness: 0.46, metalness: 0.12 });
-      var mSmBlue = new THREE.MeshStandardMaterial({ color: 0x0047ab, roughness: 0.34, metalness: 0.45 });
+      var mSmWhite = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.44, metalness: 0.14 });
+      var mSmTrim = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.36, metalness: 0.24 });
+      var mSmGlass = new THREE.MeshStandardMaterial({ map: smGlassTex, roughness: 0.20, metalness: 0.56, emissive: 0x3b3022, emissiveIntensity: 0.28 });
+      var mSmBlueGlass = new THREE.MeshStandardMaterial({ color: 0x1e6da8, roughness: 0.16, metalness: 0.65, emissive: 0x0b2540, emissiveIntensity: 0.30 });
+      var mSmOrange = new THREE.MeshStandardMaterial({ color: 0xd9480f, roughness: 0.40, metalness: 0.14 });
+      var mSmAmber = new THREE.MeshStandardMaterial({ color: 0xe68a24, roughness: 0.44, metalness: 0.12 });
+      var mSmBlue = new THREE.MeshStandardMaterial({ color: 0x0047ab, roughness: 0.32, metalness: 0.45 });
       var mPave = new THREE.MeshStandardMaterial({ color: 0xcbd0d6, roughness: 0.85 });
-      var mPool = new THREE.MeshStandardMaterial({ color: 0x26b0cc, roughness: 0.14, metalness: 0.45 });
+      var mPool = new THREE.MeshStandardMaterial({ color: 0x22b5d1, roughness: 0.12, metalness: 0.48 });
       var mGrass = new THREE.MeshStandardMaterial({ color: 0x3a8244, roughness: 0.90 });
+      var mBark = new THREE.MeshStandardMaterial({ color: 0x6b4f3a, roughness: 0.90 });
+      var mBench = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.72 });
 
-      // Landscaped front promenade plaza & Nuvali eco reflection pool
-      var plaza = new THREE.Mesh(new THREE.BoxGeometry(46.0, 0.30, 26.0), mPave); plaza.position.set(0, 0.15, -2.0); g.add(plaza);
-      var pool = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.34, 3.6), mPool); pool.position.set(-14.5, 0.22, -12.0); g.add(pool);
+      // Grand landscaped eco-mall promenade plaza (80m × 44m, world x: 29..109, z: 98..142)
+      var plaza = new THREE.Mesh(new THREE.BoxGeometry(80.0, 0.30, 44.0), mPave); plaza.position.set(0, 0.15, 0); g.add(plaza);
+      // Border curb accent
+      var curbN = new THREE.Mesh(new THREE.BoxGeometry(80.4, 0.36, 0.8), mSmTrim); curbN.position.set(0, 0.18, -21.8); g.add(curbN);
 
-      // Main 2-story sleek curved white mall building + glowing glass curtain wall (facing North toward Arcade Dome!)
-      var core = new THREE.Mesh(new THREE.BoxGeometry(40.0, 11.4, 15.6), mSmGlass); core.position.set(0, 5.9, 2.0); g.add(core);
-      // Iconic undulating horizontal white ribbon bands
-      [0.45, 5.8, 11.4].forEach(function(ry) {
-        var rib = new THREE.Mesh(new THREE.BoxGeometry(42.0, 0.95, 17.2), mSmWhite); rib.position.set(0, ry, 2.0); g.add(rib);
+      // Iconic Nuvali eco reflection pool with stepping stones (West promenade!)
+      var poolRim = new THREE.Mesh(new THREE.BoxGeometry(22.8, 0.42, 7.6), mSmTrim); poolRim.position.set(-22.5, 0.21, -14.2); g.add(poolRim);
+      var pool = new THREE.Mesh(new THREE.BoxGeometry(21.6, 0.38, 6.4), mPool); pool.position.set(-22.5, 0.25, -14.2); g.add(pool);
+      for (var st = -8; st <= 8; st += 4) {
+        var stone = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.46, 2.2), mSmWhite);
+        stone.position.set(-22.5 + st, 0.28, -14.2 + (st % 8 === 0 ? 0.6 : -0.6)); g.add(stone);
+      }
+
+      // Main monumental 3-story sleek curved white mall building (72m × 24m × 16.4m tall!)
+      var core = new THREE.Mesh(new THREE.BoxGeometry(72.0, 16.4, 24.0), mSmGlass); core.position.set(0, 8.4, 6.0); g.add(core);
+      // Undulating horizontal white architectural ribbon bands wrapping all 4 sides
+      [0.6, 5.6, 10.9, 16.2].forEach(function(ry, idx) {
+        var rib = new THREE.Mesh(new THREE.BoxGeometry(74.4, idx === 3 ? 1.35 : 1.05, 25.8), mSmWhite);
+        rib.position.set(0, ry, 6.0); g.add(rib);
       });
-      // Iconic vibrant orange-red upper accent wing + amber lower facade (Photo 4 homage!)
-      var orangeWing = new THREE.Mesh(new THREE.BoxGeometry(16.0, 4.4, 1.4), mSmOrange); orangeWing.position.set(-12.5, 8.8, -6.2); g.add(orangeWing);
-      var amberBand = new THREE.Mesh(new THREE.BoxGeometry(16.0, 4.2, 1.2), mSmAmber); amberBand.position.set(-12.5, 3.6, -6.0); g.add(amberBand);
-      var blueWin = new THREE.Mesh(new THREE.BoxGeometry(11.0, 2.2, 0.4), mSmBlue); blueWin.position.set(-12.5, 8.8, -6.95); g.add(blueWin);
-
-      // Soaring sky-blue SM NUVALI billboard pylon crowning the mall (Photo 5!)
-      var pylon = new THREE.Mesh(new THREE.BoxGeometry(12.8, 11.2, 5.8), mSmWhite); pylon.position.set(11.2, 16.6, 2.8); g.add(pylon);
-      var signN = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 6.2), new THREE.MeshBasicMaterial({ map: smPylonTex }));
-      signN.position.set(11.2, 17.2, -0.18); signN.rotation.y = Math.PI; g.add(signN);
-      var signS = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 6.2), new THREE.MeshBasicMaterial({ map: smPylonTex }));
-      signS.position.set(11.2, 17.2, 5.78); g.add(signS);
-
-      // Sweeping white cantilevered main drop-off canopy & colonnade pillars (North front)
-      var canopy = new THREE.Mesh(new THREE.BoxGeometry(18.0, 0.72, 6.4), mSmWhite); canopy.position.set(2.0, 5.1, -8.2); g.add(canopy);
-      [-5.6, -0.4, 4.6, 9.6].forEach(function(cx) {
-        var col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 4.8, 10), mSmWhite); col.position.set(cx, 2.6, -10.4); g.add(col);
-      });
-      var storeSign = new THREE.Mesh(new THREE.PlaneGeometry(10.0, 1.4), new THREE.MeshBasicMaterial({ map: mkOkadaSignTex("THE SM STORE · NUVALI", "SHOPPING · DINING · CINEMA", "#0c1829", "#38bdf8", "#f8fafc") }));
-      storeSign.position.set(2.0, 6.25, -6.72); storeSign.rotation.y = Math.PI; g.add(storeSign);
-
-      // Landscaped eco-mall trees & planters around plaza
-      [-20.5, -6.5, 13.5, 20.5].forEach(function(tx) {
-        var planter = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 2.8), mGrass); planter.position.set(tx, 0.52, -11.5); g.add(planter);
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 3.6, 6), new THREE.MeshStandardMaterial({ color: 0x6b4f3a, roughness: 0.9 })); trunk.position.set(tx, 2.3, -11.5); g.add(trunk);
-        var top = new THREE.Mesh(new THREE.SphereGeometry(1.55, 8, 6), mGrass); top.position.set(tx, 4.4, -11.5); g.add(top);
+      // Rooftop skylight monitor & landscaped green roof terrace
+      var roofDeck = new THREE.Mesh(new THREE.BoxGeometry(70.0, 0.5, 22.0), mSmTrim); roofDeck.position.set(0, 16.9, 6.0); g.add(roofDeck);
+      var skyLight = new THREE.Mesh(new THREE.BoxGeometry(36.0, 2.0, 9.0), mSmBlueGlass); skyLight.position.set(-4.0, 18.0, 6.0); g.add(skyLight);
+      [-26, -12, 2, 16].forEach(function(rx) {
+        var rGreen = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.65, 3.2), mGrass); rGreen.position.set(rx, 17.2, -3.2); g.add(rGreen);
       });
 
-      addCollider(POS.x, POS.z + 2.0, 42.0, 16.5, 0, 22);
-      var proxy = new THREE.Mesh(new THREE.BoxGeometry(44, 22, 22), new THREE.MeshBasicMaterial({ visible: false })); proxy.position.set(0, 10, 0);
-      proxy.userData = { kind: "landmark", title: "SM City Nuvali (Santa Rosa, Laguna)", desc: "Modern eco-mall with sweeping white canopies, glowing dining deck, SM Store & lakeside plaza!" };
+      // Bold vibrant orange-red & amber Nuvali West accent wing
+      var orangeWing = new THREE.Mesh(new THREE.BoxGeometry(24.0, 6.2, 2.2), mSmOrange); orangeWing.position.set(-22.5, 13.0, -6.8); g.add(orangeWing);
+      var amberBand = new THREE.Mesh(new THREE.BoxGeometry(24.0, 5.4, 1.8), mSmAmber); amberBand.position.set(-22.5, 5.2, -6.5); g.add(amberBand);
+      var blueWin = new THREE.Mesh(new THREE.BoxGeometry(16.5, 3.0, 0.5), mSmBlue); blueWin.position.set(-22.5, 13.0, -7.95); g.add(blueWin);
+
+      // Sleek East Cinema & Glass Atrium wing
+      var eastAtrium = new THREE.Mesh(new THREE.BoxGeometry(18.0, 14.2, 3.8), mSmBlueGlass); eastAtrium.position.set(24.0, 7.6, -6.2); g.add(eastAtrium);
+      var eastCap = new THREE.Mesh(new THREE.BoxGeometry(19.6, 1.2, 4.8), mSmWhite); eastCap.position.set(24.0, 15.1, -6.2); g.add(eastCap);
+
+      // Soaring flagship sky-blue SM NUVALI billboard pylon crowning the mall (rises to y = 33m!)
+      var pylon = new THREE.Mesh(new THREE.BoxGeometry(19.0, 16.4, 7.8), mSmWhite); pylon.position.set(17.5, 24.4, 6.5); g.add(pylon);
+      var pylonCap = new THREE.Mesh(new THREE.BoxGeometry(20.2, 1.1, 8.6), mSmBlue); pylonCap.position.set(17.5, 32.8, 6.5); g.add(pylonCap);
+      var signN = new THREE.Mesh(new THREE.PlaneGeometry(17.8, 9.0), new THREE.MeshBasicMaterial({ map: smPylonTex }));
+      signN.position.set(17.5, 25.0, 2.52); signN.rotation.y = Math.PI; g.add(signN);
+      var signS = new THREE.Mesh(new THREE.PlaneGeometry(17.8, 9.0), new THREE.MeshBasicMaterial({ map: smPylonTex }));
+      signS.position.set(17.5, 25.0, 10.48); g.add(signS);
+
+      // Sweeping white cantilevered main drop-off canopy & double colonnade (North front — clean, NO clipped banner!)
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(28.0, 0.95, 9.6), mSmWhite); canopy.position.set(1.5, 6.2, -10.8); g.add(canopy);
+      var canopyTrim = new THREE.Mesh(new THREE.BoxGeometry(28.4, 0.24, 9.9), mSmBlue); canopyTrim.position.set(1.5, 6.68, -10.8); g.add(canopyTrim);
+      [-10.5, -3.5, 3.5, 10.5, 13.5].forEach(function(cx) {
+        var col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 5.9, 10), mSmWhite);
+        col.position.set(cx, 3.1, -14.2); g.add(col);
+      });
+      // Triple glowing mall main entrance doors under canopy
+      [-4.2, 0, 4.2].forEach(function(dx) {
+        var dr = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.6, 0.35), new THREE.MeshBasicMaterial({ color: 0xbde8ff }));
+        dr.position.set(1.5 + dx, 2.5, -6.02); g.add(dr);
+      });
+
+      // Landscaped eco-mall planters, tall lush trees & promenade benches
+      [-35.0, -9.0, 14.0, 24.5, 35.0].forEach(function(tx) {
+        var planter = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.65, 3.6), mSmTrim); planter.position.set(tx, 0.42, -17.5); g.add(planter);
+        var turf = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.2, 3.0), mGrass); turf.position.set(tx, 0.72, -17.5); g.add(turf);
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 4.6, 6), mBark); trunk.position.set(tx, 2.9, -17.5); g.add(trunk);
+        var top = new THREE.Mesh(new THREE.SphereGeometry(2.1, 8, 6), mGrass); top.position.set(tx, 5.5, -17.5); g.add(top);
+      });
+      [-15.0, -6.0, 9.5, 19.5].forEach(function(bx) {
+        var seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.38, 0.9), mBench); seat.position.set(bx, 0.62, -18.8); g.add(seat);
+      });
+
+      addCollider(POS.x, POS.z + 6.0, 73.0, 25.0, 0, 34);
+      var proxy = new THREE.Mesh(new THREE.BoxGeometry(73, 33, 26), new THREE.MeshBasicMaterial({ visible: false }));
+      proxy.position.set(0, 16, 6.0);
+      proxy.userData = { kind: "landmark", title: "SM City Nuvali (Santa Rosa, Laguna)", desc: "Flagship eco-mall with 3-story glass atrium, soaring SM pylon, drop-off canopy & Nuvali reflection pool!" };
       g.add(proxy); clickableMeshes.push(proxy);
     })();
 
@@ -5629,8 +5700,8 @@
       // District 3: North Avenue & Citadel Approach (spaced ~26m apart on building-side clear zones)
       {name:"Docusign",label:"DOCUSIGN",jp:"電子印鑑",sub:"SEB // NICKNAMES OK",tag:"NORTH AVE INFO",ac:"#f0bd75",bg:"rgba(34,20,10,0.96)",w:11.2,h:5.8,x:-21.8,y:8.2,z:-82.0,ry:Math.PI/2,sector:"North Ave W",pedestal:true},
       {name:"Camunda",label:"CAMUNDA",jp:"龍脈機構",sub:"SEB // NO BREAKS",tag:"NORTH AVE INFO",ac:"#fc5d35",bg:"rgba(34,12,14,0.96)",w:11.2,h:5.8,x:21.8,y:8.2,z:-82.0,ry:-Math.PI/2,sector:"North Ave E",pedestal:true},
-      {name:"SideFX",label:"SIDEFX",jp:"幻術造形",sub:"SEB // TEXTBOOKS OK",tag:"NORTH HUB INFO",ac:"#ff6b3d",bg:"rgba(36,14,10,0.96)",w:11.2,h:5.8,x:-23.0,y:8.4,z:-108.0,ry:Math.PI/2,sector:"North Hub W",pedestal:true},
-      {name:"VastData",label:"VAST DATA",jp:"無限蔵",sub:"SEB // NAME CHANGE OK",tag:"NORTH HUB INFO",ac:"#00e5cc",bg:"rgba(8,26,30,0.96)",w:11.2,h:5.8,x:23.0,y:8.4,z:-124.0,ry:-Math.PI/2,sector:"North Hub E",pedestal:true},
+      {name:"SideFX",label:"SIDEFX",jp:"幻術造形",sub:"SEB // TEXTBOOKS OK",tag:"WEST BLVD INFO",ac:"#ff6b3d",bg:"rgba(36,14,10,0.96)",w:11.2,h:5.8,x:-60.0,y:7.8,z:-20.2,ry:0,sector:"West Blvd N",pedestal:true},
+      {name:"VastData",label:"VAST DATA",jp:"無限蔵",sub:"SEB // NAME CHANGE OK",tag:"EAST BLVD INFO",ac:"#00e5cc",bg:"rgba(8,26,30,0.96)",w:11.2,h:5.8,x:60.0,y:7.8,z:-20.2,ry:0,sector:"East Blvd N",pedestal:true},
       // District 4: South Courtyard Open-Space Info Kiosks (between z=39 and z=48, zero monorail overhead!)
       {name:"NRPP",label:"NRPP",jp:"精密査証",sub:"SEB // 15-MIN BREAK",tag:"SOUTH PLAZA INFO",ac:"#f0bd75",bg:"rgba(30,22,12,0.96)",w:10.8,h:5.6,x:-20.4,y:7.4,z:43.0,ry:Math.PI/2,sector:"South Plaza W",pedestal:true},
       {name:"BMC",label:"BMC",jp:"機巧城",sub:"SEB // DOCS & BREAK OK",tag:"SOUTH PLAZA INFO",ac:"#ff914d",bg:"rgba(32,18,12,0.96)",w:10.8,h:5.6,x:20.4,y:7.4,z:43.0,ry:-Math.PI/2,sector:"South Plaza E",pedestal:true},
@@ -5638,7 +5709,7 @@
       {name:"Intersystems",label:"INTERSYSTEMS",jp:"結界網",sub:"SEB // 10-MIN BREAK",tag:"SOUTH AVE INFO",ac:"#00e5cc",bg:"rgba(10,24,34,0.96)",w:11.2,h:5.8,x:-21.8,y:8.2,z:82.0,ry:Math.PI/2,sector:"South Ave W",pedestal:true},
       {name:"Open Text",label:"OPEN TEXT",jp:"巻物庫",sub:"SEB // DOCS ALLOWED",tag:"SOUTH AVE INFO",ac:"#6ea8b8",bg:"rgba(14,22,32,0.96)",w:11.2,h:5.8,x:21.8,y:8.2,z:82.0,ry:-Math.PI/2,sector:"South Ave E",pedestal:true},
       {name:"Project Success Incorporated",label:"PROJECT SUCCESS",jp:"成功計画",sub:"SEB // NAME CHANGE OK",tag:"SOUTH HUB INFO",ac:"#d99a4e",bg:"rgba(28,18,14,0.96)",w:11.4,h:5.8,x:-23.0,y:8.4,z:108.0,ry:Math.PI/2,sector:"South Hub W",pedestal:true},
-      {name:"WellSky",label:"WELLSKY",jp:"天空癒",sub:"SEB // UNLIMITED BREAKS",tag:"SOUTH HUB INFO",ac:"#3f9c8c",bg:"rgba(10,28,24,0.96)",w:11.2,h:5.8,x:23.0,y:8.4,z:108.0,ry:-Math.PI/2,sector:"South Hub E",pedestal:true}
+      {name:"WellSky",label:"WELLSKY",jp:"天空癒",sub:"SEB // UNLIMITED BREAKS",tag:"SOUTH HUB INFO",ac:"#3f9c8c",bg:"rgba(10,28,24,0.96)",w:11.2,h:5.8,x:22.2,y:8.4,z:108.0,ry:-Math.PI/2,sector:"South Hub E",pedestal:true}
     ];
 
     var goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xd99a4e, roughness: 0.35, metalness: 0.72 });
@@ -5762,8 +5833,7 @@
       {n:"Burger ni Angel",sub:"BARKADA GRILLED PATTIES",ac:"#ff80ab",bg:"#3a0c2c",ic:"burger",x:22.6,y:21.5,z:82,ry:-Math.PI/2},
       {n:"Tapsi Republic",sub:"ALL-DAY TAPSILOG & KAPE",ac:"#ffd54f",bg:"#5c1313",ic:"crown",x:-22.6,y:30.5,z:82,ry:Math.PI/2},
       {n:"Seoul Crunch",sub:"SOY-GARLIC CRISPY WINGS",ac:"#ff5252",bg:"#1c1c24",ic:"flame",x:22.6,y:30.5,z:82,ry:-Math.PI/2},
-      // Upper Tower Facade Commercial Signs (orphaned floating ads over Okada, CTP, Plazas, Ruins & MET removed!)
-      {n:"Tita Julie's Bakery",sub:"FRESH PANDESAL & MERIENDA",ac:"#ffe082",bg:"#8c3b00",ic:"bread",x:24.2,y:21.5,z:108,ry:-Math.PI/2},
+      // Upper Tower Facade Commercial Signs (orphaned floating ads over Okada, CTP, Plazas, Ruins, MET & expanded SM Nuvali removed!)
       {n:"Lechon ni Mang Boy",sub:"CRISPY LECHON MANOK & LIEMPO",ac:"#ffd54f",bg:"#9a3412",ic:"flame",x:21.2,y:21.5,z:56,ry:-Math.PI/2}
     ];
 
@@ -6365,6 +6435,7 @@
       og.add(hitBox);
 
       scene.add(og);
+      var labelSpr = spec.isSensei ? sSpr : oSpr;
       var ownerObj = {
         group: og,
         armL: armL,
@@ -6381,7 +6452,8 @@
         shopSub: st.sub,
         phase: Math.random() * Math.PI * 2,
         wx: wx,
-        wz: wz
+        wz: wz,
+        labelSprite: labelSpr
       };
       hitBox.userData = { kind: "shopOwner", owner: ownerObj };
       clickableMeshes.push(hitBox);
@@ -6442,6 +6514,161 @@
       var oSpec = SHOP_OWNER_SPECS[sIdx];
       if (oSpec) buildShopOwnerMesh(oSpec, st);
     });
+
+    // =========================================================================
+    // MET STREET-FOOD NIGHT MARKET & PROMENADE (Front South Plaza of MET Theater)
+    // Open zone: x[47..81], z[-83..-51] — 6 stalls + 6 interactive Filipino vendors!
+    // =========================================================================
+    (function buildMetStreetFoodPlaza() {
+      var pg = new THREE.Group();
+      scene.add(pg);
+
+      var mPave = new THREE.MeshStandardMaterial({ color: 0xb6a99a, roughness: 0.88 });
+      var mTile = new THREE.MeshStandardMaterial({ color: 0x8f7e6e, roughness: 0.84 });
+      var mTrim = new THREE.MeshStandardMaterial({ color: 0x6e4738, roughness: 0.78 });
+      var mWood = new THREE.MeshStandardMaterial({ color: 0x7c4a28, roughness: 0.76 });
+      var mDarkMetal = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.48, metalness: 0.62 });
+      var mGlass = new THREE.MeshStandardMaterial({ color: 0xcffafe, roughness: 0.16, metalness: 0.25, transparent: true, opacity: 0.46 });
+      var mBulb = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+      var mEmber = new THREE.MeshBasicMaterial({ color: 0xff6b2b });
+      var mLeaf = new THREE.MeshStandardMaterial({ color: 0x2d7a42, roughness: 0.88 });
+      var mPot = new THREE.MeshStandardMaterial({ color: 0xa05232, roughness: 0.82 });
+
+      // Wide warm terracotta-stone courtyard & center runner directly facing MET
+      var slab = new THREE.Mesh(new THREE.BoxGeometry(34.0, 0.24, 32.0), mPave);
+      slab.position.set(64.0, 0.12, -67.0); pg.add(slab);
+      var runner = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.26, 30.0), mTile);
+      runner.position.set(64.0, 0.13, -67.0); pg.add(runner);
+      var borderL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.30, 32.0), mTrim); borderL.position.set(47.2, 0.15, -67.0); pg.add(borderL);
+      var borderR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.30, 32.0), mTrim); borderR.position.set(80.8, 0.15, -67.0); pg.add(borderR);
+
+      // Overhead fiesta string-light bulb arches (zero extra PointLights — smooth 60 FPS!)
+      [-79, -70, -61, -52].forEach(function(lz) {
+        [-14.5, 14.5].forEach(function(dx) {
+          var post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 8), mDarkMetal);
+          post.position.set(64.0 + dx, 3.1, lz); pg.add(post);
+        });
+        var wire = new THREE.Mesh(new THREE.BoxGeometry(29.0, 0.06, 0.06), mDarkMetal);
+        wire.position.set(64.0, 6.1, lz); pg.add(wire);
+        for (var bx = -12; bx <= 12; bx += 3) {
+          var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), mBulb);
+          bulb.position.set(64.0 + bx, 5.92 - Math.cos(bx / 12) * 0.22, lz); pg.add(bulb);
+        }
+      });
+
+      // Corner potted tropical palms framing the plaza entrance
+      [[49.2, -80.8], [78.8, -80.8], [49.2, -53.2], [78.8, -53.2]].forEach(function(pt) {
+        var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.56, 0.9, 8), mPot); pot.position.set(pt[0], 0.55, pt[1]); pg.add(pot);
+        var trk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 3.4, 6), mWood); trk.position.set(pt[0], 2.5, pt[1]); pg.add(trk);
+        var crw = new THREE.Mesh(new THREE.SphereGeometry(1.35, 8, 6), mLeaf); crw.position.set(pt[0], 4.4, pt[1]); pg.add(crw);
+      });
+
+      // Central dining tables with warm stools along promenade (leaves generous walking lanes!)
+      [-72.0, -62.0].forEach(function(tz) {
+        var tbl = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 1.5), mWood); tbl.position.set(64.0, 1.15, tz); pg.add(tbl);
+        var tLeg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.05, 0.32), mDarkMetal); tLeg.position.set(64.0, 0.62, tz); pg.add(tLeg);
+        [[-1.1, -1.0], [1.1, -1.0], [-1.1, 1.0], [1.1, 1.0]].forEach(function(sp) {
+          var stool = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.62, 8), mTrim);
+          stool.position.set(64.0 + sp[0], 0.44, tz + sp[1]); pg.add(stool);
+        });
+        addCollider(64.0, tz, 2.7, 2.1, 0, 1.5);
+      });
+
+      // 6 Detailed Filipino Street-Food Carts + Auto-Fitted Signs + 6 Interactive Vendors
+      var sfDefs = [
+        { x: 54.0, z: -76.0, ry: Math.PI / 2,  n: "Mang Karding's Fishball", sub: "FISHBALL · KIKIAM · SQUIDBALL", c: 0x991b1b, a: 0xfacc15, ic: "skewer",
+          vName: "Mang Karding", role: "MET Street Food · Fishball Cart", bodyCol: 0xb91c1c, apronCol: 0xfef08a, hatCol: 0x92400e, hairCol: 0x1c1917, skinCol: 0xd4a37c, isFemale: false,
+          pages: [
+            { tag: "Fishball & Kikiam Cart", text: "Bagong luto ang fishball at kikiam! Sweet, spicy, o suka with sili—tikman mo habang nanonood sa MET!" },
+            { tag: "Proctor Tip · Mang Karding", text: "Keep your eyes scanning smoothly like checking hot skewers—catch small distractions early with a calm reminder." }
+          ] },
+        { x: 54.0, z: -67.0, ry: Math.PI / 2,  n: "Aling Nena's Isaw & BBQ", sub: "CHARCOAL ISAW · PORK BBQ", c: 0x7c2d12, a: 0xfb923c, ic: "flame", isGrill: true,
+          vName: "Aling Nena", role: "MET Street Food · Isaw Grill", bodyCol: 0x9a3412, apronCol: 0xffedd5, hatCol: 0xf97316, hairCol: 0x292524, skinCol: 0xdba980, isFemale: true,
+          pages: [
+            { tag: "Isaw & BBQ Grill", text: "Usok pa lang, nakakatakam na! Isaw, betamax, at tender pork BBQ fresh off the baga!" },
+            { tag: "Proctor Tip · Aling Nena", text: "Just like grilling evenly, treat every examinee with consistent, fair policy checks from check-in to finish." }
+          ] },
+        { x: 54.0, z: -58.0, ry: Math.PI / 2,  n: "Kuya Toto's Kwek-Kwek", sub: "ORANGE EGG · TOKNENENG", c: 0xc2410c, a: 0xfde047, ic: "bowl",
+          vName: "Kuya Toto", role: "MET Street Food · Kwek-Kwek", bodyCol: 0xea580c, apronCol: 0xffffff, hatCol: 0xfacc15, hairCol: 0x18181b, skinCol: 0xd6a57f, isFemale: false,
+          pages: [
+            { tag: "Kwek-Kwek Station", text: "Crispy golden kwek-kwek and tokneneng right here! Best dipped in spiced vinegar with cucumber!" },
+            { tag: "Proctor Tip · Kuya Toto", text: "Before releasing any exam, confirm phones, smartwatches, and extra notes are completely out of reach." }
+          ] },
+        { x: 74.0, z: -76.0, ry: -Math.PI / 2, n: "Ate Joy's Halo-Halo & Taho", sub: "CLASSIC TAHO · UBE HALO-HALO", c: 0x6b21a8, a: 0xf9a8d4, ic: "cup",
+          vName: "Ate Joy", role: "MET Street Food · Taho & Halo-Halo", bodyCol: 0x7e22ce, apronCol: 0xfce7f3, hatCol: 0xf472b6, hairCol: 0x2b1d17, skinCol: 0xe6bf9c, isFemale: true,
+          pages: [
+            { tag: "Halo-Halo & Taho", text: "Mainit na taho na may sago at arnibal, o malamig na halo-halo pang-merienda sa plaza!" },
+            { tag: "Proctor Tip · Ate Joy", text: "Warm tone cools tense candidates! Speak politely during ID or room-scan issues so they stay calm." }
+          ] },
+        { x: 74.0, z: -67.0, ry: -Math.PI / 2, n: "Kuya Boyet's Buko Juice", sub: "FRESH CHILLED BUKO SHAKE", c: 0x166534, a: 0x86efac, ic: "wave",
+          vName: "Kuya Boyet", role: "MET Street Food · Buko Stand", bodyCol: 0x15803d, apronCol: 0xdcfce7, hatCol: 0x22c55e, hairCol: 0x1f1916, skinCol: 0xd4a076, isFemale: false,
+          pages: [
+            { tag: "Buko Juice & Shake", text: "Preskong buko juice mula sa Laguna! Stay hydrated habang namamasyal sa Metropolitan Theater!" },
+            { tag: "Proctor Tip · Kuya Boyet", text: "Remember: only clear, label-free drink containers are allowed on a candidate's desk during testing." }
+          ] },
+        { x: 74.0, z: -58.0, ry: -Math.PI / 2, n: "Lolo Peping's Sorbetes", sub: "MANGO · CHEESE · UBE ICE CREAM", c: 0x0f766e, a: 0xfef08a, ic: "cake",
+          vName: "Lolo Peping", role: "MET Street Food · Sorbetes Cart", bodyCol: 0x0d9488, apronCol: 0xfef9c3, hatCol: 0xfacc15, hairCol: 0xcbd5e1, skinCol: 0xcfa078, isFemale: false,
+          pages: [
+            { tag: "Sorbetes Pushcart", text: "Kling-kling! Cheese, mango, at ube dirty ice cream—paborito ng buong barkada sa Maynila!" },
+            { tag: "Proctor Tip · Lolo Peping", text: "Patience and respect never go out of style—write clear, factual incident notes every single shift." }
+          ] }
+      ];
+
+      sfDefs.forEach(function(sd) {
+        var cg = new THREE.Group();
+        cg.position.set(sd.x, 0.24, sd.z); cg.rotation.y = sd.ry;
+        var mBody = new THREE.MeshStandardMaterial({ color: sd.c, roughness: 0.58 });
+        var mAcc = new THREE.MeshStandardMaterial({ color: sd.a, roughness: 0.42 });
+
+        // Raised cart platform & front counter box
+        var deck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.14, 2.8), mWood); deck.position.set(0, 0.07, 0);
+        var counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.15, 0.92), mBody); counter.position.set(0, 0.65, 1.02);
+        var cTop = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.12, 1.18), mAcc); cTop.position.set(0, 1.26, 1.02);
+        var gCase = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.62, 0.66), mGlass); gCase.position.set(-0.9, 1.63, 1.04);
+        // Pushcart wheels & brass side bar accent
+        [-1.95, 1.95].forEach(function(wx) {
+          var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.14, 12), mDarkMetal);
+          wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.32, 1.22); cg.add(wh);
+        });
+        if (sd.isGrill) {
+          var gr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.18, 0.65), mDarkMetal); gr.position.set(1.0, 1.38, 1.02); cg.add(gr);
+          var em = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.06, 0.48), mEmber); em.position.set(1.0, 1.48, 1.02); cg.add(em);
+        } else {
+          [0.65, 1.15, 1.6].forEach(function(jx, ji) {
+            var jar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.40, 8), ji % 2 === 0 ? mAcc : mGlass);
+            jar.position.set(jx, 1.50, 1.02); cg.add(jar);
+          });
+        }
+        // Overhead striped canopy + slim steel poles
+        [-1.95, 1.95].forEach(function(px) {
+          [-1.1, 1.1].forEach(function(pz) {
+            var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 3.6, 6), mDarkMetal);
+            pole.position.set(px, 1.85, pz); cg.add(pole);
+          });
+        });
+        var roof = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.24, 3.3), mAcc);
+        roof.position.set(0, 3.72, 0.12); roof.rotation.x = 0.08;
+        // Crisp auto-fitted street-food signboard (uses mkOkadaSignTex with fitCanvasText!)
+        var acHex = "#" + sd.a.toString(16).padStart(6, "0");
+        var bgHex = "#" + sd.c.toString(16).padStart(6, "0");
+        var sTex = mkOkadaSignTex(sd.n, sd.sub, bgHex, acHex, "#fffdf5");
+        var sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.02), new THREE.MeshBasicMaterial({ map: sTex, side: THREE.DoubleSide }));
+        sign.position.set(0, 4.48, 1.56);
+        cg.add(deck, counter, cTop, gCase, roof, sign);
+        pg.add(cg);
+
+        sign.userData = { kind: "food", brand: sd.n, prod: sd.sub, group: cg };
+        counter.userData = { kind: "food", brand: sd.n, prod: sd.sub, group: cg };
+        clickableMeshes.push(sign, counter);
+
+        addCollider(sd.x, sd.z, 3.0, 4.6, 0, 5.0);
+        // Spawn full interactive adult street-food vendor behind each cart!
+        buildShopOwnerMesh(
+          { name: sd.vName, role: sd.role, isSensei: false, bodyCol: sd.bodyCol, apronCol: sd.apronCol, hatCol: sd.hatCol, hairCol: sd.hairCol, skinCol: sd.skinCol, isFemale: sd.isFemale, pages: sd.pages },
+          { x: sd.x, z: sd.z, ry: sd.ry, n: sd.n, sub: sd.sub }
+        );
+      });
+    })();
 
     // =========================================================================
     // CTP ASEAN TOWER + WALK-IN 7-ELEVEN CONVENIENCE STORE (replaces East Tower [60,-28])
@@ -7204,21 +7431,16 @@
     // 24 Uniform, Symmetrical, Airy Sidewalk Trees — zero alley clutter, uniform height (s: 1.16)
     // Showcases all 6 requested types (Sakura, Faceted Oak, Blocky Studded, Birch, Weeping Willow, Apple & Orange Fruit)
     var PLANTER_SPOTS = [
-      // North Avenue Sidewalk (x = ±20.4, generous spacing — completely clear of Tita Julie's Bakery at z=-69)
+      // North Avenue Sidewalk (clear of ALL client policy boards & North Pagoda eaves)
       {x:-20.4,z:-60.5,t:"sakura",s:1.16},{x:20.4,z:-60.5,t:"sakura",s:1.16},
-      {x:-20.4,z:-76.0,t:"birch",s:1.16},{x:20.4,z:-76.0,t:"birch",s:1.16},
       {x:-20.4,z:-94.5,t:"oak",s:1.16},{x:20.4,z:-94.5,t:"oak",s:1.16},
-      {x:-20.4,z:-106.5,t:"sakura",s:1.16},{x:20.4,z:-106.5,t:"sakura",s:1.16},
-      {x:-20.4,z:-117.5,t:"willow",s:1.16},{x:20.4,z:-117.5,t:"willow",s:1.16},
 
-      // South Avenue Sidewalk (x = ±20.4, exact mirrored rhythm — clear of Lechon ni Mang Boy at z=+69)
+      // South Avenue Sidewalk (clear of ALL client policy boards)
       {x:-20.4,z:60.5,t:"sakura",s:1.16},{x:20.4,z:60.5,t:"sakura",s:1.16},
-      {x:-20.4,z:76.0,t:"studded",s:1.16},{x:20.4,z:76.0,t:"studdedP",s:1.16},
       {x:-20.4,z:94.5,t:"apple",s:1.16},{x:20.4,z:94.5,t:"orange",s:1.16},
-      {x:-20.4,z:106.5,t:"sakura",s:1.16},{x:20.4,z:106.5,t:"sakura",s:1.16},
       {x:-20.4,z:117.5,t:"willow",s:1.16},{x:20.4,z:117.5,t:"willow",s:1.16},
 
-      // East-West Boulevard Sidewalk (z = ±19.8, positioned far clear of all 4 boulevard food shops at x=±45.5)
+      // East-West Boulevard Sidewalk (far clear of food stalls & client policy boards)
       {x:-74.5,z:-19.8,t:"birch",s:1.16},{x:74.5,z:-19.8,t:"birch",s:1.16},
       {x:-74.5,z:19.8,t:"apple",s:1.16},{x:74.5,z:19.8,t:"orange",s:1.16}
     ];
@@ -7933,7 +8155,13 @@
       ["Goro","Whiteboards","Any whiteboard or bulletin board with visible writing in the testing room must be wiped clean or covered before release."],
       ["Kana","Grace Period","Candidates have a 30-minute grace period from start time to check in; escalate scheduling issues to support@certiverse.com."],
       ["Leo","Infraction Limits","Watch Minor thresholds carefully! Looking elsewhere allows 4 warnings, but leaving the area or incomplete scans allow only 1."],
-      ["Zane","Support Escalation","Never troubleshoot exam content questions—for platform crashes or rescheduling, direct them to support@certiverse.com."]
+      ["Zane","Support Escalation","Never troubleshoot exam content questions—for platform crashes or rescheduling, direct them to support@certiverse.com."],
+      ["Maricel","MET Food Plaza","Try Aling Nena's isaw or Ate Joy's halo-halo in front of Metropolitan Theater! Tip: stay calm and polite on every check-in."],
+      ["Paolo","SM Nuvali Stroll","The new SM City Nuvali promenade is huge! Remember: clear, label-free water bottles only on the exam desk."],
+      ["Trisha","Okada Concierge","Mina and the Okada dealers share Certiverse tips too! Always verify government ID matches the reservation name."],
+      ["Nico","The Ruins Walk","Checking out The Ruins up north! Never forget the 30-minute grace period rule for late check-ins."],
+      ["Bea","San Sebastian","Stopped by San Sebastian Church—so peaceful! During exams, remind candidates no talking or reading aloud."],
+      ["Miguel","Street-Food Run","Mang Karding's fishballs are unbeatable! Pro tip: double-check task manager / activity monitor for Non-SEB launches."]
     ];
     function mkNpcIndicatorTex() {
       var c = document.createElement("canvas"); c.width = 128; c.height = 128; var cx = c.getContext("2d");
@@ -8383,9 +8611,45 @@
       d_tp_drop: { x: -64.4, z: 102.5, y: 0.48, door: true, rideId: "drop",  label: "Extreme Fall" },
       d_tp_ship: { x: -65.0, z: 127.0, y: 0.48, door: true, rideId: "ship",  label: "Baywalk Galleon" },
       court_ent:{ x:  62.5, z:  19.8, y: 0.45 },
-      d_court:  { x:  62.5, z:  27.2, y: 0.48, door: true, openAir: true, faceX:  62.5, faceZ: 41.0, label: "Streetball Court" }
+      d_court:  { x:  62.5, z:  27.2, y: 0.48, door: true, openAir: true, faceX:  62.5, faceZ: 41.0, label: "Streetball Court" },
+      // New Attractions: Okada Manila, San Sebastian, Heritage Plazas, The Ruins, MET + Street-Food Plaza, Flagship SM City Nuvali
+      ok_cor_w:    { x: -42.5, z: -19.8, y: 0.45 },
+      ok_cor_n:    { x: -42.5, z: -36.5, y: 0.45 },
+      d_okada_ent: { x: -58.0, z: -36.5, y: 0.45, door: true, openAir: true, faceX: -58.0, faceZ: -53.0, hangSpreadX: 4.5, hangSpreadZ: 0.6, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Okada Manila" },
+      nw_plaza_s:  { x: -18.1, z: -94.0, y: 0.45 },
+      nw_plaza_w:  { x: -34.0, z: -94.0, y: 0.45 },
+      d_nw_plaza:  { x: -34.0, z: -97.0, y: 0.45, door: true, openAir: true, faceX: -34.0, faceZ: -108.0, hangSpreadX: 4.0, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "NW Heritage Plaza" },
+      church_ent:  { x: -58.5, z: -94.0, y: 0.45 },
+      d_church:    { x: -58.5, z: -96.0, y: 0.45, door: true, openAir: true, faceX: -58.5, faceZ: -108.0, hangSpreadX: 3.8, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "San Sebastian" },
+      ne_ruins_s:  { x:  18.1, z: -94.0, y: 0.45 },
+      ruins_ent:   { x:  34.0, z: -94.0, y: 0.45 },
+      d_ruins:     { x:  34.0, z: -96.8, y: 0.45, door: true, openAir: true, faceX:  34.0, faceZ: -108.0, hangSpreadX: 3.8, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "The Ruins" },
+      // MET Street-Food Night Market (side promenades x=59.5 / x=68.5 stay strictly clear of dining tables at x=64!)
+      met_east_c:  { x:  76.5, z: -44.0, y: 0.45 },
+      met_plaza_s: { x:  64.0, z: -48.5, y: 0.45 },
+      met_w_58:    { x:  59.5, z: -58.0, y: 0.45 },
+      met_w_67:    { x:  59.5, z: -67.0, y: 0.45 },
+      met_w_76:    { x:  59.5, z: -76.0, y: 0.45 },
+      met_e_58:    { x:  68.5, z: -58.0, y: 0.45 },
+      met_e_67:    { x:  68.5, z: -67.0, y: 0.45 },
+      met_e_76:    { x:  68.5, z: -76.0, y: 0.45 },
+      met_plaza_n: { x:  64.0, z: -85.5, y: 0.45 },
+      d_met:       { x:  64.0, z: -88.2, y: 0.45, door: true, openAir: true, faceX:  64.0, faceZ: -98.0, hangSpreadX: 4.2, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Metropolitan Theater" },
+      d_sf_kwek:   { x:  58.2, z: -58.0, y: 0.45, door: true, openAir: true, faceX:  54.0, faceZ: -58.0, hangSpreadX: 0.4, hangSpreadZ: 2.2, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Kwek-Kwek Cart" },
+      d_sf_isaw:   { x:  58.2, z: -67.0, y: 0.45, door: true, openAir: true, faceX:  54.0, faceZ: -67.0, hangSpreadX: 0.4, hangSpreadZ: 2.2, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Isaw Grill" },
+      d_sf_fb:     { x:  58.2, z: -76.0, y: 0.45, door: true, openAir: true, faceX:  54.0, faceZ: -76.0, hangSpreadX: 0.4, hangSpreadZ: 2.2, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Fishball Cart" },
+      d_sf_sorb:   { x:  69.8, z: -58.0, y: 0.45, door: true, openAir: true, faceX:  74.0, faceZ: -58.0, hangSpreadX: 0.4, hangSpreadZ: 2.2, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Sorbetes Cart" },
+      d_sf_buko:   { x:  69.8, z: -67.0, y: 0.45, door: true, openAir: true, faceX:  74.0, faceZ: -67.0, hangSpreadX: 0.4, hangSpreadZ: 2.2, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Buko Stand" },
+      d_sf_taho:   { x:  69.8, z: -76.0, y: 0.45, door: true, openAir: true, faceX:  74.0, faceZ: -76.0, hangSpreadX: 0.4, hangSpreadZ: 2.2, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "Taho & Halo-Halo" },
+      sw_plaza_s:  { x: -19.8, z:  95.0, y: 0.45 },
+      d_sw_plaza:  { x: -34.0, z:  95.0, y: 0.45, door: true, openAir: true, faceX: -34.0, faceZ: 108.0, hangSpreadX: 4.0, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "SW Heritage Plaza" },
+      sm_w_ent:    { x:  18.1, z:  95.0, y: 0.45 },
+      sm_prom_w:   { x:  46.0, z:  95.0, y: 0.45 },
+      sm_prom_m:   { x:  69.0, z:  95.0, y: 0.45 },
+      d_sm_pool:   { x:  46.0, z:  99.0, y: 0.45, door: true, openAir: true, faceX:  46.5, faceZ: 106.0, hangSpreadX: 4.0, hangSpreadZ: 0.6, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "SM Nuvali Pool" },
+      d_sm_main:   { x:  69.0, z:  99.0, y: 0.45, door: true, openAir: true, faceX:  69.0, faceZ: 114.0, hangSpreadX: 5.5, hangSpreadZ: 0.6, hangZCenter: true, stayMin: 4.0, stayMax: 8.5, label: "SM City Nuvali" }
     };
-    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court","d_tp_wheel","d_tp_drop","d_tp_ship"];
+    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court","d_tp_wheel","d_tp_drop","d_tp_ship","d_okada_ent","d_nw_plaza","d_church","d_ruins","d_met","d_sf_kwek","d_sf_isaw","d_sf_fb","d_sf_sorb","d_sf_buko","d_sf_taho","d_sw_plaza","d_sm_pool","d_sm_main"];
     var PED_ADJ = {};
     function linkPed(a, b, crossType) {
       if (!PED_ADJ[a]) PED_ADJ[a] = [];
@@ -8402,12 +8666,20 @@
     linkPed("ne", "sw", "diagWalk");
     // Pure sidewalk paths
     linkPed("nw", "nw_s"); linkPed("nw_s", "d_nw_lob"); linkPed("nw_s", "n_bake_s"); linkPed("n_bake_s", "d_bake");
+    linkPed("n_bake_s", "nw_plaza_s"); linkPed("nw_plaza_s", "nw_plaza_w"); linkPed("nw_plaza_w", "d_nw_plaza"); linkPed("nw_plaza_w", "church_ent"); linkPed("church_ent", "d_church");
     linkPed("ne", "ne_s"); linkPed("ne_s", "d_ne_lob");
-    linkPed("sw", "sw_s"); linkPed("sw_s", "d_sw_lob");
+    linkPed("ne_s", "ne_ruins_s"); linkPed("ne_ruins_s", "ruins_ent"); linkPed("ruins_ent", "d_ruins");
+    linkPed("sw", "sw_s"); linkPed("sw_s", "d_sw_lob"); linkPed("sw_s", "sw_plaza_s"); linkPed("sw_plaza_s", "d_sw_plaza");
     linkPed("se", "se_s"); linkPed("se_s", "d_se_lob"); linkPed("se_s", "s_lech_s"); linkPed("s_lech_s", "d_lech");
+    linkPed("s_lech_s", "sm_w_ent"); linkPed("sm_w_ent", "sm_prom_w"); linkPed("sm_prom_w", "d_sm_pool"); linkPed("sm_prom_w", "sm_prom_m"); linkPed("sm_prom_m", "d_sm_main");
     linkPed("nw", "nw_mid"); linkPed("nw_mid", "d_bida");
+    linkPed("nw_mid", "ok_cor_w"); linkPed("ok_cor_w", "ok_cor_n"); linkPed("ok_cor_n", "d_okada_ent");
     linkPed("ne", "d_arcade"); linkPed("d_arcade", "ne_mid"); linkPed("ne_mid", "d_sago");
     linkPed("ne_mid", "e_711_c"); linkPed("e_711_c", "e_711_f"); linkPed("e_711_f", "d_711");
+    linkPed("e_711_f", "met_east_c"); linkPed("met_east_c", "met_plaza_s");
+    linkPed("met_plaza_s", "met_w_58"); linkPed("met_w_58", "d_sf_kwek"); linkPed("met_w_58", "met_w_67"); linkPed("met_w_67", "d_sf_isaw"); linkPed("met_w_67", "met_w_76"); linkPed("met_w_76", "d_sf_fb"); linkPed("met_w_76", "met_plaza_n");
+    linkPed("met_plaza_s", "met_e_58"); linkPed("met_e_58", "d_sf_sorb"); linkPed("met_e_58", "met_e_67"); linkPed("met_e_67", "d_sf_buko"); linkPed("met_e_67", "met_e_76"); linkPed("met_e_76", "d_sf_taho"); linkPed("met_e_76", "met_plaza_n");
+    linkPed("met_plaza_n", "d_met");
     linkPed("sw", "sw_mid"); linkPed("sw_mid", "d_pares"); linkPed("sw_mid", "park_ent"); linkPed("park_ent", "d_park");
     linkPed("park_ent", "tp_w1"); linkPed("tp_w1", "tp_w2"); linkPed("tp_w2", "tp_gate");
     linkPed("tp_gate", "tp_w_mid"); linkPed("tp_w_mid", "d_tp_wheel");
@@ -8445,8 +8717,14 @@
     function canNpcRide(npc) {
       return !!npc && npc.kind !== "stroller" && npc.kind !== "dog";
     }
+    var SF_STALL_DOORS = ["d_sf_kwek","d_sf_isaw","d_sf_fb","d_sf_sorb","d_sf_buko","d_sf_taho","d_met"];
     function pickRandomOtherDoor(curId, npc) {
       var allowRides = !npc || canNpcRide(npc);
+      // Give MET Theater Street-Food Plaza lively foot traffic (~36% chance to visit)
+      if (Math.random() < 0.36) {
+        var sfOpts = SF_STALL_DOORS.filter(function(id) { return id !== curId; });
+        if (sfOpts.length) return sfOpts[Math.floor(Math.random() * sfOpts.length)];
+      }
       var opts = PED_DOORS.filter(function(id) {
         if (id === curId) return false;
         if (!allowRides && PED_NODES[id] && PED_NODES[id].rideId) return false;
@@ -8456,11 +8734,11 @@
       return opts[Math.floor(Math.random() * opts.length)];
     }
 
-    // Spread all 28 street NPCs across real sidewalks & routes immediately
+    // Spread all street NPCs across real sidewalks & routes immediately, with 6 regulars active in MET Street-Food Plaza!
     npcs.forEach(function(np, idx) {
       var allowedDoors = canNpcRide(np) ? PED_DOORS : PED_DOORS.filter(function(id) { return !(PED_NODES[id] && PED_NODES[id].rideId); });
-      var startDoor = allowedDoors[idx % allowedDoors.length];
-      var destDoor = allowedDoors[(idx * 5 + 3) % allowedDoors.length];
+      var startDoor = idx >= npcs.length - 6 ? SF_STALL_DOORS[idx % 6] : allowedDoors[idx % allowedDoors.length];
+      var destDoor = idx >= npcs.length - 6 ? SF_STALL_DOORS[(idx + 2) % 6] : allowedDoors[(idx * 5 + 3) % allowedDoors.length];
       if (destDoor === startDoor) destDoor = pickRandomOtherDoor(startDoor, np);
       var path = findPedPath(startDoor, destDoor);
       np.curNode = startDoor; np.targetDoor = destDoor; np.path = path;
@@ -11278,6 +11556,21 @@
         rideBarEl.style.bottom = Math.round(getWorldHudTopOffset() + 14) + "px";
       }
     };
+    if (npcPromptEl && !npcPromptEl.dataset.boundClick) {
+      npcPromptEl.dataset.boundClick = "1";
+      npcPromptEl.addEventListener("click", function(ev) {
+        ev.stopPropagation();
+        if (!isWorldMode || isPaused || isFlying || activeTalkingNpc || activeShopOwner || window.__arcModalOpen) return;
+        if (nearestArcadeCab) { window.startMiniGame(nearestArcadeCab.id); }
+        else if (nearestOkadaStation && typeof window.openOkadaStation === "function") { window.openOkadaStation(nearestOkadaStation); }
+        else if (nearArenaGong && !arenaWaveActive) { window.startArenaWave(); }
+        else if (nearestNpc) {
+          if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
+          else if (!mgHandleNpcInteract(nearestNpc)) { openNpcDialog(nearestNpc); }
+        }
+        else if (nearestRide) { boardThemeParkRide(nearestRide); }
+      });
+    }
     function updateNpcPromptUI() {
       if (!npcPromptEl) return;
       if (isHoverRacing) { npcPromptEl.classList.remove("visible"); return; }
@@ -13448,13 +13741,29 @@
       }
     }
 
+    function pickSmartClickableHit(hits) {
+      if (!hits || !hits.length) return null;
+      var px = playerGroup.position.x, py = playerGroup.position.y, pz = playerGroup.position.z;
+      var inOkada = !isFlying && px > OKADA_BOUNDS.minX && px < OKADA_BOUNDS.maxX && pz > OKADA_BOUNDS.minZ && pz < OKADA_BOUNDS.maxZ + 0.5 && py < OKADA_BOUNDS.ceilY;
+      if (inOkada) {
+        for (var oi = 0; oi < hits.length; oi++) {
+          if (hits[oi].object && hits[oi].object.userData && hits[oi].object.userData.kind === "okada") return hits[oi];
+        }
+        for (var oj = 0; oj < hits.length; oj++) {
+          if (hits[oj].object && hits[oj].object.userData && hits[oj].object.userData.kind !== "landmark") return hits[oj];
+        }
+        return null;
+      }
+      return hits[0];
+    }
     function updateHoverRaycast(clientX,clientY){
       if (!isWorldMode||isPaused||isDrag) return;
       pointerNDC.x=(clientX/window.innerWidth)*2-1; pointerNDC.y=-(clientY/window.innerHeight)*2+1;
       raycaster.setFromCamera(pointerNDC,camera);
       var hits=raycaster.intersectObjects(clickableMeshes,false);
-      if (hits.length>0 && hits[0].object.userData){
-        hoveredObj=hits[0].object; canvas.classList.add("is-hovering");
+      var bestHit=pickSmartClickableHit(hits);
+      if (bestHit && bestHit.object.userData){
+        hoveredObj=bestHit.object; canvas.classList.add("is-hovering");
         var u=hoveredObj.userData;
         if (hoverPill){
           if (u.kind==="npc") hoverPill.textContent="💬 "+u.npc.name+" — Click or Press E for Reminder";
@@ -13513,8 +13822,9 @@
         pointerNDC.x=(ev.clientX/window.innerWidth)*2-1; pointerNDC.y=-(ev.clientY/window.innerHeight)*2+1;
         raycaster.setFromCamera(pointerNDC,camera);
         var hits=raycaster.intersectObjects(clickableMeshes,false);
-        if (hits.length>0 && hits[0].object.userData){
-          var u=hits[0].object.userData;
+        var bestHit=pickSmartClickableHit(hits);
+        if (bestHit && bestHit.object.userData){
+          var u=bestHit.object.userData;
           if (u.kind==="npc") { if (!activeShopOwner && !mgHandleNpcInteract(u.npc)) { if (activeTalkingNpc === u.npc) closeRpgDialog(); else openNpcDialog(u.npc); } }
           else if (u.kind==="shopOwner") { if (!isFlying && !activeShopOwner) openShopDialog(u.owner); }
           else if (u.kind==="arcade") { window.startMiniGame("quiz"); }
@@ -14133,8 +14443,14 @@
       }
 
       if (isWorldMode) {
+      var _plP = playerGroup.position;
+      var inInteriorLabelsHidden = !isFlying && (
+        (_plP.x > 52.8 && _plP.x < 75.2 && _plP.z > 67.8 && _plP.z < 88.2 && _plP.y < 9.5) ||
+        (_plP.x > OKADA_BOUNDS.minX + 0.5 && _plP.x < OKADA_BOUNDS.maxX - 0.5 && _plP.z > OKADA_BOUNDS.minZ + 0.5 && _plP.z < OKADA_BOUNDS.maxZ + 0.2 && _plP.y < OKADA_BOUNDS.ceilY)
+      );
       for (var soi = 0; soi < shopOwners.length; soi++) {
         var so = shopOwners[soi];
+        if (so.labelSprite) so.labelSprite.visible = !inInteriorLabelsHidden;
         so.group.position.y = (so.baseY || 0.32) + Math.sin(t * 2.2 + so.phase) * 0.035;
         var isNearOrTalk = (so === activeShopOwner) || (so === nearestNpc);
         var targetSoRy = isNearOrTalk ? Math.atan2(playerGroup.position.x - so.wx, playerGroup.position.z - so.wz) : so.baseRy;
@@ -14939,11 +15255,15 @@
       sc.fillRect(bx(53), bz(-107), 22 * MM_SCALE, 18 * MM_SCALE);
       sc.strokeRect(bx(53), bz(-107), 22 * MM_SCALE, 18 * MM_SCALE);
       sc.fillStyle = "#fff5ea"; sc.font = "bold 5px Arial"; sc.fillText("MET", bx(64), bz(-98));
-      // SM City Nuvali
-      sc.fillStyle = "#0047ab"; sc.strokeStyle = "#f4f6f8"; sc.lineWidth = 1;
-      sc.fillRect(bx(50), bz(104), 44 * MM_SCALE, 20 * MM_SCALE);
-      sc.strokeRect(bx(50), bz(104), 44 * MM_SCALE, 20 * MM_SCALE);
-      sc.fillStyle = "#ffffff"; sc.font = "bold 6px Arial"; sc.fillText("SM", bx(72), bz(114));
+      // MET Street-Food Night Market Plaza (south forecourt of MET)
+      sc.fillStyle = "#a35b38"; sc.strokeStyle = "#facc15"; sc.lineWidth = 0.8;
+      sc.fillRect(bx(47), bz(-83), 34 * MM_SCALE, 32 * MM_SCALE);
+      sc.strokeRect(bx(47), bz(-83), 34 * MM_SCALE, 32 * MM_SCALE);
+      // Flagship SM City Nuvali (massive 80x44m eco-mall plaza!)
+      sc.fillStyle = "#0047ab"; sc.strokeStyle = "#f4f6f8"; sc.lineWidth = 1.1;
+      sc.fillRect(bx(29), bz(98), 80 * MM_SCALE, 44 * MM_SCALE);
+      sc.strokeRect(bx(29), bz(98), 80 * MM_SCALE, 44 * MM_SCALE);
+      sc.fillStyle = "#ffffff"; sc.font = "bold 7px Arial"; sc.fillText("SM NUVALI", bx(69), bz(120));
       sc.fillStyle = "#008060"; sc.font = "bold 7px Arial";
       sc.fillText("7", bx(66.2), bz(-30));
       // MOA Seaside Fun Park (SW Coastal Deck + 3 Rides)
@@ -16459,9 +16779,9 @@
   var POOL_THEO_MAX_SPEED = 1160;          // Theoretical max table speed (px/s)
   var POOL_CUE_MAX_POWER = 0.88;           // Beginner Cue: capped at 88% max table speed
   var POOL_CUE_SPIN_SENS = 0.62;           // Beginner Cue: moderate spin sensitivity
-  var POOL_CUE_AIM_MAX_LEN = 185;          // Beginner Cue: short aiming guideline (px)
-  var POOL_CUE_TANGENT_LEN = 38;           // Beginner Cue: brief post-impact tangent line
-  var POOL_CUE_OBJ_GUIDE_LEN = 46;         // Beginner Cue: brief object-ball direction hint
+  var POOL_CUE_AIM_MAX_LEN = 1000;         // Full-length precision aiming guideline across entire table
+  var POOL_CUE_TANGENT_LEN = 125;          // Clear cue-ball post-impact deflection / tangent reference
+  var POOL_CUE_OBJ_GUIDE_LEN = 250;        // Long object-ball travel trajectory & cut-angle reference
   var POOL_G = 1280;                       // Effective gravity (px/s^2)
   var POOL_MU_SLIDE = 0.21;                // Cloth sliding (skid) friction coefficient
   var POOL_MU_ROLL = 0.0155;               // Natural pure-rolling resistance coefficient
@@ -17066,16 +17386,21 @@
       var txV = dx - dot * nx, tyV = dy - dot * ny;
       var tl = Math.hypot(txV, tyV);
       if (tl > 0.001) { txV /= tl; tyV /= tl; }
+      var cutDeg = Math.round(Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI);
       var grp = poolBallGroup(hitBall.id);
       var legal = !poolPlayerGrp
         ? (grp !== "eight" || poolIsBreak)
         : (poolGroupLeft(poolPlayerGrp) > 0 ? grp === poolPlayerGrp : grp === "eight");
       return {
         type: "ball", gx: gx, gy: gy, ball: hitBall, legal: legal,
-        nx: nx, ny: ny, tx: txV, ty: tyV
+        nx: nx, ny: ny, tx: txV, ty: tyV, cutDeg: cutDeg, dx: dx, dy: dy
       };
     }
-    return { type: "wall", gx: cue.x + dx * wallT, gy: cue.y + dy * wallT };
+    var wgx = cue.x + dx * wallT, wgy = cue.y + dy * wallT;
+    var rdx = dx, rdy = dy;
+    if (wgx <= PT_X + PR + 0.5 || wgx >= PT_X + PT_W - PR - 0.5) rdx = -rdx;
+    if (wgy <= PT_Y + PR + 0.5 || wgy >= PT_Y + PT_H - PR - 0.5) rdy = -rdy;
+    return { type: "wall", gx: wgx, gy: wgy, rdx: rdx, rdy: rdy };
   }
   function poolLineClear(x1, y1, x2, y2, ignoreA, ignoreB) {
     var dx = x2 - x1, dy = y2 - y1;
@@ -17268,37 +17593,72 @@
       ctx.fillText("BREAK ZONE", PT_X + (P_HEAD_X - PT_X) * 0.5, PT_Y + 14);
       ctx.restore();
     }
-    // Beginner Cue Short Aim Guide & Brief Post-Impact Tangent Line
+    // Full-Length Precision Aim Guide, Object-Ball Angle Line & Cue Deflection Reference
     var cue = poolGetCue();
     if (cue && !cue.pocketed && !cue.dropping && (poolState === "aim" || poolState === "shooting") && poolTurn === "player") {
       var guide = poolComputeAimGuide(poolAimAngle);
       if (guide) {
         ctx.save();
-        ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "rgba(255,255,255,0.62)";
+        ctx.setLineDash([7, 5]);
+        ctx.lineWidth = 1.9;
+        ctx.strokeStyle = "rgba(255,255,255,0.78)";
         ctx.beginPath(); ctx.moveTo(cue.x, cue.y); ctx.lineTo(guide.gx, guide.gy); ctx.stroke();
         ctx.setLineDash([]);
         if (guide.type === "ball") {
-          ctx.strokeStyle = guide.legal ? "rgba(74,222,128,0.9)" : "rgba(248,113,113,0.95)";
-          ctx.lineWidth = 1.8;
+          var aimCol = guide.legal ? "rgba(74,222,128,0.95)" : "rgba(248,113,113,0.95)";
+          // Ghost-ball impact ring + center alignment dot
+          ctx.strokeStyle = aimCol;
+          ctx.lineWidth = 2.0;
           ctx.beginPath(); ctx.arc(guide.gx, guide.gy, PR, 0, Math.PI * 2); ctx.stroke();
-          // Brief object-ball travel direction
+          ctx.fillStyle = aimCol;
+          ctx.beginPath(); ctx.arc(guide.gx, guide.gy, 2.3, 0, Math.PI * 2); ctx.fill();
+          // Long object-ball shot trajectory line with arrow tip
+          var ox2 = guide.ball.x + guide.nx * POOL_CUE_OBJ_GUIDE_LEN;
+          var oy2 = guide.ball.y + guide.ny * POOL_CUE_OBJ_GUIDE_LEN;
+          ctx.strokeStyle = aimCol;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(guide.ball.x, guide.ball.y); ctx.lineTo(ox2, oy2); ctx.stroke();
+          // Subtle arrow head on object-ball reference
+          var aLen = 8, angO = Math.atan2(guide.ny, guide.nx);
           ctx.beginPath();
-          ctx.moveTo(guide.ball.x, guide.ball.y);
-          ctx.lineTo(guide.ball.x + guide.nx * POOL_CUE_OBJ_GUIDE_LEN, guide.ball.y + guide.ny * POOL_CUE_OBJ_GUIDE_LEN);
+          ctx.moveTo(ox2, oy2);
+          ctx.lineTo(ox2 - Math.cos(angO - 0.45) * aLen, oy2 - Math.sin(angO - 0.45) * aLen);
+          ctx.moveTo(ox2, oy2);
+          ctx.lineTo(ox2 - Math.cos(angO + 0.45) * aLen, oy2 - Math.sin(angO + 0.45) * aLen);
           ctx.stroke();
-          // Brief post-impact tangent line
-          ctx.strokeStyle = "rgba(255,255,255,0.58)";
-          ctx.lineWidth = 1.4;
+          // Cue-ball post-impact tangent / deflection reference line
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = "rgba(126,250,233,0.82)";
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(guide.gx, guide.gy);
           ctx.lineTo(guide.gx + guide.tx * POOL_CUE_TANGENT_LEN, guide.gy + guide.ty * POOL_CUE_TANGENT_LEN);
           ctx.stroke();
+          ctx.setLineDash([]);
+          // Compact cut-angle badge (e.g., "24°") near the ghost ball
+          if (typeof guide.cutDeg === "number") {
+            ctx.fillStyle = "rgba(8,15,24,0.80)";
+            ctx.fillRect(guide.gx - 15, guide.gy - PR - 19, 30, 14);
+            ctx.fillStyle = guide.legal ? "#86efac" : "#fca5a5";
+            ctx.font = "700 10px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(guide.cutDeg + "°", guide.gx, guide.gy - PR - 9);
+          }
         } else if (guide.type === "wall") {
-          ctx.strokeStyle = "rgba(253,224,71,0.65)";
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "rgba(253,224,71,0.78)";
+          ctx.lineWidth = 1.7;
           ctx.beginPath(); ctx.arc(guide.gx, guide.gy, PR, 0, Math.PI * 2); ctx.stroke();
+          // Cushion rebound bank reference line
+          if (guide.rdx !== undefined) {
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = "rgba(253,224,71,0.58)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(guide.gx, guide.gy);
+            ctx.lineTo(guide.gx + guide.rdx * 135, guide.gy + guide.rdy * 135);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
         }
         ctx.restore();
       }
@@ -17486,8 +17846,14 @@
     if (poolCuePulling && poolPullOrigin) {
       var bDx = -Math.cos(poolAimAngle), bDy = -Math.sin(poolAimAngle);
       var proj = (pt.x - poolPullOrigin.x) * bDx + (pt.y - poolPullOrigin.y) * bDy;
-      poolPower = Math.max(0, Math.min(1, proj / 150));
-      poolSyncPowerUI(poolPower);
+      // Only lock aim into pull-back shot charging once player clearly pulls backward (>10px)
+      if (proj <= 10 && poolPower < 0.04) {
+        poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+        poolPullOrigin = pt;
+      } else {
+        poolPower = Math.max(0, Math.min(1, Math.max(0, proj - 8) / 150));
+        poolSyncPowerUI(poolPower);
+      }
     } else {
       poolCanvas.style.cursor = (poolBallInHand && Math.hypot(pt.x - cue.x, pt.y - cue.y) <= PR + 18) ? "grab" : "crosshair";
       poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
@@ -18230,7 +18596,44 @@
   // =========================================================================
   // OKADA MANILA CASINO SUITE (Dealers + Blackjack 21 + 00 Roulette + Baccarat)
   // =========================================================================
-  var activeOkadaStation = null, okadaTipIdx = 0;
+  var activeOkadaStation = null, okadaTipIdx = 0, okadaChatHist = [];
+  var OKADA_PERSONAS = {
+    concierge: {
+      hi: "Welcome to Okada Manila! I'm Mina. Ask me about Certiverse, proctoring tips, or claim +2,500 VIP chips anytime!",
+      rules: "Your single coin wallet works across ALL 3 Okada Slot Banks, Blackjack 21, 00 Roulette, and VIP Baccarat. Never runs out!",
+      joke: "Why did the proctor bring a broom to Okada? Because even the tables need a clean sweep before check-in!",
+      wave: "Mina smiles warmly and waves her white concierge glove! Enjoy your time at Okada Manila!",
+      cheers: "Cheers! Mabuhay ang magagaling na Certiverse proctors!"
+    },
+    blackjack: {
+      hi: "Yo! Kuya Marco here. Ready for Blackjack 21? Dealer stands on 17 and natural Blackjack pays 3:2!",
+      rules: "Get closer to 21 than the dealer without busting. Aces count as 1 or 11. You can Hit, Stand, or Double Down on your first 2 cards!",
+      joke: "Candidate said 'Hit me!' during room scan—sabi ko, sir sa Blackjack lang po 'yan, hindi sa webcam check!",
+      wave: "Kuya Marco taps the felt and flashes a thumbs-up! Good luck at the table!",
+      cheers: "Cheers to natural 21s and clean check-ins!"
+    },
+    roulette: {
+      hi: "Hi! Ate Camille here at 00 American Roulette. Tap any number, Red/Black, Even/Odd, or Dozen to place chips!",
+      rules: "38 pockets (0, 00, and 1–36). Straight-up hits pay 35:1, Dozens pay 2:1, Red/Black/Even/Odd/High/Low pay 1:1.",
+      joke: "My lucky pocket is 00—pero sa exam logs, zero missed flags pa rin ang panalo!",
+      wave: "Ate Camille spins the ivory ball playfully and waves back!",
+      cheers: "Cheers! May your next spin land right on your color!"
+    },
+    baccarat: {
+      hi: "Good evening. Boss Kenji welcomes you to VIP Baccarat—authentic Punto Banco with third-card draw rules!",
+      rules: "Bet on Player (1:1), Banker (0.95:1, lowest edge), or Tie (8:1). Natural 8 or 9 wins immediately!",
+      joke: "In Baccarat, 9 beats everything. In proctoring, a 9/10 room scan isn't enough—go for 10/10 every time!",
+      wave: "Boss Kenji adjusts his gold frames and nods respectfully!",
+      cheers: "Kanpai! Here's to sharp eyes and lucky Banker streaks!"
+    },
+    slots_gold: {
+      hi: "Kumusta! Tita Grace here at the Slot Lounge. We have 3 completely unique 3×3 machines waiting for you!",
+      rules: "Imperial Gold 777: Multiplier Wheel (×2–×5). Sakura Fortune: Wilds & Free Spins. Pearl Dynasty: 5 Paylines + Jackpot Meter!",
+      joke: "Why do I love Sakura Fortune? Because free spins feel like getting an unscheduled extra 5-minute break!",
+      wave: "Tita Grace waves happily! Try clicking any of the 3 slot banks anytime!",
+      cheers: "Cheers! Jackpot energy all night!"
+    }
+  };
   var CAS_SUITS = ["♠", "♥", "♦", "♣"];
   var CAS_RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   function casNewDeck() {
@@ -18243,6 +18646,21 @@
     if (hidden) return '<div class="cas-card back">✿</div>';
     return '<div class="cas-card' + (card.red ? " red" : "") + '"><div class="cc-top">' + card.r + card.s + '</div><div class="cc-mid">' + card.s + '</div><div class="cc-bot">' + card.r + card.s + '</div></div>';
   }
+  function okadaEscapeHtml(s) {
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function okadaSyncChat() {
+    var log = document.getElementById("okadaChatLog"); if (!log) return;
+    log.innerHTML = okadaChatHist.slice(-8).map(function(m) {
+      return '<div class="okada-chat-msg' + (m.user ? " user" : "") + '">' + okadaEscapeHtml(m.text) + '</div>';
+    }).join("");
+    log.scrollTop = log.scrollHeight;
+  }
+  function okadaPushMsg(text, isUser) {
+    okadaChatHist.push({ text: String(text || ""), user: !!isUser });
+    if (okadaChatHist.length > 18) okadaChatHist.shift();
+    okadaSyncChat();
+  }
   function okadaSyncTip() {
     if (!activeOkadaStation || !activeOkadaStation.tips || !activeOkadaStation.tips.length) return;
     var tip = activeOkadaStation.tips[okadaTipIdx % activeOkadaStation.tips.length];
@@ -18250,12 +18668,65 @@
     if (tagEl) tagEl.textContent = "CERTIVERSE // " + tip.tag + " (" + ((okadaTipIdx % activeOkadaStation.tips.length) + 1) + "/" + activeOkadaStation.tips.length + ")";
     if (txtEl) txtEl.textContent = tip.text;
     var cEl = document.getElementById("okadaCntCoins");
-    if (cEl) cEl.textContent = slotFmt(slotCredits);
+    if (cEl) cEl.textContent = slotFmt(slotSafeCredits());
   }
+  window.okadaQuickAction = function(act) {
+    if (!activeOkadaStation) return;
+    var per = OKADA_PERSONAS[activeOkadaStation.id] || OKADA_PERSONAS.concierge;
+    if (act === "certiverse") {
+      okadaPushMsg("Tell me about Certiverse!", true);
+      okadaPushMsg("Certiverse delivers secure, fair, modern certification exams worldwide—and proctors like you keep every exam trustworthy and calm!");
+    } else if (act === "tip") {
+      okadaTipIdx++; okadaSyncTip();
+      var tip = activeOkadaStation.tips && activeOkadaStation.tips[okadaTipIdx % activeOkadaStation.tips.length];
+      if (tip) okadaPushMsg(tip.tag + ": " + tip.text);
+    } else if (act === "rules") {
+      okadaPushMsg("What are the game rules?", true);
+      okadaPushMsg(per.rules);
+    } else if (act === "joke") {
+      okadaPushMsg("Crack a joke!", true);
+      okadaPushMsg(per.joke);
+    } else if (act === "wave") {
+      okadaPushMsg("👋 *Waves*", true);
+      okadaPushMsg(per.wave);
+    } else if (act === "cheers") {
+      okadaPushMsg("🥂 *Cheers!*", true);
+      okadaPushMsg(per.cheers);
+    } else if (act === "chips") {
+      slotSafeCredits(); slotCredits += 2500; slotSave(); okadaSyncTip();
+      okadaPushMsg("Added +2,500 VIP chips to your Okada & Arcade wallet! Balance: " + slotFmt(slotCredits) + " coins.");
+      arcTone(780, 0.10, "triangle", 0.04, 1120); return;
+    }
+    arcTone(610, 0.045, "triangle", 0.025);
+  };
+  window.okadaSendChat = function() {
+    var inp = document.getElementById("okadaChatIn"); if (!inp || !activeOkadaStation) return;
+    var raw = inp.value.trim(); if (!raw) return;
+    inp.value = "";
+    var q = raw.toLowerCase();
+    var per = OKADA_PERSONAS[activeOkadaStation.id] || OKADA_PERSONAS.concierge;
+    okadaPushMsg(raw, true);
+    var reply = "";
+    if (/hi|hello|hey|kamusta|kumusta|yo/.test(q)) reply = per.hi;
+    else if (/certiverse|company|mission|about/.test(q)) reply = "Certiverse is a trusted online exam delivery platform focused on fair, accessible, human-centered certification testing!";
+    else if (/rule|how|play|odds|pay/.test(q)) reply = per.rules;
+    else if (/joke|funny|tawa|haha/.test(q)) reply = per.joke;
+    else if (/chip|coin|money|libre|claim|bonus/.test(q)) {
+      slotSafeCredits(); slotCredits += 2500; slotSave(); okadaSyncTip();
+      reply = "Say no more! Here's +2,500 VIP chips. Enjoy! Balance: " + slotFmt(slotCredits) + ".";
+    } else if (/tip|proctor|advice|exam|policy|scan/.test(q)) {
+      okadaTipIdx++; okadaSyncTip();
+      var tip = activeOkadaStation.tips && activeOkadaStation.tips[okadaTipIdx % activeOkadaStation.tips.length];
+      reply = tip ? (tip.tag + ": " + tip.text) : per.hi;
+    } else if (/salamat|thank/.test(q)) reply = "Walang anuman! Always happy to host our awesome proctors here at Okada Manila!";
+    else reply = "Great question! Tap Next Tip for Certiverse reminders, ask about rules, or hit Play Game below to jump right in!";
+    okadaPushMsg(reply);
+    arcTone(560, 0.04, "triangle", 0.025);
+  };
   window.openOkadaStation = function(st) {
     if (!st) return;
     if (st.isSlot) { window.openSlotsGame(st.theme || "gold"); return; }
-    activeOkadaStation = st; okadaTipIdx = 0;
+    activeOkadaStation = st; okadaTipIdx = 0; okadaChatHist = [];
     activeArcGame = "okada_counter"; window.__arcModalOpen = true;
     var av = document.getElementById("okadaCntAv"), sub = document.getElementById("okadaCntSub"), ttl = document.getElementById("okadaCntTitle"), rl = document.getElementById("okadaCntRole"), pb = document.getElementById("okadaCntPlayBtn");
     if (av) av.textContent = st.icon || "🎩";
@@ -18269,6 +18740,8 @@
       else if (st.id === "baccarat") pb.textContent = "🂡 Play Baccarat";
       else pb.textContent = "🎰 Open Slot Lounge";
     }
+    var per = OKADA_PERSONAS[st.id] || OKADA_PERSONAS.concierge;
+    okadaPushMsg(per.hi);
     okadaSyncTip();
     var m = document.getElementById("okadaCounterModal"); if (m) m.classList.add("open");
     arcTone(520, 0.06, "triangle", 0.03);
@@ -18282,12 +18755,15 @@
     if (!activeOkadaStation) return;
     okadaTipIdx++;
     okadaSyncTip();
+    var tip = activeOkadaStation.tips && activeOkadaStation.tips[okadaTipIdx % activeOkadaStation.tips.length];
+    if (tip) okadaPushMsg(tip.tag + ": " + tip.text);
     arcTone(640, 0.04, "triangle", 0.025);
   };
   window.okadaLaunchStationGame = function() {
     var st = activeOkadaStation; if (!st) return;
     if (st.id === "concierge") {
-      slotCredits += 2500; slotSave(); okadaSyncTip();
+      slotSafeCredits(); slotCredits += 2500; slotSave(); okadaSyncTip();
+      okadaPushMsg("Added +2,500 VIP chips! Current coins: " + slotFmt(slotCredits));
       arcTone(780, 0.12, "triangle", 0.045, 1120);
       return;
     }
@@ -18345,6 +18821,7 @@
   }
   window.bjDeal = function() {
     if (bjPhase === "play") return;
+    slotSafeCredits();
     if (slotCredits < bjBet) { bjSetMsg("Not enough coins — tap +2,500!", "lose"); return; }
     slotCredits -= bjBet; slotSave(); bjActiveBet = bjBet; bjLastWin = 0; bjPhase = "play";
     bjPlayer = [bjDrawCard(), bjDrawCard()]; bjDealer = [bjDrawCard(), bjDrawCard()];
@@ -18478,6 +18955,7 @@
   };
   window.rouSpin = function() {
     if (rouSpinning) return;
+    slotSafeCredits();
     var tot = rouTotalBet();
     if (!tot) { document.getElementById("rouMsgEl").textContent = "Place at least one bet first!"; return; }
     if (tot > slotCredits) { document.getElementById("rouMsgEl").textContent = "Not enough coins! Tap +2,500."; return; }
@@ -18559,6 +19037,7 @@
   window.bacSetBet = function(v) { bacBet = Math.max(100, Number(v) || 250); arcTone(520, 0.04, "triangle", 0.025); window.bacSyncUI(); };
   window.bacSetPick = function(pk) { bacPick = pk; arcTone(580, 0.04, "triangle", 0.025); window.bacSyncUI(); };
   window.bacDeal = function() {
+    slotSafeCredits();
     if (slotCredits < bacBet) { var m0 = document.getElementById("bacMsgEl"); m0.className = "cas-msg lose"; m0.textContent = "Not enough coins! Tap +2,500."; return; }
     slotCredits -= bacBet; slotSave(); bacLastWin = 0;
     bacP = [bacDraw(), bacDraw()]; bacB = [bacDraw(), bacDraw()];
@@ -18622,6 +19101,7 @@
       else if (activeArcGame === "baccarat") window.closeBaccaratGame();
       return;
     }
+    if (/INPUT|TEXTAREA|SELECT/i.test((ev.target && ev.target.tagName) || "")) return;
     if (activeArcGame === "okada_counter" && k === "e" && !ev.repeat) { ev.preventDefault(); window.closeOkadaCounter(); return; }
     if (activeArcGame === "slots") {
       if ((k === " " || k === "enter") && !ev.repeat) { ev.preventDefault(); window.slotsSpin(); }
