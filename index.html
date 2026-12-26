@@ -313,16 +313,16 @@
   .arc-btn:hover{border-color:#fde68a;background:rgba(14,116,144,.42);color:#fff}
   .arc-btn.primary{background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#38bdf8;color:#fff}
   .arc-btn.danger{background:rgba(153,27,27,.92);border-color:#f87171;color:#fff}
-  .arc-canvas{display:block;background:#060c14;border:2px solid rgba(0,229,204,.45);border-radius:2px;touch-action:none}
+  .arc-canvas{display:block;background:#060c14;border:2px solid rgba(0,229,204,.45);border-radius:2px;touch-action:none;user-select:none;-webkit-user-select:none}
   .pac-dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px;justify-content:center;margin-top:2px}
   .pool-wrap{display:flex;flex-direction:column;gap:8px;align-items:center}
   .pool-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%;background:rgba(7,12,20,.88);border:1px solid rgba(217,154,78,.32);padding:8px 12px;border-radius:4px}
   .pool-power-wrap{display:flex;align-items:center;gap:8px;min-width:210px;flex:1;max-width:310px}
-  .pool-cue-track{position:relative;flex:1;height:26px;background:linear-gradient(90deg,#09111c,#102136);border:1px solid rgba(0,229,204,.45);border-radius:14px;overflow:hidden;cursor:pointer;touch-action:none}
+  .pool-cue-track{position:relative;flex:1;height:26px;background:linear-gradient(90deg,#09111c,#102136);border:1px solid rgba(0,229,204,.45);border-radius:14px;overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
   .pool-cue-fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);opacity:.78;pointer-events:none;width:0%}
   .pool-cue-stick{position:absolute;top:50%;height:7px;width:94px;transform:translateY(-50%);background:linear-gradient(90deg,#f59e0b 0%,#fde68a 20%,#78350f 65%,#1e293b 100%);border-radius:4px;pointer-events:none;left:6px;box-shadow:0 0 6px rgba(0,0,0,.7)}
   .pool-spin-box{display:flex;align-items:center;gap:7px}
-  .pool-spin-ball{position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffffff 0%,#e2e8f0 68%,#94a3b8 100%);border:2px solid #f0bd75;cursor:crosshair;touch-action:none;flex-shrink:0}
+  .pool-spin-ball{position:relative;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffffff 0%,#e2e8f0 68%,#94a3b8 100%);border:2px solid #f0bd75;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;flex-shrink:0}
   .pool-spin-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#ef4444;border:1.5px solid #fff;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}
   .pool-rack{display:flex;gap:3px;align-items:center;min-height:18px;flex-wrap:wrap}
   .pool-pip{width:14px;height:14px;border-radius:50%;font-size:8px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;color:#0f172a;border:1px solid rgba(255,255,255,.45)}
@@ -4006,6 +4006,12 @@
       var pad = new THREE.Mesh(new THREE.BoxGeometry(padW, 0.45, 62.8), sideMat); pad.position.set(padCX, 0.22, c[1]*48.6); scene.add(pad);
       // Extended North/South avenue sidewalk aprons (z: ±80..±112, clear of ±90 roundabouts)
       var extPad = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.45, 32.0), sideMat); extPad.position.set(c[0]*20.3, 0.22, c[1]*96.0); scene.add(extPad);
+      if (c[0] === -1 && c[1] === -1) {
+        // Flush continuous West Roxas Blvd terrace under AQUA Superclub & switched Okada Manila
+        var nwRoxasDeck = new THREE.Mesh(new THREE.BoxGeometry(34.5, 0.45, 44.0), sideMat);
+        nwRoxasDeck.position.set(-57.25, 0.22, -101.0);
+        scene.add(nwRoxasDeck);
+      }
       var eMatZ = new THREE.MeshBasicMaterial({ color: storeCols[c[2]], transparent: true, opacity: 0.92 });
       var eMatX = new THREE.MeshBasicMaterial({ color: storeCols[(c[2]+1)%4], transparent: true, opacity: 0.92 });
       storeEdgeMats.push(eMatZ, eMatX);
@@ -4150,8 +4156,10 @@
     // =========================================================================
     // 4 ICONIC PHILIPPINE LANDMARKS (Zero extra PointLights — smooth 60 FPS)
     // =========================================================================
-    var OKADA_POS = { x: -58, z: -53 };
-    var OKADA_BOUNDS = { minX: -72, maxX: -44, minZ: -67, maxZ: -39, ceilY: 10.6 };
+    var OKADA_POS = { x: -54.0, z: -108.0 };
+    var OKADA_RY = -Math.PI / 2; // Front entrance faces West (-X) directly toward Roxas Blvd!
+    var OKADA_BOUNDS = { minX: -68.0, maxX: -40.0, minZ: -122.0, maxZ: -94.0, ceilY: 10.6 };
+    function okToWorld(lx, lz) { return { x: OKADA_POS.x - lz, z: OKADA_POS.z + lx }; }
     var okadaDoorL = null, okadaDoorR = null, okadaDoorOpen = 0;
     var okadaStations = [], okadaDealers = [], okadaChandelier = null;
     var nearestOkadaStation = null;
@@ -4174,6 +4182,7 @@
     (function buildOkadaManila() {
       var og = new THREE.Group();
       og.position.set(OKADA_POS.x, 0.45, OKADA_POS.z);
+      og.rotation.y = OKADA_RY;
       scene.add(og);
 
       // Procedural gold-lattice podium texture
@@ -4266,48 +4275,51 @@
       var chBot = new THREE.Mesh(new THREE.OctahedronGeometry(0.85, 0), mWarmGlow); chBot.position.y = -1.5;
       okadaChandelier.add(chTop, chMid, chBot); og.add(okadaChandelier);
 
-      // Exterior Podium Colliders (walk straight in through South opening x:-3.8..+3.8!)
-      addCollider(OKADA_POS.x, OKADA_POS.z - 14.0, 28.8, 1.0, 0, 11.4);
-      addCollider(OKADA_POS.x - 14.0, OKADA_POS.z, 1.0, 28.8, 0, 11.4);
-      addCollider(OKADA_POS.x + 14.0, OKADA_POS.z, 1.0, 28.8, 0, 11.4);
-      addCollider(OKADA_POS.x - 9.1, OKADA_POS.z + 14.0, 10.2, 1.0, 0, 11.4);
-      addCollider(OKADA_POS.x + 9.1, OKADA_POS.z + 14.0, 10.2, 1.0, 0, 11.4);
+      // Exterior Podium Colliders rotated to face West (-X) toward Roxas Blvd (open doorway z:-111.8..-104.2 at x=-68.0)
+      var _ob = okToWorld(0, -14.0); addCollider(_ob.x, _ob.z, 1.0, 28.8, 0, 11.4);      // East back wall
+      var _ow = okToWorld(-14.0, 0); addCollider(_ow.x, _ow.z, 28.8, 1.0, 0, 11.4);      // North side wall
+      var _oe = okToWorld(14.0, 0);  addCollider(_oe.x, _oe.z, 28.8, 1.0, 0, 11.4);      // South side wall
+      var _ofl = okToWorld(-9.1, 14.0); addCollider(_ofl.x, _ofl.z, 1.0, 10.2, 0, 11.4); // West front North wing
+      var _ofr = okToWorld(9.1, 14.0);  addCollider(_ofr.x, _ofr.z, 1.0, 10.2, 0, 11.4); // West front South wing
       addCollider(OKADA_POS.x, OKADA_POS.z, 28.8, 28.8, 10.8, 48.0); // Upper tower slab
 
-      // Auto-sliding glass front doors
+      // Auto-sliding glass front doors facing Roxas Blvd (-X, sliding along Z!)
       var dFrame = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.35, 0.5), mGoldTrim); dFrame.position.set(0, 6.2, 14.0); og.add(dFrame);
-      okadaDoorL = new THREE.Mesh(new THREE.BoxGeometry(3.8, 6.0, 0.16), mDoorGlass); okadaDoorL.position.set(OKADA_POS.x - 1.9, 3.45, OKADA_POS.z + 14.0);
-      okadaDoorR = new THREE.Mesh(new THREE.BoxGeometry(3.8, 6.0, 0.16), mDoorGlass); okadaDoorR.position.set(OKADA_POS.x + 1.9, 3.45, OKADA_POS.z + 14.0);
+      var _dlW = okToWorld(-1.9, 14.0), _drW = okToWorld(1.9, 14.0);
+      okadaDoorL = new THREE.Mesh(new THREE.BoxGeometry(3.8, 6.0, 0.16), mDoorGlass); okadaDoorL.position.set(_dlW.x, 3.45, _dlW.z); okadaDoorL.rotation.y = OKADA_RY;
+      okadaDoorR = new THREE.Mesh(new THREE.BoxGeometry(3.8, 6.0, 0.16), mDoorGlass); okadaDoorR.position.set(_drW.x, 3.45, _drW.z); okadaDoorR.rotation.y = OKADA_RY;
       scene.add(okadaDoorL, okadaDoorR);
 
       // Entrance marquee sign
       var mSign = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.7), new THREE.MeshBasicMaterial({ map: mkOkadaSignTex("OKADA MANILA", "SLOTS · BLACKJACK · 00 ROULETTE · BACCARAT", "#2a0e22", "#e8b44c", "#fef3c7") }));
       mSign.position.set(0, 8.2, 14.52); og.add(mSign);
 
-      // Sleek horizontal luxury porte-cochère canopy resting flush on 4 gold columns (max y=6.02, clear below marquee sign)
-      var canBase = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.30, 7.4), mGoldTrim);
-      canBase.position.set(0, 5.30, 18.4); og.add(canBase);
-      var canSoffit = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.08, 6.6), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
-      canSoffit.position.set(0, 5.13, 18.4); og.add(canSoffit);
-      var canTier1 = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.22, 6.8), mTealCanopy);
-      canTier1.position.set(0, 5.55, 18.4); og.add(canTier1);
-      var canTier2 = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.20, 5.6), mTealCanopy);
-      canTier2.position.set(0, 5.76, 18.4); og.add(canTier2);
-      var canTier3 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 4.2), mTealCanopy);
-      canTier3.position.set(0, 5.94, 18.4); og.add(canTier3);
-      var canCrown = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.06, 4.4), mGoldTrim);
-      canCrown.position.set(0, 6.02, 18.4); og.add(canCrown);
-      [[-4.7, 15.2], [4.7, 15.2], [-4.7, 21.6], [4.7, 21.6]].forEach(function(cp) {
+      // Sleek horizontal luxury porte-cochère canopy (inset cleanly east of Roxas Blvd curb x=-74.5!)
+      var canBase = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.30, 5.8), mGoldTrim);
+      canBase.position.set(0, 5.30, 17.0); og.add(canBase);
+      var canSoffit = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.08, 5.1), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+      canSoffit.position.set(0, 5.13, 17.0); og.add(canSoffit);
+      var canTier1 = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.22, 5.3), mTealCanopy);
+      canTier1.position.set(0, 5.55, 17.0); og.add(canTier1);
+      var canTier2 = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.20, 4.3), mTealCanopy);
+      canTier2.position.set(0, 5.76, 17.0); og.add(canTier2);
+      var canTier3 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.16, 3.2), mTealCanopy);
+      canTier3.position.set(0, 5.94, 17.0); og.add(canTier3);
+      var canCrown = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.06, 3.4), mGoldTrim);
+      canCrown.position.set(0, 6.02, 17.0); og.add(canCrown);
+      [[-4.7, 14.8], [4.7, 14.8], [-4.7, 19.3], [4.7, 19.3]].forEach(function(cp) {
         var col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 5.2, 8), mGoldTrim);
         col.position.set(cp[0], 2.6, cp[1]); og.add(col);
-        addCollider(OKADA_POS.x + cp[0], OKADA_POS.z + cp[1], 0.7, 0.7, 0, 5.4);
+        var _cpW = okToWorld(cp[0], cp[1]);
+        addCollider(_cpW.x, _cpW.z, 0.7, 0.7, 0, 5.4);
       });
 
-      // Signature Okada stepped marble monument with purple 8-petal flower emblem (front-left plaza)
-      var mon = new THREE.Mesh(new THREE.BoxGeometry(10.8, 2.4, 1.3), new THREE.MeshStandardMaterial({ map: mnTex, roughness: 0.42 }));
-      mon.position.set(-8.6, 1.35, 18.6); og.add(mon);
-      var monBase = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.6, 2.2), mMarble); monBase.position.set(-8.6, 0.3, 18.6); og.add(monBase);
-      addCollider(OKADA_POS.x - 8.6, OKADA_POS.z + 18.6, 11.6, 2.2, 0, 2.8);
+      // Signature Okada stepped marble monument with purple 8-petal flower emblem (North side of front plaza facing Roxas Blvd!)
+      var mon = new THREE.Mesh(new THREE.BoxGeometry(9.0, 2.3, 1.15), new THREE.MeshStandardMaterial({ map: mnTex, roughness: 0.42 }));
+      mon.position.set(-9.1, 1.35, 16.9); og.add(mon);
+      var monBase = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.55, 1.75), mMarble); monBase.position.set(-9.1, 0.28, 16.9); og.add(monBase);
+      var _monW = okToWorld(-9.1, 16.9);
+      addCollider(_monW.x, _monW.z, 1.75, 9.6, 0, 2.8);
 
       // Iconic undulating champagne-glass stepped twin-wing tower ABOVE podium (y = 11.4 .. 41m)
       var wingSpecs = [
@@ -4509,13 +4521,15 @@
         cg.add(dg);
         og.add(cg);
 
-        var wx = OKADA_POS.x + lx, wz = OKADA_POS.z + lz;
-        var cw = Math.abs(Math.sin(ry)) > 0.5 ? 2.2 : 5.0;
-        var cd = Math.abs(Math.sin(ry)) > 0.5 ? 5.0 : 2.2;
-        addCollider(wx + Math.sin(ry) * 0.65, wz + Math.cos(ry) * 0.65, cw, cd, 0, 2.2);
+        var _dlWPos = okToWorld(lx + Math.sin(ry) * 0.65, lz + Math.cos(ry) * 0.65);
+        var _dlStPos = okToWorld(lx + Math.sin(ry) * 2.0, lz + Math.cos(ry) * 2.0);
+        // Swap collider dimensions because og is rotated -90° around Y!
+        var cw = Math.abs(Math.sin(ry)) > 0.5 ? 5.0 : 2.2;
+        var cd = Math.abs(Math.sin(ry)) > 0.5 ? 2.2 : 5.0;
+        addCollider(_dlWPos.x, _dlWPos.z, cw, cd, 0, 2.2);
 
         var stObj = {
-          id: actionId, wx: wx + Math.sin(ry) * 2.0, wz: wz + Math.cos(ry) * 2.0,
+          id: actionId, wx: _dlStPos.x, wz: _dlStPos.z,
           title: title, role: role, icon: icon, signSub: signSub, tips: tips,
           isSlot: false
         };
@@ -4577,10 +4591,12 @@
         var btnDeck = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.18, 0.46), new THREE.MeshStandardMaterial({ color: 0x2c2235, roughness: 0.4 })); btnDeck.position.set(0, 0.96, 0.85);
         sg.add(cab, trim, scr, reelBar, btnDeck);
         og.add(sg);
-        addCollider(OKADA_POS.x - 12.2, OKADA_POS.z + sd.z, 1.7, 2.1, 0, 3.5);
+        var _slCol = okToWorld(-12.2, sd.z);
+        var _slSt  = okToWorld(-10.4, sd.z);
+        addCollider(_slCol.x, _slCol.z, 2.1, 1.7, 0, 3.5);
         var slotSt = {
           id: "slot_" + sd.theme, theme: sd.theme,
-          wx: OKADA_POS.x - 10.4, wz: OKADA_POS.z + sd.z,
+          wx: _slSt.x, wz: _slSt.z,
           title: sd.title, icon: "🎰", isSlot: true
         };
         var sProxy = new THREE.Mesh(new THREE.BoxGeometry(2.1, 3.4, 1.9), new THREE.MeshBasicMaterial({ visible: false }));
@@ -4593,18 +4609,18 @@
 
     // --- HERITAGE POCKET PARK & FOUNTAIN PLAZA (replaces CITY_TOWERS[12] at -34, -108) ---
     (function buildHeritagePocketPlaza() {
-      var POS = { x: -34, z: -108 };
+      var POS = { x: -31.5, z: -108 };
       var pg = new THREE.Group(); pg.position.set(POS.x, 0.08, POS.z); scene.add(pg);
       var mPave = new THREE.MeshStandardMaterial({ color: 0xc9c2b6, roughness: 0.88 });
       var mGrass = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.92 });
       var mStone = new THREE.MeshStandardMaterial({ color: 0xb7afa2, roughness: 0.80 });
       var mWater = new THREE.MeshStandardMaterial({ color: 0x2ca6b8, roughness: 0.18, metalness: 0.42 });
-      pg.add(new THREE.Mesh(new THREE.BoxGeometry(20, 0.16, 20), mPave));
-      var rim = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.5, 0.85, 16), mStone); rim.position.y = 0.48; pg.add(rim);
-      var basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.72, 16), mWater); basin.position.y = 0.56; pg.add(basin);
+      pg.add(new THREE.Mesh(new THREE.BoxGeometry(15.0, 0.16, 20), mPave));
+      var rim = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.3, 0.85, 16), mStone); rim.position.y = 0.48; pg.add(rim);
+      var basin = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.72, 16), mWater); basin.position.y = 0.56; pg.add(basin);
       var spCol = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.65, 2.2, 10), mStone); spCol.position.y = 1.65; pg.add(spCol);
       var spBowl = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.5, 0.4, 12), mStone); spBowl.position.y = 2.6; pg.add(spBowl);
-      [[-7.2, -7.2], [7.2, -7.2], [-7.2, 7.2], [7.2, 7.2]].forEach(function(pt) {
+      [[-5.2, -7.2], [5.2, -7.2], [-5.2, 7.2], [5.2, 7.2]].forEach(function(pt) {
         var bed = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.28, 4.0), mGrass); bed.position.set(pt[0], 0.20, pt[1]); pg.add(bed);
         var trk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 3.4, 7), new THREE.MeshStandardMaterial({ color: 0x5c3e2a, roughness: 0.9 })); trk.position.set(pt[0], 1.85, pt[1]); pg.add(trk);
         var crn = new THREE.Mesh(new THREE.SphereGeometry(1.65, 8, 7), new THREE.MeshStandardMaterial({ color: 0x2f6e3a, roughness: 0.88 })); crn.position.set(pt[0], 3.9, pt[1]); pg.add(crn);
@@ -4612,10 +4628,10 @@
       addCollider(POS.x, POS.z, 8.8, 8.8, 0, 3.2);
     })();
 
-    // --- LANDMARK 2: SAN SEBASTIAN CHURCH (Clean Open NW Heritage Plaza — Off Roxas Blvd!) ---
+    // --- LANDMARK 2: SAN SEBASTIAN CHURCH (Switched South, facing West directly onto Roxas Blvd!) ---
     (function buildSanSebastianChurch() {
-      var POS = { x: -58.5, z: -108 }; // Wide open plaza 5m EAST of Roxas Blvd asphalt & clear of Heritage Plaza!
-      var g = new THREE.Group(); g.position.set(POS.x, 0.12, POS.z); g.rotation.y = 0; scene.add(g);
+      var POS = { x: -57.5, z: -53.0 }; // Switched with Okada Manila, rotated to face Roxas Blvd!
+      var g = new THREE.Group(); g.position.set(POS.x, 0.12, POS.z); g.rotation.y = -Math.PI / 2; scene.add(g);
 
       // Rich procedural riveted pale mint-sage painted steel plate texture (no flat white walls!)
       function mkSteelChurchTex(withWindows, rows, cols) {
@@ -4730,11 +4746,978 @@
         hedge.position.set(hx, 0.78, 0); g.add(hedge);
       });
 
-      addCollider(POS.x, POS.z, 19.6, 22.8, 0, 38);
+      addCollider(POS.x, POS.z, 22.8, 19.6, 0, 38);
       var proxy = new THREE.Mesh(new THREE.BoxGeometry(20, 36, 22), new THREE.MeshBasicMaterial({ visible: false })); proxy.position.set(0, 18, 0);
-      proxy.userData = { kind: "landmark", title: "San Sebastian Church (Manila)", desc: "Iconic pale-green neo-Gothic all-steel basilica — now set in its own open plaza clear of Roxas Blvd!" };
+      proxy.userData = { kind: "landmark", title: "San Sebastian Church (Manila)", desc: "Iconic pale-green neo-Gothic all-steel basilica — now facing West onto Roxas Blvd!" };
       g.add(proxy); clickableMeshes.push(proxy);
     })();
+
+
+    // =========================================================================
+    // AQUA PARTY CLUB (AQUAPLUS MANILA) — Giant Walk-In Superclub on Roxas Blvd
+    // Center: (-56, -79), 26x26x14.8m, facing West (-X) directly onto Roxas Blvd
+    // =========================================================================
+    var AQUA_POS = { x: -56.0, z: -79.0 };
+    var AQUA_RY = -Math.PI / 2; // Front portal faces West (-X) toward Roxas Blvd!
+    var AQUA_BOUNDS = { minX: -69.0, maxX: -43.0, minZ: -92.0, maxZ: -66.0, ceilY: 14.2 };
+    function aquaToWorld(lx, lz) { return { x: AQUA_POS.x - lz, z: AQUA_POS.z + lx }; }
+    var aquaDoorL = null, aquaDoorR = null, aquaDoorOpen = 0;
+    var aquaClubbers = [], aquaWalkers = [], aquaLasers = [], aquaRings = [], aquaSkyBeams = [];
+    var aquaSparks = [], aquaHaze = [], aquaNeonMats = [], aquaGlowPools = [];
+    var aquaFloorCanvas = null, aquaFloorCtx = null, aquaFloorTex = null;
+    var aquaDjCanvas = null, aquaDjCtx = null, aquaDjTex = null;
+    var aquaMonoCanvas = null, aquaMonoCtx = null, aquaMonoTex = null;
+    var aquaMirrorBall = null, aquaDjRig = null, aquaBarRig = null, aquaBouncers = [];
+    var aquaFxClock = 0, aquaTexTick = 0;
+    var aquaActiveGlow = 1.0;
+
+    (function buildAquaSuperclub() {
+      var ag = new THREE.Group();
+      ag.position.set(AQUA_POS.x, 0.45, AQUA_POS.z);
+      ag.rotation.y = AQUA_RY;
+      scene.add(ag);
+
+      // --- Shared Procedural Textures ---
+      // 1) Animated Vertical Monolith LED Sign ("▲ AQUA / AQUA PARTY CLUB")
+      aquaMonoCanvas = document.createElement("canvas");
+      aquaMonoCanvas.width = 256; aquaMonoCanvas.height = 512;
+      aquaMonoCtx = aquaMonoCanvas.getContext("2d");
+      aquaMonoTex = new THREE.CanvasTexture(aquaMonoCanvas);
+      aquaMonoTex.anisotropy = maxAniso;
+
+      // 2) Animated Interior DJ Backdrop Screen ("▲ AQUA / AQUAPLUS MANILA")
+      aquaDjCanvas = document.createElement("canvas");
+      aquaDjCanvas.width = 512; aquaDjCanvas.height = 256;
+      aquaDjCtx = aquaDjCanvas.getContext("2d");
+      aquaDjTex = new THREE.CanvasTexture(aquaDjCanvas);
+      aquaDjTex.anisotropy = maxAniso;
+
+      // 3) Animated RGB LED Dance Floor Grid
+      aquaFloorCanvas = document.createElement("canvas");
+      aquaFloorCanvas.width = 256; aquaFloorCanvas.height = 256;
+      aquaFloorCtx = aquaFloorCanvas.getContext("2d");
+      aquaFloorTex = new THREE.CanvasTexture(aquaFloorCanvas);
+      aquaFloorTex.anisotropy = maxAniso;
+
+      // 4) Brushed dark metallic exterior architectural panel texture
+      var pCv = document.createElement("canvas"); pCv.width = 256; pCv.height = 256; var px = pCv.getContext("2d");
+      var pGr = px.createLinearGradient(0, 0, 256, 256);
+      pGr.addColorStop(0, "#121322"); pGr.addColorStop(0.5, "#1a1c30"); pGr.addColorStop(1, "#0d0f1a");
+      px.fillStyle = pGr; px.fillRect(0, 0, 256, 256);
+      px.strokeStyle = "rgba(180,140,255,0.14)"; px.lineWidth = 2;
+      for (var ix = 0; ix < 256; ix += 32) { px.beginPath(); px.moveTo(ix, 0); px.lineTo(ix, 256); px.stroke(); }
+      px.strokeStyle = "rgba(255,255,255,0.06)";
+      for (var iy = 0; iy < 256; iy += 64) { px.beginPath(); px.moveTo(0, iy); px.lineTo(256, iy); px.stroke(); }
+      var panelTex = new THREE.CanvasTexture(pCv); panelTex.wrapS = THREE.RepeatWrapping; panelTex.wrapT = THREE.RepeatWrapping; panelTex.repeat.set(3, 2); panelTex.anisotropy = maxAniso;
+
+      // 5) Radial blue/indigo zebra-striped entrance arch texture (from ref photo!)
+      var archCv = document.createElement("canvas"); archCv.width = 512; archCv.height = 256; var ax = archCv.getContext("2d");
+      ax.fillStyle = "#060b24"; ax.fillRect(0, 0, 512, 256);
+      for (var ai = 0; ai < 26; ai++) {
+        var ang0 = Math.PI + (ai / 26) * Math.PI;
+        var ang1 = Math.PI + ((ai + 0.56) / 26) * Math.PI;
+        ax.fillStyle = ai % 2 === 0 ? "#2948ff" : "#5e35ff";
+        ax.beginPath();
+        ax.moveTo(256, 256);
+        ax.arc(256, 256, 250, ang0, ang1);
+        ax.closePath();
+        ax.fill();
+      }
+      // Dark cutout arch center
+      ax.fillStyle = "#050712";
+      ax.beginPath(); ax.arc(256, 256, 152, Math.PI, Math.PI * 2); ax.closePath(); ax.fill();
+      var archTex = new THREE.CanvasTexture(archCv); archTex.anisotropy = maxAniso;
+
+      // 6) Horizontal Roxas Blvd blade sign
+      var bladeCv = document.createElement("canvas"); bladeCv.width = 512; bladeCv.height = 160; var bx = bladeCv.getContext("2d");
+      var bGr = bx.createLinearGradient(0, 0, 512, 160);
+      bGr.addColorStop(0, "#1c0b3a"); bGr.addColorStop(0.5, "#3b0a6e"); bGr.addColorStop(1, "#0b1a4a");
+      bx.fillStyle = bGr; bx.fillRect(0, 0, 512, 160);
+      bx.strokeStyle = "#f43f9e"; bx.lineWidth = 8; bx.strokeRect(4, 4, 504, 152);
+      // Triangle "A" emblem
+      bx.strokeStyle = "#ffffff"; bx.lineWidth = 9;
+      bx.beginPath(); bx.moveTo(42, 122); bx.lineTo(86, 36); bx.lineTo(130, 122); bx.stroke();
+      bx.fillStyle = "#ffffff"; bx.font = "900 22px Arial,sans-serif"; bx.textAlign = "center"; bx.fillText("AQUA", 86, 114);
+      bx.font = "900 44px Arial,sans-serif"; bx.textAlign = "left";
+      bx.shadowColor = "#38bdf8"; bx.shadowBlur = 12;
+      bx.fillText("AQUA", 156, 72);
+      bx.font = "900 34px Arial,sans-serif"; bx.fillStyle = "#f9a8d4";
+      bx.fillText("PARTY CLUB", 156, 118);
+      var bladeTex = new THREE.CanvasTexture(bladeCv); bladeTex.anisotropy = maxAniso;
+
+      // 7) Rainbow backlit cocktail bar shelf texture
+      var barCv = document.createElement("canvas"); barCv.width = 512; barCv.height = 160; var rx = barCv.getContext("2d");
+      var rGr = rx.createLinearGradient(0, 0, 512, 0);
+      rGr.addColorStop(0, "#0b1533"); rGr.addColorStop(0.25, "#3a0e54"); rGr.addColorStop(0.5, "#0d3b4c"); rGr.addColorStop(0.75, "#4c0f40"); rGr.addColorStop(1, "#0b1533");
+      rx.fillStyle = rGr; rx.fillRect(0, 0, 512, 160);
+      for (var row = 0; row < 3; row++) {
+        var sy = 44 + row * 48;
+        rx.fillStyle = row === 1 ? "#38bdf8" : (row === 0 ? "#e879f9" : "#22c55e");
+        rx.fillRect(0, sy, 512, 4);
+        for (var col = 14; col < 500; col += 20) {
+          var bCol = ["#f472b6", "#38bdf8", "#4ade80", "#facc15", "#a78bfa", "#fb7185"][(col + row * 7) % 6];
+          var bh = 22 + ((col * 13 + row * 5) % 14);
+          rx.fillStyle = bCol; rx.fillRect(col, sy - bh, 11, bh - 2);
+          rx.fillStyle = "#f8fafc"; rx.fillRect(col + 3, sy - bh - 6, 5, 6);
+        }
+      }
+      var barShelfTex = new THREE.CanvasTexture(barCv); barShelfTex.anisotropy = maxAniso;
+
+      // --- Soft radial pool & haze textures ---
+      function mkGlowDiscTex(inner, mid, outer) {
+        var c = document.createElement("canvas"); c.width = 128; c.height = 128; var gx = c.getContext("2d");
+        var gd = gx.createRadialGradient(64, 64, 4, 64, 64, 62);
+        gd.addColorStop(0, inner); gd.addColorStop(0.45, mid); gd.addColorStop(1, outer);
+        gx.fillStyle = gd; gx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // --- Materials (varying roughness & metalness for crisp physical contrast) ---
+      var mExtMetal = new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.36, metalness: 0.64 });
+      var mIntWall = new THREE.MeshStandardMaterial({ color: 0x0c0e1c, roughness: 0.72, metalness: 0.25 });
+      var mFloorDark = new THREE.MeshStandardMaterial({ color: 0x101322, roughness: 0.22, metalness: 0.45 });
+      var mForecourt = new THREE.MeshStandardMaterial({ color: 0x171826, roughness: 0.48, metalness: 0.28 });
+      var mCeil = new THREE.MeshStandardMaterial({ color: 0x070812, roughness: 0.85, metalness: 0.2 });
+      var mTruss = new THREE.MeshStandardMaterial({ color: 0x262938, roughness: 0.42, metalness: 0.78 });
+      var mBrass = new THREE.MeshStandardMaterial({ color: 0xe6b450, roughness: 0.26, metalness: 0.86 });
+      var mVelvet = new THREE.MeshStandardMaterial({ color: 0x2b1038, roughness: 0.90, metalness: 0.04 });
+      var mDoorGlass = new THREE.MeshBasicMaterial({ color: 0x4f7cff, transparent: true, opacity: 0.38, side: THREE.DoubleSide });
+
+      // Neon materials tracked for Day/Night brightness scaling!
+      function mkNeonMat(hex, baseOp) {
+        var m = new THREE.MeshBasicMaterial({ color: hex, transparent: baseOp < 1, opacity: baseOp });
+        aquaNeonMats.push({ mat: m, baseOp: baseOp, dayCol: new THREE.Color(hex).multiplyScalar(0.55), nightCol: new THREE.Color(hex) });
+        return m;
+      }
+      var mPinkNeon = mkNeonMat(0xff2aa6, 1.0);
+      var mGreenNeon = mkNeonMat(0x00ff99, 1.0);
+      var mCyanNeon = mkNeonMat(0x00e5ff, 1.0);
+      var mPurpleNeon = mkNeonMat(0xa855f7, 1.0);
+      var mBlueNeon = mkNeonMat(0x2f5bff, 1.0);
+      var mGoldNeon = mkNeonMat(0xffd166, 1.0);
+      var mRopeNeon = mkNeonMat(0xe843a5, 1.0);
+      var mDanceFloor = new THREE.MeshBasicMaterial({ map: aquaFloorTex });
+      var mMonoScreen = new THREE.MeshBasicMaterial({ map: aquaMonoTex });
+      var mDjScreen = new THREE.MeshBasicMaterial({ map: aquaDjTex });
+      var mArchMat = new THREE.MeshBasicMaterial({ map: archTex, side: THREE.DoubleSide });
+
+      // --- 1) Floor Slab + Forecourt VIP Plaza (flush to Roxas Blvd curb x=-74.5!) ---
+      var intFloor = new THREE.Mesh(new THREE.BoxGeometry(26.0, 0.22, 26.0), mFloorDark);
+      intFloor.position.set(0, 0.11, 0); ag.add(intFloor);
+      // Forecourt apron from front wall (local z=13.0) out to Roxas curb (local z=18.5 = world x=-74.5)
+      var forecourt = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.22, 5.5), mForecourt);
+      forecourt.position.set(0, 0.11, 15.75); ag.add(forecourt);
+      // Glowing VIP runner carpet straight into the club
+      var carpet = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.05, 11.2), new THREE.MeshStandardMaterial({ color: 0x3b1366, roughness: 0.78 }));
+      carpet.position.set(0, 0.23, 12.9); ag.add(carpet);
+      [-2.42, 2.42].forEach(function(cx) {
+        var cTrim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 11.2), mCyanNeon);
+        cTrim.position.set(cx, 0.24, 12.9); ag.add(cTrim);
+      });
+      // Animated central LED dance floor (13.6 x 12.6m)
+      var ledFloor = new THREE.Mesh(new THREE.PlaneGeometry(13.6, 12.6), mDanceFloor);
+      ledFloor.rotation.x = -Math.PI / 2; ledFloor.position.set(0, 0.24, 0.6); ag.add(ledFloor);
+      // Glowing dance floor border frame
+      [[0, -5.78, 13.9, 0.16], [0, 6.98, 13.9, 0.16], [-6.88, 0.6, 0.16, 12.9], [6.88, 0.6, 0.16, 12.9]].forEach(function(b) {
+        var fr = new THREE.Mesh(new THREE.BoxGeometry(b[2], 0.06, b[3]), mCyanNeon);
+        fr.position.set(b[0], 0.25, b[1]); ag.add(fr);
+      });
+
+      // --- 2) Hollow Exterior Shell (26 x 26 x 14.4m, wide front opening local x:-3.8..+3.8 at z=+13.0) ---
+      var wBack = new THREE.Mesh(new THREE.BoxGeometry(26.2, 14.4, 0.8), mExtMetal); wBack.position.set(0, 7.2, -13.0); ag.add(wBack);
+      var wNorth = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14.4, 26.2), mExtMetal); wNorth.position.set(-13.0, 7.2, 0); ag.add(wNorth);
+      var wSouth = new THREE.Mesh(new THREE.BoxGeometry(0.8, 14.4, 26.2), mExtMetal); wSouth.position.set(13.0, 7.2, 0); ag.add(wSouth);
+      var wFrontL = new THREE.Mesh(new THREE.BoxGeometry(9.2, 14.4, 0.8), mExtMetal); wFrontL.position.set(-8.4, 7.2, 13.0); ag.add(wFrontL);
+      var wFrontR = new THREE.Mesh(new THREE.BoxGeometry(9.2, 14.4, 0.8), mExtMetal); wFrontR.position.set(8.4, 7.2, 13.0); ag.add(wFrontR);
+      var wLintel = new THREE.Mesh(new THREE.BoxGeometry(7.8, 8.6, 0.85), mExtMetal); wLintel.position.set(0, 10.1, 13.0); ag.add(wLintel);
+      // Dark interior acoustic cladding panels
+      var roofSlab = new THREE.Mesh(new THREE.BoxGeometry(27.0, 0.65, 27.0), mCeil); roofSlab.position.set(0, 14.5, 0); ag.add(roofSlab);
+
+      // Exterior wall colliders (walk cleanly inside through West opening z:-82.8..-75.2 at x=-69.0!)
+      var _ab = aquaToWorld(0, -13.0); addCollider(_ab.x, _ab.z, 1.0, 26.6, 0, 15.0);
+      var _an = aquaToWorld(-13.0, 0); addCollider(_an.x, _an.z, 26.6, 1.0, 0, 15.0);
+      var _as = aquaToWorld(13.0, 0);  addCollider(_as.x, _as.z, 26.6, 1.0, 0, 15.0);
+      var _afl = aquaToWorld(-8.4, 13.0); addCollider(_afl.x, _afl.z, 1.0, 9.2, 0, 15.0);
+      var _afr = aquaToWorld(8.4, 13.0);  addCollider(_afr.x, _afr.z, 1.0, 9.2, 0, 15.0);
+      addCollider(AQUA_POS.x, AQUA_POS.z, 26.6, 26.6, 14.4, 24.0); // Roof cap
+
+      // --- 3) Iconic Neon Facade Architecture (hot-pink vertical arches + emerald green roofline!) ---
+      // Hot-pink vertical rectangular neon frame ribs along the West front wall (matching ref photo 2!)
+      [-11.2, -8.3, -5.4, 5.4, 8.3, 11.2].forEach(function(rx) {
+        var barL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 12.6, 0.18), mPinkNeon); barL.position.set(rx - 1.15, 7.0, 13.52);
+        var barR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 12.6, 0.18), mPinkNeon); barR.position.set(rx + 1.15, 7.0, 13.52);
+        var barT = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.20, 0.18), mPinkNeon); barT.position.set(rx, 13.3, 13.52);
+        var barB = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.16, 0.18), mPinkNeon); barB.position.set(rx, 0.78, 13.52);
+        var backing = new THREE.Mesh(new THREE.BoxGeometry(2.0, 12.0, 0.12), new THREE.MeshStandardMaterial({ color: 0x160a28, roughness: 0.28, metalness: 0.72 }));
+        backing.position.set(rx, 7.0, 13.43);
+        ag.add(barL, barR, barT, barB, backing);
+      });
+      // Repeating magenta neon ribs on North & South side walls too!
+      [-9.5, -3.5, 2.5, 8.5].forEach(function(rz) {
+        [-13.52, 13.52].forEach(function(sx) {
+          var sBar1 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 11.8, 0.18), mPinkNeon); sBar1.position.set(sx, 7.1, rz - 2.0);
+          var sBar2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 11.8, 0.18), mPinkNeon); sBar2.position.set(sx, 7.1, rz + 2.0);
+          var sBarT = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.20, 4.18), mPinkNeon); sBarT.position.set(sx, 13.0, rz);
+          ag.add(sBar1, sBar2, sBarT);
+        });
+      });
+      // Vibrant emerald-green & cyan roofline parapet LED strips (matching ref photo 3!)
+      [[0, 14.35, 13.68, 27.6, 0.30, 0.28], [0, 14.35, -13.68, 27.6, 0.30, 0.28], [-13.68, 14.35, 0, 0.28, 0.30, 27.6], [13.68, 14.35, 0, 0.28, 0.30, 27.6]].forEach(function(rf) {
+        var rStrip = new THREE.Mesh(new THREE.BoxGeometry(rf[3], rf[4], rf[5]), mGreenNeon);
+        rStrip.position.set(rf[0], rf[1], rf[2]); ag.add(rStrip);
+      });
+      [[0, 13.85, 13.62, 27.4, 0.18, 0.22], [-13.62, 13.85, 0, 0.22, 0.18, 27.4], [13.62, 13.85, 0, 0.22, 0.18, 27.4]].forEach(function(rf) {
+        var cStrip = new THREE.Mesh(new THREE.BoxGeometry(rf[3], rf[4], rf[5]), mCyanNeon);
+        cStrip.position.set(rf[0], rf[1], rf[2]); ag.add(cStrip);
+      });
+
+      // --- 4) Curved Radial Blue/Indigo Striped Entrance Arch Portal (from ref photo 3!) ---
+      var archFront = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 6.2), mArchMat);
+      archFront.position.set(0, 3.1, 15.15); ag.add(archFront);
+      // 3D curved blue/cyan tunnel ribs leading from Roxas forecourt into the sliding doors!
+      for (var ti = 0; ti < 4; ti++) {
+        var tz = 13.2 + ti * 0.65;
+        var rib = new THREE.Mesh(new THREE.TorusGeometry(4.05 + ti * 0.22, 0.16, 8, 24, Math.PI), ti % 2 === 0 ? mBlueNeon : mCyanNeon);
+        rib.position.set(0, 2.2, tz); ag.add(rib);
+      }
+      // Solid tunnel cheek pillars flanking the doorway
+      [-4.15, 4.15].forEach(function(px2) {
+        var cheek = new THREE.Mesh(new THREE.BoxGeometry(0.65, 5.8, 2.35), new THREE.MeshStandardMaterial({ color: 0x0b1230, roughness: 0.4, metalness: 0.65 }));
+        cheek.position.set(px2, 2.9, 14.15); ag.add(cheek);
+        var cheekStrip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 5.6, 0.14), mCyanNeon);
+        cheekStrip.position.set(px2 * 0.90, 2.9, 15.32); ag.add(cheekStrip);
+      });
+
+      // Auto-sliding smoked-glass club doors (slide along Z when facing West!)
+      var _adlW = aquaToWorld(-1.9, 13.0), _adrW = aquaToWorld(1.9, 13.0);
+      aquaDoorL = new THREE.Mesh(new THREE.BoxGeometry(3.75, 5.6, 0.16), mDoorGlass);
+      aquaDoorL.position.set(_adlW.x, 3.25, _adlW.z); aquaDoorL.rotation.y = AQUA_RY;
+      aquaDoorR = new THREE.Mesh(new THREE.BoxGeometry(3.75, 5.6, 0.16), mDoorGlass);
+      aquaDoorR.position.set(_adrW.x, 3.25, _adrW.z); aquaDoorR.rotation.y = AQUA_RY;
+      scene.add(aquaDoorL, aquaDoorR);
+
+      // --- 5) Giant Projecting Vertical 3D LED Monolith ("▲ AQUA / AQUA PARTY CLUB") ---
+      var monoBody = new THREE.Mesh(new THREE.BoxGeometry(5.6, 10.6, 2.5), new THREE.MeshStandardMaterial({ color: 0x0f0b20, roughness: 0.3, metalness: 0.72 }));
+      monoBody.position.set(0, 11.4, 15.0); ag.add(monoBody);
+      var monoFront = new THREE.Mesh(new THREE.PlaneGeometry(5.3, 10.2), mMonoScreen);
+      monoFront.position.set(0, 11.4, 16.28); ag.add(monoFront);
+      var monoSideL = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 10.2), mMonoScreen);
+      monoSideL.rotation.y = -Math.PI / 2; monoSideL.position.set(-2.82, 11.4, 15.0); ag.add(monoSideL);
+      var monoSideR = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 10.2), mMonoScreen);
+      monoSideR.rotation.y = Math.PI / 2; monoSideR.position.set(2.82, 11.4, 15.0); ag.add(monoSideR);
+      // Glowing neon frame around monolith
+      var monoRimL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 10.8, 0.18), mCyanNeon); monoRimL.position.set(-2.82, 11.4, 16.28);
+      var monoRimR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 10.8, 0.18), mPinkNeon); monoRimR.position.set(2.82, 11.4, 16.28);
+      var monoRimT = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.22, 2.66), mPurpleNeon); monoRimT.position.set(0, 16.8, 15.0);
+      ag.add(monoRimL, monoRimR, monoRimT);
+
+      // Projecting horizontal Roxas Blvd blade sign (visible blocks away!)
+      var bladeGroup = new THREE.Group(); bladeGroup.position.set(9.8, 10.6, 15.6);
+      var bladeBox = new THREE.Mesh(new THREE.BoxGeometry(0.36, 2.4, 5.2), new THREE.MeshStandardMaterial({ color: 0x160b2c, roughness: 0.35, metalness: 0.7 }));
+      var bladeTexMat = new THREE.MeshBasicMaterial({ map: bladeTex });
+      var blFace1 = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 2.2), bladeTexMat); blFace1.rotation.y = Math.PI / 2; blFace1.position.x = 0.20;
+      var blFace2 = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 2.2), bladeTexMat); blFace2.rotation.y = -Math.PI / 2; blFace2.position.x = -0.20;
+      var blStrut1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.2), mTruss); blStrut1.position.set(0, 0.9, -1.8);
+      var blStrut2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 2.2), mTruss); blStrut2.position.set(0, -0.9, -1.8);
+      bladeGroup.add(bladeBox, blFace1, blFace2, blStrut1, blStrut2);
+      ag.add(bladeGroup);
+
+      // --- 6) Brass & Velvet-Rope VIP Queue Stanchions + Bollards outside entrance ---
+      [-3.1, 3.1].forEach(function(sideX) {
+        [15.6, 17.5].forEach(function(qz) {
+          var post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.05, 8), mBrass);
+          post.position.set(sideX, 0.74, qz); ag.add(post);
+          var pTop = new THREE.Mesh(new THREE.SphereGeometry(0.10, 8, 6), mGoldNeon);
+          pTop.position.set(sideX, 1.30, qz); ag.add(pTop);
+        });
+        var rope = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.9, 6), mRopeNeon);
+        rope.rotation.x = Math.PI / 2; rope.position.set(sideX, 0.96, 16.55); ag.add(rope);
+      });
+      // Flanking glowing facade bollards
+      [-8.6, -5.6, 5.6, 8.6].forEach(function(bx2, bi) {
+        var bol = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 1.3, 8), mTruss);
+        bol.position.set(bx2, 0.85, 16.4); ag.add(bol);
+        var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 8), bi % 2 === 0 ? mPinkNeon : mCyanNeon);
+        cap.position.set(bx2, 1.56, 16.4); ag.add(cap);
+      });
+
+      // --- 7) Exterior Rooftop Sweeping Sky-Searchlight Beams (visible from Manila Bay & Scramble!) ---
+      var skyCols = [0xff2aa6, 0x00ff99, 0x00e5ff, 0xa855f7];
+      [[-10.5, 14.9, 10.5], [10.5, 14.9, 10.5], [-10.5, 14.9, -10.5], [10.5, 14.9, -10.5]].forEach(function(sp, idx) {
+        var base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 0.7, 10), mTruss);
+        base.position.set(sp[0], sp[1], sp[2]); ag.add(base);
+        var piv = new THREE.Group(); piv.position.set(sp[0], sp[1] + 0.3, sp[2]);
+        var beamGeo = new THREE.ConeGeometry(4.4, 48, 12, 1, true);
+        beamGeo.rotateX(Math.PI); // narrow apex at bottom (-24), wide flare at top (+24)
+        beamGeo.translate(0, 24, 0); // apex flush on rooftop fixture y=0, widens up to y=+48
+        var bMat = new THREE.MeshBasicMaterial({ color: skyCols[idx], transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        var beam = new THREE.Mesh(beamGeo, bMat);
+        piv.add(beam);
+        ag.add(piv);
+        aquaSkyBeams.push({ piv: piv, mat: bMat, maxOp: 0.18, phase: idx * 1.55 });
+      });
+
+      // Exterior ground neon color-wash pools (auto-lit at night!)
+      [[-6, 16.5, 0xff2aa6, 14], [0, 16.8, 0x2f5bff, 18], [6, 16.5, 0x00ff99, 14]].forEach(function(gp) {
+        var hexStr = "#" + gp[2].toString(16).padStart(6, "0");
+        var pm = new THREE.MeshBasicMaterial({
+          map: mkGlowDiscTex(hexStr + "aa", hexStr + "44", "rgba(0,0,0,0)"),
+          transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        var pmMesh = new THREE.Mesh(new THREE.PlaneGeometry(gp[3], gp[3] * 0.7), pm);
+        pmMesh.rotation.x = -Math.PI / 2; pmMesh.position.set(gp[0], 0.25, gp[1]); ag.add(pmMesh);
+        aquaGlowPools.push({ mesh: pmMesh, mat: pm, maxOp: 0.55 });
+      });
+
+      // --- 8) MASSIVE SUSPENDED NEON-GREEN & CYAN CIRCULAR LED RINGS (iconic ref photo 1!) ---
+      // Dark industrial truss grid up at y = 13.4m
+      [-8.5, -2.8, 2.8, 8.5].forEach(function(tz) {
+        var beam = new THREE.Mesh(new THREE.BoxGeometry(24.8, 0.34, 0.34), mTruss);
+        beam.position.set(0, 13.5, tz); ag.add(beam);
+      });
+      [-8.5, 0, 8.5].forEach(function(tx) {
+        var beam = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 24.8), mTruss);
+        beam.position.set(tx, 13.5, 0); ag.add(beam);
+      });
+
+      var ringDefs = [
+        { x: 0,    y: 11.4, z: 0.6,  r: 5.8, tube: 0.34, col: 0x00ff99, tiltX: 0.14,  tiltZ: 0.0,  spd: 0.32 },
+        { x: -1.8, y: 10.2, z: -1.4, r: 4.1, tube: 0.30, col: 0x00e5ff, tiltX: -0.22, tiltZ: 0.18, spd: -0.45 },
+        { x: 2.0,  y: 9.7,  z: 2.2,  r: 3.4, tube: 0.28, col: 0x00ff88, tiltX: 0.28,  tiltZ: -0.20, spd: 0.52 },
+        { x: -6.2, y: 9.4,  z: 4.6,  r: 2.3, tube: 0.24, col: 0xff2aa6, tiltX: 0.18,  tiltZ: 0.12, spd: -0.60 },
+        { x: 6.2,  y: 9.4,  z: 4.6,  r: 2.3, tube: 0.24, col: 0xa855f7, tiltX: -0.16, tiltZ: -0.14, spd: 0.60 },
+        { x: -6.2, y: 10.0, z: -3.2, r: 2.5, tube: 0.24, col: 0x00ff99, tiltX: 0.15,  tiltZ: 0.22, spd: 0.48 },
+        { x: 6.2,  y: 10.0, z: -3.2, r: 2.5, tube: 0.24, col: 0x00e5ff, tiltX: -0.15, tiltZ: -0.22, spd: -0.48 }
+      ];
+      ringDefs.forEach(function(rd, ri) {
+        var rGrp = new THREE.Group(); rGrp.position.set(rd.x, rd.y, rd.z);
+        rGrp.rotation.set(rd.tiltX, 0, rd.tiltZ);
+        var rMat = new THREE.MeshBasicMaterial({ color: rd.col });
+        var torus = new THREE.Mesh(new THREE.TorusGeometry(rd.r, rd.tube, 8, 36), rMat);
+        torus.rotation.x = Math.PI / 2;
+        var trussRing = new THREE.Mesh(new THREE.TorusGeometry(rd.r + 0.36, 0.08, 6, 36), mTruss);
+        trussRing.rotation.x = Math.PI / 2;
+        rGrp.add(torus, trussRing);
+        // Tiny emitter pods along the LED ring
+        for (var pk = 0; pk < 8; pk++) {
+          var pa = (pk / 8) * Math.PI * 2;
+          var pod = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.26), rMat);
+          pod.position.set(Math.cos(pa) * rd.r, -rd.tube - 0.12, Math.sin(pa) * rd.r);
+          rGrp.add(pod);
+        }
+        // Thin suspension cables up to ceiling
+        [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(function(ca) {
+          var cableH = Math.max(0.5, 13.5 - rd.y);
+          var cable = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, cableH, 4), mTruss);
+          cable.position.set(Math.cos(ca) * rd.r, cableH * 0.5, Math.sin(ca) * rd.r);
+          rGrp.add(cable);
+        });
+        ag.add(rGrp);
+        aquaRings.push({ grp: rGrp, mat: rMat, baseCol: new THREE.Color(rd.col), spd: rd.spd, phase: ri * 0.9, baseTiltX: rd.tiltX, baseTiltZ: rd.tiltZ });
+      });
+
+      // Central hanging Disco Mirrorball
+      aquaMirrorBall = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 2), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.12, metalness: 0.96 }));
+      aquaMirrorBall.position.set(0, 8.8, 0.6);
+      var mbCord = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 4.7, 5), mTruss);
+      mbCord.position.set(0, 11.15, 0.6);
+      ag.add(aquaMirrorBall, mbCord);
+
+      // --- 9) Sweeping Interior Volumetric Laser / Spotlight Cones ---
+      var laserCols = [0x00ff99, 0x00e5ff, 0xff2aa6, 0x3b82f6, 0xa855f7, 0x00ff99, 0xffd166, 0x00e5ff];
+      var laserOrigins = [
+        [-8.2, 12.6, -8.5], [-3.2, 12.6, -9.2], [3.2, 12.6, -9.2], [8.2, 12.6, -8.5],
+        [-9.2, 12.4, 2.2],  [9.2, 12.4, 2.2],   [-4.8, 12.6, 8.4], [4.8, 12.6, 8.4]
+      ];
+      laserOrigins.forEach(function(lo, li) {
+        var piv = new THREE.Group(); piv.position.set(lo[0], lo[1], lo[2]);
+        var lGeo = new THREE.ConeGeometry(2.6, 13.5, 10, 1, true);
+        lGeo.translate(0, -6.75, 0);
+        var lMat = new THREE.MeshBasicMaterial({ color: laserCols[li], transparent: true, opacity: 0.17, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        piv.add(new THREE.Mesh(lGeo, lMat));
+        ag.add(piv);
+        aquaLasers.push({ piv: piv, mat: lMat, maxOp: 0.19, phase: li * 0.85, baseX: lo[0] < 0 ? 0.35 : -0.35 });
+      });
+
+      // Soft drifting haze / club smoke clouds above dance floor
+      var hazeTex = mkGlowDiscTex("rgba(110,210,255,0.45)", "rgba(180,90,255,0.22)", "rgba(0,0,0,0)");
+      [[-3.0, 5.2, -3.5, 7.5], [2.5, 6.0, -2.0, 8.2], [0.0, 4.6, 1.8, 6.8], [-2.0, 6.6, 2.5, 7.0]].forEach(function(hz, hi) {
+        var hMat = new THREE.SpriteMaterial({ map: hazeTex, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false });
+        var spr = new THREE.Sprite(hMat);
+        spr.position.set(hz[0], hz[1], hz[2]); spr.scale.set(hz[3], hz[3] * 0.45, 1);
+        ag.add(spr);
+        aquaHaze.push({ spr: spr, mat: hMat, baseX: hz[0], baseY: hz[1], baseZ: hz[2], maxOp: 0.26, phase: hi * 1.7 });
+      });
+
+      // --- 10) Giant Elevated Curved DJ Booth Stage + Animated Visualizer + Cold Spark Fountains! ---
+      var stage = new THREE.Mesh(new THREE.BoxGeometry(11.6, 1.15, 5.2), new THREE.MeshStandardMaterial({ color: 0x111322, roughness: 0.32, metalness: 0.65 }));
+      stage.position.set(0, 0.72, -9.8); ag.add(stage);
+      var stageTrim = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.14, 5.36), mCyanNeon);
+      stageTrim.position.set(0, 1.32, -9.8); ag.add(stageTrim);
+      var stgWorld = aquaToWorld(0, -9.8);
+      addCollider(stgWorld.x, stgWorld.z, 5.4, 11.8, 0, 3.0);
+
+      // Giant LED Backdrop Visualizer Screen behind DJ
+      var screenFrame = new THREE.Mesh(new THREE.BoxGeometry(13.6, 6.6, 0.42), mTruss);
+      screenFrame.position.set(0, 5.6, -12.1); ag.add(screenFrame);
+      var djScreen = new THREE.Mesh(new THREE.PlaneGeometry(13.0, 6.0), mDjScreen);
+      djScreen.position.set(0, 5.6, -11.86); ag.add(djScreen);
+      // Side equalizer neon vertical bars flanking DJ screen
+      [-7.4, -8.3, 7.4, 8.3].forEach(function(ex, ei) {
+        var colBar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 6.2, 0.26), ei % 2 === 0 ? mPinkNeon : mGreenNeon);
+        colBar.position.set(ex, 5.6, -11.9); ag.add(colBar);
+      });
+
+      // Curved dark-gloss DJ desk + illuminated hazard/gold stripe + dual CDJ decks & mixer
+      var djDesk = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.32, 1.45), new THREE.MeshStandardMaterial({ color: 0x0b0c14, roughness: 0.22, metalness: 0.75 }));
+      djDesk.position.set(0, 1.92, -8.4); ag.add(djDesk);
+      var djFrontGlow = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.14, 0.12), mGoldNeon);
+      djFrontGlow.position.set(0, 2.48, -7.65); ag.add(djFrontGlow);
+      var djFrontLow = new THREE.Mesh(new THREE.BoxGeometry(5.7, 0.12, 0.12), mCyanNeon);
+      djFrontLow.position.set(0, 1.42, -7.65); ag.add(djFrontLow);
+      // Turntables/CDJs + Mixer + Laptop
+      [-1.5, -0.5, 0.5, 1.5].forEach(function(dx2, di) {
+        var deck = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.62), mTruss);
+        deck.position.set(dx2, 2.66, -8.4); ag.add(deck);
+        var jog = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 14), di === 1 || di === 2 ? mPinkNeon : mCyanNeon);
+        jog.position.set(dx2, 2.75, -8.35); ag.add(jog);
+      });
+      var laptopBase = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.06, 0.44), mTruss);
+      laptopBase.position.set(0, 2.68, -8.78); ag.add(laptopBase);
+      var laptopScr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.38), mCyanNeon);
+      laptopScr.position.set(0, 2.90, -8.95); ag.add(laptopScr);
+
+      // Flanking Concert Line-Array Subwoofer Stacks (4 massive bass towers!)
+      [-7.2, -5.8, 5.8, 7.2].forEach(function(sx, si) {
+        var sub = new THREE.Mesh(new THREE.BoxGeometry(1.25, 3.8, 1.35), new THREE.MeshStandardMaterial({ color: 0x0d0f18, roughness: 0.55, metalness: 0.35 }));
+        sub.position.set(sx, 2.1, -9.2); ag.add(sub);
+        [1.1, 2.1, 3.1].forEach(function(wy) {
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 6, 16), si % 2 === 0 ? mGreenNeon : mPinkNeon);
+          ring.position.set(sx, wy, -8.50); ag.add(ring);
+        });
+      });
+
+      // 4 Cold-Spark Fountain Jets flanking the DJ booth (matches ref photo 1!)
+      var sparkMat = new THREE.MeshBasicMaterial({ color: 0xffd56b, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false });
+      [-4.2, -2.9, 2.9, 4.2].forEach(function(sx, si) {
+        var nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.35, 8), mTruss);
+        nozzle.position.set(sx, 1.48, -7.8); ag.add(nozzle);
+        for (var spk = 0; spk < 5; spk++) {
+          var pMesh = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.36, 0.12), sparkMat);
+          pMesh.position.set(sx, 1.7 + spk * 0.65, -7.8);
+          ag.add(pMesh);
+          aquaSparks.push({ mesh: pMesh, baseX: sx, baseZ: -7.8, baseY: 1.7, phase: si * 0.8 + spk * 0.6, lane: spk });
+        }
+      });
+
+      // --- 11) Full Illuminated Cocktail Bar along North wall (local x = -10.5) ---
+      var barCounter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.38, 12.2), new THREE.MeshStandardMaterial({ color: 0x0f1224, roughness: 0.25, metalness: 0.62 }));
+      barCounter.position.set(-9.4, 0.88, 1.2); ag.add(barCounter);
+      var barTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.14, 12.6), mCyanNeon);
+      barTop.position.set(-9.4, 1.62, 1.2); ag.add(barTop);
+      var barShelf = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 3.6), new THREE.MeshBasicMaterial({ map: barShelfTex }));
+      barShelf.rotation.y = Math.PI / 2; barShelf.position.set(-12.48, 3.1, 1.2); ag.add(barShelf);
+      var barBackTrim = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.8, 11.8), mPinkNeon);
+      barBackTrim.position.set(-12.56, 3.1, 1.2); ag.add(barBackTrim);
+      var _barCol = aquaToWorld(-10.2, 1.2);
+      addCollider(_barCol.x, _barCol.z, 12.6, 3.6, 0, 2.5);
+      // Bar stools
+      [-3.4, -1.2, 1.0, 3.2, 5.4].forEach(function(sz) {
+        var stLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.18, 0.92, 8), mBrass);
+        stLeg.position.set(-7.6, 0.66, sz); ag.add(stLeg);
+        var stPad = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 0.14, 12), mVelvet);
+        stPad.position.set(-7.6, 1.18, sz); ag.add(stPad);
+      });
+
+      // --- 12) Elevated VIP Lounge Booths along South wall (local x = +9.6) ---
+      [-2.2, 3.6].forEach(function(vz, vi) {
+        var deck = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.42, 4.8), new THREE.MeshStandardMaterial({ color: 0x160f28, roughness: 0.42, metalness: 0.45 }));
+        deck.position.set(10.0, 0.42, vz); ag.add(deck);
+        var deckEdge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 4.9), vi === 0 ? mPurpleNeon : mPinkNeon);
+        deckEdge.position.set(7.68, 0.62, vz); ag.add(deckEdge);
+        // Plush velvet U-sofa
+        var sofaBack = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.25, 4.2), mVelvet); sofaBack.position.set(11.6, 1.2, vz);
+        var sofaSeat = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.52, 4.2), mVelvet); sofaSeat.position.set(10.9, 0.85, vz);
+        var sofaArmN = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.92, 0.55), mVelvet); sofaArmN.position.set(10.4, 1.04, vz - 1.9);
+        var sofaArmS = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.92, 0.55), mVelvet); sofaArmS.position.set(10.4, 1.04, vz + 1.9);
+        // Glowing LED VIP cocktail table with champagne bucket, glowing bottles & table flare!
+        var tblBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 0.82, 10), mTruss); tblBase.position.set(9.1, 1.0, vz);
+        var tblTop = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 16), vi === 0 ? mCyanNeon : mPinkNeon); tblTop.position.set(9.1, 1.44, vz);
+        var bucket = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.36, 10), mBrass); bucket.position.set(9.1, 1.66, vz);
+        var flare1 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.48, 8), mGoldNeon); flare1.position.set(8.65, 1.72, vz - 0.32);
+        var flare2 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.44, 8), mGreenNeon); flare2.position.set(9.45, 1.70, vz + 0.28);
+        ag.add(sofaBack, sofaSeat, sofaArmN, sofaArmS, tblBase, tblTop, bucket, flare1, flare2);
+        var _vipCol = aquaToWorld(10.0, vz);
+        addCollider(_vipCol.x, _vipCol.z, 4.9, 4.6, 0, 1.8);
+      });
+
+      // --- 13) Helper: Articulated Stylish Clubber / DJ / Bartender / Bouncer ---
+      function buildAquaPerson(opts) {
+        var o = opts || {};
+        var g = new THREE.Group();
+        var skinM = new THREE.MeshStandardMaterial({ color: o.skin || 0xeec49e, roughness: 0.62 });
+        var topM = new THREE.MeshStandardMaterial({ color: o.top || 0x1e1b2e, roughness: 0.45, metalness: 0.18 });
+        var botM = new THREE.MeshStandardMaterial({ color: o.bot || 0x111827, roughness: 0.72 });
+        var hairM = new THREE.MeshStandardMaterial({ color: o.hair || 0x1a151b, roughness: 0.68 });
+        var accM = new THREE.MeshBasicMaterial({ color: o.acc || 0x00ff99 });
+
+        var legGeo = new THREE.CylinderGeometry(0.13, 0.11, 1.12, 8);
+        var lL = new THREE.Group(); lL.position.set(-0.20, 1.18, 0);
+        var lLm = new THREE.Mesh(legGeo, botM); lLm.position.y = -0.56; lL.add(lLm);
+        var lR = new THREE.Group(); lR.position.set(0.20, 1.18, 0);
+        var lRm = new THREE.Mesh(legGeo, botM); lRm.position.y = -0.56; lR.add(lRm);
+        var hips = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.38), botM); hips.position.y = 1.24;
+
+        var upper = new THREE.Group(); upper.position.y = 1.36;
+        var torso = new THREE.Mesh(new THREE.BoxGeometry(o.isFemale ? 0.68 : 0.80, 0.98, 0.40), topM);
+        torso.position.y = 0.50; upper.add(torso);
+        // Subtle neon clubwear stripe / glow badge
+        var glowTrim = new THREE.Mesh(new THREE.BoxGeometry(o.isFemale ? 0.70 : 0.82, 0.08, 0.42), accM);
+        glowTrim.position.y = o.isBouncer ? 0.72 : 0.56; upper.add(glowTrim);
+
+        function mkArm(side) {
+          var p = new THREE.Group(); p.position.set(side * (o.isFemale ? 0.44 : 0.50), 0.90, 0);
+          var slv = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.085, 0.76, 8), o.shortSleeve ? skinM : topM);
+          slv.position.y = -0.36; p.add(slv);
+          var hand = new THREE.Mesh(new THREE.SphereGeometry(0.10, 6, 6), skinM);
+          hand.position.y = -0.78; p.add(hand);
+          if (o.glowStick && side === 1) {
+            var gs = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.56, 6), accM);
+            gs.position.set(0, -0.94, 0.14); gs.rotation.x = -0.4; p.add(gs);
+          }
+          upper.add(p);
+          return p;
+        }
+        var aL = mkArm(-1), aR = mkArm(1);
+
+        var headGrp = new THREE.Group(); headGrp.position.y = 1.28;
+        var head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.50, 0.46), skinM); headGrp.add(head);
+        var hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.50), hairM); hairTop.position.set(0, 0.20, -0.02); headGrp.add(hairTop);
+        if (o.isFemale) {
+          var hLong = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.62, 0.16), hairM); hLong.position.set(0, -0.08, -0.22); headGrp.add(hLong);
+        } else {
+          var hBack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.34, 0.16), hairM); hBack.position.set(0, 0.04, -0.20); headGrp.add(hBack);
+        }
+        if (o.isDj) {
+          // Glowing DJ headphones & neon visor!
+          var hpBand = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.045, 6, 16, Math.PI), mCyanNeon); hpBand.position.set(0, 0.06, 0);
+          var hpL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.10, 10), mPinkNeon); hpL.rotation.z = Math.PI / 2; hpL.position.set(-0.29, 0.02, 0);
+          var hpR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.10, 10), mPinkNeon); hpR.rotation.z = Math.PI / 2; hpR.position.set(0.29, 0.02, 0);
+          var visor = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.11, 0.12), mGreenNeon); visor.position.set(0, 0.05, 0.24);
+          headGrp.add(hpBand, hpL, hpR, visor);
+        } else if (o.isBouncer) {
+          var shades = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.10, 0.08), new THREE.MeshBasicMaterial({ color: 0x05070c }));
+          shades.position.set(0, 0.06, 0.24); headGrp.add(shades);
+        }
+        upper.add(headGrp);
+        g.add(lL, lR, hips, upper);
+        var sc = o.scale || 1.0;
+        g.scale.setScalar(sc);
+        return { grp: g, upper: upper, head: headGrp, aL: aL, aR: aR, lL: lL, lR: lR };
+      }
+
+      // Hero DJ behind elevated booth
+      aquaDjRig = buildAquaPerson({ isDj: true, top: 0x0f172a, bot: 0x090b12, acc: 0x00ff99, scale: 1.18, shortSleeve: true });
+      aquaDjRig.grp.position.set(0, 1.32, -9.45);
+      ag.add(aquaDjRig.grp);
+
+      // Bartender behind illuminated cocktail bar
+      aquaBarRig = buildAquaPerson({ isFemale: true, top: 0x3b0764, bot: 0x111827, acc: 0x00e5ff, hair: 0x3b1f18, scale: 1.12, shortSleeve: true });
+      aquaBarRig.grp.position.set(-11.2, 0.22, 1.2);
+      aquaBarRig.grp.rotation.y = Math.PI / 2;
+      ag.add(aquaBarRig.grp);
+
+      // 2 Sharp-Dressed VIP Bouncers outside the velvet ropes (clickable for info!)
+      [[-3.9, 15.6, 0.18], [3.9, 15.6, -0.18]].forEach(function(bp, bi) {
+        var bRig = buildAquaPerson({ isBouncer: true, top: 0x0d111a, bot: 0x080a10, acc: bi === 0 ? 0xff2aa6 : 0x00e5ff, scale: 1.22 });
+        bRig.grp.position.set(bp[0], 0.22, bp[1]);
+        bRig.grp.rotation.y = bp[2];
+        ag.add(bRig.grp);
+        var hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.6, 1.5), new THREE.MeshBasicMaterial({ visible: false }));
+        hit.position.y = 1.8; bRig.grp.add(hit);
+        hit.userData = {
+          kind: "landmark",
+          title: bi === 0 ? "Kuya Vince · AQUA VIP Host" : "Kuya Miko · AQUA Security",
+          desc: "Welcome to AQUA Party Club Manila! Walk straight through the glowing blue arch to hit the LED dance floor, DJ booth & VIP lounge!"
+        };
+        clickableMeshes.push(hit);
+        aquaBouncers.push({ rig: bRig, phase: bi * 1.9 });
+      });
+
+      // Clickable DJ Booth interaction proxy
+      var djHit = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.8, 2.2), new THREE.MeshBasicMaterial({ visible: false }));
+      djHit.position.set(0, 3.0, -8.8);
+      djHit.userData = {
+        kind: "landmark",
+        title: "DJ Kael · AQUAPLUS Mainstage",
+        desc: "Live electronic sets all night beneath the neon green halo rings! Watch the cold spark fountains drop on the beat!"
+      };
+      ag.add(djHit); clickableMeshes.push(djHit);
+
+      // Exterior landmark hit proxy strictly ABOVE roof so interior clicks stay unobstructed!
+      var aquaProxy = new THREE.Mesh(new THREE.BoxGeometry(27, 10, 27), new THREE.MeshBasicMaterial({ visible: false }));
+      aquaProxy.position.set(0, 18.5, 0);
+      aquaProxy.userData = {
+        kind: "landmark",
+        title: "AQUA Party Club (AQUAPLUS Manila)",
+        desc: "Roxas Blvd mega superclub! Walk inside for the LED dance floor, neon-green ceiling rings, DJ booth, cold sparks, cocktail bar & VIP booths!"
+      };
+      ag.add(aquaProxy); clickableMeshes.push(aquaProxy);
+
+      // --- 14) 20 Animated Clubgoers INSIDE (dancing crowd + VIP booth guests + bar patrons!) ---
+      var clubTops = [0xff2aa6, 0x00e5ff, 0xa855f7, 0x00ff99, 0x1e293b, 0xf43f5e, 0xfacc15, 0x3b82f6, 0xf8fafc, 0xec4899];
+      var clubBots = [0x0f172a, 0x1e1b4b, 0x111827, 0x312e81, 0x1f2937];
+      var clubHair = [0x171216, 0x3b2314, 0x1f1924, 0x6b2f1a, 0x0f0d12];
+      var clubSkins = [0xf2c8a2, 0xdca87c, 0xf7d6ba, 0xc78f64];
+      var danceSpots = [
+        [-4.2, -3.6, "dance"], [-1.6, -4.2, "dance"], [1.4, -4.0, "dance"], [4.0, -3.5, "dance"],
+        [-5.2, -1.2, "dance"], [-2.5, -1.8, "dance"], [0.2, -1.6, "dance"], [2.8, -1.7, "dance"], [5.1, -1.0, "dance"],
+        [-3.6, 1.4, "dance"],  [-0.8, 1.8, "dance"],  [2.2, 1.6, "dance"],  [4.4, 2.0, "dance"],  [0.5, 4.4, "dance"],
+        // 4 VIP lounge booth guests
+        [10.2, -3.0, "vip"], [10.0, -1.2, "vip"], [10.2, 2.8, "vip"], [10.0, 4.5, "vip"],
+        // 2 cocktail bar patrons
+        [-7.6, -1.2, "bar"], [-7.6, 3.2, "bar"]
+      ];
+      danceSpots.forEach(function(sp, idx) {
+        var mode = sp[2];
+        var isF = idx % 2 === 1;
+        var rig = buildAquaPerson({
+          isFemale: isF,
+          skin: clubSkins[idx % clubSkins.length],
+          top: clubTops[idx % clubTops.length],
+          bot: clubBots[idx % clubBots.length],
+          hair: clubHair[idx % clubHair.length],
+          acc: [0x00ff99, 0x00e5ff, 0xff2aa6, 0xfacc15][idx % 4],
+          shortSleeve: idx % 3 !== 0,
+          glowStick: mode === "dance" && idx % 3 === 0,
+          scale: 0.96 + (idx % 4) * 0.05
+        });
+        var baseY = mode === "vip" ? 0.64 : 0.22;
+        rig.grp.position.set(sp[0], baseY, sp[1]);
+        rig.grp.rotation.y = mode === "bar" ? -Math.PI / 2 : (mode === "vip" ? -Math.PI * 0.65 : Math.PI + (Math.random() - 0.5) * 0.8);
+        ag.add(rig.grp);
+        aquaClubbers.push({
+          rig: rig, mode: mode, baseX: sp[0], baseY: baseY, baseZ: sp[1],
+          baseRy: rig.grp.rotation.y, phase: idx * 0.93, spd: 5.8 + (idx % 5) * 0.65
+        });
+      });
+
+      // --- 15) 8 Dedicated Clubgoers WALKING IN & OUT Continuously (Roxas Blvd <-> Entrance Arch <-> Dance Floor!) ---
+      var danceTargets = [
+        [-2.8, 3.2], [2.8, 3.4], [-1.5, 0.2], [1.8, 0.4], [-3.8, 5.0], [3.6, 4.8], [0.0, 2.8], [-4.8, 2.6]
+      ];
+      for (var wi = 0; wi < 8; wi++) {
+        var wRig = buildAquaPerson({
+          isFemale: wi % 2 === 0,
+          skin: clubSkins[(wi + 1) % clubSkins.length],
+          top: clubTops[(wi + 3) % clubTops.length],
+          bot: clubBots[(wi + 2) % clubBots.length],
+          hair: clubHair[(wi + 1) % clubHair.length],
+          acc: [0x00e5ff, 0xff2aa6, 0x00ff99, 0xa855f7][wi % 4],
+          shortSleeve: wi % 2 === 0,
+          glowStick: wi % 4 === 0,
+          scale: 0.98 + (wi % 3) * 0.04
+        });
+        var laneX = (wi % 2 === 0 ? -1.15 : 1.15);
+        var startState = wi < 3 ? "dancing" : (wi < 5 ? "entering" : (wi < 7 ? "exiting" : "strolling"));
+        var target = danceTargets[wi % danceTargets.length];
+        var outZ = 17.6;
+        var outX = wi % 2 === 0 ? -6.5 - (wi % 3) * 2.2 : 6.5 + (wi % 3) * 2.2;
+        if (startState === "dancing") wRig.grp.position.set(target[0], 0.22, target[1]);
+        else if (startState === "entering") wRig.grp.position.set(laneX, 0.22, 13.8 + wi * 0.8);
+        else if (startState === "exiting") wRig.grp.position.set(laneX, 0.22, 7.5 + (wi % 2) * 3.0);
+        else wRig.grp.position.set(outX, 0.22, outZ);
+        ag.add(wRig.grp);
+        aquaWalkers.push({
+          rig: wRig, state: startState, phase: wi * 1.17, timer: 4 + (wi % 4) * 3.0,
+          laneX: laneX, danceX: target[0], danceZ: target[1], outX: outX, outZ: outZ,
+          speed: 2.3 + (wi % 3) * 0.35
+        });
+      }
+
+      // Draw initial frames for all 3 animated LED canvases
+      drawAquaCanvases(0, 1.0);
+    })();
+
+    function drawAquaTriangleLogo(ctx, cx, cy, size, glowCol) {
+      ctx.save();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(4, size * 0.14);
+      ctx.lineJoin = "miter";
+      ctx.shadowColor = glowCol || "#00e5ff";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(cx - size * 0.58, cy + size * 0.44);
+      ctx.lineTo(cx, cy - size * 0.54);
+      ctx.lineTo(cx + size * 0.58, cy + size * 0.44);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 " + Math.round(size * 0.30) + "px Arial,sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("AQUA", cx, cy + size * 0.33);
+      ctx.restore();
+    }
+
+    function drawAquaCanvases(t, glow) {
+      // 1) Monolith Exterior LED Marquee
+      if (aquaMonoCtx) {
+        var mc = aquaMonoCtx, w = 256, h = 512;
+        var hueA = (t * 28 + 265) % 360;
+        var hueB = (t * 28 + 325) % 360;
+        var gr = mc.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0, "hsl(" + hueA + ",92%," + Math.round(24 + glow * 28) + "%)");
+        gr.addColorStop(0.55, "hsl(" + hueB + ",95%," + Math.round(22 + glow * 32) + "%)");
+        gr.addColorStop(1, "hsl(228,96%," + Math.round(18 + glow * 30) + "%)");
+        mc.fillStyle = gr; mc.fillRect(0, 0, w, h);
+        // Subtle animated scanline diagonal energy bars
+        mc.fillStyle = "rgba(255,255,255," + (0.06 + glow * 0.10) + ")";
+        for (var sy = -64; sy < h + 64; sy += 36) {
+          var oy = (sy + t * 48) % (h + 64);
+          mc.fillRect(0, oy, w, 10);
+        }
+        drawAquaTriangleLogo(mc, 128, 165, 138, "#00e5ff");
+        mc.save();
+        mc.fillStyle = "#ffffff"; mc.textAlign = "center"; mc.textBaseline = "middle";
+        mc.shadowColor = "#ff2aa6"; mc.shadowBlur = 12 * glow;
+        mc.font = "900 58px Arial,sans-serif"; mc.fillText("AQUA", 128, 294);
+        mc.font = "900 42px Arial,sans-serif"; mc.fillText("PARTY", 128, 356);
+        mc.font = "900 42px Arial,sans-serif"; mc.fillText("CLUB", 128, 412);
+        mc.fillStyle = "#00ff99"; mc.font = "800 18px monospace"; mc.fillText("ROXAS BLVD · MANILA", 128, 470);
+        mc.restore();
+        aquaMonoTex.needsUpdate = true;
+      }
+
+      // 2) Interior DJ Backdrop Visualizer Screen
+      if (aquaDjCtx) {
+        var dc = aquaDjCtx, dw = 512, dh = 256;
+        var bg = dc.createRadialGradient(256, 128, 12, 256, 128, 280);
+        bg.addColorStop(0, "hsl(" + ((t * 42 + 195) % 360) + ",95%," + Math.round(22 + glow * 34) + "%)");
+        bg.addColorStop(0.6, "hsl(" + ((t * 35 + 255) % 360) + ",90%," + Math.round(12 + glow * 20) + "%)");
+        bg.addColorStop(1, "#050712");
+        dc.fillStyle = bg; dc.fillRect(0, 0, dw, dh);
+        // Live pulsing equalizer bars
+        var bars = 24;
+        for (var bi = 0; bi < bars; bi++) {
+          var amp = 0.24 + 0.72 * Math.abs(Math.sin(t * 5.4 + bi * 0.68) * Math.cos(t * 2.3 + bi * 0.31));
+          var bh = amp * 135;
+          dc.fillStyle = bi % 3 === 0 ? "rgba(0,255,153,0.78)" : (bi % 3 === 1 ? "rgba(0,229,255,0.78)" : "rgba(255,42,166,0.78)");
+          dc.fillRect(10 + bi * 21, dh - bh, 15, bh);
+        }
+        drawAquaTriangleLogo(dc, 256, 102, 108, "#00ff99");
+        dc.save();
+        dc.fillStyle = "#ffffff"; dc.textAlign = "center"; dc.textBaseline = "middle";
+        dc.shadowColor = "#00e5ff"; dc.shadowBlur = 16;
+        dc.font = "900 44px Arial,sans-serif"; dc.fillText("AQUAPLUS", 256, 178);
+        dc.fillStyle = "#00ff99"; dc.font = "800 18px monospace"; dc.fillText("M A N I L A", 256, 212);
+        dc.restore();
+        aquaDjTex.needsUpdate = true;
+      }
+
+      // 3) Animated RGB LED Dance Floor Grid
+      if (aquaFloorCtx) {
+        var fc = aquaFloorCtx, cells = 8, cs = 32;
+        fc.fillStyle = "#070914"; fc.fillRect(0, 0, 256, 256);
+        for (var gx = 0; gx < cells; gx++) {
+          for (var gy = 0; gy < cells; gy++) {
+            var d = Math.hypot(gx - 3.5, gy - 3.5);
+            var wave = 0.5 + 0.5 * Math.sin(t * 4.8 - d * 1.15);
+            var hue = (t * 60 + gx * 22 + gy * 28) % 360;
+            var lit = Math.round(14 + wave * (18 + glow * 34));
+            fc.fillStyle = "hsl(" + hue + ",96%," + lit + "%)";
+            fc.fillRect(gx * cs + 2, gy * cs + 2, cs - 4, cs - 4);
+          }
+        }
+        aquaFloorTex.needsUpdate = true;
+      }
+    }
+
+    function updateAquaClub(dt, t, damp) {
+      if (!aquaDoorL || !aquaDoorR) return;
+      aquaFxClock += dt;
+      var glow = typeof currentNightGlow === "number" ? currentNightGlow : 1.0;
+
+      // Keep auto-sliding doors open if player OR any entering/exiting clubber is near!
+      var _aEnt = aquaToWorld(0, 13.0);
+      var wantOpen = Math.hypot(playerGroup.position.x - _aEnt.x, playerGroup.position.z - _aEnt.z) < 7.8;
+      if (!wantOpen) {
+        for (var wki = 0; wki < aquaWalkers.length; wki++) {
+          var wPosZ = aquaWalkers[wki].rig.grp.position.z;
+          if (wPosZ > 9.5 && wPosZ < 16.5) { wantOpen = true; break; }
+        }
+      }
+      aquaDoorOpen += ((wantOpen ? 1 : 0) - aquaDoorOpen) * damp(0.18);
+      aquaDoorL.position.z = (AQUA_POS.z - 1.9) - aquaDoorOpen * 3.1;
+      aquaDoorR.position.z = (AQUA_POS.z + 1.9) + aquaDoorOpen * 3.1;
+
+      // Sync night glow brightness smoothly for all neon trims, pools, beams & lasers
+      if (Math.abs(glow - aquaActiveGlow) > 0.015) {
+        aquaActiveGlow = glow;
+        for (var ni = 0; ni < aquaNeonMats.length; ni++) {
+          var nm = aquaNeonMats[ni];
+          nm.mat.color.lerpColors(nm.dayCol, nm.nightCol, glow);
+        }
+      }
+      var showBeams = glow > 0.14;
+      for (var sbi = 0; sbi < aquaSkyBeams.length; sbi++) {
+        var sb = aquaSkyBeams[sbi];
+        sb.piv.visible = showBeams;
+        if (showBeams) {
+          sb.mat.opacity = sb.maxOp * Math.min(1, glow * 1.15);
+          sb.piv.rotation.x = Math.sin(t * 0.72 + sb.phase) * 0.42;
+          sb.piv.rotation.z = Math.cos(t * 0.58 + sb.phase) * 0.42;
+        }
+      }
+      for (var gpi = 0; gpi < aquaGlowPools.length; gpi++) {
+        var gp = aquaGlowPools[gpi];
+        gp.mesh.visible = glow > 0.08;
+        gp.mat.opacity = gp.maxOp * glow;
+      }
+
+      // Skip heavy interior animation only if player is super far away (>85m), keeping exterior alive!
+      var distP = Math.hypot(playerGroup.position.x - AQUA_POS.x, playerGroup.position.z - AQUA_POS.z);
+      aquaTexTick += dt;
+      if (aquaTexTick >= (distP < 48 ? 0.09 : 0.25)) {
+        aquaTexTick = 0;
+        drawAquaCanvases(t, glow);
+      }
+
+      // Animate continuous clubbers walking IN and OUT of the club (even visible from Roxas Blvd!)
+      for (var i = 0; i < aquaWalkers.length; i++) {
+        var w = aquaWalkers[i], rg = w.rig, pos = rg.grp.position;
+        var isWalking = false;
+        var tx = pos.x, tz = pos.z;
+        if (w.state === "entering") {
+          tx = w.laneX; tz = pos.z > 13.0 ? 12.6 : w.danceZ;
+          isWalking = true;
+          if (Math.hypot(w.danceX - pos.x, w.danceZ - pos.z) < 0.8) {
+            w.state = "dancing"; w.timer = 9.0 + Math.random() * 8.0;
+          } else if (pos.z <= 12.8) {
+            tx = w.danceX; tz = w.danceZ;
+          }
+        } else if (w.state === "dancing") {
+          w.timer -= dt;
+          var beat = Math.sin(t * 6.4 + w.phase);
+          rg.grp.position.y = 0.22 + Math.abs(beat) * 0.22;
+          rg.grp.rotation.y = Math.PI + Math.sin(t * 1.6 + w.phase) * 0.45;
+          rg.upper.rotation.z = Math.sin(t * 3.2 + w.phase) * 0.14;
+          rg.aL.rotation.x = -2.3 + beat * 0.55;
+          rg.aR.rotation.x = -2.3 - beat * 0.55;
+          rg.lL.rotation.x = 0; rg.lR.rotation.x = 0;
+          if (w.timer <= 0) { w.state = "exiting"; }
+        } else if (w.state === "exiting") {
+          tx = w.laneX; tz = pos.z < 12.4 ? 12.6 : w.outZ;
+          isWalking = true;
+          if (pos.z >= 16.9) { w.state = "strolling"; w.timer = 3.0 + Math.random() * 4.0; }
+        } else {
+          // Stroll along Roxas Blvd forecourt before re-entering!
+          tx = w.outX; tz = w.outZ;
+          if (Math.hypot(tx - pos.x, tz - pos.z) < 0.6) {
+            w.timer -= dt;
+            rg.aL.rotation.x = 0; rg.aR.rotation.x = 0; rg.lL.rotation.x = 0; rg.lR.rotation.x = 0;
+            rg.grp.rotation.y = Math.PI;
+            if (w.timer <= 0) { w.state = "entering"; }
+          } else {
+            isWalking = true;
+          }
+        }
+        if (isWalking) {
+          var dx = tx - pos.x, dz = tz - pos.z, dLen = Math.hypot(dx, dz) || 1;
+          var step = Math.min(dLen, w.speed * dt);
+          pos.x += (dx / dLen) * step; pos.z += (dz / dLen) * step;
+          pos.y = 0.22 + Math.abs(Math.sin(t * 7.5 + w.phase)) * 0.06;
+          rg.grp.rotation.y = Math.atan2(dx, dz);
+          var swing = Math.sin(t * 8.5 + w.phase) * 0.55;
+          rg.lL.rotation.x = swing; rg.lR.rotation.x = -swing;
+          rg.aL.rotation.x = -swing * 0.6; rg.aR.rotation.x = swing * 0.6;
+          rg.upper.rotation.z = 0;
+        }
+      }
+
+      if (distP > 56) return;
+
+      // Suspended neon-green & cyan circular rings rotation & subtle color pulse
+      for (var ri = 0; ri < aquaRings.length; ri++) {
+        var rr = aquaRings[ri];
+        rr.grp.rotation.y += dt * rr.spd;
+        rr.grp.rotation.x = rr.baseTiltX + Math.sin(t * 0.8 + rr.phase) * 0.06;
+        var pulse = 0.72 + 0.28 * Math.sin(t * 4.2 + rr.phase);
+        rr.mat.color.copy(rr.baseCol).multiplyScalar((0.55 + glow * 0.6) * pulse);
+      }
+      if (aquaMirrorBall) aquaMirrorBall.rotation.y += dt * 0.9;
+
+      // Interior sweeping laser cones
+      var laserOn = Math.max(0.28, glow);
+      for (var li = 0; li < aquaLasers.length; li++) {
+        var ls = aquaLasers[li];
+        ls.mat.opacity = ls.maxOp * laserOn * (0.65 + 0.35 * Math.sin(t * 5.2 + ls.phase));
+        ls.piv.rotation.x = 0.18 + Math.sin(t * 1.9 + ls.phase) * 0.45;
+        ls.piv.rotation.z = ls.baseX + Math.cos(t * 1.4 + ls.phase) * 0.52;
+      }
+
+      // Drifting club haze sprites
+      for (var hi = 0; hi < aquaHaze.length; hi++) {
+        var hz = aquaHaze[hi];
+        hz.spr.position.x = hz.baseX + Math.sin(t * 0.45 + hz.phase) * 2.2;
+        hz.spr.position.y = hz.baseY + Math.cos(t * 0.35 + hz.phase) * 0.45;
+        hz.mat.opacity = hz.maxOp * (0.35 + glow * 0.75);
+      }
+
+      // Cold-spark fountains shooting up on the beat beside the DJ booth!
+      var sparkBurst = Math.sin(t * 0.95) > 0.12;
+      for (var si = 0; si < aquaSparks.length; si++) {
+        var sk = aquaSparks[si];
+        sk.mesh.visible = sparkBurst;
+        if (sparkBurst) {
+          var cycle = (t * 2.8 + sk.phase) % 1.0;
+          sk.mesh.position.y = sk.baseY + cycle * 4.4;
+          sk.mesh.position.x = sk.baseX + Math.sin(t * 19 + si * 2.1) * (0.08 + cycle * 0.48);
+          sk.mesh.position.z = sk.baseZ + Math.cos(t * 17 + si * 1.7) * (0.06 + cycle * 0.30);
+          var sScale = (1 - cycle * 0.68);
+          sk.mesh.scale.set(sScale, 0.8 + (1 - cycle) * 1.4, sScale);
+        }
+      }
+
+      // Hero DJ & Bartender animations
+      if (aquaDjRig) {
+        var dBeat = Math.sin(t * 6.8);
+        aquaDjRig.upper.position.y = 1.36 + Math.abs(dBeat) * 0.10;
+        aquaDjRig.head.rotation.x = Math.sin(t * 6.8) * 0.14;
+        aquaDjRig.aL.rotation.x = -2.5 + Math.sin(t * 6.8) * 0.35;
+        aquaDjRig.aR.rotation.x = -1.2 + Math.cos(t * 3.4) * 0.45;
+      }
+      if (aquaBarRig) {
+        aquaBarRig.upper.position.y = 1.36 + Math.abs(Math.sin(t * 3.2)) * 0.04;
+        aquaBarRig.aL.rotation.x = -0.8 + Math.sin(t * 4.2) * 0.3;
+        aquaBarRig.aR.rotation.x = -1.1 + Math.cos(t * 5.0) * 0.45;
+      }
+      for (var bi2 = 0; bi2 < aquaBouncers.length; bi2++) {
+        var bc = aquaBouncers[bi2];
+        bc.rig.upper.position.y = 1.36 + Math.sin(t * 2.0 + bc.phase) * 0.03;
+        bc.rig.head.rotation.y = Math.sin(t * 0.8 + bc.phase) * 0.25;
+      }
+
+      // 20 dancing clubgoers inside!
+      for (var ci = 0; ci < aquaClubbers.length; ci++) {
+        var cb = aquaClubbers[ci], cr = cb.rig;
+        var b = Math.sin(t * cb.spd + cb.phase);
+        if (cb.mode === "dance") {
+          cr.grp.position.y = cb.baseY + Math.abs(b) * 0.22;
+          cr.grp.rotation.y = cb.baseRy + Math.sin(t * 1.4 + cb.phase) * 0.42;
+          cr.upper.rotation.z = Math.sin(t * (cb.spd * 0.5) + cb.phase) * 0.14;
+          cr.aL.rotation.x = -2.2 + b * 0.65;
+          cr.aR.rotation.x = -2.2 - b * 0.65;
+          cr.head.rotation.x = b * 0.12;
+        } else if (cb.mode === "vip") {
+          cr.upper.position.y = 1.36 + Math.abs(b) * 0.07;
+          cr.aR.rotation.x = -1.5 + b * 0.45;
+          cr.aL.rotation.x = -0.4 + Math.cos(t * 2.2 + cb.phase) * 0.15;
+        } else {
+          cr.upper.position.y = 1.36 + Math.abs(b) * 0.05;
+          cr.aR.rotation.x = -0.9 + Math.sin(t * 2.8 + cb.phase) * 0.22;
+        }
+      }
+    }
+
 
     // --- LANDMARK 3: THE RUINS (Talisay, Negros Occidental — Built Upright!) ---
     (function buildTheRuins() {
@@ -8612,15 +9595,17 @@
       d_tp_ship: { x: -65.0, z: 127.0, y: 0.48, door: true, rideId: "ship",  label: "Baywalk Galleon" },
       court_ent:{ x:  62.5, z:  19.8, y: 0.45 },
       d_court:  { x:  62.5, z:  27.2, y: 0.48, door: true, openAir: true, faceX:  62.5, faceZ: 41.0, label: "Streetball Court" },
-      // New Attractions: Okada Manila, San Sebastian, Heritage Plazas, The Ruins, MET + Street-Food Plaza, Flagship SM City Nuvali
-      ok_cor_w:    { x: -42.5, z: -19.8, y: 0.45 },
-      ok_cor_n:    { x: -42.5, z: -36.5, y: 0.45 },
-      d_okada_ent: { x: -58.0, z: -36.5, y: 0.45, door: true, openAir: true, faceX: -58.0, faceZ: -53.0, hangSpreadX: 4.5, hangSpreadZ: 0.6, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Okada Manila" },
+      // New Attractions: Switched Okada (N), San Sebastian (S) & AQUA Superclub (center) all facing Roxas Blvd!
+      ok_cor_w:    { x: -72.0, z: -22.5, y: 0.45 },
+      ok_cor_n:    { x: -72.0, z: -53.0, y: 0.45 },
+      d_church:    { x: -71.8, z: -53.0, y: 0.45, door: true, openAir: true, faceX: -57.5, faceZ: -53.0, hangSpreadX: 0.6, hangSpreadZ: 4.0, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "San Sebastian" },
+      aqua_ent:    { x: -72.2, z: -79.0, y: 0.45 },
+      d_aqua_club: { x: -70.6, z: -79.0, y: 0.45, door: true, label: "AQUA Superclub" },
       nw_plaza_s:  { x: -18.1, z: -94.0, y: 0.45 },
-      nw_plaza_w:  { x: -34.0, z: -94.0, y: 0.45 },
-      d_nw_plaza:  { x: -34.0, z: -97.0, y: 0.45, door: true, openAir: true, faceX: -34.0, faceZ: -108.0, hangSpreadX: 4.0, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "NW Heritage Plaza" },
-      church_ent:  { x: -58.5, z: -94.0, y: 0.45 },
-      d_church:    { x: -58.5, z: -96.0, y: 0.45, door: true, openAir: true, faceX: -58.5, faceZ: -108.0, hangSpreadX: 3.8, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "San Sebastian" },
+      nw_plaza_w:  { x: -31.5, z: -94.0, y: 0.45 },
+      d_nw_plaza:  { x: -31.5, z: -97.0, y: 0.45, door: true, openAir: true, faceX: -31.5, faceZ: -108.0, hangSpreadX: 3.6, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 7.5, label: "NW Heritage Plaza" },
+      church_ent:  { x: -72.2, z: -108.0, y: 0.45 },
+      d_okada_ent: { x: -71.6, z: -108.0, y: 0.45, door: true, openAir: true, faceX: -54.0, faceZ: -108.0, hangSpreadX: 0.6, hangSpreadZ: 4.2, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "Okada Manila" },
       ne_ruins_s:  { x:  18.1, z: -94.0, y: 0.45 },
       ruins_ent:   { x:  34.0, z: -94.0, y: 0.45 },
       d_ruins:     { x:  34.0, z: -96.8, y: 0.45, door: true, openAir: true, faceX:  34.0, faceZ: -108.0, hangSpreadX: 3.8, hangSpreadZ: 0.5, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "The Ruins" },
@@ -8649,7 +9634,7 @@
       d_sm_pool:   { x:  46.0, z:  99.0, y: 0.45, door: true, openAir: true, faceX:  46.5, faceZ: 106.0, hangSpreadX: 4.0, hangSpreadZ: 0.6, hangZCenter: true, stayMin: 4.0, stayMax: 8.0, label: "SM Nuvali Pool" },
       d_sm_main:   { x:  69.0, z:  99.0, y: 0.45, door: true, openAir: true, faceX:  69.0, faceZ: 114.0, hangSpreadX: 5.5, hangSpreadZ: 0.6, hangZCenter: true, stayMin: 4.0, stayMax: 8.5, label: "SM City Nuvali" }
     };
-    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court","d_tp_wheel","d_tp_drop","d_tp_ship","d_okada_ent","d_nw_plaza","d_church","d_ruins","d_met","d_sf_kwek","d_sf_isaw","d_sf_fb","d_sf_sorb","d_sf_buko","d_sf_taho","d_sw_plaza","d_sm_pool","d_sm_main"];
+    var PED_DOORS = ["d_nw_lob","d_ne_lob","d_sw_lob","d_se_lob","d_bida","d_sago","d_pares","d_siomai","d_711","d_bake","d_lech","d_arcade","d_park","d_court","d_tp_wheel","d_tp_drop","d_tp_ship","d_okada_ent","d_nw_plaza","d_church","d_aqua_club","d_ruins","d_met","d_sf_kwek","d_sf_isaw","d_sf_fb","d_sf_sorb","d_sf_buko","d_sf_taho","d_sw_plaza","d_sm_pool","d_sm_main"];
     var PED_ADJ = {};
     function linkPed(a, b, crossType) {
       if (!PED_ADJ[a]) PED_ADJ[a] = [];
@@ -8666,14 +9651,14 @@
     linkPed("ne", "sw", "diagWalk");
     // Pure sidewalk paths
     linkPed("nw", "nw_s"); linkPed("nw_s", "d_nw_lob"); linkPed("nw_s", "n_bake_s"); linkPed("n_bake_s", "d_bake");
-    linkPed("n_bake_s", "nw_plaza_s"); linkPed("nw_plaza_s", "nw_plaza_w"); linkPed("nw_plaza_w", "d_nw_plaza"); linkPed("nw_plaza_w", "church_ent"); linkPed("church_ent", "d_church");
+    linkPed("n_bake_s", "nw_plaza_s"); linkPed("nw_plaza_s", "nw_plaza_w"); linkPed("nw_plaza_w", "d_nw_plaza"); linkPed("church_ent", "d_okada_ent");
     linkPed("ne", "ne_s"); linkPed("ne_s", "d_ne_lob");
     linkPed("ne_s", "ne_ruins_s"); linkPed("ne_ruins_s", "ruins_ent"); linkPed("ruins_ent", "d_ruins");
     linkPed("sw", "sw_s"); linkPed("sw_s", "d_sw_lob"); linkPed("sw_s", "sw_plaza_s"); linkPed("sw_plaza_s", "d_sw_plaza");
     linkPed("se", "se_s"); linkPed("se_s", "d_se_lob"); linkPed("se_s", "s_lech_s"); linkPed("s_lech_s", "d_lech");
     linkPed("s_lech_s", "sm_w_ent"); linkPed("sm_w_ent", "sm_prom_w"); linkPed("sm_prom_w", "d_sm_pool"); linkPed("sm_prom_w", "sm_prom_m"); linkPed("sm_prom_m", "d_sm_main");
     linkPed("nw", "nw_mid"); linkPed("nw_mid", "d_bida");
-    linkPed("nw_mid", "ok_cor_w"); linkPed("ok_cor_w", "ok_cor_n"); linkPed("ok_cor_n", "d_okada_ent");
+    linkPed("nw_mid", "ok_cor_w"); linkPed("ok_cor_w", "ok_cor_n"); linkPed("ok_cor_n", "d_church"); linkPed("ok_cor_n", "aqua_ent"); linkPed("aqua_ent", "d_aqua_club"); linkPed("aqua_ent", "church_ent");
     linkPed("ne", "d_arcade"); linkPed("d_arcade", "ne_mid"); linkPed("ne_mid", "d_sago");
     linkPed("ne_mid", "e_711_c"); linkPed("e_711_c", "e_711_f"); linkPed("e_711_f", "d_711");
     linkPed("e_711_f", "met_east_c"); linkPed("met_east_c", "met_plaza_s");
@@ -8720,6 +9705,8 @@
     var SF_STALL_DOORS = ["d_sf_kwek","d_sf_isaw","d_sf_fb","d_sf_sorb","d_sf_buko","d_sf_taho","d_met"];
     function pickRandomOtherDoor(curId, npc) {
       var allowRides = !npc || canNpcRide(npc);
+      // Give AQUA Superclub lively foot traffic (~18% chance to walk in/out from Roxas Blvd!)
+      if (curId !== "d_aqua_club" && Math.random() < 0.18) return "d_aqua_club";
       // Give MET Theater Street-Food Plaza lively foot traffic (~36% chance to visit)
       if (Math.random() < 0.36) {
         var sfOpts = SF_STALL_DOORS.filter(function(id) { return id !== curId; });
@@ -12941,12 +13928,13 @@
         arcDoorL.position.z = (ARCADE_DOME_POS.z - 1.72) - arcDoorOpen * 2.8;
         arcDoorR.position.z = (ARCADE_DOME_POS.z + 1.72) + arcDoorOpen * 2.8;
       }
-      // Auto-sliding Okada Manila lobby doors + gentle chandelier & dealer idle motion
+      // Auto-sliding Okada Manila lobby doors (West-facing Roxas Blvd entrance, slides along Z!)
       if (okadaDoorL && okadaDoorR) {
-        var okWant = Math.hypot(playerGroup.position.x - OKADA_POS.x, playerGroup.position.z - (OKADA_POS.z + 14.0)) < 7.2;
+        var _okEntW = okToWorld(0, 14.0);
+        var okWant = Math.hypot(playerGroup.position.x - _okEntW.x, playerGroup.position.z - _okEntW.z) < 7.2;
         okadaDoorOpen += ((okWant ? 1 : 0) - okadaDoorOpen) * damp(0.16);
-        okadaDoorL.position.x = (OKADA_POS.x - 1.9) - okadaDoorOpen * 3.1;
-        okadaDoorR.position.x = (OKADA_POS.x + 1.9) + okadaDoorOpen * 3.1;
+        okadaDoorL.position.z = (OKADA_POS.z - 1.9) - okadaDoorOpen * 3.1;
+        okadaDoorR.position.z = (OKADA_POS.z + 1.9) + okadaDoorOpen * 3.1;
       }
       if (okadaChandelier && Math.hypot(playerGroup.position.x - OKADA_POS.x, playerGroup.position.z - OKADA_POS.z) < 42) {
         okadaChandelier.rotation.y += dt * 0.25;
@@ -12963,6 +13951,7 @@
           }
         }
       }
+      if (typeof updateAquaClub === "function") updateAquaClub(dt, t, damp);
       if (arcInteriorLight) {
         arcInteriorLight.intensity = Math.hypot(playerGroup.position.x - ARCADE_DOME_POS.x, playerGroup.position.z - ARCADE_DOME_POS.z) < 24 ? 2.2 : 0;
       }
@@ -13744,6 +14733,14 @@
     function pickSmartClickableHit(hits) {
       if (!hits || !hits.length) return null;
       var px = playerGroup.position.x, py = playerGroup.position.y, pz = playerGroup.position.z;
+      var inAqua = !isFlying && px > AQUA_BOUNDS.minX && px < AQUA_BOUNDS.maxX && pz > AQUA_BOUNDS.minZ && pz < AQUA_BOUNDS.maxZ && py < AQUA_BOUNDS.ceilY;
+      if (inAqua) {
+        for (var aqi = 0; aqi < hits.length; aqi++) {
+          var hud = hits[aqi].object && hits[aqi].object.userData;
+          if (hud && hud.title && hud.title.indexOf("DJ Kael") !== -1) return hits[aqi];
+        }
+        return null;
+      }
       var inOkada = !isFlying && px > OKADA_BOUNDS.minX && px < OKADA_BOUNDS.maxX && pz > OKADA_BOUNDS.minZ && pz < OKADA_BOUNDS.maxZ + 0.5 && py < OKADA_BOUNDS.ceilY;
       if (inOkada) {
         for (var oi = 0; oi < hits.length; oi++) {
@@ -14354,15 +15351,17 @@
             var px = playerGroup.position.x, py = playerGroup.position.y, pz = playerGroup.position.z;
             var inArcadeDome = !isFlying && px > 52.8 && px < 75.2 && pz > 67.8 && pz < 88.2 && py < 9.5;
             var inOkadaLobby = !isFlying && px > OKADA_BOUNDS.minX + 0.5 && px < OKADA_BOUNDS.maxX - 0.5 && pz > OKADA_BOUNDS.minZ + 0.5 && pz < OKADA_BOUNDS.maxZ + 0.2 && py < OKADA_BOUNDS.ceilY;
-            var inAnyInterior = inArcadeDome || inOkadaLobby;
-            var hD = Math.cos(cCamPitch) * (inAnyInterior ? Math.min(cCamDist, inOkadaLobby ? 11.4 : 10.2) : cCamDist);
-            var lookUpBoost = Math.max(0, -cCamPitch) * (inAnyInterior ? 8 : 18);
+            var inAquaClub = !isFlying && px > AQUA_BOUNDS.minX + 0.5 && px < AQUA_BOUNDS.maxX - 0.5 && pz > AQUA_BOUNDS.minZ + 0.5 && pz < AQUA_BOUNDS.maxZ - 0.5 && py < AQUA_BOUNDS.ceilY;
+            var inAnyInterior = inArcadeDome || inOkadaLobby || inAquaClub;
+            var intDistCap = inAquaClub ? 12.6 : (inOkadaLobby ? 11.4 : 10.2);
+            var hD = Math.cos(cCamPitch) * (inAnyInterior ? Math.min(cCamDist, intDistCap) : cCamDist);
+            var lookUpBoost = Math.max(0, -cCamPitch) * (inAnyInterior ? 10 : 18);
             var defX = px - Math.sin(cCamYaw) * hD;
-            var defY = Math.max(1.4, py + (inAnyInterior ? 2.8 : 3.2) + Math.sin(cCamPitch) * (inAnyInterior ? Math.min(cCamDist, inOkadaLobby ? 11.4 : 10.2) : cCamDist));
+            var defY = Math.max(1.4, py + (inAnyInterior ? 2.8 : 3.2) + Math.sin(cCamPitch) * (inAnyInterior ? Math.min(cCamDist, intDistCap) : cCamDist));
             var defZ = pz + Math.cos(cCamYaw) * hD;
             var topTilt = 0.28;
             var topX = px - Math.sin(cCamYaw) * (topViewDist * topTilt);
-            var topY = inOkadaLobby ? 9.6 : (inArcadeDome ? 8.7 : Math.max(24, py + topViewDist));
+            var topY = inAquaClub ? 12.4 : (inOkadaLobby ? 9.6 : (inArcadeDome ? 8.7 : Math.max(24, py + topViewDist)));
             var topZ = pz + Math.cos(cCamYaw) * (topViewDist * topTilt);
             var punch = swordCamPunch * (Math.random() - 0.5) * 0.55;
             var gx = defX + (topX - defX) * topViewBlend + punch;
@@ -14378,6 +15377,11 @@
               gx = Math.max(OKADA_BOUNDS.minX + 1.0, Math.min(OKADA_BOUNDS.maxX - 1.0, gx));
               gz = Math.max(OKADA_BOUNDS.minZ + 1.0, Math.min(OKADA_BOUNDS.maxZ - 0.8, gz));
               gy = Math.max(1.8, Math.min(9.6, gy));
+            } else if (inAquaClub) {
+              // Keep camera strictly inside AQUA Party Club walls & below ceiling truss!
+              gx = Math.max(AQUA_BOUNDS.minX + 1.0, Math.min(AQUA_BOUNDS.maxX - 1.0, gx));
+              gz = Math.max(AQUA_BOUNDS.minZ + 1.0, Math.min(AQUA_BOUNDS.maxZ - 1.0, gz));
+              gy = Math.max(1.8, Math.min(12.6, gy));
             }
             camGoalVec.set(gx, gy, gz);
             var cLerp = damp(camRestoreTimer > 0 ? 0.14 : (inAnyInterior ? 0.34 : 0.24));
@@ -14447,7 +15451,8 @@
       var _plP = playerGroup.position;
       var inInteriorLabelsHidden = !isFlying && (
         (_plP.x > 52.8 && _plP.x < 75.2 && _plP.z > 67.8 && _plP.z < 88.2 && _plP.y < 9.5) ||
-        (_plP.x > OKADA_BOUNDS.minX + 0.5 && _plP.x < OKADA_BOUNDS.maxX - 0.5 && _plP.z > OKADA_BOUNDS.minZ + 0.5 && _plP.z < OKADA_BOUNDS.maxZ + 0.2 && _plP.y < OKADA_BOUNDS.ceilY)
+        (_plP.x > OKADA_BOUNDS.minX + 0.5 && _plP.x < OKADA_BOUNDS.maxX - 0.5 && _plP.z > OKADA_BOUNDS.minZ + 0.5 && _plP.z < OKADA_BOUNDS.maxZ + 0.2 && _plP.y < OKADA_BOUNDS.ceilY) ||
+        (_plP.x > AQUA_BOUNDS.minX + 0.5 && _plP.x < AQUA_BOUNDS.maxX - 0.5 && _plP.z > AQUA_BOUNDS.minZ + 0.5 && _plP.z < AQUA_BOUNDS.maxZ - 0.5 && _plP.y < AQUA_BOUNDS.ceilY)
       );
       for (var soi = 0; soi < shopOwners.length; soi++) {
         var so = shopOwners[soi];
@@ -15233,18 +16238,25 @@
       sc.fillStyle = "#e5e7eb"; sc.strokeStyle = "#dc2626"; sc.lineWidth = 1;
       sc.fillRect(bx(51.5), bz(-38), 17 * MM_SCALE, 16 * MM_SCALE);
       sc.strokeRect(bx(51.5), bz(-38), 17 * MM_SCALE, 16 * MM_SCALE);
-      // 5 Iconic Philippine Landmarks (Okada Manila, San Sebastian NW Plaza, The Ruins, Metropolitan Theater, SM Nuvali)
-      sc.fillStyle = "#7c2d64"; sc.strokeStyle = "#e8b44c"; sc.lineWidth = 1.2;
-      sc.fillRect(bx(-72), bz(-67), 28 * MM_SCALE, 28 * MM_SCALE);
-      sc.strokeRect(bx(-72), bz(-67), 28 * MM_SCALE, 28 * MM_SCALE);
-      sc.fillStyle = "#fde68a"; sc.font = "bold 7px Arial"; sc.textAlign = "center"; sc.textBaseline = "middle";
-      sc.fillText("OK", bx(-58), bz(-53));
-      // San Sebastian Church (open NW plaza — completely clear of Roxas Blvd!)
+      // Roxas Blvd West-facing landmarks: San Sebastian (S), AQUA Superclub (mid), Okada Manila (N)!
       sc.fillStyle = "#a7d3be"; sc.strokeStyle = "#1f303b"; sc.lineWidth = 1;
-      sc.fillRect(bx(-69.5), bz(-121), 22 * MM_SCALE, 26 * MM_SCALE);
-      // Heritage Fountain Pocket Plaza (NW)
+      sc.fillRect(bx(-70.5), bz(-64), 26 * MM_SCALE, 22 * MM_SCALE);
+      sc.strokeRect(bx(-70.5), bz(-64), 26 * MM_SCALE, 22 * MM_SCALE);
+      // AQUA Party Club (glowing electric purple/magenta/neon-green superclub!)
+      sc.fillStyle = "#4c1d95"; sc.strokeStyle = "#ff2aa6"; sc.lineWidth = 1.4;
+      sc.fillRect(bx(-69), bz(-92), 26 * MM_SCALE, 26 * MM_SCALE);
+      sc.strokeRect(bx(-69), bz(-92), 26 * MM_SCALE, 26 * MM_SCALE);
+      sc.fillStyle = "#00ff99"; sc.font = "bold 5px Arial"; sc.textAlign = "center"; sc.textBaseline = "middle";
+      sc.fillText("AQUA", bx(-56), bz(-79));
+      // Okada Manila (switched North, facing Roxas Blvd!)
+      sc.fillStyle = "#7c2d64"; sc.strokeStyle = "#e8b44c"; sc.lineWidth = 1.2;
+      sc.fillRect(bx(-68), bz(-122), 28 * MM_SCALE, 28 * MM_SCALE);
+      sc.strokeRect(bx(-68), bz(-122), 28 * MM_SCALE, 28 * MM_SCALE);
+      sc.fillStyle = "#fde68a"; sc.font = "bold 7px Arial"; sc.textAlign = "center"; sc.textBaseline = "middle";
+      sc.fillText("OK", bx(-54), bz(-108));
+      // Heritage Fountain Pocket Plaza (NW, shifted East)
       sc.fillStyle = "#3b7a44";
-      sc.fillRect(bx(-44), bz(-118), 20 * MM_SCALE, 20 * MM_SCALE);
+      sc.fillRect(bx(-39), bz(-118), 15 * MM_SCALE, 20 * MM_SCALE);
       // South Heritage Garden Plaza (SW)
       sc.fillStyle = "#3b7a44";
       sc.fillRect(bx(-44), bz(98), 20 * MM_SCALE, 20 * MM_SCALE);
@@ -17041,7 +18053,7 @@
     arcTone(180 + p * 140, 0.09, "triangle", 0.05 + p * 0.04, 90);
   }
   function poolStartStrike(angle, power) {
-    if (power < 0.06) { poolSyncPowerUI(0); return; }
+    if (power < 0.04) { poolSyncPowerUI(0); return; }
     poolStrikeAngle = angle;
     poolStrikePower = power;
     poolStrikeAnim = 0.14;
@@ -17768,6 +18780,15 @@
     }
     return null;
   }
+  var poolPullLocked = false;
+  function poolIsNearCueStick(pt, cue) {
+    if (!cue) return false;
+    var bDx = -Math.cos(poolAimAngle), bDy = -Math.sin(poolAimAngle);
+    var rx = pt.x - cue.x, ry = pt.y - cue.y;
+    var along = rx * bDx + ry * bDy;
+    var perp = Math.abs(rx * (-bDy) + ry * bDx);
+    return along >= PR + 2 && along <= PR + 225 && perp <= 24;
+  }
   function poolReleaseActiveDrag(fireShot) {
     if (poolMovingCue) {
       var cue = poolGetCue();
@@ -17779,13 +18800,13 @@
       if (poolCanvas) poolCanvas.style.cursor = "grab";
     }
     if (poolCuePulling) {
-      poolCuePulling = false; poolPullOrigin = null; poolActivePtrId = null;
-      if (fireShot && poolPower >= 0.06 && poolState === "aim" && poolTurn === "player") poolStartStrike(poolAimAngle, poolPower);
+      poolCuePulling = false; poolPullLocked = false; poolPullOrigin = null; poolActivePtrId = null;
+      if (fireShot && poolPower >= 0.04 && poolState === "aim" && poolTurn === "player") poolStartStrike(poolAimAngle, poolPower);
       else { poolPower = 0; poolSyncPowerUI(0); }
     }
     if (poolSliderPull) {
       poolSliderPull = false;
-      if (fireShot && poolPower >= 0.06 && poolState === "aim" && poolTurn === "player") poolStartStrike(poolAimAngle, poolPower);
+      if (fireShot && poolPower >= 0.04 && poolState === "aim" && poolTurn === "player") poolStartStrike(poolAimAngle, poolPower);
       else { poolPower = 0; poolSyncPowerUI(0); }
     }
     poolSpinDrag = false;
@@ -17795,26 +18816,35 @@
   }
   if (poolCanvas) {
     poolCanvas.addEventListener("pointerdown", function(ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
       if (activeArcGame !== "pool" || poolState !== "aim" || poolTurn !== "player") return;
+      ev.preventDefault();
       var pt = poolCanvasPt(ev);
       var cue = poolGetCue(); if (!cue) return;
       poolActivePtrId = ev.pointerId;
-      if (poolBallInHand && Math.hypot(pt.x - cue.x, pt.y - cue.y) <= PR + 18) {
+      // Ball-in-hand grab only directly on the cue ball face (never hijacks clicks on the cue tip/shaft!)
+      var cueDist = Math.hypot(pt.x - cue.x, pt.y - cue.y);
+      if (poolBallInHand && cueDist <= PR + 4) {
         poolMovingCue = true;
         poolDragGhost = { x: cue.x, y: cue.y, valid: true };
         poolCanvas.style.cursor = "grabbing";
         poolTryCapture(poolCanvas, ev.pointerId);
         return;
       }
-      poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+      // Clicking directly on the cue stick keeps current aim locked & immediately pulls back to charge!
+      if (poolIsNearCueStick(pt, cue)) {
+        poolPullLocked = true;
+      } else {
+        if (cueDist >= 4) poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+        poolPullLocked = false;
+      }
       poolCuePulling = true;
       poolPullOrigin = pt;
       poolPower = 0;
+      poolSyncPowerUI(0);
       poolTryCapture(poolCanvas, ev.pointerId);
     });
-    poolCanvas.addEventListener("lostpointercapture", function() {
-      if (poolMovingCue || poolCuePulling) poolReleaseActiveDrag(false);
-    });
+    poolCanvas.addEventListener("dragstart", function(ev) { ev.preventDefault(); });
   }
   window.addEventListener("pointermove", function(ev) {
     if (activeArcGame !== "pool") return;
@@ -17846,18 +18876,33 @@
     }
     if (poolCuePulling && poolPullOrigin) {
       var bDx = -Math.cos(poolAimAngle), bDy = -Math.sin(poolAimAngle);
-      var proj = (pt.x - poolPullOrigin.x) * bDx + (pt.y - poolPullOrigin.y) * bDy;
-      // Only lock aim into pull-back shot charging once player clearly pulls backward (>10px)
-      if (proj <= 10 && poolPower < 0.04) {
-        poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
-        poolPullOrigin = pt;
-      } else {
-        poolPower = Math.max(0, Math.min(1, Math.max(0, proj - 8) / 150));
-        poolSyncPowerUI(poolPower);
+      var dx = pt.x - poolPullOrigin.x, dy = pt.y - poolPullOrigin.y;
+      var proj = dx * bDx + dy * bDy;
+      var perp = Math.abs(dx * (-bDy) + dy * bDx);
+      // Anchor poolPullOrigin while pulling back so slow/fine drags NEVER stall at 0%!
+      if (!poolPullLocked) {
+        if (proj >= 6) {
+          poolPullLocked = true;
+        } else if (perp > 12 || proj < -10) {
+          if (Math.hypot(pt.x - cue.x, pt.y - cue.y) >= 4) {
+            poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+          }
+          poolPullOrigin = pt;
+          return;
+        } else {
+          return;
+        }
       }
+      // Once locked, keep charging cleanly even for tiny slow movements, or unlock only if pushed all the way back to origin
+      poolPower = Math.max(0, Math.min(1, Math.max(0, proj - 2) / 145));
+      poolSyncPowerUI(poolPower);
+      poolCanvas.style.cursor = "grabbing";
     } else {
-      poolCanvas.style.cursor = (poolBallInHand && Math.hypot(pt.x - cue.x, pt.y - cue.y) <= PR + 18) ? "grab" : "crosshair";
-      poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+      var cueHover = Math.hypot(pt.x - cue.x, pt.y - cue.y);
+      if (poolBallInHand && cueHover <= PR + 4) poolCanvas.style.cursor = "grab";
+      else if (poolIsNearCueStick(pt, cue)) poolCanvas.style.cursor = "grab";
+      else poolCanvas.style.cursor = "crosshair";
+      if (cueHover >= 4) poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
     }
   });
   window.addEventListener("pointerup", function(ev) {
@@ -17881,13 +18926,12 @@
   }
   if (poolCueTrack) {
     poolCueTrack.addEventListener("pointerdown", function(ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
       if (activeArcGame !== "pool" || poolState !== "aim" || poolTurn !== "player") return;
+      ev.preventDefault();
       poolSliderPull = true;
       poolTryCapture(poolCueTrack, ev.pointerId);
       poolUpdateSlider(ev);
-    });
-    poolCueTrack.addEventListener("lostpointercapture", function() {
-      if (poolSliderPull) poolReleaseActiveDrag(false);
     });
   }
   var poolSpinBall = document.getElementById("poolSpinBall");
@@ -17903,8 +18947,12 @@
     poolSyncSpinUI();
   }
   if (poolSpinBall) {
-    poolSpinBall.addEventListener("pointerdown", function(ev) { poolSpinDrag = true; poolTryCapture(poolSpinBall, ev.pointerId); poolUpdateSpin(ev); });
-    poolSpinBall.addEventListener("lostpointercapture", function() { poolSpinDrag = false; });
+    poolSpinBall.addEventListener("pointerdown", function(ev) {
+      ev.preventDefault();
+      poolSpinDrag = true;
+      poolTryCapture(poolSpinBall, ev.pointerId);
+      poolUpdateSpin(ev);
+    });
   }
   window.openPoolGame = function() {
     activeArcGame = "pool"; window.__arcModalOpen = true;
