@@ -257,23 +257,23 @@
   body.world-mode.world-hud-hidden .world-npc-prompt{bottom:20px}
   body.world-mode.world-paused .world-npc-prompt,body.world-mode.world-paused .world-hover-pill,body.world-mode.world-paused .world-flight-bar,body.world-mode.world-paused .shop-dialog-panel{display:none!important}
   body.world-mode.in-shop-talk .world-npc-prompt,body.world-mode.in-shop-talk .world-flight-bar{display:none!important}
-  .world-flight-bar{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1328;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.95);border:1px solid rgba(0,229,204,.68);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:6px 12px;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
+  .world-flight-bar{position:fixed;bottom:220px;left:50%;transform:translateX(-50%);z-index:1328;display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.95);border:1px solid rgba(0,229,204,.68);border-left:4px solid var(--imperial-gold);clip-path:var(--cut-sm);padding:6px 12px;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
   body.world-mode.is-flying .world-flight-bar{display:inline-flex}
   body.world-mode.world-hud-hidden .world-flight-bar{display:none!important}
   .wfb-alt{font-family:var(--font-mono);font-size:.76rem;font-weight:800;color:#7efae9;letter-spacing:.06em;min-width:74px;text-align:center;user-select:none}
   .wfb-btn{background:var(--metal-recessed);border:1px solid rgba(217,154,78,.62);color:var(--brass-bright);font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:5px 11px;border-radius:2px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:background .12s ease,border-color .12s ease,color .12s ease}
   .wfb-btn:hover,.wfb-btn.pressed{background:rgba(0,229,204,.2);border-color:#00e5cc;color:#fff}
   .wfb-sep{color:rgba(255,255,255,.22);font-family:var(--font-mono);font-size:.72rem;user-select:none}
-  .world-ride-bar{position:fixed;bottom:168px;left:50%;transform:translateX(-50%);z-index:1335;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.94);border:1px solid rgba(240,189,117,.75);border-left:4px solid #f97316;clip-path:var(--cut-sm);padding:7px 14px;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
+  .world-ride-bar{position:fixed;bottom:220px;left:50%;transform:translateX(-50%);z-index:1335;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:94vw;background:rgba(10,16,24,.95);border:1px solid rgba(240,189,117,.75);border-left:4px solid #f97316;clip-path:var(--cut-sm);padding:7px 14px;box-shadow:0 10px 26px rgba(0,0,0,.85);transition:bottom .18s ease}
   body.world-mode.is-riding .world-ride-bar{display:inline-flex}
   body.world-mode.world-paused .world-ride-bar{display:none!important}
-  body.world-mode.world-hud-hidden .world-ride-bar{bottom:20px}
+  body.world-mode.world-hud-hidden .world-ride-bar{bottom:20px!important}
   body.world-mode.is-riding .world-npc-prompt,body.world-mode.is-riding .world-flight-bar{display:none!important}
   .wrb-name{font-family:var(--font-mono);font-size:.78rem;font-weight:800;color:#fde68a;letter-spacing:.05em}
   .wrb-hint{font-family:var(--font-mono);font-size:.70rem;color:#cbd5e1}
   .wrb-exit{background:rgba(184,56,50,.92);border:1px solid #f59e0b;color:#fff;font-family:var(--font-mono);font-size:.72rem;font-weight:800;padding:4px 11px;border-radius:2px;cursor:pointer}
   .wrb-exit:hover{background:#dc2626}
-  .wwb-bar{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:1310;display:none;align-items:center;gap:8px;background:rgba(10,16,24,.94);border:1px solid rgba(240,189,117,.72);border-top:2px solid #e63b2e;clip-path:var(--cut-sm);padding:6px 12px;box-shadow:0 10px 28px rgba(0,0,0,.85);font-family:var(--font-mono);color:#e2e8f0}
+  .wwb-bar{position:fixed;bottom:210px;left:50%;transform:translateX(-50%);z-index:1310;display:none;align-items:center;gap:8px;background:rgba(10,16,24,.94);border:1px solid rgba(240,189,117,.72);border-top:2px solid #e63b2e;clip-path:var(--cut-sm);padding:6px 12px;box-shadow:0 10px 28px rgba(0,0,0,.85);font-family:var(--font-mono);color:#e2e8f0}
   body.world-mode.sword-drawn .wwb-bar{display:flex}
   body.world-mode.is-flying .wwb-bar,body.world-mode.is-riding .wwb-bar,body.world-mode.in-hover-race .wwb-bar,body.world-mode.world-paused .wwb-bar,body.world-mode.world-hud-hidden .wwb-bar{display:none!important}
   .wwb-btn{background:rgba(24,34,48,.95);border:1px solid rgba(240,189,117,.58);color:#fde68a;font-family:var(--font-mono);font-size:.70rem;font-weight:800;padding:4px 9px;border-radius:2px;cursor:pointer;white-space:nowrap}
@@ -816,6 +816,29 @@
   <span id="okadaAudioLbl" style="color:#f0bd75;font-weight:700;margin-right:2px;">✨ OKADA LOUNGE · CHILL JAZZ</span>
   <button type="button" class="wfb-btn" id="okadaAudioBtn" onclick="toggleOkadaAudio()" style="padding:4px 8px;font-size:.64rem;border-color:#f0bd75;color:#fde68a;">🔊 Music ON</button>
 </div>
+<div id="foodSitBar" style="position:fixed;bottom:220px;left:50%;transform:translateX(-50%);z-index:1332;display:none;align-items:center;gap:10px;background:rgba(20,16,12,0.95);border:1px solid #f59e0b;border-left:4px solid #fbbf24;clip-path:var(--cut-sm);padding:7px 14px;font-family:var(--font-mono);color:#fef3c7;box-shadow:0 10px 26px rgba(0,0,0,0.85);">
+  <span id="foodSitLbl" style="font-size:.76rem;font-weight:800;">🪑 Seated · Enjoying your meal</span>
+  <button type="button" class="wrb-exit" onclick="standUpFromTable()" style="background:#b45309;border-color:#fde047;">E / WASD · Stand Up</button>
+</div>
+<div id="foodStallModal" style="position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,0.72);padding:16px;" onclick="if(event.target===this)closeFoodStallModal()">
+  <div style="width:min(460px,94vw);background:linear-gradient(180deg,rgba(24,20,18,0.98),rgba(14,12,12,0.98));border:2px solid #f59e0b;border-radius:10px;padding:18px 20px;color:#fef3c7;font-family:var(--font-mono);box-shadow:0 20px 55px rgba(0,0,0,0.88);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid rgba(251,191,36,0.35);padding-bottom:10px;margin-bottom:12px;">
+      <div>
+        <div id="fsmTitle" style="font-size:1.05rem;font-weight:900;color:#fde68a;">🍜 Food Stall</div>
+        <div id="fsmSub" style="font-size:.68rem;color:#cbd5e1;">Order fresh food &amp; eat at the table!</div>
+      </div>
+      <div style="text-align:right;">
+        <div id="fsmWallet" style="font-size:.82rem;font-weight:900;color:#86efac;">₱500</div>
+        <button type="button" onclick="closeFoodStallModal()" style="margin-top:4px;background:#7f1d1d;border:1px solid #f87171;color:#fff;font-size:.66rem;padding:2px 8px;border-radius:4px;cursor:pointer;">✕ Close</button>
+      </div>
+    </div>
+    <div id="fsmItems" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;">
+      <span id="fsmHeld" style="font-size:.70rem;color:#fde68a;">🍽️ Tray: Empty</span>
+      <button type="button" id="fsmSitBtn" onclick="sitNearestFoodTableFromModal()" style="background:#0f766e;border:1px solid #2dd4bf;color:#fff;font-weight:800;font-size:.74rem;padding:6px 12px;border-radius:6px;cursor:pointer;">🪑 Sit at Table</button>
+    </div>
+  </div>
+</div>
 <div class="world-ride-bar" id="worldRideBar" role="region" aria-label="Theme Park Ride Controls">
   <span class="wrb-name" id="wrbRideName">🎡 Bayside Eye</span>
   <span class="wfb-sep">|</span>
@@ -1342,6 +1365,26 @@
       <button type="button" class="arc-btn" onclick="orderJollibeeMeal('6-pc. Chickenjoy Bucket',499)" style="text-align:left;padding:10px;border-color:#ffd600;color:#1c1917;background:linear-gradient(135deg,#ffd600,#f59e0b);">🪣 <b>Chickenjoy Bucket</b><br><span style="font-size:.62rem;color:#451a03;">Barkada Feast (6 pcs) · ₱499</span></button>
     </div>
     <div id="jlbOrderNote" style="font-size:.76rem;color:#fef08a;padding:8px 10px;margin-top:6px;background:rgba(0,0,0,0.22);border-radius:6px;border-left:3px solid #ffd600;">Good evening! Welcome to Jollibee — ano pong order natin?</div>
+  </div>
+</div>
+<!-- JOLLIBEE NPC & MASCOT INTERACTION MODAL -->
+<div class="arc-overlay" id="jlbNpcModal" role="dialog" aria-modal="true" aria-label="Jollibee Chat" onclick="if(event.target===this) closeJollibeeNpc()">
+  <div class="arc-card" style="max-width:520px;width:94vw;border-color:#ffd600;background:linear-gradient(165deg,rgba(145,18,28,0.98),rgba(88,10,18,0.98));box-shadow:0 0 36px rgba(255,214,0,0.22);">
+    <div class="arc-head" style="border-bottom-color:rgba(255,214,0,0.38);">
+      <div>
+        <div class="arc-sub" id="jlbNpcRole" style="color:#ffd600;">JOLLIBEE // GUEST</div>
+        <div class="arc-title" id="jlbNpcName" style="color:#fffdf5;">🐝 Bea</div>
+      </div>
+      <button type="button" class="arc-btn danger" onclick="closeJollibeeNpc()">✕ Close</button>
+    </div>
+    <div id="jlbNpcQuote" style="padding:12px 14px;margin:10px 0 8px;background:rgba(255,255,255,0.08);border-left:3px solid #ffd600;border-radius:6px;font-size:.92rem;color:#fffdf5;">"Ang crispy ng Chickenjoy dito sa Roxas Blvd!"</div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button type="button" class="arc-btn" onclick="jlbNpcReact('share')" style="border-color:#ffd600;color:#fffdf5;background:rgba(255,214,0,0.20);">🍗 Share Gravy / Fries</button>
+      <button type="button" class="arc-btn" onclick="jlbNpcReact('selfie')" style="border-color:#fde047;color:#fef08a;">📸 Snap Selfie</button>
+      <button type="button" class="arc-btn" onclick="jlbNpcNextLine()">💬 Chat More</button>
+      <button type="button" class="arc-btn" onclick="closeJollibeeNpc(true);openJollibeeMenu();" style="border-color:#86efac;color:#dcfce7;">🛒 Order Menu</button>
+    </div>
+    <div id="jlbNpcStatus" style="font-size:.72rem;color:#fef08a;margin-top:8px;min-height:16px;"></div>
   </div>
 </div>
 <!-- OKADA VIP BACCARAT -->
@@ -2635,8 +2678,8 @@
     if (card) card.classList.add("hero-open");
     window.syncPauseMenuUI();
   };
-  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); };
-  window.exitWorldView = function() { if (worldCamControl && worldCamControl.captureBeforeExit) worldCamControl.captureBeforeExit(); if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk","sword-drawn","in-arena-wave","in-hover-race","is-riding"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
+  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
+  window.exitWorldView = function() { if (worldCamControl && worldCamControl.captureBeforeExit) worldCamControl.captureBeforeExit(); if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); if (typeof window.closeFoodStallModal === "function") window.closeFoodStallModal(); if (typeof window.standUpFromTable === "function") window.standUpFromTable(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk","sword-drawn","in-arena-wave","in-hover-race","is-riding"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
   window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
   window.toggleWorldFlight = function() { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.toggleFlight(); };
@@ -3996,8 +4039,20 @@
       cx.fillStyle = "rgba(240,189,117,0.34)"; for (var d = 0; d < 512; d += 96) cx.fillRect(d, 125, 46, 5);
       var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 1); t.anisotropy = maxAniso; return t;
     }
-    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(182, 40), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadEWTex(), roughness: 0.74, metalness: 0.14 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(7, 0.01, 0); scene.add(roadEW);
-    var groundSides = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 })); groundSides.rotation.x = -Math.PI / 2; groundSides.position.set(116, -0.12, 0); scene.add(groundSides);
+    var roadEW = new THREE.Mesh(new THREE.PlaneGeometry(167.8, 40), new THREE.MeshStandardMaterial({ color: 0xffffff, map: mkRoadEWTex(), roughness: 0.74, metalness: 0.14 })); roadEW.rotation.x = -Math.PI / 2; roadEW.position.set(-0.1, 0.01, 0); scene.add(roadEW);
+    // Ground plane split cleanly around BOTH InLife B1 ramp cutouts:
+    // North EXIT ramp (x: 83.8..99.8, z: -18.0..-11.0) & South ENTRANCE ramp (x: 83.8..99.8, z: 11.0..18.0)
+    var _gSidesMat = new THREE.MeshStandardMaterial({ color: 0x161e2b, roughness: 0.88, metalness: 0.06 });
+    [
+      { w: 187.8, d: 440, x: -10.1, z: 0 },
+      { w: 236.2, d: 440, x: 217.9, z: 0 },
+      { w: 16.0, d: 202.0, x: 91.8, z: -119.0 },
+      { w: 16.0, d: 22.0, x: 91.8, z: 0 },
+      { w: 16.0, d: 202.0, x: 91.8, z: 119.0 }
+    ].forEach(function(gp) {
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(gp.w, gp.d), _gSidesMat);
+      m.rotation.x = -Math.PI / 2; m.position.set(gp.x, -0.12, gp.z); scene.add(m);
+    });
 
     var stripeMat = new THREE.MeshBasicMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.92 }), stripeGeo = new THREE.PlaneGeometry(1.1, 3.4), scrambleG = new THREE.Group(); scrambleG.position.y = 0.03;
     for (var sIdx = -14; sIdx <= 14; sIdx += 2.8) {
@@ -6412,7 +6467,7 @@
     var JLB_BOUNDS = { minX: -67.8, maxX: -52.2, minZ: -39.3, maxZ: -21.7, ceilY: 9.2 };
     function jlbToWorld(lx, lz) { return { x: JLB_POS.x - lz, z: JLB_POS.z + lx }; }
     var jlbGroupRef = null, jlbDoorL = null, jlbDoorR = null, jlbDoorOpen = 0;
-    var jlbStations = [], nearestJlbStation = null;
+    var jlbStations = [], nearestJlbStation = null, jlbActiveNpc = null, nearestJlbNpc = null, jlbStaticNpcs = [];
     var jlbMascotArmR = null, jlbCrewRigs = [], jlbDiners = [], jlbWalkers = [];
     var jlbOrdersCount = 0;
 
@@ -6567,6 +6622,49 @@
       var nt = document.getElementById("jlbOrderNote"); if (nt) nt.textContent = "Order #" + claim + ": " + name + " (₱" + price + ") — Serving hot! Enjoy your Jollibee meal! 🐝🍗";
       jlbPlayChime();
       playerReactType = "cheer"; playerReactTimer = 2.0;
+    };
+    window.openJollibeeNpc = function(info) {
+      if (!info) return;
+      unlockJlbAudio();
+      jlbActiveNpc = info;
+      info._li = info._li || 0;
+      if (typeof window.__setActiveArcGame === "function") window.__setActiveArcGame("jlb_npc");
+      else window.__arcModalOpen = true;
+      window.__jlbOpenedAt = performance.now();
+      var m = document.getElementById("jlbNpcModal"); if (m) m.classList.add("open");
+      var rn = document.getElementById("jlbNpcRole"); if (rn) rn.textContent = "JOLLIBEE // " + (info.role || "GUEST").toUpperCase();
+      var nn = document.getElementById("jlbNpcName"); if (nn) nn.textContent = (info.icon || "😊") + " " + (info.name || "Jollibee Guest");
+      var q = document.getElementById("jlbNpcQuote"); if (q) q.textContent = '"' + info.lines[info._li] + '"';
+      var st = document.getElementById("jlbNpcStatus"); if (st) st.textContent = "";
+      jlbPlayChime();
+    };
+    window.closeJollibeeNpc = function(quiet) {
+      var curG = (typeof window.getActiveArcGame === "function") ? window.getActiveArcGame() : null;
+      if (curG === "jlb_npc") {
+        if (typeof window.__setActiveArcGame === "function") window.__setActiveArcGame(null);
+        else window.__arcModalOpen = false;
+      }
+      var m = document.getElementById("jlbNpcModal"); if (m) m.classList.remove("open");
+      if (!quiet) jlbPlayChime();
+    };
+    window.jlbNpcNextLine = function() {
+      if (!jlbActiveNpc || !jlbActiveNpc.lines || !jlbActiveNpc.lines.length) return;
+      jlbActiveNpc._li = ((jlbActiveNpc._li || 0) + 1) % jlbActiveNpc.lines.length;
+      var q = document.getElementById("jlbNpcQuote"); if (q) q.textContent = '"' + jlbActiveNpc.lines[jlbActiveNpc._li] + '"';
+      jlbPlayChime();
+    };
+    window.jlbNpcReact = function(kind) {
+      jlbPlayChime();
+      if (kind === "share") {
+        var st = document.getElementById("jlbNpcStatus");
+        if (st) st.textContent = "Yey! Salamat sa gravy at fries — Bida ang Saya! 🍗✨";
+        playerReactType = "fistbump"; playerReactTimer = 2.0;
+        if (typeof showDojoToast === "function") showDojoToast("🍗 Shared gravy & fries with " + (jlbActiveNpc ? jlbActiveNpc.name : "Jollibee crew") + "!");
+      } else {
+        window.closeJollibeeNpc(true);
+        playerReactType = "wave"; playerReactTimer = 2.6;
+        if (typeof showDojoToast === "function") showDojoToast("📸 Selfie snapped with " + (jlbActiveNpc ? jlbActiveNpc.name : "Jollibee") + "! Bida ang Saya!");
+      }
     };
 
     // --- Okada Manila Relaxing Social Hotel Lounge Jazz Music (Web Audio) ---
@@ -6925,6 +7023,22 @@
       var mThumbR = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), mGlossWhite); mThumbR.position.set(0.62, 0.56, 0.12); jlbMascotArmR.add(mThumbR);
 
       mascot.add(mLegL, mLegR, mBelly, mYellowBand, mChest, mShirt, mLapL, mLapR, mBowL, mBowR, mBowC, mHeadGrp, mArmLGrp, jlbMascotArmR);
+      var mHitInfo = {
+        name: "Jollibee Mascot",
+        icon: "🐝",
+        role: "Roxas Blvd Official Mascot",
+        lines: [
+          "Hi kaibigan! Welcome sa Jollibee Roxas Blvd — Bida ang Saya!",
+          "Nagugutom ka na? Pasok na sa loob, bagong luto ang Chickenjoy at Jolly Spaghetti!",
+          "Tara selfie muna bago ka um-order ng 6-pc. Chickenjoy Bucket!"
+        ]
+      };
+      var mHit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 4.2, 1.9), new THREE.MeshBasicMaterial({ visible: false }));
+      mHit.position.set(0, 2.0, 0);
+      mHit.userData = { kind: "jlbNpc", npcInfo: mHitInfo };
+      mascot.add(mHit); clickableMeshes.push(mHit);
+      var mWPos = jlbToWorld(-4.0, 9.2);
+      jlbStaticNpcs.push({ wx: mWPos.x, wz: mWPos.z, npcInfo: mHitInfo });
       // "OPEN 24 HOURS" poster + A-frame menu board + planter boxes
       var openTex = mkJlbSignTex(256, 256, "24 HRS", "OPEN DAILY", "#0c2e59", "#ffd600", "#ffffff");
       var openSign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: openTex, side: THREE.DoubleSide }));
@@ -7024,6 +7138,11 @@
       var flw = jlbToWorld(-5.28, 7.62); addCollider(flw.x, flw.z, 0.9, 6.7, 0, 9.8);
       var frw = jlbToWorld( 5.28, 7.62); addCollider(frw.x, frw.z, 0.9, 6.7, 0, 9.8);
       var cw = jlbToWorld(0, -3.95); addCollider(cw.x, cw.z, 1.6, 10.8, 0, 2.2);
+      // Prop & facade colliders so player never clips through Jollibee mascot, planters, menu A-frame, or kiosks
+      var _jmCol = jlbToWorld(-4.0, 9.05); addCollider(_jmCol.x, _jmCol.z, 1.45, 1.45, 0, 4.2);
+      var _jaCol = jlbToWorld(-2.65, 9.2); addCollider(_jaCol.x, _jaCol.z, 0.45, 1.15, 0, 2.1);
+      [-6.8, 6.2].forEach(function(px) { var _jpCol = jlbToWorld(px, 10.7); addCollider(_jpCol.x, _jpCol.z, 1.25, 3.4, 0, 1.8); });
+      [4.9, 6.2].forEach(function(kx) { var _jkCol = jlbToWorld(kx, -0.4); addCollider(_jkCol.x, _jkCol.z, 0.65, 0.85, 0, 2.5); });
       addCollider(JLB_POS.x, JLB_POS.z, 16.4, 18.2, 9.2, 11.2); // Roof slab when flying
     })();
 
@@ -7050,12 +7169,25 @@
       }
       for (var di = 0; di < jlbDiners.length; di++) {
         var dn = jlbDiners[di], dr = dn.rig;
-        var cyc = (t * 1.25 + dn.phase) % 3.6;
-        var lift = cyc < 1.35 ? Math.sin((cyc / 1.35) * Math.PI) : 0;
-        dr.aR.rotation.x = -1.15 - lift * 0.92;
-        dr.aL.rotation.x = -0.82 + Math.sin(t * 1.6 + dn.phase) * 0.12;
-        dr.head.rotation.x = -lift * 0.16 + Math.sin(t * 2.4 + dn.phase) * 0.04;
-        dr.upper.position.y = dr.upperBaseY + Math.sin(t * 1.8 + dn.phase) * 0.025;
+        var cyc = (t * 1.25 + dn.phase) % 3.2;
+        var lift = cyc < 1.45 ? Math.sin((cyc / 1.45) * Math.PI) : 0;
+        var chew = (cyc >= 1.45 && cyc < 2.6) ? Math.sin(t * 13 + dn.phase) * 0.065 : 0;
+        dr.aR.rotation.x = -1.12 - lift * 0.94;
+        dr.aR.rotation.z = -0.18 - lift * 0.28;
+        dr.aL.rotation.x = -0.90 + Math.sin(t * 1.6 + dn.phase) * 0.08;
+        dr.aL.rotation.z = 0.22;
+        dr.head.rotation.x = -lift * 0.14 + 0.10 + chew;
+        dr.upper.position.y = dr.upperBaseY + Math.sin(t * 1.8 + dn.phase) * 0.025 + Math.abs(chew) * 0.18;
+        if (dr.foodProp) dr.foodProp.rotation.x = -dr.aR.rotation.x * 0.92;
+        if (dr.steamPuffs) {
+          for (var spj = 0; spj < dr.steamPuffs.length; spj++) {
+            var pfj = dr.steamPuffs[spj];
+            var stj = (t * 0.9 + dn.phase + spj * 0.5) % 1.0;
+            pfj.position.y = 0.24 + stj * 0.42;
+            pfj.scale.setScalar(0.55 + stj * 0.95);
+            pfj.material.opacity = Math.sin(stj * Math.PI) * 0.55;
+          }
+        }
       }
       for (var wi2 = 0; wi2 < jlbWalkers.length; wi2++) {
         var w = jlbWalkers[wi2], p = w.rig.grp.position;
@@ -7378,8 +7510,23 @@
     // =========================================================================
     // EAST DISTRICT LANDMARK: INSULAR LIFE CORPORATE CENTRE + MINI PARKING LOT
     // =========================================================================
-    var INLIFE_POS = { x: 112, z: 0 };
+    var INLIFE_POS = { x: 118, z: 0 };
+    var INLIFE_B1 = { minX: 99.6, maxX: 134.0, minZ: -21.0, maxZ: 21.0, floorY: -4.20, ceilY: -0.20, rampMinX: 83.8, rampMaxX: 99.8, entMinZ: 11.0, entMaxZ: 18.0, exitMinZ: -18.0, exitMaxZ: -11.0 };
     var PARKING_BOUNDS = { minX: 82, maxX: 124, minZ: -46, maxZ: -22 };
+    function getInLifeB1GroundY(x, z, curY) {
+      // On South ENTRANCE ramp or North EXIT ramp (only when near surface or underground)
+      var onEntRamp = x >= INLIFE_B1.rampMinX && x <= INLIFE_B1.rampMaxX + 0.5 && z >= INLIFE_B1.entMinZ && z <= INLIFE_B1.entMaxZ;
+      var onExitRamp = x >= INLIFE_B1.rampMinX && x <= INLIFE_B1.rampMaxX + 0.5 && z >= INLIFE_B1.exitMinZ && z <= INLIFE_B1.exitMaxZ;
+      if ((onEntRamp || onExitRamp) && curY < 1.35) {
+        var frac = Math.max(0, Math.min(1, (x - INLIFE_B1.rampMinX) / (INLIFE_B1.rampMaxX - INLIFE_B1.rampMinX)));
+        return 0.08 + frac * (INLIFE_B1.floorY - 0.08);
+      }
+      // Inside underground B1 parking deck
+      if (x >= INLIFE_B1.minX - 0.4 && x <= INLIFE_B1.maxX && z >= INLIFE_B1.minZ && z <= INLIFE_B1.maxZ && curY < -1.1) {
+        return INLIFE_B1.floorY;
+      }
+      return null;
+    }
     var inLifeGlassMat = null, inLifeEmissiveLights = [];
     var inLifeLampGlowMat = null;
 
@@ -7630,20 +7777,25 @@
       var mLeaf = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.65, metalness: 0.04 });
       var mLeafBright = new THREE.MeshStandardMaterial({ color: 0x4caf50, roughness: 0.62, metalness: 0.04 });
 
-      // 1) East Corporate Plaza Apron + Drop-Off Driveway (flush transitions from roadEW)
-      var plazaApron = new THREE.Mesh(
-        new THREE.BoxGeometry(50, 0.28, 46),
-        new THREE.MeshStandardMaterial({ color: 0x2f3640, roughness: 0.78, metalness: 0.14 })
-      );
-      plazaApron.position.set(107, 0.10, 0);
-      scene.add(plazaApron);
+      // 1) East Corporate Plaza Apron framing BOTH B1 Basement Parking Ramps (South Entrance & North Exit!)
+      var mPlazaApron = new THREE.MeshStandardMaterial({ color: 0x2f3640, roughness: 0.78, metalness: 0.14 });
+      [
+        { w: 36.2, d: 46.0, x: 117.9, z: 0 },      // East plaza under shifted InLife towers
+        { w: 17.8, d: 5.0,  x: 90.9,  z: -20.5 },  // North outer strip beside Exit ramp
+        { w: 17.8, d: 22.0, x: 90.9,  z: 0 },      // Central drop-off plaza between ramps
+        { w: 17.8, d: 5.0,  x: 90.9,  z: 20.5 }    // South outer strip beside Entrance ramp
+      ].forEach(function(ap) {
+        var pm = new THREE.Mesh(new THREE.BoxGeometry(ap.w, 0.28, ap.d), mPlazaApron);
+        pm.position.set(ap.x, 0.10, ap.z);
+        scene.add(pm);
+      });
 
-      // Raised sidewalk plinth right under the building footprint
+      // Raised sidewalk plinth right under the shifted Insular Life twin towers footprint
       var bldgPlinth = new THREE.Mesh(
         new THREE.BoxGeometry(24, 0.34, 42),
         new THREE.MeshStandardMaterial({ color: 0x767c84, roughness: 0.74, metalness: 0.12 })
       );
-      bldgPlinth.position.set(113, 0.24, 0);
+      bldgPlinth.position.set(119, 0.24, 0);
       scene.add(bldgPlinth);
 
       // Black-and-yellow striped driveway drop-off curbs along North & South edge of front plaza
@@ -7840,14 +7992,14 @@
 
       scene.add(il);
 
-      // Solid colliders for Insular Life towers, podium & front planter (keep front drop-off driveway walkable!)
-      addCollider(114, -11.4, 16.5, 16.8, 0, 62); // North tower
-      addCollider(114, 11.4, 16.5, 16.8, 0, 62);  // South tower
-      addCollider(112, 0, 14.5, 11.8, 0, 16);     // Central podium lobby
-      addCollider(101.6, 0, 4.8, 12.2, 0, 7.2);   // Front planter & gold sign monument
+      // Solid colliders for shifted Insular Life towers, podium & front planter (keep front drop-off & ramps clear!)
+      addCollider(120, -11.4, 16.5, 16.8, 0, 62); // North tower
+      addCollider(120, 11.4, 16.5, 16.8, 0, 62);  // South tower
+      addCollider(118, 0, 14.5, 11.8, 0, 16);     // Central podium lobby
+      addCollider(107.6, 0, 4.8, 12.2, 0, 7.2);   // Front planter & gold sign monument
 
-      // Subtle clean ornamental curb trees flanking South edge of Insular Life (never blocking signage!)
-      [[90, 25.5], [104, 27.5]].forEach(function(pt) {
+      // Subtle clean ornamental curb trees flanking South edge of Insular Life (clear of BladeArena minZ=28!)
+      [[90, 22.8], [104, 23.2]].forEach(function(pt) {
         var pg = new THREE.Group(); pg.position.set(pt[0], 0.24, pt[1]);
         var pBox = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 2.6), mMidStone); pBox.position.y = 0.3;
         var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 5.2, 7), new THREE.MeshStandardMaterial({ color: 0x6b5344, roughness: 0.88 })); trunk.position.y = 3.0;
@@ -8031,6 +8183,220 @@
         scene.add(pole, arm, lamp);
         addCollider(lp[0], lp[1], 0.55, 0.55, 0, 6.4);
       });
+
+      // 4) INLIFE B1 BASEMENT PARKING (Dual-Ramp Underground Deck beneath Insular Life Twin Towers!)
+      // South Ramp (z: +11..+18) = ENTRANCE ▼ (feeds directly from ew_outer Eastbound lane z=+11.8)
+      // North Ramp (z: -18..-11) = EXIT ▲ (merges directly back into ew_outer Westbound lane z=-11.8)
+      (function buildInLifeBasementParking() {
+        var B = INLIFE_B1;
+        var bGrp = new THREE.Group();
+        scene.add(bGrp);
+        var mConc = new THREE.MeshStandardMaterial({ color: 0x3b424c, roughness: 0.86, metalness: 0.08 });
+        var mConcWall = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.82, metalness: 0.08 });
+        var mCeilB1 = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.90, metalness: 0.12 });
+        var mLedB1 = new THREE.MeshBasicMaterial({ color: 0xe6f6ff });
+        var mLedWarm = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        var mRailB1 = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.42, metalness: 0.65 });
+
+        function mkB1SignTex(w, h, bg, border, title, sub, subCol) {
+          var c = document.createElement("canvas"); c.width = w; c.height = h; var cx = c.getContext("2d");
+          cx.fillStyle = bg; cx.fillRect(0, 0, w, h);
+          cx.strokeStyle = border; cx.lineWidth = 8; cx.strokeRect(4, 4, w - 8, h - 8);
+          cx.fillStyle = "#ffffff"; cx.textAlign = "center"; cx.textBaseline = "middle";
+          cx.font = "900 " + Math.round(h * 0.34) + "px 'Rajdhani', Arial, sans-serif";
+          cx.fillText(title, w * 0.5, sub ? h * 0.38 : h * 0.52);
+          if (sub) {
+            cx.fillStyle = subCol || "#facc15";
+            cx.font = "800 " + Math.round(h * 0.21) + "px 'Share Tech Mono', monospace";
+            cx.fillText(sub, w * 0.5, h * 0.72);
+          }
+          return new THREE.CanvasTexture(c);
+        }
+
+        // B1 Epoxy Floor Texture (parking bays + central circulation arrows + "B1 INLIFE" stencil)
+        var b1FloorTex = (function() {
+          var c = document.createElement("canvas"); c.width = 1024; c.height = 1024; var cx = c.getContext("2d");
+          cx.fillStyle = "#262d38"; cx.fillRect(0, 0, 1024, 1024);
+          // Subtle epoxy speckles
+          for (var n = 0; n < 2400; n++) {
+            var v = 34 + Math.floor(Math.random() * 20);
+            cx.fillStyle = "rgb(" + v + "," + (v + 5) + "," + (v + 12) + ")";
+            cx.fillRect(Math.random() * 1024, Math.random() * 1024, 3, 3);
+          }
+          // Drive loop lane markings (South IN -> East curve -> North OUT)
+          cx.strokeStyle = "rgba(250,204,21,0.58)"; cx.lineWidth = 8; cx.setLineDash([28, 22]);
+          cx.beginPath(); cx.moveTo(40, 840); cx.lineTo(840, 840); cx.lineTo(840, 184); cx.lineTo(40, 184); cx.stroke();
+          cx.setLineDash([]);
+          // Painted parking bays (Center island rows B1-01..B1-04 & East wall bays)
+          cx.strokeStyle = "#facc15"; cx.lineWidth = 6;
+          for (var b = 0; b < 5; b++) {
+            var bx0 = 130 + b * 120;
+            cx.strokeRect(bx0, 340, 110, 160);
+            cx.strokeRect(bx0, 524, 110, 160);
+            cx.fillStyle = "rgba(255,255,255,0.65)"; cx.font = "bold 24px monospace"; cx.textAlign = "center";
+            cx.fillText("B1-0" + (b + 1), bx0 + 55, 425);
+            cx.fillText("B1-0" + (b + 6), bx0 + 55, 610);
+          }
+          cx.fillStyle = "rgba(125,211,252,0.78)"; cx.font = "900 44px 'Rajdhani', Arial, sans-serif"; cx.textAlign = "center";
+          cx.fillText("INLIFE  B1  PARKING", 430, 895);
+          cx.fillText("EXIT  ▲  TO  BLVD", 430, 130);
+          var t = new THREE.CanvasTexture(c);
+          try { t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy() || 1); } catch (e) {}
+          return t;
+        })();
+
+        // Main Underground Deck Floor & Ceiling
+        var deckW = B.maxX - B.minX, deckD = B.maxZ - B.minZ;
+        var deckCX = (B.minX + B.maxX) * 0.5, deckCZ = (B.minZ + B.maxZ) * 0.5;
+        var deckFloor = new THREE.Mesh(
+          new THREE.PlaneGeometry(deckW, deckD),
+          new THREE.MeshStandardMaterial({ map: b1FloorTex, roughness: 0.62, metalness: 0.14 })
+        );
+        deckFloor.rotation.x = -Math.PI / 2;
+        deckFloor.position.set(deckCX, B.floorY, deckCZ);
+        deckFloor.userData = { kind: "parking", title: "InLife B1 Basement Parking", desc: "Dual-Ramp Underground Deck · Live Entry & Exit Traffic" };
+        clickableMeshes.push(deckFloor);
+        bGrp.add(deckFloor);
+
+        var deckCeil = new THREE.Mesh(new THREE.BoxGeometry(deckW, 0.28, deckD), mCeilB1);
+        deckCeil.position.set(deckCX, B.ceilY, deckCZ);
+        bGrp.add(deckCeil);
+
+        // Underground Perimeter Walls (West wall leaves South & North ramp portals wide open!)
+        var wallH = B.ceilY - B.floorY + 0.2, wallCY = (B.ceilY + B.floorY) * 0.5;
+        var wNorth = new THREE.Mesh(new THREE.BoxGeometry(deckW, wallH, 0.5), mConcWall); wNorth.position.set(deckCX, wallCY, B.minZ);
+        var wSouth = new THREE.Mesh(new THREE.BoxGeometry(deckW, wallH, 0.5), mConcWall); wSouth.position.set(deckCX, wallCY, B.maxZ);
+        var wEast  = new THREE.Mesh(new THREE.BoxGeometry(0.5, wallH, deckD), mConcWall); wEast.position.set(B.maxX, wallCY, deckCZ);
+        var wWestMid = new THREE.Mesh(new THREE.BoxGeometry(0.5, wallH, 22.0), mConcWall); wWestMid.position.set(B.minX, wallCY, 0);
+        var wWestN = new THREE.Mesh(new THREE.BoxGeometry(0.5, wallH, 3.0), mConcWall); wWestN.position.set(B.minX, wallCY, -19.5);
+        var wWestS = new THREE.Mesh(new THREE.BoxGeometry(0.5, wallH, 3.0), mConcWall); wWestS.position.set(B.minX, wallCY, 19.5);
+        bGrp.add(wNorth, wSouth, wEast, wWestMid, wWestN, wWestS);
+        // Underground-only perimeter colliders (maxY = -0.3 so upper plaza walking is 100% unaffected!)
+        addCollider(deckCX, B.minZ, deckW, 0.8, B.floorY - 0.5, -0.3);
+        addCollider(deckCX, B.maxZ, deckW, 0.8, B.floorY - 0.5, -0.3);
+        addCollider(B.maxX, deckCZ, 0.8, deckD, B.floorY - 0.5, -0.3);
+        addCollider(B.minX, 0, 0.8, 22.0, B.floorY - 0.5, -0.3);
+
+        // Bright Overhead LED Strip Lights + Subtle PointLight so B1 looks crisp and inviting!
+        for (var lx = 104; lx <= 128; lx += 8) {
+          [-14.5, 0, 14.5].forEach(function(lz) {
+            var led = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.12, 0.42), lz === 0 ? mLedWarm : mLedB1);
+            led.position.set(lx, B.ceilY - 0.18, lz);
+            bGrp.add(led);
+          });
+        }
+        var b1Light = new THREE.PointLight(0xdff6ff, 1.35, 58, 1.4);
+        b1Light.position.set(116, B.ceilY - 0.8, 0);
+        bGrp.add(b1Light);
+
+        // 4 Hazard-Striped Structural Columns inside B1 (keeps drive lanes wide & clear!)
+        [[106.5, -7.8], [106.5, 7.8], [122.0, -7.8], [122.0, 7.8]].forEach(function(cp) {
+          var col = new THREE.Mesh(new THREE.BoxGeometry(1.1, wallH, 1.1), mConc);
+          col.position.set(cp[0], wallCY, cp[1]);
+          var hz = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.15, 1.16), mHazard);
+          hz.position.set(cp[0], B.floorY + 1.1, cp[1]);
+          bGrp.add(col, hz);
+          addCollider(cp[0], cp[1], 1.3, 1.3, B.floorY - 0.2, -0.3);
+        });
+
+        // Glowing InLife Tower Elevator Lobby Core along East Wall (B1 -> LOBBY)
+        var elevFrame = new THREE.Mesh(new THREE.BoxGeometry(1.0, 3.2, 6.2), mSilverLight);
+        elevFrame.position.set(B.maxX - 0.6, B.floorY + 1.6, 0);
+        var elevDoorL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.5, 1.8), mLobbyGlass); elevDoorL.position.set(B.maxX - 1.12, B.floorY + 1.25, -1.2);
+        var elevDoorR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.5, 1.8), mLobbyGlass); elevDoorR.position.set(B.maxX - 1.12, B.floorY + 1.25, 1.2);
+        var elevSign = new THREE.Mesh(
+          new THREE.PlaneGeometry(5.6, 1.0),
+          new THREE.MeshBasicMaterial({ map: mkB1SignTex(512, 112, "#0f2744", "#f0bd75", "INLIFE ELEVATOR LOBBY", "B1 · ACCESS TO TOWERS A & B", "#7dd3fc"), side: THREE.DoubleSide })
+        );
+        elevSign.rotation.y = -Math.PI / 2; elevSign.position.set(B.maxX - 1.16, B.floorY + 3.45, 0);
+        elevDoorL.userData = elevDoorR.userData = elevFrame.userData = { kind: "parking", title: "InLife B1 Elevator Lobby", desc: "Direct lift access from B1 Basement to Twin Towers" };
+        clickableMeshes.push(elevDoorL, elevDoorR, elevFrame);
+        bGrp.add(elevFrame, elevDoorL, elevDoorR, elevSign);
+
+        // 5 Detailed Parked Cars neatly tucked in Center B1 Bays (leaving full loop lane open!)
+        function addB1ParkedCar(cx, cz, ry, colHex, isSuv) {
+          var cg = new THREE.Group(); cg.position.set(cx, B.floorY, cz); cg.rotation.y = ry;
+          var bm = new THREE.MeshStandardMaterial({ color: colHex, roughness: 0.28, metalness: 0.56 });
+          var bw = isSuv ? 2.2 : 2.08, bl = isSuv ? 4.8 : 4.55, bh = isSuv ? 1.05 : 0.85, ch = isSuv ? 1.0 : 0.85;
+          var body = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bl), bm); body.position.y = 0.42 + bh * 0.5;
+          var cab = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.22, ch, bl * 0.55), bm); cab.position.set(0, 0.42 + bh + ch * 0.46, -0.2);
+          var gls = new THREE.Mesh(new THREE.BoxGeometry(bw - 0.16, ch * 0.65, bl * 0.48), mCarGlass); gls.position.set(0, 0.42 + bh + ch * 0.48, -0.2);
+          cg.add(body, cab, gls);
+          [[-bw*0.48, 1.4], [bw*0.48, 1.4], [-bw*0.48, -1.4], [bw*0.48, -1.4]].forEach(function(wp) {
+            var tr = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.28, 10), mTire);
+            tr.rotation.z = Math.PI / 2; tr.position.set(wp[0], 0.42, wp[1]); cg.add(tr);
+          });
+          body.userData = { kind: "parking", title: isSuv ? "B1 Parked SUV" : "B1 Parked Sedan", desc: "Insular Life B1 Basement Parking" };
+          clickableMeshes.push(body);
+          bGrp.add(cg);
+          addCollider(cx, cz, bw + 0.15, bl + 0.15, B.floorY, B.floorY + 2.4);
+        }
+        addB1ParkedCar(110.2, -3.5, 0, 0xe2e8f0, false);
+        addB1ParkedCar(115.6, -3.5, 0, 0x3b82f6, true);
+        addB1ParkedCar(110.2,  3.5, Math.PI, 0xdc2626, false);
+        addB1ParkedCar(115.6,  3.5, Math.PI, 0x0f766e, false);
+        addB1ParkedCar(121.0,  3.5, Math.PI, 0xd99a4e, true);
+
+        // Helper to build BOTH open-air sloped Concrete Ramps (South ENTRANCE ▼ & North EXIT ▲)
+        function buildBasementRamp(zMin, zMax, isEntrance) {
+          var zC = (zMin + zMax) * 0.5, zW = zMax - zMin;
+          var rLen = B.rampMaxX - B.rampMinX; // 16.0m
+          var dy = B.floorY - 0.08;           // -4.28m
+          var hyp = Math.hypot(rLen, dy);
+          var slopeAng = Math.atan2(dy, rLen); // negative (~ -0.261 rad)
+
+          // Ribbed concrete ramp deck slab
+          var deck = new THREE.Mesh(new THREE.BoxGeometry(hyp + 0.5, 0.32, zW), mConc);
+          deck.position.set((B.rampMinX + B.rampMaxX) * 0.5, (0.08 + B.floorY) * 0.5 - 0.16, zC);
+          deck.rotation.z = slopeAng;
+          bGrp.add(deck);
+
+          // Retaining concrete side walls running cleanly from surface down to B1 floor
+          [zMin, zMax].forEach(function(wz) {
+            var sw = new THREE.Mesh(new THREE.BoxGeometry(rLen + 0.6, Math.abs(dy) + 0.7, 0.48), mConcWall);
+            sw.position.set((B.rampMinX + B.rampMaxX) * 0.5, B.floorY * 0.5, wz);
+            bGrp.add(sw);
+            // Yellow/black hazard coping + surface guardrail so pedestrians never fall into the ramp trench!
+            var rail = new THREE.Mesh(new THREE.BoxGeometry(rLen, 0.95, 0.18), mRailB1);
+            rail.position.set((B.rampMinX + B.rampMaxX) * 0.5, 0.68, wz + (wz === zMin ? -0.18 : 0.18));
+            bGrp.add(rail);
+            var hBand = new THREE.Mesh(new THREE.BoxGeometry(rLen, 0.16, 0.52), mHazard);
+            hBand.position.set((B.rampMinX + B.rampMaxX) * 0.5, 0.18, wz);
+            bGrp.add(hBand);
+            addCollider((B.rampMinX + B.rampMaxX) * 0.5, wz, rLen + 0.4, 0.65, B.floorY - 0.5, 1.3);
+          });
+
+          // Overhead LED Portal Arch + "2.2M CLEARANCE" bar + Raised Boom Barrier at West Boulevard entry
+          var pG = new THREE.Group(); pG.position.set(B.rampMinX + 0.6, 0.08, zC);
+          var pColN = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.4, 0.42), mConc); pColN.position.set(0, 2.2, -zW * 0.5);
+          var pColS = new THREE.Mesh(new THREE.BoxGeometry(0.42, 4.4, 0.42), mConc); pColS.position.set(0, 2.2,  zW * 0.5);
+          var signColor = isEntrance ? "#0f3c7d" : "#7c2d12";
+          var accentCol = isEntrance ? "#facc15" : "#fb923c";
+          var pSign = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 1.45, zW + 0.6),
+            new THREE.MeshBasicMaterial({ map: mkB1SignTex(512, 144, signColor, accentCol, isEntrance ? "B1 BASEMENT · ENTRANCE ▼" : "B1 BASEMENT · EXIT ▲", isEntrance ? "2.2M CLEARANCE · INLIFE" : "YIELD TO BOULEVARD TRAFFIC", isEntrance ? "#7dd3fc" : "#fed7aa") })
+          );
+          pSign.position.set(0, 4.25, 0);
+          var cBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, zW - 0.4), mHazard); cBar.position.set(0, 3.18, 0);
+          var bArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, zW - 1.2), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+          bArm.position.set(0.35, 2.15, isEntrance ? -zW * 0.38 : zW * 0.38);
+          bArm.rotation.x = isEntrance ? -0.92 : 0.92; // Raised open so traffic flows smoothly!
+          pG.add(pColN, pColS, pSign, cBar, bArm);
+          pSign.userData = { kind: "parking", title: isEntrance ? "InLife B1 Entrance" : "InLife B1 Exit", desc: isEntrance ? "Walk or watch cars drive down into B1!" : "Exit ramp back up to East-West Boulevard" };
+          clickableMeshes.push(pSign);
+          bGrp.add(pG);
+          addCollider(B.rampMinX + 0.6, zC, 0.85, zW + 0.6, 3.05, 5.2);
+          // Warm guide lights down the ramp side wall
+          [87.5, 92.5, 97.5].forEach(function(rx) {
+            var rf = (rx - B.rampMinX) / rLen;
+            var rLamp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.16), mLedB1);
+            rLamp.position.set(rx, 0.08 + rf * dy + 1.5, zMin + 0.30);
+            bGrp.add(rLamp);
+          });
+        }
+        buildBasementRamp(B.entMinZ, B.entMaxZ, true);   // South = ENTRANCE ▼
+        buildBasementRamp(B.exitMinZ, B.exitMaxZ, false); // North = EXIT ▲
+      })();
     })();
 
     var marqueeTex = (function(){ var c=document.createElement("canvas"); c.width=512; c.height=48; var cx=c.getContext("2d"); cx.fillStyle="#0d1420"; cx.fillRect(0,0,512,48); cx.fillStyle="#f0bd75"; cx.font="bold 20px monospace"; cx.fillText("▶ LIVE DIGITAL DISPLAY // SHIBUYA SECTOR-09 // CLICK FOR DETAILS ",10,31); var t=new THREE.CanvasTexture(c); t.wrapS=THREE.RepeatWrapping; return t; })();
@@ -8050,8 +8416,8 @@
       // District 3: North Avenue & Citadel Approach (spaced ~26m apart on building-side clear zones)
       {name:"Docusign",label:"DOCUSIGN",jp:"電子印鑑",sub:"SEB // NICKNAMES OK",tag:"NORTH AVE INFO",ac:"#f0bd75",bg:"rgba(34,20,10,0.96)",w:11.2,h:5.8,x:-21.8,y:8.2,z:-82.0,ry:Math.PI/2,sector:"North Ave W",pedestal:true},
       {name:"Camunda",label:"CAMUNDA",jp:"龍脈機構",sub:"SEB // NO BREAKS",tag:"NORTH AVE INFO",ac:"#fc5d35",bg:"rgba(34,12,14,0.96)",w:11.2,h:5.8,x:21.8,y:8.2,z:-82.0,ry:-Math.PI/2,sector:"North Ave E",pedestal:true},
-      {name:"SideFX",label:"SIDEFX",jp:"幻術造形",sub:"SEB // TEXTBOOKS OK",tag:"WEST BLVD INFO",ac:"#ff6b3d",bg:"rgba(36,14,10,0.96)",w:11.2,h:5.8,x:-60.0,y:7.8,z:-20.2,ry:0,sector:"West Blvd N",pedestal:true},
-      {name:"VastData",label:"VAST DATA",jp:"無限蔵",sub:"SEB // NAME CHANGE OK",tag:"EAST BLVD INFO",ac:"#00e5cc",bg:"rgba(8,26,30,0.96)",w:11.2,h:5.8,x:60.0,y:7.8,z:-20.2,ry:0,sector:"East Blvd N",pedestal:true},
+      {name:"SideFX",label:"SIDEFX",jp:"幻術造形",sub:"SEB // TEXTBOOKS OK",tag:"WEST BLVD INFO",ac:"#ff6b3d",bg:"rgba(36,14,10,0.96)",w:11.2,h:5.8,x:-60.0,y:7.8,z:-18.8,ry:0,sector:"West Blvd N",pedestal:true},
+      {name:"VastData",label:"VAST DATA",jp:"無限蔵",sub:"SEB // NAME CHANGE OK",tag:"EAST BLVD INFO",ac:"#00e5cc",bg:"rgba(8,26,30,0.96)",w:11.2,h:5.8,x:60.0,y:7.8,z:-18.8,ry:0,sector:"East Blvd N",pedestal:true},
       // District 4: South Courtyard Open-Space Info Kiosks (between z=39 and z=48, zero monorail overhead!)
       {name:"NRPP",label:"NRPP",jp:"精密査証",sub:"SEB // 15-MIN BREAK",tag:"SOUTH PLAZA INFO",ac:"#f0bd75",bg:"rgba(30,22,12,0.96)",w:10.8,h:5.6,x:-20.4,y:7.4,z:43.0,ry:Math.PI/2,sector:"South Plaza W",pedestal:true},
       {name:"BMC",label:"BMC",jp:"機巧城",sub:"SEB // DOCS & BREAK OK",tag:"SOUTH PLAZA INFO",ac:"#ff914d",bg:"rgba(32,18,12,0.96)",w:10.8,h:5.6,x:20.4,y:7.4,z:43.0,ry:-Math.PI/2,sector:"South Plaza E",pedestal:true},
@@ -8112,6 +8478,16 @@
       roofLabel.rotation.x = -Math.PI/2; roofLabel.position.set(0, h/2 + 0.52, -0.05);
       grp.add(roofLabel);
       scene.add(grp);
+      // Solid colliders for billboard struts & elevated sign panel (zero player/hoverbike clipping)
+      var _cbCos = Math.abs(Math.cos(cfg.ry)), _cbSin = Math.abs(Math.sin(cfg.ry));
+      addCollider(cfg.x, cfg.z, _cbCos * (w + 0.7) + _cbSin * 0.9, _cbSin * (w + 0.7) + _cbCos * 0.9, Math.max(0, cfg.y - h / 2 - 0.8), cfg.y + h / 2 + 0.6);
+      if (cfg.pedestal) {
+        [-w * 0.34, w * 0.34].forEach(function(lx) {
+          var sx = cfg.x + Math.cos(cfg.ry) * lx - Math.sin(cfg.ry) * 0.26;
+          var sz = cfg.z - Math.sin(cfg.ry) * lx - Math.cos(cfg.ry) * 0.26;
+          addCollider(sx, sz, 0.75, 0.75, 0, Math.max(2.0, cfg.y - h / 2));
+        });
+      }
 
       var pIdx=findPolicyIdxByName(cfg.name);
       scr.userData={kind:"policy",policyIndex:pIdx,clientName:cfg.name,sector:cfg.sector,group:grp};
@@ -8863,6 +9239,37 @@
       addCollider(st.x, st.z, cw, cd, 0, 6.4);
       var oSpec = SHOP_OWNER_SPECS[sIdx];
       if (oSpec) buildShopOwnerMesh(oSpec, st);
+      // Add an interactive wooden dining table + 2 stools beside every main food stall so players can actually buy & sit!
+      if (!window.sittableTables) window.sittableTables = [];
+      (function buildStallDiningTable() {
+        var cosR = Math.cos(st.ry), sinR = Math.sin(st.ry);
+        var tblPos = [
+          [-39.9, -24.0], // BidaBee Chicken (East sidewalk, clear of Jollibee & roadEW)
+          [ 39.9, -24.0], // Sago Republic (West sidewalk, clear of 7-Eleven & roadEW)
+          [-39.9,  24.0], // Pares ni Bossing (East sidewalk, clear of roadEW)
+          [ 39.9,  24.0], // Siomai Tambayan (West sidewalk, clear of roadEW)
+          [-22.4, -63.4], // Tita Julie's Bakery (West sidewalk, clear of roadNS)
+          [ 22.4,  63.4]  // Lechon ni Mang Boy (East sidewalk, clear of roadNS)
+        ][sIdx] || [st.x + sinR * 4.5 + cosR * 3.1, st.z + cosR * 4.5 - sinR * 3.1];
+        var tx = tblPos[0], tz = tblPos[1];
+        var tg = new THREE.Group(); tg.position.set(tx, 0, tz); tg.rotation.y = st.ry;
+        var mWoodT = new THREE.MeshStandardMaterial({ color: 0x7c4a28, roughness: 0.72 });
+        var mLegT = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.52, metalness: 0.5 });
+        var tTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.3), mWoodT); tTop.position.set(0, 1.12, 0);
+        var tPed = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.28), mLegT); tPed.position.set(0, 0.56, 0);
+        var tBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 0.75), mLegT); tBase.position.set(0, 0.04, 0);
+        var sL = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.62, 8), mWoodT); sL.position.set(0, 0.31, 0.98);
+        var sR = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.62, 8), mWoodT); sR.position.set(0, 0.31, -0.98);
+        var tray = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.42), accM); tray.position.set(0, 1.20, 0);
+        tg.add(tTop, tPed, tBase, sL, sR, tray);
+        var seatWX = tx + sinR * 0.98, seatWZ = tz + cosR * 0.98;
+        var tblInfo = { id: "stall_tbl_" + sIdx, label: st.n + " Table", stallBrand: st.n, tx: tx, tz: tz, seatX: seatWX, seatZ: seatWZ, seatY: 0.0, faceRy: Math.atan2(tx - seatWX, tz - seatWZ) };
+        window.sittableTables.push(tblInfo);
+        tTop.userData = sL.userData = sR.userData = { kind: "foodTable", table: tblInfo };
+        clickableMeshes.push(tTop, sL, sR);
+        scene.add(tg);
+        addCollider(tx, tz, Math.abs(Math.sin(st.ry)) > 0.5 ? 1.4 : 2.15, Math.abs(Math.sin(st.ry)) > 0.5 ? 2.15 : 1.4, 0, 1.35);
+      })();
     });
 
     // =========================================================================
@@ -8922,6 +9329,11 @@
           stool.position.set(64.0 + sp[0], 0.44, tz + sp[1]); pg.add(stool);
         });
         addCollider(64.0, tz, 2.7, 2.1, 0, 1.5);
+        if (!window.sittableTables) window.sittableTables = [];
+        var metTbl = { id: "met_tbl_" + Math.abs(tz), label: "MET Night Market Table", stallBrand: "Mang Karding's Fishball", tx: 64.0, tz: tz, seatX: 62.9, seatZ: tz + 1.15, seatY: 0.12, faceRy: Math.atan2(1.1, -1.15) };
+        window.sittableTables.push(metTbl);
+        tbl.userData = { kind: "foodTable", table: metTbl };
+        clickableMeshes.push(tbl);
       });
 
       // 6 Detailed Filipino Street-Food Carts + Auto-Fitted Signs + 6 Interactive Vendors
@@ -11236,34 +11648,80 @@
     (function populateExtraVenueNpcs() {
       var makeNpc = window.buildDetailedWorldNpc;
       if (!makeNpc) return;
-      function attachFoodProp(rig, kind) {
+      function makeVisibleMealMesh(kind, customCol) {
         var g = new THREE.Group();
-        if (kind === "drink" || kind === "milktea" || kind === "buko" || kind === "taho") {
-          var cupCol = kind === "milktea" ? 0xc084fc : (kind === "buko" ? 0x86efac : (kind === "taho" ? 0xfef3c7 : 0x00e5ff));
-          var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.075, 0.28, 8), new THREE.MeshStandardMaterial({ color: cupCol, roughness: 0.32 }));
-          var straw = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.20, 6), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
-          straw.position.set(0, 0.20, 0); g.add(cup, straw);
-        } else if (kind === "skewer" || kind === "isaw") {
-          var stick = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.42, 6), new THREE.MeshStandardMaterial({ color: 0xd6b17c }));
-          var meat = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.10), new THREE.MeshStandardMaterial({ color: kind === "isaw" ? 0x9a3412 : 0xfacc15 }));
-          meat.position.y = 0.08; g.add(stick, meat);
-        } else if (kind === "cone") {
-          var cone = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 7), new THREE.MeshStandardMaterial({ color: 0xd9a05b }));
-          cone.rotation.x = Math.PI;
-          var scoop = new THREE.Mesh(new THREE.SphereGeometry(0.095, 8, 8), new THREE.MeshStandardMaterial({ color: 0xc084fc }));
-          scoop.position.y = 0.14; g.add(cone, scoop);
-        } else if (kind === "burger") {
-          var bun = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.12, 8), new THREE.MeshStandardMaterial({ color: 0xd99445 }));
-          g.add(bun);
-        } else {
-          // Chickenjoy / Pares / Siomai / Bakery bowl or box
-          var bowlCol = kind === "chicken" ? 0xcc1825 : (kind === "pares" ? 0x78350f : 0xfde68a);
-          var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.16, 8), new THREE.MeshStandardMaterial({ color: bowlCol }));
-          var foodTop = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
-          foodTop.position.y = 0.08; g.add(bowl, foodTop);
+        var steamPuffs = [];
+        function addSteam(ox, oz) {
+          for (var si = 0; si < 2; si++) {
+            var sm = new THREE.Mesh(
+              new THREE.SphereGeometry(0.085, 6, 6),
+              new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, depthWrite: false })
+            );
+            sm.position.set(ox + (si === 0 ? -0.04 : 0.05), 0.28 + si * 0.18, oz);
+            g.add(sm);
+            steamPuffs.push(sm);
+          }
         }
-        g.position.set(0, -1.04, 0.18); g.rotation.x = -0.35;
+        if (kind === "drink" || kind === "milktea" || kind === "buko" || kind === "taho") {
+          var cupCol = customCol || (kind === "milktea" ? 0xc084fc : (kind === "buko" ? 0x86efac : (kind === "taho" ? 0xfef3c7 : 0x38bdf8)));
+          var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.105, 0.42, 10), new THREE.MeshStandardMaterial({ color: cupCol, roughness: 0.28 }));
+          var lid = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, transparent: true, opacity: 0.85 }));
+          lid.position.y = 0.20;
+          var straw = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.34, 6), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+          straw.position.set(0.02, 0.30, 0); straw.rotation.z = -0.14;
+          var band = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.125, 0.09, 10), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+          band.position.y = -0.04;
+          g.add(cup, lid, straw, band);
+        } else if (kind === "skewer" || kind === "isaw") {
+          var stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.68, 6), new THREE.MeshStandardMaterial({ color: 0xd6b17c }));
+          stick.position.y = 0.16; g.add(stick);
+          for (var bk = 0; bk < 4; bk++) {
+            var ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), new THREE.MeshStandardMaterial({ color: kind === "isaw" ? (bk % 2 === 0 ? 0x9a3412 : 0xb45309) : (bk % 2 === 0 ? 0xfacc15 : 0xf59e0b), roughness: 0.45 }));
+            ball.scale.set(1.05, 0.82, 1.05);
+            ball.position.y = 0.06 + bk * 0.135; g.add(ball);
+          }
+          addSteam(0, 0);
+        } else if (kind === "cone") {
+          var cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.72 }));
+          cone.rotation.x = Math.PI;
+          var scoop1 = new THREE.Mesh(new THREE.SphereGeometry(0.135, 8, 8), new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.4 }));
+          scoop1.position.y = 0.19;
+          var scoop2 = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
+          scoop2.position.set(0.03, 0.31, 0.02);
+          g.add(cone, scoop1, scoop2);
+        } else if (kind === "burger") {
+          var bBot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.065, 10), new THREE.MeshStandardMaterial({ color: 0xd99445 }));
+          var patty = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0x5c2d16 })); patty.position.y = 0.06;
+          var letc = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.028, 10), new THREE.MeshStandardMaterial({ color: 0x22c55e })); letc.position.y = 0.098;
+          var bTop = new THREE.Mesh(new THREE.SphereGeometry(0.195, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.52), new THREE.MeshStandardMaterial({ color: 0xe69e43 })); bTop.position.y = 0.10;
+          g.add(bBot, patty, letc, bTop);
+          addSteam(0, 0);
+        } else {
+          // Steaming Chickenjoy / Pares / Siomai / Bakery bowl with rice, crispy meat & spoon/chopsticks
+          var bowlCol = customCol || (kind === "chicken" ? 0xcc1825 : (kind === "pares" ? 0x78350f : 0xfde68a));
+          var bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.175, 0.21, 10), new THREE.MeshStandardMaterial({ color: bowlCol, roughness: 0.42 }));
+          var rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.02, 6, 12), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+          rim.rotation.x = Math.PI / 2; rim.position.y = 0.105;
+          var rice = new THREE.Mesh(new THREE.SphereGeometry(0.165, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.65 }));
+          rice.scale.set(1.05, 0.65, 1.05); rice.position.set(-0.07, 0.10, 0.02);
+          var meatCol = kind === "chicken" ? 0xd97706 : (kind === "pares" ? 0x5c2d16 : 0xf59e0b);
+          var meat = new THREE.Mesh(new THREE.SphereGeometry(0.145, 8, 6), new THREE.MeshStandardMaterial({ color: meatCol, roughness: 0.5 }));
+          meat.scale.set(1.25, 0.72, 0.9); meat.position.set(0.08, 0.13, -0.02);
+          var utensil = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.015), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 }));
+          utensil.position.set(0.16, 0.22, 0.08); utensil.rotation.z = -0.36;
+          g.add(bowl, rim, rice, meat, utensil);
+          addSteam(0, 0);
+        }
+        g.userData.steamPuffs = steamPuffs;
+        return g;
+      }
+      window.makeVisibleMealMesh = makeVisibleMealMesh;
+      function attachFoodProp(rig, kind) {
+        var g = makeVisibleMealMesh(kind);
+        g.position.set(0, -1.00, 0.24); g.rotation.x = 1.0;
         rig.aR.add(g);
+        rig.foodProp = g;
+        rig.steamPuffs = g.userData.steamPuffs || [];
       }
 
       // 1) JOLLIBEE: 2 Smiling Crew + 6 Seated Booth Diners Eating + 4 Walking In/Out!
@@ -11276,7 +11734,14 @@
           crew.grp.add(ch); clickableMeshes.push(ch);
           jlbCrewRigs.push(crew);
         });
-        // 6 Seated diners in the 3 red booths actively eating Chickenjoy & Yumburgers!
+        // 6 Seated diners in the 3 red booths actively eating Chickenjoy & Yumburgers (ALL clickable & E-interactive!)
+        var jDinerNames = ["Bea", "Paolo", "Mika", "Carlo", "Trixie", "Enzo"];
+        var jDinerRoles = ["Chickenjoy Fan", "Yumburger Regular", "Spaghetti Lover", "Barkada Diner", "Peach Mango Fan", "24/7 Diner"];
+        var jDinerLines = [
+          ["Ang crispy talaga ng Chickenjoy dito sa Roxas Blvd! Extra gravy pls!", "Sarap mag-dine in kapag tugtog yung Jollibee theme song!", "Tara kain — may Peach Mango Pie pa ako dito!"],
+          ["Langhap-sarap yung Yumburger! Classic comfort food!", "Pahingi naman ng extra ketchup sa fries mo, pre!", "Sulit na sulit yung Burger Steak w/ rice dito!"],
+          ["Sweet-style Jolly Spaghetti talaga panalo lalo na pag maraming hotdog!", "Ang saya ng vibes dito sa bagong 2-storey branch!", "Try mo yung Self-Order Kiosk sa gilid, ang bilis!"]
+        ];
         var jBoothSpots = [
           [-6.4, 2.48, 0, "chicken"], [-5.1, 4.72, Math.PI, "burger"],
           [ 5.1, 2.48, 0, "chicken"], [ 6.4, 4.72, Math.PI, "drink"],
@@ -11286,18 +11751,34 @@
           var dr = makeNpc({ idx: i + 5, isFemale: i % 2 === 1, fStyle: i + 2, seated: true, scale: 0.96 });
           dr.grp.position.set(jb[0], 0.04, jb[1]); dr.grp.rotation.y = jb[2];
           attachFoodProp(dr, jb[3]);
+          var dInfo = { name: jDinerNames[i], icon: jb[3] === "chicken" ? "🍗" : (jb[3] === "burger" ? "🍔" : "🥤"), role: jDinerRoles[i], lines: jDinerLines[i % jDinerLines.length] };
+          var dh = new THREE.Mesh(sNpcGeo.hitBox, npcHitMat); dh.position.y = 1.75;
+          dh.userData = { kind: "jlbNpc", npcInfo: dInfo };
+          dr.grp.add(dh); clickableMeshes.push(dh);
+          var dw = jlbToWorld(jb[0], jb[1]);
+          jlbStaticNpcs.push({ wx: dw.x, wz: dw.z, npcInfo: dInfo });
           jlbGroupRef.add(dr.grp);
-          jlbDiners.push({ rig: dr, phase: i * 1.1 });
+          jlbDiners.push({ rig: dr, phase: i * 1.1, npcInfo: dInfo });
         });
-        // 4 Entering/Exiting customers
+        // 4 Entering/Exiting customers (ALL clickable!)
+        var jWalkNames = ["Nicole", "Renz", "Yna", "Gab"];
+        var jWalkLines = [
+          ["Bibili lang ng 6-pc. Chickenjoy Bucket para sa barkada!", "Ang cute nung bagong Jollibee mascot sa labas!", "Selfie muna kay Jollibee bago umuwi!"],
+          ["Bagong labas lang ako ng Okada, nag-crave ako ng Yumburger!", "24 hours bukas to — solid pang-midnight snack!", "Pa-order naman ng Jolly Spaghetti pagka-akyat ko!"]
+        ];
         for (var jw = 0; jw < 4; jw++) {
           var wr = makeNpc({ idx: jw + 14, isFemale: jw % 2 === 0, fStyle: jw, scale: 0.97 });
           var lx = jw % 2 === 0 ? -0.95 : 0.95;
           wr.grp.position.set(lx, 0.36, jw < 2 ? 9.8 + jw * 1.1 : -1.2 + jw * 1.0);
+          var wInfo = { name: jWalkNames[jw], icon: "🛍️", role: "Jollibee Customer", lines: jWalkLines[jw % jWalkLines.length] };
+          var wh = new THREE.Mesh(sNpcGeo.hitBox, npcHitMat); wh.position.y = 1.85;
+          wh.userData = { kind: "jlbNpc", npcInfo: wInfo };
+          wr.grp.add(wh); clickableMeshes.push(wh);
           jlbGroupRef.add(wr.grp);
           jlbWalkers.push({
             rig: wr, state: jw < 2 ? "entering" : "exiting", phase: jw * 1.4, timer: 4 + jw,
-            laneX: lx, inX: (jw % 2 === 0 ? -1.8 : 1.8), inZ: -1.8, outX: (jw % 2 === 0 ? -5.0 : 5.0), outZ: 11.4, spd: 2.1 + (jw % 2) * 0.3
+            laneX: lx, inX: (jw % 2 === 0 ? -1.8 : 1.8), inZ: -1.8, outX: (jw % 2 === 0 ? -5.0 : 5.0), outZ: 11.4, spd: 2.1 + (jw % 2) * 0.3,
+            npcInfo: wInfo
           });
         }
       }
@@ -11342,21 +11823,41 @@
         }
       }
 
-      // 3) ALL 6 MAIN FOOD STALLS: 2 Eating/Drinking Customers right outside EVERY stall!
+      // 3) ALL 6 MAIN FOOD STALLS: 2 Street-Facing Eating/Drinking Customers + 1 Seated Companion Eating at EVERY Sidewalk Table!
       var stallProps = ["chicken", "milktea", "pares", "skewer", "burger", "chicken"];
+      var stallTableCoords = [
+        [-39.9, -24.0, 0], [39.9, -24.0, 0], [-39.9, 24.0, Math.PI],
+        [39.9, 24.0, Math.PI], [-22.4, -63.4, Math.PI/2], [22.4, 63.4, -Math.PI/2]
+      ];
       FOOD_STALLS.forEach(function(st, sIdx) {
+        var fKind = stallProps[sIdx % stallProps.length];
+        var cosR = Math.cos(st.ry), sinR = Math.sin(st.ry);
         for (var e = 0; e < 2; e++) {
-          var dist = 3.25 + e * 0.35;
-          var side = (e === 0 ? -1.25 : 1.25);
-          var cosR = Math.cos(st.ry), sinR = Math.sin(st.ry);
+          var dist = 3.35 + e * 0.35;
+          var side = (e === 0 ? -1.45 : 1.45);
           var wx = st.x + sinR * dist + cosR * side;
           var wz = st.z + cosR * dist - sinR * side;
           var er = makeNpc({ idx: sIdx * 3 + e + 40, isFemale: (sIdx + e) % 2 === 1, fStyle: sIdx + e, scale: 0.96 });
           er.grp.position.set(wx, 0.0, wz);
-          er.grp.rotation.y = Math.atan2(st.x - wx, st.z - wz);
-          attachFoodProp(er, stallProps[sIdx % stallProps.length]);
+          // Turn toward a lively 3/4 social angle facing outward/toward each other so eating is CLEARLY visible from the street!
+          er.grp.rotation.y = st.ry + (e === 0 ? 0.82 : -0.82);
+          attachFoodProp(er, fKind);
           scene.add(er.grp);
-          foodEaters.push({ rig: er, phase: (sIdx * 1.3 + e * 2.1), isDrink: stallProps[sIdx % stallProps.length] === "milktea" });
+          foodEaters.push({ rig: er, phase: (sIdx * 1.3 + e * 2.1), isDrink: fKind === "milktea" });
+        }
+        // Seat 1 NPC eating on the opposite stool (sR at local z = -0.98) with a steaming meal right on the table!
+        var tc = stallTableCoords[sIdx];
+        if (tc) {
+          var tsx = tc[0] - Math.sin(tc[2]) * 0.98, tsz = tc[1] - Math.cos(tc[2]) * 0.98;
+          var tr = makeNpc({ idx: sIdx + 55, isFemale: sIdx % 2 === 0, fStyle: sIdx + 3, seated: true, scale: 0.96 });
+          tr.grp.position.set(tsx, -0.14, tsz);
+          tr.grp.rotation.y = Math.atan2(tc[0] - tsx, tc[1] - tsz);
+          attachFoodProp(tr, fKind);
+          scene.add(tr.grp);
+          var tblMeal = makeVisibleMealMesh(fKind);
+          tblMeal.position.set(tc[0] - Math.sin(tc[2]) * 0.28, 1.30, tc[1] - Math.cos(tc[2]) * 0.28);
+          scene.add(tblMeal);
+          foodEaters.push({ rig: tr, phase: sIdx * 1.7 + 0.4, isDrink: fKind === "milktea", tableSteam: tblMeal.userData.steamPuffs || [] });
         }
       });
 
@@ -11371,16 +11872,33 @@
       ];
       metStallSpecs.forEach(function(ms, mi) {
         for (var k = 0; k < 2; k++) {
-          var sd = k === 0 ? -0.95 : 0.95;
-          var mx = ms[0] + Math.sin(ms[2]) * 2.65 + Math.cos(ms[2]) * sd;
-          var mz = ms[1] + Math.cos(ms[2]) * 2.65 - Math.sin(ms[2]) * sd;
+          var sd = k === 0 ? -1.05 : 1.05;
+          var mx = ms[0] + Math.sin(ms[2]) * 2.85 + Math.cos(ms[2]) * sd;
+          var mz = ms[1] + Math.cos(ms[2]) * 2.85 - Math.sin(ms[2]) * sd;
           var mr = makeNpc({ idx: mi * 2 + k + 65, isFemale: (mi + k) % 2 === 0, fStyle: mi + k, scale: 0.96 });
           mr.grp.position.set(mx, 0.24, mz);
-          mr.grp.rotation.y = Math.atan2(ms[0] - mx, ms[1] - mz);
+          // 3/4 angle facing promenade center so everyone strolling MET Night Market sees them eating/sipping!
+          mr.grp.rotation.y = ms[2] + (k === 0 ? 0.72 : -0.72);
           attachFoodProp(mr, ms[3]);
           scene.add(mr.grp);
           foodEaters.push({ rig: mr, phase: mi * 0.9 + k * 1.7, isDrink: (ms[3] === "buko" || ms[3] === "taho") });
         }
+      });
+      // Seat 2 lively diners at EACH of the 2 MET Night Market central tables (South stools left open for the player!)
+      [-72.0, -62.0].forEach(function(mtz, mti) {
+        var metKinds = mti === 0 ? ["skewer", "isaw"] : ["taho", "chicken"];
+        [[-1.1, -1.0], [1.1, -1.0]].forEach(function(sp, si) {
+          var mnx = 64.0 + sp[0], mnz = mtz + sp[1];
+          var mnr = makeNpc({ idx: 82 + mti * 2 + si, isFemale: (mti + si) % 2 === 1, fStyle: si + 2, seated: true, scale: 0.96 });
+          mnr.grp.position.set(mnx, -0.02, mnz);
+          mnr.grp.rotation.y = Math.atan2(64.0 - mnx, mtz - mnz);
+          attachFoodProp(mnr, metKinds[si]);
+          scene.add(mnr.grp);
+          var mtMeal = makeVisibleMealMesh(metKinds[si]);
+          mtMeal.position.set(64.0 + sp[0] * 0.55, 1.34, mtz - 0.30);
+          scene.add(mtMeal);
+          foodEaters.push({ rig: mnr, phase: mti * 2.1 + si * 1.3, isDrink: metKinds[si] === "taho", tableSteam: mtMeal.userData.steamPuffs || [] });
+        });
       });
     })();
 
@@ -11396,10 +11914,12 @@
           r.aL.rotation.x = -0.8 + Math.cos(t * 1.8 + og.phase) * 0.20;
           r.head.rotation.y = Math.sin(t * 0.9 + og.phase) * 0.22;
         } else {
-          var sp = ((t * 0.85 + og.phase) % 4.4);
-          var lift = sp < 1.25 ? Math.sin((sp / 1.25) * Math.PI) : 0;
-          r.aR.rotation.x = -1.05 - lift * 0.95;
+          var sp = ((t * 0.95 + og.phase) % 3.8);
+          var lift = sp < 1.35 ? Math.sin((sp / 1.35) * Math.PI) : 0;
+          r.aR.rotation.x = -1.08 - lift * 0.96;
+          r.aR.rotation.z = -0.18 - lift * 0.28;
           r.head.rotation.x = -lift * 0.16;
+          if (r.foodProp) r.foodProp.rotation.x = -r.aR.rotation.x * 0.92;
         }
       }
       for (var wi = 0; wi < okadaWalkers.length; wi++) {
@@ -11428,12 +11948,24 @@
       }
       for (var fi = 0; fi < foodEaters.length; fi++) {
         var fe = foodEaters[fi], fr = fe.rig;
-        var cyc = (t * 1.15 + fe.phase) % 3.8;
-        var lf = cyc < 1.3 ? Math.sin((cyc / 1.3) * Math.PI) : 0;
-        fr.aR.rotation.x = -1.08 - lf * 0.94;
-        fr.aL.rotation.x = -0.68 + Math.sin(t * 1.5 + fe.phase) * 0.14;
-        fr.head.rotation.x = -lf * (fe.isDrink ? 0.22 : 0.14) + Math.sin(t * 2.2 + fe.phase) * 0.04;
-        fr.upper.position.y = fr.upperBaseY + Math.sin(t * 1.7 + fe.phase) * 0.025;
+        var cyc = (t * 1.25 + fe.phase) % 3.2;
+        var lf = cyc < 1.45 ? Math.sin((cyc / 1.45) * Math.PI) : 0;
+        var chew = (cyc >= 1.45 && cyc < 2.6) ? Math.sin(t * 14 + fe.phase) * 0.065 : 0;
+        fr.aR.rotation.x = -1.12 - lf * 0.96;
+        fr.aR.rotation.z = -0.18 - lf * 0.28;
+        fr.aL.rotation.x = -0.84 + Math.sin(t * 1.5 + fe.phase) * 0.10;
+        fr.aL.rotation.z = 0.20;
+        fr.head.rotation.x = -lf * (fe.isDrink ? 0.22 : 0.14) + 0.08 + chew;
+        fr.upper.position.y = fr.upperBaseY + Math.sin(t * 1.7 + fe.phase) * 0.025 + Math.abs(chew) * 0.16;
+        if (fr.foodProp) fr.foodProp.rotation.x = -fr.aR.rotation.x * 0.92;
+        var allSteam = (fr.steamPuffs || []).concat(fe.tableSteam || []);
+        for (var spi = 0; spi < allSteam.length; spi++) {
+          var pf = allSteam[spi];
+          var stp = (t * 0.9 + fe.phase + spi * 0.45) % 1.0;
+          pf.position.y = 0.24 + stp * 0.42;
+          pf.scale.setScalar(0.55 + stp * 0.95);
+          pf.material.opacity = Math.sin(stp * Math.PI) * 0.55;
+        }
       }
     }
 
@@ -13007,9 +13539,13 @@
         tpGroup.add(ag);
       }
       buildParkArch(-60.0, 57.5, 0, "SEASIDE FUN PARK", "MOA EYE · EXTREME FALL · GALLEON");
-      addCollider(-65.0, 57.5, 0.9, 0.9, 0, 8.0);
-      addCollider(-55.0, 57.5, 0.9, 0.9, 0, 8.0);
+      addCollider(-65.0, 57.5, 0.9, 0.9, 0, 9.4);
+      addCollider(-55.0, 57.5, 0.9, 0.9, 0, 9.4);
+      addCollider(-60.0, 57.5, 11.8, 0.9, 6.4, 9.4);
       buildParkArch(-73.7, 72.0, Math.PI / 2, "FUN PARK ENTRANCE", "FREE RIDES · PRESS E TO BOARD");
+      addCollider(-73.7, 67.0, 0.9, 0.9, 0, 9.4);
+      addCollider(-73.7, 77.0, 0.9, 0.9, 0, 9.4);
+      addCollider(-73.7, 72.0, 0.9, 11.8, 6.4, 9.4);
 
       // Ticket booth (decorative landmark right inside North gate)
       var tbG = new THREE.Group(); tbG.position.set(-49.0, dY, 61.5);
@@ -13392,6 +13928,7 @@
       document.body.classList.add("is-riding");
       if (wrbRideNameEl) wrbRideNameEl.textContent = ride.icon + " " + ride.name;
       activePlayerRidePhase = "";
+      if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
       if (sfxEnabled) playWoodTap(720, 0.08);
       showDojoToast(ride.icon + " " + ride.name + " POV! Drag to look around · V to switch camera.");
     }
@@ -13404,12 +13941,13 @@
         if (wrbCamBtnEl) wrbCamBtnEl.textContent = "🎥 POV (V)";
       } else {
         if (Math.abs(camera.fov - 50) > 0.05) { camera.fov = 50; camera.updateProjectionMatrix(); }
-        tCamYaw = activePlayerRide.id === "wheel" ? Math.PI * 0.52 : (activePlayerRide.id === "drop" ? Math.PI * 0.45 : Math.PI * 0.38);
-        tCamPitch = activePlayerRide.id === "wheel" ? 0.04 : 0.14;
-        tCamDist = activePlayerRide.id === "wheel" ? 11.5 : (activePlayerRide.id === "drop" ? 15.5 : 19.5);
+        tCamYaw = activePlayerRide.id === "wheel" ? Math.PI * 0.45 : (activePlayerRide.id === "drop" ? Math.PI * 0.42 : Math.PI * 0.36);
+        tCamPitch = activePlayerRide.id === "wheel" ? 0.16 : (activePlayerRide.id === "drop" ? 0.18 : 0.20);
+        tCamDist = activePlayerRide.id === "wheel" ? 32.0 : (activePlayerRide.id === "drop" ? 28.0 : 25.0);
         if (wrbCamBtnEl) wrbCamBtnEl.textContent = "🌍 Orbit (V)";
       }
       activePlayerRidePhase = "";
+      if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
       if (sfxEnabled) playWoodTap(ridePovMode ? 680 : 480, 0.045);
     }
     window.toggleRideCameraMode = toggleRideCameraMode;
@@ -13431,6 +13969,7 @@
       pRotY = ride.exitRy || 0;
       ensureNotTrapped(pTargetPos, false);
       tCamYaw = ridePrevCam.yaw; tCamPitch = ridePrevCam.pitch; tCamDist = ridePrevCam.dist; isTopView = ridePrevCam.topView;
+      if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
       if (!quiet && sfxEnabled) playWoodTap(520, 0.06);
       if (!quiet) showDojoToast("👋 Exited " + ride.name + " safely!");
     }
@@ -14177,7 +14716,7 @@
       { loopId: "ns_inner", roster: ["police", "sedan", "taxi", "suv"],                         obeysLight: true,  baseSpd: 0.40 },
       { loopId: "ns_outer", roster: ["ambulance", "luxury", "sedan", "van"],                    obeysLight: true,  baseSpd: 0.44 },
       { loopId: "ew_inner", roster: ["taxi", "luxury", "suv", "sedan"],                         obeysLight: true,  baseSpd: 0.39 },
-      { loopId: "ew_outer", roster: ["police", "van", "luxury", "taxi"],                        obeysLight: true,  baseSpd: 0.44 },
+      { loopId: "ew_outer", roster: ["police", "van", "luxury", "sedan", "suv", "taxi"],        obeysLight: true,  baseSpd: 0.44 },
       { loopId: "roxas",    roster: ["ambulance", "luxury", "police", "suv", "van", "sedan"],   obeysLight: false, baseSpd: 0.47 }
     ];
     var rcIdx = 0, luxIdx = 0;
@@ -14362,7 +14901,7 @@
     }
     function ensureNotTrapped(pos, flyingMode) {
       var r = flyingMode ? 1.45 : 0.85, h = flyingMode ? BIKE_HALF_H : PLAYER_HALF_H;
-      var maxX = flyingMode ? 142 : 134, maxZ = flyingMode ? 160 : 152;
+      var maxX = flyingMode ? 150 : 142, maxZ = flyingMode ? 160 : 152;
       if (flyingMode && hitsColliderAt(pos.x, pos.z, pos.y, h, r)) {
         // Prefer clearing overhead bridges gracefully or pushing out horizontally
         if (!hitsColliderAt(pos.x, pos.z, pos.y + 3.2, h, r) && pos.y + 3.2 <= 44) pos.y += 3.2;
@@ -14421,24 +14960,186 @@
         npcPromptEl.style.bottom = Math.round(getWorldHudTopOffset() + 16) + "px";
       }
     }
+    var foodSitBarEl = document.getElementById("foodSitBar");
+    var worldWeaponBarEl = document.getElementById("worldWeaponBar");
+    var nearestFoodStall = null, nearestFoodTable = null, activeSeatedTable = null;
+    var playerWallet = 500, playerHeldMeal = null, playerHeldMesh = null;
+    var FOOD_STALL_MENUS = {
+      "BidaBee Chicken":     [{ name: "1pc Crispy Chicken + Rice", price: 95, icon: "🍗", col: 0xd97706, isDrink: false }, { name: "Golden Fries", price: 45, icon: "🍟", col: 0xfacc15, isDrink: false }, { name: "Ice-Cold Soda", price: 30, icon: "🥤", col: 0xef4444, isDrink: true }],
+      "Sago Republic":       [{ name: "Brown Sugar Sago Milk Tea", price: 65, icon: "🧋", col: 0x7c2d12, isDrink: true },  { name: "Wintermelon Pearl", price: 60, icon: "🥤", col: 0xa16207, isDrink: true }, { name: "Taro Cheesecake", price: 75, icon: "🧋", col: 0x9333ea, isDrink: true }],
+      "Pares ni Bossing":    [{ name: "Beef Pares Overload + Rice", price: 85, icon: "🍲", col: 0x78350f, isDrink: false }, { name: "Garlic Fried Rice", price: 20, icon: "🍚", col: 0xfef3c7, isDrink: false }, { name: "Calamansi Juice", price: 25, icon: "🍋", col: 0xfde047, isDrink: true }],
+      "Siomai Tambayan":     [{ name: "Pork Siomai (4pcs)", price: 40, icon: "🥟", col: 0xfbbf24, isDrink: false }, { name: "Beef Siomai w/ Chili", price: 45, icon: "🥟", col: 0xdc2626, isDrink: false }, { name: "Sago't Gulaman", price: 20, icon: "🥤", col: 0x451a03, isDrink: true }],
+      "Tita Julie's Bakery": [{ name: "Hot Pandesal (5pcs)", price: 25, icon: "🥖", col: 0xd97706, isDrink: false }, { name: "Cheesy Ensaymada", price: 35, icon: "🧁", col: 0xfde047, isDrink: false }, { name: "Kapeng Barako", price: 30, icon: "☕", col: 0x3b1e08, isDrink: true }],
+      "Lechon ni Mang Boy":        [{ name: "Charcoal Chicken Inasal", price: 135, icon: "🍗", col: 0xb45309, isDrink: false }, { name: "Liempo + Atchara", price: 145, icon: "🥩", col: 0x92400e, isDrink: false }, { name: "House Iced Tea", price: 30, icon: "🍹", col: 0xca8a04, isDrink: true }],
+      "Mang Karding's Fishball":   [{ name: "Fishball & Kikiam Cup", price: 20, icon: "🍢", col: 0xfacc15, isDrink: false }, { name: "Squidball Skewers", price: 25, icon: "🍡", col: 0xf59e0b, isDrink: false }, { name: "Sago't Gulaman", price: 20, icon: "🥤", col: 0x451a03, isDrink: true }],
+      "Aling Nena's Isaw & BBQ":   [{ name: "Pork BBQ (2 sticks)", price: 45, icon: "🍢", col: 0x92400e, isDrink: false }, { name: "Grilled Chicken Isaw", price: 30, icon: "🔥", col: 0x78350f, isDrink: false }, { name: "Cold Calamansi", price: 20, icon: "🍋", col: 0xfde047, isDrink: true }],
+      "Kuya Toto's Kwek-Kwek":     [{ name: "Kwek-Kwek (4pcs)", price: 25, icon: "🟠", col: 0xf97316, isDrink: false }, { name: "Tokneneng + Vinegar", price: 30, icon: "🥚", col: 0xea580c, isDrink: false }, { name: "Cucumber Cooler", price: 20, icon: "🥒", col: 0x22c55e, isDrink: true }],
+      "Ate Joy's Halo-Halo & Taho":[{ name: "Ube Halo-Halo Special", price: 65, icon: "🍧", col: 0x9333ea, isDrink: true }, { name: "Warm Classic Taho", price: 25, icon: "🍮", col: 0xfef3c7, isDrink: true }],
+      "Kuya Boyet's Buko Juice":   [{ name: "Fresh Buko Shake", price: 45, icon: "🥥", col: 0xdcfce7, isDrink: true }, { name: "Chilled Buko Juice", price: 30, icon: "🥤", col: 0x86efac, isDrink: true }],
+      "Lolo Peping's Sorbetes":    [{ name: "Ube & Cheese Cone", price: 25, icon: "🍦", col: 0xa855f7, isDrink: false }, { name: "Mango Dirty Ice Cream", price: 25, icon: "🍨", col: 0xfacc15, isDrink: false }]
+    };
+    function _getActiveFoodModalBrand() { return window.__foodModalBrand || null; }
+    window.closeFoodStallModal = function() {
+      var m = document.getElementById("foodStallModal");
+      if (m) m.style.display = "none";
+      window.__foodModalBrand = null;
+      window.__arcModalOpen = false;
+    };
+    window.openFoodStallOrder = function(brand) {
+      if (!isWorldMode || isPaused || isFlying) return;
+      var resolved = FOOD_STALL_MENUS[brand] ? brand : "Pares ni Bossing";
+      window.__foodModalBrand = resolved;
+      window.__arcModalOpen = true;
+      keysDown = {}; clearFlightHoldButtons(); isDrag = false;
+      var m = document.getElementById("foodStallModal");
+      var t = document.getElementById("fsmTitle"), sub = document.getElementById("fsmSub"), w = document.getElementById("fsmWallet"), itemsEl = document.getElementById("fsmItems"), heldEl = document.getElementById("fsmHeld");
+      if (t) t.textContent = "🍽️ " + resolved;
+      if (sub) sub.textContent = "Order fresh food & click Sit at Table to dine!";
+      if (w) w.textContent = "₱" + playerWallet;
+      if (heldEl) heldEl.textContent = playerHeldMeal ? ("🍽️ Holding: " + playerHeldMeal.icon + " " + playerHeldMeal.name) : "🍽️ Tray: Empty";
+      if (itemsEl) {
+        itemsEl.innerHTML = "";
+        (FOOD_STALL_MENUS[resolved] || []).forEach(function(it, idx) {
+          var row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,0.06);border:1px solid rgba(251,191,36,0.28);border-radius:7px;padding:8px 10px;";
+          row.innerHTML = '<div><div style="font-weight:800;font-size:.82rem;color:#fff;">' + it.icon + ' ' + it.name + '</div><div style="font-size:.66rem;color:#fbbf24;">' + (it.isDrink ? 'Chilled / Hot Drink' : 'Freshly Made Meal') + '</div></div>' +
+            '<button type="button" style="background:#b45309;border:1px solid #fde047;color:#fff;font-weight:900;font-size:.74rem;padding:5px 11px;border-radius:5px;cursor:pointer;white-space:nowrap;">Buy ₱' + it.price + '</button>';
+          row.querySelector("button").onclick = function() { window.buyFoodItem(resolved, idx); };
+          itemsEl.appendChild(row);
+        });
+      }
+      if (m) m.style.display = "flex";
+      if (sfxEnabled) playWoodTap(620, 0.05);
+    };
+    var playerTableMealMesh = null;
+    function _mealKindFromItem(it) {
+      if (!it) return "chicken";
+      var nm = (it.name || "").toLowerCase();
+      if (it.isDrink) return nm.indexOf("taho") !== -1 ? "taho" : (nm.indexOf("buko") !== -1 ? "buko" : "milktea");
+      if (nm.indexOf("skewer") !== -1 || nm.indexOf("fishball") !== -1 || nm.indexOf("bbq") !== -1 || nm.indexOf("isaw") !== -1) return "skewer";
+      if (nm.indexOf("cone") !== -1 || nm.indexOf("ice cream") !== -1) return "cone";
+      if (nm.indexOf("pares") !== -1) return "pares";
+      return "chicken";
+    }
+    function _spawnPlayerTableMeal(tbl) {
+      if (playerTableMealMesh && playerTableMealMesh.parent) playerTableMealMesh.parent.remove(playerTableMealMesh);
+      playerTableMealMesh = null;
+      if (!tbl || !playerHeldMeal) return;
+      var mKind = _mealKindFromItem(playerHeldMeal);
+      var tm = (typeof window.makeVisibleMealMesh === "function") ? window.makeVisibleMealMesh(mKind, playerHeldMeal.col) : new THREE.Group();
+      var dx = tbl.tx - tbl.seatX, dz = tbl.tz - tbl.seatZ;
+      var dl = Math.max(0.01, Math.hypot(dx, dz));
+      var mx = tbl.seatX + (dx / dl) * 0.62, mz = tbl.seatZ + (dz / dl) * 0.62;
+      var tableTopY = (tbl.id && tbl.id.indexOf("met_") === 0) ? 1.34 : 1.30;
+      tm.position.set(mx, tableTopY, mz);
+      scene.add(tm);
+      playerTableMealMesh = tm;
+    }
+    window.buyFoodItem = function(brand, idx) {
+      var list = FOOD_STALL_MENUS[brand];
+      if (!list || !list[idx]) return;
+      var it = list[idx];
+      if (playerWallet < it.price) {
+        playerWallet += 250; // Dojo proctor meal allowance refill so player is never stuck!
+        showDojoToast("💳 Meal allowance topped up +₱250!");
+      }
+      playerWallet -= it.price;
+      playerHeldMeal = it;
+      // Attach clearly visible steaming food/drink prop to player right hand!
+      if (playerHeldMesh && playerHeldMesh.parent) playerHeldMesh.parent.remove(playerHeldMesh);
+      var mKind = _mealKindFromItem(it);
+      var pmG = (typeof window.makeVisibleMealMesh === "function")
+        ? window.makeVisibleMealMesh(mKind, it.col)
+        : new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), new THREE.MeshStandardMaterial({ color: it.col }));
+      pmG.position.set(0, -0.98, 0.24);
+      pmG.rotation.x = 1.0;
+      if (typeof armR !== "undefined" && armR) armR.add(pmG);
+      playerHeldMesh = pmG;
+      if (activeSeatedTable) _spawnPlayerTableMeal(activeSeatedTable);
+      var w = document.getElementById("fsmWallet"), heldEl = document.getElementById("fsmHeld");
+      if (w) w.textContent = "₱" + playerWallet;
+      if (heldEl) heldEl.textContent = "🍽️ Holding: " + it.icon + " " + it.name;
+      showDojoToast("✅ Bought " + it.icon + " " + it.name + " (-₱" + it.price + ")! Sit at any table to eat.");
+      if (sfxEnabled) playWoodTap(760, 0.06);
+    };
+    window.sitAtFoodTable = function(tbl) {
+      if (!tbl || isFlying || activePlayerRide) return;
+      if (swordDrawn && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(false, true);
+      activeSeatedTable = tbl;
+      pTargetPos.set(tbl.seatX, tbl.seatY || 0, tbl.seatZ);
+      pRotY = tbl.faceRy || 0;
+      playerGroup.position.copy(pTargetPos);
+      playerGroup.rotation.y = pRotY;
+      _spawnPlayerTableMeal(tbl);
+      var lbl = document.getElementById("foodSitLbl");
+      if (lbl) lbl.textContent = "🪑 " + tbl.label + (playerHeldMeal ? (" · Eating " + playerHeldMeal.icon + " " + playerHeldMeal.name) : " · Relaxing (Buy food at stall!)");
+      if (foodSitBarEl) foodSitBarEl.style.display = "inline-flex";
+      window.syncWorldPromptLayout();
+      showDojoToast(playerHeldMeal ? ("🍽️ Eating " + playerHeldMeal.icon + " " + playerHeldMeal.name + "! Press E or WASD to stand up.") : ("🪑 Seated at " + tbl.label + "! Buy food at the stall to eat here."));
+      if (sfxEnabled) playWoodTap(540, 0.05);
+    };
+    window.standUpFromTable = function(quiet) {
+      if (!activeSeatedTable) return;
+      activeSeatedTable = null;
+      if (playerTableMealMesh && playerTableMealMesh.parent) playerTableMealMesh.parent.remove(playerTableMealMesh);
+      playerTableMealMesh = null;
+      if (legL) legL.rotation.x = 0; if (legR) legR.rotation.x = 0;
+      if (armR) { armR.rotation.z = 0; }
+      if (armL) { armL.rotation.z = 0; }
+      if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = 0;
+      if (bodyRig) bodyRig.position.y = 0;
+      if (foodSitBarEl) foodSitBarEl.style.display = "none";
+      if (!quiet) showDojoToast("🚶 Stood up from the table.");
+      if (!quiet && sfxEnabled) playWoodTap(440, 0.04);
+    };
+    window.sitNearestFoodTableFromModal = function() {
+      var brand = _getActiveFoodModalBrand();
+      window.closeFoodStallModal();
+      var list = window.sittableTables || [];
+      var chosen = null;
+      for (var i = 0; i < list.length; i++) if (list[i].stallBrand === brand) { chosen = list[i]; break; }
+      if (!chosen && list.length) {
+        var bestD = 9999;
+        for (var j = 0; j < list.length; j++) {
+          var d = Math.hypot(list[j].tx - playerGroup.position.x, list[j].tz - playerGroup.position.z);
+          if (d < bestD) { bestD = d; chosen = list[j]; }
+        }
+      }
+      if (chosen) window.sitAtFoodTable(chosen);
+    };
+
     window.syncWorldPromptLayout = function() {
+      var hidden = document.body.classList.contains("world-hud-hidden");
+      var baseB = hidden ? 20 : Math.round(getWorldHudTopOffset() + 14);
       syncNpcPromptPos();
       syncFlightBarPos();
+      if (rideBarEl) rideBarEl.style.bottom = (hidden ? 20 : baseB) + "px";
+      if (worldWeaponBarEl) worldWeaponBarEl.style.bottom = (hidden ? 20 : baseB) + "px";
+      if (foodSitBarEl) foodSitBarEl.style.bottom = (hidden ? 20 : baseB) + "px";
+      ["aquaAudioHud", "jlbAudioHud", "okadaAudioHud"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.bottom = (hidden ? 18 : Math.round(getWorldHudTopOffset() + 12)) + "px";
+      });
       if (activeTalkingNpc) updateRpgBubblePos();
       if (activeShopOwner) updateShopBubblePos();
-      if (rideBarEl && !document.body.classList.contains("world-hud-hidden")) {
-        rideBarEl.style.bottom = Math.round(getWorldHudTopOffset() + 14) + "px";
-      }
     };
+    if (worldHudEl && typeof ResizeObserver !== "undefined" && !worldHudEl.dataset.obsBound) {
+      worldHudEl.dataset.obsBound = "1";
+      new ResizeObserver(function() { if (window.syncWorldPromptLayout) window.syncWorldPromptLayout(); }).observe(worldHudEl);
+    }
     if (npcPromptEl && !npcPromptEl.dataset.boundClick) {
       npcPromptEl.dataset.boundClick = "1";
       npcPromptEl.addEventListener("click", function(ev) {
         ev.stopPropagation();
         if (!isWorldMode || isPaused || isFlying || activeTalkingNpc || activeShopOwner || window.__arcModalOpen) return;
+        if (activeSeatedTable) { window.standUpFromTable(); return; }
         if (nearestArcadeCab) { window.startMiniGame(nearestArcadeCab.id); }
         else if (nearestOkadaStation && typeof window.openOkadaStation === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openOkadaStation(nearestOkadaStation); }
         else if (nearestAquaStation && typeof window.openAquaActivity === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openAquaActivity(nearestAquaStation.id); }
+        else if (nearestJlbNpc && typeof window.openJollibeeNpc === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openJollibeeNpc(nearestJlbNpc.npcInfo); }
         else if (nearestJlbStation && typeof window.openJollibeeMenu === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openJollibeeMenu(); }
+        else if (nearestFoodTable) { window.sitAtFoodTable(nearestFoodTable); }
+        else if (nearestFoodStall) { window.openFoodStallOrder(nearestFoodStall.n); }
         else if (nearArenaGong && !arenaWaveActive) { window.startArenaWave(); }
         else if (nearestNpc) {
           if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
@@ -14449,21 +15150,27 @@
     }
     function updateNpcPromptUI() {
       if (!npcPromptEl) return;
-      if (isHoverRacing) { npcPromptEl.classList.remove("visible"); return; }
-      var showNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
-      var showRide = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !!nearestRide && !activeTalkingNpc && !activeShopOwner;
-      var showArcCab = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !showRide && !!nearestArcadeCab && !activeTalkingNpc && !activeShopOwner;
+      if (isHoverRacing || activeSeatedTable) { npcPromptEl.classList.remove("visible"); return; }
+      var showArcCab = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !!nearestArcadeCab && !activeTalkingNpc && !activeShopOwner;
       var showOkada = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !!nearestOkadaStation && !activeTalkingNpc && !activeShopOwner;
       var showAqua = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !!nearestAquaStation && !activeTalkingNpc && !activeShopOwner;
-      var showJlb = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !!nearestJlbStation && !activeTalkingNpc && !activeShopOwner;
-      var showGong = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !showRide && !showArcCab && !showOkada && !showAqua && !showJlb && !!nearArenaGong && !activeTalkingNpc && !activeShopOwner;
-      var show = showNpc || showRide || showArcCab || showOkada || showAqua || showJlb || showGong;
+      var showJlbNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !!nearestJlbNpc && !activeTalkingNpc && !activeShopOwner;
+      var showJlb = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !!nearestJlbStation && !activeTalkingNpc && !activeShopOwner;
+      var showFoodTbl = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !!nearestFoodTable && !activeTalkingNpc && !activeShopOwner;
+      var showFoodSt = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !!nearestFoodStall && !activeTalkingNpc && !activeShopOwner;
+      var showNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
+      var showRide = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showNpc && !!nearestRide && !activeTalkingNpc && !activeShopOwner;
+      var showGong = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !showRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !!nearArenaGong && !activeTalkingNpc && !activeShopOwner;
+      var show = showNpc || showRide || showArcCab || showOkada || showAqua || showJlbNpc || showJlb || showFoodTbl || showFoodSt || showGong;
       npcPromptEl.classList.toggle("visible", show);
       if (show && npcPromptTextEl) {
         if (showArcCab) npcPromptTextEl.textContent = nearestArcadeCab.icon + " Press E to Play " + nearestArcadeCab.title;
         else if (showOkada) npcPromptTextEl.textContent = nearestOkadaStation.icon + " Press E: " + (nearestOkadaStation.isSlot ? ("Play " + nearestOkadaStation.title) : nearestOkadaStation.title);
         else if (showAqua) npcPromptTextEl.textContent = nearestAquaStation.icon + " Press E: " + nearestAquaStation.label;
+        else if (showJlbNpc) npcPromptTextEl.textContent = (nearestJlbNpc.npcInfo.icon || "😊") + " Press E: Chat w/ " + nearestJlbNpc.npcInfo.name;
         else if (showJlb) npcPromptTextEl.textContent = nearestJlbStation.icon + " Press E: " + nearestJlbStation.label;
+        else if (showFoodTbl) npcPromptTextEl.textContent = "🪑 Press E: Sit at " + nearestFoodTable.label;
+        else if (showFoodSt) npcPromptTextEl.textContent = "🍜 Press E: Buy Food at " + nearestFoodStall.n;
         else if (showGong) npcPromptTextEl.textContent = arenaWaveActive ? "🥋 Arena Wave Active — Slash Bots!" : "🔔 Press E / Slash Gong: Start Wave Challenge";
         else if (showRide) npcPromptTextEl.textContent = nearestRide.icon + " Press E to Ride " + nearestRide.name;
         else npcPromptTextEl.textContent = "Press E for Policy Reminder";
@@ -14544,6 +15251,14 @@
         if (sdpTopicTagEl) { sdpTopicTagEl.style.display = "block"; sdpTopicTagEl.textContent = rpg.tag; }
         var pG = document.createElement("div"); pG.className = "sdp-body"; pG.textContent = '"' + rpg.text + '"';
         if (sdpContentEl) sdpContentEl.appendChild(pG);
+        if (FOOD_STALL_MENUS[activeShopOwner.shopName] && sdpChoicesEl) {
+          var _ordBrand = activeShopOwner.shopName;
+          var bOrd = document.createElement("button"); bOrd.type = "button"; bOrd.className = "sdp-choice-btn";
+          bOrd.style.cssText = "background:linear-gradient(90deg,#b45309,#d97706);border-color:#fde047;color:#fff;font-weight:900;";
+          bOrd.innerHTML = "<span>🍽️ Order Food & Drink</span><span>›</span>";
+          bOrd.onclick = function() { closeActiveShopDialog(true); window.openFoodStallOrder(_ordBrand); };
+          sdpChoicesEl.appendChild(bOrd);
+        }
         if (rPages.length > 1) {
           if (sdpNavEl) sdpNavEl.style.display = "flex";
           var backEl = document.getElementById("sdpBackBtn"); if (backEl) backEl.style.display = "none";
@@ -14915,7 +15630,7 @@
         if (n==="crossing"){ pTargetPos.set(0,0,8); tCamYaw=0; tCamPitch=0.04; tCamDist=15; }
         else if (n==="north"){ pTargetPos.set(0,0,-32); tCamYaw=0; tCamPitch=-0.04; tCamDist=14; }
         else if (n==="south"){ pTargetPos.set(0,0,32); tCamYaw=Math.PI; tCamPitch=-0.04; tCamDist=14; }
-        else if (n==="inlife"){ pTargetPos.set(78,0,6); tCamYaw=Math.PI*0.58; tCamPitch=-0.10; tCamDist=22; pRotY=Math.PI*0.5; }
+        else if (n==="inlife"){ pTargetPos.set(76,0,10); tCamYaw=Math.PI*0.56; tCamPitch=0.04; tCamDist=23; pRotY=Math.PI*0.52; }
         else if (n==="funpark"){ pTargetPos.set(-66.5,0,59.5); pRotY=0.1; tCamYaw=Math.PI*0.78; tCamPitch=0.08; tCamDist=26; }
         else if (n==="arena"){ pTargetPos.set(84.5,0,42); pRotY=Math.PI*0.5; tCamYaw=Math.PI*0.5; tCamPitch=0.14; tCamDist=16.5; if (!swordDrawn && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(true); showDojoToast("🥋 Blade Arena! Right-Click: Sheathe/Draw · Left-Click: 3-Hit Combo → Auto Spin!"); }
         else if (n==="arcade"){ pTargetPos.set(45.5,0,78); pRotY=Math.PI*0.5; tCamYaw=Math.PI*0.5; tCamPitch=0.06; tCamDist=16.5; showDojoToast("🕹️ Welcome to Edo Arcade Dome! Walk straight inside to play!"); }
@@ -15237,7 +15952,7 @@
         swordSwingTimer = swordSwingDur;
         swordCooldown = 0.42;
         swordCombo = 0;
-        resolveHorizontalMove(pTargetPos, pTargetPos.x + fx * 0.9, pTargetPos.z + fz * 0.9, 0.85, PLAYER_HALF_H, 134, 152);
+        resolveHorizontalMove(pTargetPos, pTargetPos.x + fx * 0.9, pTargetPos.z + fz * 0.9, 0.85, PLAYER_HALF_H, 142, 152);
         slashArcMesh.visible = false;
         spinRingMesh.visible = true; spinRingMat.opacity = 0.95;
         playKatanaSfx("spin");
@@ -15246,7 +15961,7 @@
         swordSwingDur = swordCombo === 3 ? 0.28 : 0.21;
         swordSwingTimer = swordSwingDur;
         swordCooldown = swordCombo === 3 ? 0.24 : 0.16;
-        resolveHorizontalMove(pTargetPos, pTargetPos.x + fx * (swordCombo === 3 ? 1.15 : 0.62), pTargetPos.z + fz * (swordCombo === 3 ? 1.15 : 0.62), 0.85, PLAYER_HALF_H, 134, 152);
+        resolveHorizontalMove(pTargetPos, pTargetPos.x + fx * (swordCombo === 3 ? 1.15 : 0.62), pTargetPos.z + fz * (swordCombo === 3 ? 1.15 : 0.62), 0.85, PLAYER_HALF_H, 142, 152);
         slashArcMesh.visible = true;
         slashArcMat.opacity = 0.92;
         playKatanaSfx("slash");
@@ -16652,6 +17367,14 @@
         }
         return null;
       }
+      var inJlb = !isFlying && px > JLB_BOUNDS.minX && px < JLB_BOUNDS.maxX && pz > JLB_BOUNDS.minZ && pz < JLB_BOUNDS.maxZ && py < JLB_BOUNDS.ceilY;
+      if (inJlb) {
+        for (var jhi = 0; jhi < hits.length; jhi++) {
+          var jud = hits[jhi].object && hits[jhi].object.userData;
+          if (jud && (jud.kind === "jlbNpc" || jud.kind === "jlbStation")) return hits[jhi];
+        }
+        return null;
+      }
       return hits[0];
     }
     function updateHoverRaycast(clientX,clientY){
@@ -16667,7 +17390,8 @@
           if (u.kind==="npc") hoverPill.textContent="💬 "+u.npc.name+" — Click or Press E for Reminder";
           else if (u.kind==="shopOwner") hoverPill.textContent="💬 "+u.owner.name+" ("+u.owner.shopName+") — Click or Press E to Talk";
           else if (u.kind==="tech") hoverPill.textContent="📺 "+u.brand+" — "+u.prod;
-          else if (u.kind==="food") hoverPill.textContent="🍜 "+u.brand+" — "+u.prod;
+          else if (u.kind==="food") hoverPill.textContent="🍜 "+u.brand+" — Click or Press E to Buy Food!";
+          else if (u.kind==="foodTable") hoverPill.textContent="🪑 "+u.table.label+" — Click or Press E to Sit & Eat!";
           else if (u.kind==="digital") hoverPill.textContent="🖥️ "+u.brand+" — "+u.prod;
           else if (u.kind==="vending") hoverPill.textContent="🥤 "+u.brand+" — "+u.prod;
           else if (u.kind==="arcade") hoverPill.textContent="🕹️ Dojo Quiz Arcade — Click or Press E to Play";
@@ -16676,6 +17400,7 @@
           else if (u.kind==="aquaStation") hoverPill.textContent=u.station.icon+" "+u.station.title+" — Click or Press E!";
           else if (u.kind==="aquaNpc") hoverPill.textContent="💬 "+u.npcInfo.name+" ("+u.npcInfo.role+") — Click to Chat & Vibe!";
           else if (u.kind==="jlbStation") hoverPill.textContent=u.station.icon+" "+u.station.title+" — Click or Press E to Order!";
+          else if (u.kind==="jlbNpc") hoverPill.textContent=(u.npcInfo.icon||"😊")+" "+u.npcInfo.name+" ("+u.npcInfo.role+") — Click or Press E to Chat!";
           else if (u.kind==="arenaGong") hoverPill.textContent="🔔 Arena Wave Gong — Click, Press E, or Slash to Start!";
           else if (u.kind==="landmark") hoverPill.textContent="🏢 "+u.title+" — "+u.desc;
           else if (u.kind==="parking") hoverPill.textContent="🅿️ "+u.title+" — "+u.desc;
@@ -16696,7 +17421,7 @@
         if (activePlayerRide && ridePovMode && activePlayerRide.id === "drop") {
           tCamYaw = Math.max(-1.55, Math.min(1.55, tCamYaw));
         }
-        if (!isTopView) tCamPitch = Math.max(-0.55, Math.min(0.72, tCamPitch + dy * 0.0026 * worldCamSens));
+        if (!isTopView) tCamPitch = Math.max(-0.36, Math.min(0.76, tCamPitch + dy * 0.0024 * worldCamSens));
         lmx=ev.clientX; lmy=ev.clientY;
       } else updateHoverRaycast(ev.clientX,ev.clientY);
     },{passive:true});
@@ -16734,9 +17459,11 @@
           else if (u.kind==="aquaStation") { if (typeof window.openAquaActivity === "function") window.openAquaActivity(u.station.id); }
           else if (u.kind==="aquaNpc") { if (typeof window.openAquaActivity === "function") window.openAquaActivity("npc", u.npcInfo); }
           else if (u.kind==="jlbStation") { if (typeof window.openJollibeeMenu === "function") window.openJollibeeMenu(); }
+          else if (u.kind==="jlbNpc") { if (typeof window.openJollibeeNpc === "function") window.openJollibeeNpc(u.npcInfo); }
           else if (u.kind==="arenaGong") { window.startArenaWave(); }
           else if (u.kind==="tech") { showDojoToast("📺 "+u.brand+": "+u.prod); if (sfxEnabled) playWoodTap(620,0.05); }
-          else if (u.kind==="food") { if (!mgHandleFoodClick(u.brand)) { showDojoToast("🍜 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(600,0.05); } }
+          else if (u.kind==="food") { if (!mgHandleFoodClick(u.brand)) { window.openFoodStallOrder(u.brand); } }
+          else if (u.kind==="foodTable") { window.sitAtFoodTable(u.table); }
           else if (u.kind==="digital") { showDojoToast("🖥️ "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(640,0.05); }
           else if (u.kind==="vending") { showDojoToast("🥤 "+u.brand+" — "+u.prod); if (sfxEnabled) playWoodTap(720,0.05); }
           else if (u.kind==="landmark") { showDojoToast("🏢 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(580,0.06); }
@@ -16801,6 +17528,10 @@
       }
       keysDown[k]=true;
       if (["arrowup","arrowdown","arrowleft","arrowright"," "].indexOf(k)!==-1) ev.preventDefault();
+      if (activeSeatedTable && (k==="w"||k==="a"||k==="s"||k==="d"||k==="arrowup"||k==="arrowdown"||k==="arrowleft"||k==="arrowright"||k==="e"||k==="escape")) {
+        window.standUpFromTable();
+        if (k==="e" || k==="escape") { ev.preventDefault(); ev.stopPropagation(); return; }
+      }
       if (k==="f") { if (!isFlying && swordDrawn) window.toggleSwordDraw(false, true); setFlightState(!isFlying); }
       else if (k==="g") window.toggleSwordDraw();
       else if (k==="j") window.triggerSwordSlash();
@@ -16810,7 +17541,10 @@
         if (nearestArcadeCab && !isFlying) { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.startMiniGame(nearestArcadeCab.id); }
         else if (nearestOkadaStation && !isFlying && typeof window.openOkadaStation === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openOkadaStation(nearestOkadaStation); }
         else if (nearestAquaStation && !isFlying && typeof window.openAquaActivity === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openAquaActivity(nearestAquaStation.id); }
+        else if (nearestJlbNpc && !isFlying && typeof window.openJollibeeNpc === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openJollibeeNpc(nearestJlbNpc.npcInfo); }
         else if (nearestJlbStation && !isFlying && typeof window.openJollibeeMenu === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openJollibeeMenu(); }
+        else if (nearestFoodTable && !isFlying) { ev.preventDefault(); ev.stopPropagation(); keysDown={}; window.sitAtFoodTable(nearestFoodTable); }
+        else if (nearestFoodStall && !isFlying) { ev.preventDefault(); ev.stopPropagation(); keysDown={}; window.openFoodStallOrder(nearestFoodStall.n); }
         else if (nearArenaGong && !isFlying && !arenaWaveActive) { window.startArenaWave(); }
         else if (nearestNpc && !isFlying) {
           if (nearestNpc.isShopOwner) openShopDialog(nearestNpc);
@@ -17155,17 +17889,31 @@
               mx /= mLen; mz /= mLen;
               var colR = isFlying ? 1.45 : 0.85;
               var colH = isFlying ? BIKE_HALF_H : PLAYER_HALF_H;
-              var bMaxX = isFlying ? 142 : 134, bMaxZ = isFlying ? 160 : 152;
+              var bMaxX = isFlying ? 150 : 142, bMaxZ = isFlying ? 160 : 152;
               resolveHorizontalMove(pTargetPos, pTargetPos.x + mx * spd, pTargetPos.z + mz * spd, colR, colH, bMaxX, bMaxZ);
               var dRot = Math.atan2(mx, mz), diff = ((dRot - pRotY + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
               pRotY += diff * damp(0.24);
               if (!isFlying) {
                 walkPhase += (keysDown["shift"] ? 0.42 : 0.26) * dtScale;
-                var sw = Math.sin(walkPhase) * 0.65; legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw * 0.75; armR.rotation.x = sw * 0.75; bodyRig.position.y = Math.abs(Math.cos(walkPhase)) * 0.14;
+                var sw = Math.sin(walkPhase) * 0.65; legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw * 0.75;
+                if (playerHeldMeal && !swordDrawn) { armR.rotation.x = -1.14; armR.rotation.z = -0.20; }
+                else { armR.rotation.x = sw * 0.75; armR.rotation.z = 0; }
+                bodyRig.position.y = Math.abs(Math.cos(walkPhase)) * 0.14;
               }
             } else if (!isFlying) {
               var lDec = Math.pow(0.8, dtScale);
-              legL.rotation.x *= lDec; legR.rotation.x *= lDec; armL.rotation.x *= lDec; armR.rotation.x *= lDec; bodyRig.position.y *= lDec;
+              legL.rotation.x *= lDec; legR.rotation.x *= lDec; armL.rotation.x *= lDec; bodyRig.position.y *= lDec;
+              if (playerHeldMeal && !swordDrawn && !activeSeatedTable && playerReactTimer <= 0) {
+                var sCyc = (t * 1.15) % 3.2;
+                var sLf = sCyc < 1.35 ? Math.sin((sCyc / 1.35) * Math.PI) : 0;
+                var sChw = (sCyc >= 1.35 && sCyc < 2.5) ? Math.sin(t * 14) * 0.055 : 0;
+                armR.rotation.x = -1.12 - sLf * 0.94;
+                armR.rotation.z = -0.18 - sLf * 0.26;
+                if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = -sLf * (playerHeldMeal.isDrink ? 0.20 : 0.12) + 0.06 + sChw;
+              } else {
+                armR.rotation.x *= lDec; armR.rotation.z *= lDec;
+                if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x *= lDec;
+              }
               if (playerReactTimer > 0) {
                 playerReactTimer = Math.max(0, playerReactTimer - dt);
                 if (activeTalkingNpc && activeTalkingNpc.group) {
@@ -17217,13 +17965,50 @@
           scarfTailR.rotation.x = scarfBase + Math.sin(t * (isFlying ? 11 : 4.2) + 0.9) * scarfAmp;
           scarfTipR.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 0.2) * scarfAmp;
           if (femPonytail.visible) { femPonytail.rotation.x = (scarfBase * 0.45) + scWave * (scarfAmp * 0.65); }
-          if (!activePlayerRide && !isHoverRacing) {
-            if (!isFlying) {
-              var onAquaSlab = pTargetPos.x > -74.5 && pTargetPos.x < -43.2 && pTargetPos.z > -91.8 && pTargetPos.z < -66.2;
-              var goalGroundY = onAquaSlab ? 0.68 : 0.0;
-              pTargetPos.y += (goalGroundY - pTargetPos.y) * damp(0.28);
+          if (playerHeldMesh) {
+            playerHeldMesh.rotation.x = -armR.rotation.x * 0.92;
+            var _pSteam = (playerHeldMesh.userData && playerHeldMesh.userData.steamPuffs) || [];
+            if (playerTableMealMesh && playerTableMealMesh.userData && playerTableMealMesh.userData.steamPuffs) {
+              _pSteam = _pSteam.concat(playerTableMealMesh.userData.steamPuffs);
             }
-            playerGroup.position.lerp(pTargetPos, damp(0.28)); playerGroup.rotation.y = pRotY;
+            for (var _psi = 0; _psi < _pSteam.length; _psi++) {
+              var _ppf = _pSteam[_psi];
+              var _pst = (t * 0.95 + _psi * 0.42) % 1.0;
+              _ppf.position.y = 0.24 + _pst * 0.44;
+              _ppf.scale.setScalar(0.55 + _pst * 0.95);
+              _ppf.material.opacity = Math.sin(_pst * Math.PI) * 0.58;
+            }
+          }
+          if (!activePlayerRide && !isHoverRacing) {
+            if (activeSeatedTable) {
+              // Clearly visible seated eating/sipping animation at dining table!
+              playerGroup.position.set(activeSeatedTable.seatX, (activeSeatedTable.seatY || 0) - 0.18, activeSeatedTable.seatZ);
+              playerGroup.rotation.y = activeSeatedTable.faceRy || 0;
+              if (legL) legL.rotation.x = -1.32;
+              if (legR) legR.rotation.x = -1.32;
+              if (armR && playerHeldMeal) {
+                var eCyc = (t * 1.25) % 3.1;
+                var eLf = eCyc < 1.4 ? Math.sin((eCyc / 1.4) * Math.PI) : 0;
+                var eChw = (eCyc >= 1.4 && eCyc < 2.55) ? Math.sin(t * 14) * 0.068 : 0;
+                armR.rotation.x = -1.12 - eLf * 0.96;
+                armR.rotation.z = -0.18 - eLf * 0.28;
+                if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = -eLf * (playerHeldMeal.isDrink ? 0.22 : 0.14) + 0.08 + eChw;
+                if (bodyRig) bodyRig.position.y = Math.abs(eChw) * 0.22;
+              } else if (armR) {
+                armR.rotation.x = -0.88; armR.rotation.z = -0.12;
+              }
+              if (armL) { armL.rotation.x = -0.94; armL.rotation.z = 0.24; }
+            } else {
+              if (!isFlying) {
+                var b1GY = (typeof getInLifeB1GroundY === "function") ? getInLifeB1GroundY(pTargetPos.x, pTargetPos.z, pTargetPos.y) : null;
+                var onAquaSlab = pTargetPos.x > -74.5 && pTargetPos.x < -43.2 && pTargetPos.z > -91.8 && pTargetPos.z < -66.2;
+                var onOkadaSlab = pTargetPos.x > OKADA_BOUNDS.minX && pTargetPos.x < OKADA_BOUNDS.maxX && pTargetPos.z > OKADA_BOUNDS.minZ && pTargetPos.z < OKADA_BOUNDS.maxZ;
+                var onJlbSlab = pTargetPos.x > JLB_BOUNDS.minX && pTargetPos.x < JLB_BOUNDS.maxX && pTargetPos.z > JLB_BOUNDS.minZ && pTargetPos.z < JLB_BOUNDS.maxZ;
+                var goalGroundY = (b1GY !== null) ? b1GY : (onAquaSlab ? 0.68 : (onOkadaSlab ? 0.45 : (onJlbSlab ? 0.36 : 0.0)));
+                pTargetPos.y += (goalGroundY - pTargetPos.y) * damp(0.28);
+              }
+              playerGroup.position.lerp(pTargetPos, damp(0.28)); playerGroup.rotation.y = pRotY;
+            }
           }
 
           if (seStoreLight) {
@@ -17267,33 +18052,35 @@
             var inOkadaLobby = !isFlying && px > OKADA_BOUNDS.minX + 0.5 && px < OKADA_BOUNDS.maxX - 0.5 && pz > OKADA_BOUNDS.minZ + 0.5 && pz < OKADA_BOUNDS.maxZ + 0.2 && py < OKADA_BOUNDS.ceilY;
             var inAquaClub = !isFlying && px > AQUA_BOUNDS.minX + 0.5 && px < AQUA_BOUNDS.maxX - 0.5 && pz > AQUA_BOUNDS.minZ + 0.5 && pz < AQUA_BOUNDS.maxZ - 0.5 && py < AQUA_BOUNDS.ceilY;
             var inJlb = !isFlying && px > JLB_BOUNDS.minX + 0.4 && px < JLB_BOUNDS.maxX - 0.4 && pz > JLB_BOUNDS.minZ + 0.4 && pz < JLB_BOUNDS.maxZ - 0.4 && py < JLB_BOUNDS.ceilY;
-            var inAnyInterior = inArcadeDome || inOkadaLobby || inAquaClub || inJlb;
-            var intDistCap = inAquaClub ? 12.6 : (inOkadaLobby ? 11.4 : (inJlb ? 9.8 : 10.2));
-            var hD = Math.cos(cCamPitch) * (inAnyInterior ? Math.min(cCamDist, intDistCap) : cCamDist);
-            var lookUpBoost = Math.max(0, -cCamPitch) * (inAnyInterior ? 10 : 18);
+            var in711 = !isFlying && px > 52.3 && px < 67.7 && pz > -37.2 && pz < -22.8 && py < 6.0;
+            var inInLifeB1 = !isFlying && typeof INLIFE_B1 !== "undefined" && px > INLIFE_B1.minX - 0.2 && px < INLIFE_B1.maxX && pz > INLIFE_B1.minZ && pz < INLIFE_B1.maxZ && py < -1.1;
+            var inAnyInterior = inArcadeDome || inOkadaLobby || inAquaClub || inJlb || in711 || inInLifeB1;
+            var intDistCap = inAquaClub ? 12.6 : (inInLifeB1 ? 11.8 : (inOkadaLobby ? 11.4 : (inJlb ? 9.8 : (in711 ? 8.2 : 10.2))));
+            var camPitchUse = inAnyInterior ? Math.max(-0.22, Math.min(0.50, cCamPitch)) : Math.max(-0.36, Math.min(0.76, cCamPitch));
+            var effDist = inAnyInterior ? Math.min(cCamDist, intDistCap) : cCamDist;
+            var hD = Math.cos(camPitchUse) * effDist;
+            var lookUpBoost = Math.max(0, -camPitchUse) * (inAnyInterior ? 4.2 : 7.5);
             var defX = px - Math.sin(cCamYaw) * hD;
-            var defY = Math.max(1.4, py + (inAnyInterior ? 2.8 : 3.2) + Math.sin(cCamPitch) * (inAnyInterior ? Math.min(cCamDist, intDistCap) : cCamDist));
+            var minDefY = inInLifeB1 ? (py + 1.1) : (py < -0.3 ? py + 1.2 : Math.max(1.35, py + 1.15));
+            var defY = Math.max(minDefY, py + (inAnyInterior ? 2.5 : 3.0) + Math.sin(camPitchUse) * effDist);
             var defZ = pz + Math.cos(cCamYaw) * hD;
             var topTilt = 0.28;
             var topX = px - Math.sin(cCamYaw) * (topViewDist * topTilt);
-            var topY = inAquaClub ? 12.4 : (inOkadaLobby ? 9.6 : (inJlb ? 8.4 : (inArcadeDome ? 8.7 : Math.max(24, py + topViewDist))));
+            var topY = inAquaClub ? 12.4 : (inInLifeB1 ? -0.95 : (inOkadaLobby ? 9.6 : (inJlb ? 8.4 : (in711 ? 5.3 : (inArcadeDome ? 8.7 : Math.max(24, py + topViewDist))))));
             var topZ = pz + Math.cos(cCamYaw) * (topViewDist * topTilt);
             var punch = swordCamPunch * (Math.random() - 0.5) * 0.55;
             var gx = defX + (topX - defX) * topViewBlend + punch;
             var gy = defY + (topY - defY) * topViewBlend + punch * 0.6;
             var gz = defZ + (topZ - defZ) * topViewBlend;
             if (inArcadeDome) {
-              // Keep camera strictly inside Edo Arcade Dome walls & below ceiling
               gx = Math.max(53.7, Math.min(74.3, gx));
               gz = Math.max(68.6, Math.min(87.4, gz));
               gy = Math.max(1.7, Math.min(8.8, gy));
             } else if (inOkadaLobby) {
-              // Keep camera strictly inside Okada Manila Grand Lobby walls & below ceiling
               gx = Math.max(OKADA_BOUNDS.minX + 1.0, Math.min(OKADA_BOUNDS.maxX - 1.0, gx));
               gz = Math.max(OKADA_BOUNDS.minZ + 1.0, Math.min(OKADA_BOUNDS.maxZ - 0.8, gz));
               gy = Math.max(1.8, Math.min(9.6, gy));
             } else if (inAquaClub) {
-              // Keep camera strictly inside AQUA Party Club walls & below ceiling truss!
               gx = Math.max(AQUA_BOUNDS.minX + 1.0, Math.min(AQUA_BOUNDS.maxX - 1.0, gx));
               gz = Math.max(AQUA_BOUNDS.minZ + 1.0, Math.min(AQUA_BOUNDS.maxZ - 1.0, gz));
               gy = Math.max(1.8, Math.min(12.6, gy));
@@ -17301,18 +18088,52 @@
               gx = Math.max(JLB_BOUNDS.minX + 0.8, Math.min(JLB_BOUNDS.maxX - 0.8, gx));
               gz = Math.max(JLB_BOUNDS.minZ + 0.8, Math.min(JLB_BOUNDS.maxZ - 0.8, gz));
               gy = Math.max(1.7, Math.min(8.5, gy));
+            } else if (in711) {
+              gx = Math.max(52.9, Math.min(67.1, gx));
+              gz = Math.max(-36.5, Math.min(-23.5, gz));
+              gy = Math.max(1.5, Math.min(5.5, gy));
+            } else if (inInLifeB1) {
+              gx = Math.max(INLIFE_B1.minX + 0.9, Math.min(INLIFE_B1.maxX - 0.9, gx));
+              gz = Math.max(INLIFE_B1.minZ + 0.9, Math.min(INLIFE_B1.maxZ - 0.9, gz));
+              gy = Math.max(INLIFE_B1.floorY + 1.3, Math.min(INLIFE_B1.ceilY - 0.65, gy));
+            } else if (!isFlying && typeof INLIFE_B1 !== "undefined" && px >= INLIFE_B1.rampMinX && px <= INLIFE_B1.rampMaxX && py < -0.35) {
+              var _onEntR = pz >= INLIFE_B1.entMinZ && pz <= INLIFE_B1.entMaxZ;
+              gz = _onEntR ? Math.max(INLIFE_B1.entMinZ + 0.75, Math.min(INLIFE_B1.entMaxZ - 0.75, gz)) : Math.max(INLIFE_B1.exitMinZ + 0.75, Math.min(INLIFE_B1.exitMaxZ - 0.75, gz));
+              gy = Math.max(py + 1.25, gy);
+            } else if (!isTopView && !activePlayerRide && py >= -0.4) {
+              // Gentle outdoor camera line-of-sight pull-in so rotating near buildings/billboards/arches never clips inside walls!
+              var _focusY = py + 2.4;
+              var _bestT = 1.0;
+              for (var _st = 1; _st <= 6; _st++) {
+                var _ft = _st / 6;
+                var _tx = px + (gx - px) * _ft, _ty = _focusY + (gy - _focusY) * _ft, _tz = pz + (gz - pz) * _ft;
+                var _hitWall = false;
+                for (var _ci = 0; _ci < SOLID_COLLIDERS.length; _ci++) {
+                  var _cb = SOLID_COLLIDERS[_ci];
+                  if (_cb.maxY < 2.2) continue;
+                  if (_tx > _cb.minX - 0.25 && _tx < _cb.maxX + 0.25 && _tz > _cb.minZ - 0.25 && _tz < _cb.maxZ + 0.25 && _ty > _cb.minY && _ty < _cb.maxY) {
+                    _hitWall = true; break;
+                  }
+                }
+                if (_hitWall) { _bestT = Math.max(0.28, (_st - 0.85) / 6); break; }
+              }
+              if (_bestT < 0.99) {
+                gx = px + (gx - px) * _bestT;
+                gy = _focusY + (gy - _focusY) * _bestT;
+                gz = pz + (gz - pz) * _bestT;
+              }
             }
             camGoalVec.set(gx, gy, gz);
             var cLerp = damp(camRestoreTimer > 0 ? 0.14 : (inAnyInterior ? 0.34 : 0.24));
             if (camRestoreTimer > 0) camRestoreTimer = Math.max(0, camRestoreTimer - dt);
             camera.position.lerp(camGoalVec, cLerp);
-            var goalLookY = py + (2.8 + lookUpBoost) * (1 - topViewBlend) + 1.0 * topViewBlend;
+            var goalLookY = py + (2.5 + lookUpBoost) * (1 - topViewBlend) + 1.0 * topViewBlend;
             camLookTarget.set(px, goalLookY, pz);
             camLookCur.lerp(camLookTarget, damp(camRestoreTimer > 0 ? 0.16 : 0.35));
             camera.lookAt(camLookCur);
           }
 
-          nearestArcadeCab = null; nearestOkadaStation = null; nearestAquaStation = null; nearestJlbStation = null; nearArenaGong = false;
+          nearestArcadeCab = null; nearestOkadaStation = null; nearestAquaStation = null; nearestJlbStation = null; nearestJlbNpc = null; nearArenaGong = false;
           if (!isFlying && !activeShopOwner && !activePlayerRide && !isHoverRacing) {
             var bestCabD = 4.6;
             for (var aci = 0; aci < arcCabinets.length; aci++) {
@@ -17334,13 +18155,35 @@
               }
             }
             if (!nearestArcadeCab && !nearestOkadaStation && !nearestAquaStation) {
-              var bestJbD = 5.2;
-              for (var jbs = 0; jbs < jlbStations.length; jbs++) {
-                var jbd = Math.hypot(jlbStations[jbs].wx - playerGroup.position.x, jlbStations[jbs].wz - playerGroup.position.z);
-                if (jbd < bestJbD) { bestJbD = jbd; nearestJlbStation = jlbStations[jbs]; }
+              var bestJnD = 3.8;
+              for (var jni = 0; jni < jlbStaticNpcs.length; jni++) {
+                var jnd = Math.hypot(jlbStaticNpcs[jni].wx - playerGroup.position.x, jlbStaticNpcs[jni].wz - playerGroup.position.z);
+                if (jnd < bestJnD) { bestJnD = jnd; nearestJlbNpc = jlbStaticNpcs[jni]; }
+              }
+              if (!nearestJlbNpc) {
+                var bestJbD = 5.2;
+                for (var jbs = 0; jbs < jlbStations.length; jbs++) {
+                  var jbd = Math.hypot(jlbStations[jbs].wx - playerGroup.position.x, jlbStations[jbs].wz - playerGroup.position.z);
+                  if (jbd < bestJbD) { bestJbD = jbd; nearestJlbStation = jlbStations[jbs]; }
+                }
               }
             }
-            if (!nearestArcadeCab && !nearestOkadaStation && !nearestAquaStation && !nearestJlbStation && Math.hypot(109.2 - playerGroup.position.x, 42 - playerGroup.position.z) < 5.6) nearArenaGong = true;
+            if (!nearestArcadeCab && !nearestOkadaStation && !nearestAquaStation && !nearestJlbNpc && !nearestJlbStation && Math.hypot(109.2 - playerGroup.position.x, 42 - playerGroup.position.z) < 5.6) nearArenaGong = true;
+            nearestFoodTable = null; nearestFoodStall = null;
+            if (!nearestArcadeCab && !nearestOkadaStation && !nearestAquaStation && !nearestJlbNpc && !nearestJlbStation) {
+              var bestFT = 3.2, sTables = window.sittableTables || [];
+              for (var sti = 0; sti < sTables.length; sti++) {
+                var ftd = Math.hypot(sTables[sti].tx - playerGroup.position.x, sTables[sti].tz - playerGroup.position.z);
+                if (ftd < bestFT) { bestFT = ftd; nearestFoodTable = sTables[sti]; }
+              }
+              if (!nearestFoodTable) {
+                var bestFS = 5.4;
+                for (var fsi = 0; fsi < FOOD_STALLS.length; fsi++) {
+                  var fsd = Math.hypot(FOOD_STALLS[fsi].x - playerGroup.position.x, FOOD_STALLS[fsi].z - playerGroup.position.z);
+                  if (fsd < bestFS) { bestFS = fsd; nearestFoodStall = FOOD_STALLS[fsi]; }
+                }
+              }
+            }
           }
 
           nearestNpc = null; nearestRide = null; var minD = 5.5;
@@ -17385,7 +18228,10 @@
       var inInteriorLabelsHidden = !isFlying && (
         (_plP.x > 52.8 && _plP.x < 75.2 && _plP.z > 67.8 && _plP.z < 88.2 && _plP.y < 9.5) ||
         (_plP.x > OKADA_BOUNDS.minX + 0.5 && _plP.x < OKADA_BOUNDS.maxX - 0.5 && _plP.z > OKADA_BOUNDS.minZ + 0.5 && _plP.z < OKADA_BOUNDS.maxZ + 0.2 && _plP.y < OKADA_BOUNDS.ceilY) ||
-        (_plP.x > AQUA_BOUNDS.minX + 0.5 && _plP.x < AQUA_BOUNDS.maxX - 0.5 && _plP.z > AQUA_BOUNDS.minZ + 0.5 && _plP.z < AQUA_BOUNDS.maxZ - 0.5 && _plP.y < AQUA_BOUNDS.ceilY)
+        (_plP.x > AQUA_BOUNDS.minX + 0.5 && _plP.x < AQUA_BOUNDS.maxX - 0.5 && _plP.z > AQUA_BOUNDS.minZ + 0.5 && _plP.z < AQUA_BOUNDS.maxZ - 0.5 && _plP.y < AQUA_BOUNDS.ceilY) ||
+        (_plP.x > JLB_BOUNDS.minX + 0.4 && _plP.x < JLB_BOUNDS.maxX - 0.4 && _plP.z > JLB_BOUNDS.minZ + 0.4 && _plP.z < JLB_BOUNDS.maxZ - 0.4 && _plP.y < JLB_BOUNDS.ceilY) ||
+        (_plP.x > 52.3 && _plP.x < 67.7 && _plP.z > -37.2 && _plP.z < -22.8 && _plP.y < 6.0) ||
+        (_plP.y < -1.1)
       );
       for (var soi = 0; soi < shopOwners.length; soi++) {
         var so = shopOwners[soi];
@@ -17844,12 +18690,83 @@
           var bPulse = (Math.sin(t * 3.8) > 0.25) ? 0xff2f28 : 0x551210;
           bldgBeaconMat.color.setHex(bPulse);
         }
-        // Update grounded road cars along continuous closed arc-length loops (ZERO popping!)
+        // Update grounded road cars along continuous closed arc-length loops + live private vehicles entering/exiting InLife B1!
+        function sampleInLifeB1Path(u) {
+          // 0..16: South ramp down (84->100, z=14.5, y: 0.08->-4.18)
+          // 16..43: East straight to B1 loop (100->127, z=14.5)
+          // 43..88.55: Semicircle U-turn around East wall (cx=127, cz=0, r=14.5)
+          // 88.55..115.55: West straight toward Exit ramp (127->100, z=-14.5)
+          // 115.55..131.55: North ramp up (100->84, z=-14.5, y: -4.18->0.08)
+          var rLen = 16.0, midL = 27.0, rad = 14.5, arcL = Math.PI * rad;
+          var x = 84, y = 0.08, z = 14.5, tx = 1, tz = 0, pitch = 0;
+          if (u < rLen) {
+            var f = u / rLen; x = 84 + f * rLen; y = 0.08 + f * (-4.26);
+            var zb = Math.min(1, f / 0.30); z = 11.8 + zb * 2.7;
+            tx = 1; tz = f < 0.30 ? 0.56 : 0; pitch = 0.25;
+          } else if (u < rLen + midL) {
+            var d = u - rLen; x = 100 + d; y = -4.18; z = 14.5; tx = 1; tz = 0; pitch = 0;
+          } else if (u < rLen + midL + arcL) {
+            var th = Math.PI * 0.5 - (u - rLen - midL) / rad;
+            x = 127 + Math.cos(th) * rad * 0.36; z = Math.sin(th) * rad;
+            y = -4.18; tx = Math.sin(th) * 0.36; tz = -Math.cos(th); pitch = 0;
+          } else if (u < rLen + 2 * midL + arcL) {
+            var d2 = u - (rLen + midL + arcL); x = 127 - d2; y = -4.18; z = -14.5; tx = -1; tz = 0; pitch = 0;
+          } else {
+            var f2 = Math.min(1, (u - (rLen + 2 * midL + arcL)) / rLen);
+            x = 100 - f2 * rLen; y = -4.18 + f2 * 4.26;
+            var zb2 = Math.max(0, (f2 - 0.70) / 0.30); z = -14.5 + zb2 * 2.7;
+            tx = -1; tz = f2 > 0.70 ? 0.56 : 0; pitch = -0.25;
+          }
+          return { x: x, y: y, z: z, tx: tx, tz: tz, pitch: pitch, total: rLen * 2 + midL * 2 + arcL };
+        }
         for (var rci = 0; rci < roadCars.length; rci++) {
           var rc = roadCars[rci];
           var lp = rc.loop, L = lp.total;
+          var isPrivateB1Eligible = (rc.loopId === "ew_outer") && (rc.style === "van" || rc.style === "luxury" || rc.style === "sedan" || rc.style === "suv");
+          if (rc.inB1) {
+            // Brief drop-off pause right by InLife B1 elevator lobby!
+            if (rc.b1Wait > 0) {
+              rc.b1Wait -= dt;
+              rc.braking = true;
+              rc.tlL.material = carTailBrakeMat; rc.tlR.material = carTailBrakeMat;
+              continue;
+            }
+            var bSpd = Math.max(0.24, rc.maxSpeed * 0.72);
+            var prevU = rc.b1U;
+            rc.b1U += bSpd * dtScale;
+            if (prevU < 65.5 && rc.b1U >= 65.5 && !rc.b1Paused) { rc.b1Paused = true; rc.b1Wait = 1.6; }
+            var bSmp = sampleInLifeB1Path(rc.b1U);
+            if (rc.b1U >= bSmp.total) {
+              // Seamlessly rejoin ew_outer heading West at x=84, z=-11.8!
+              rc.inB1 = false; rc.b1U = 0; rc.b1Paused = false; rc.b1Cooldown = 2; rc.b1InZone = false;
+              rc.s = (lp.lenS + lp.lenA) % L;
+              rc._smp = sampleLoop(lp, rc.s);
+            } else {
+              rc.braking = false;
+              rc.tlL.material = carTailDimMat; rc.tlR.material = carTailDimMat;
+              rc.x = bSmp.x; rc.z = bSmp.z;
+              rc.group.position.set(bSmp.x, bSmp.y, bSmp.z);
+              rc.group.rotation.order = "YXZ";
+              rc.group.rotation.y = Math.atan2(bSmp.tx, bSmp.tz);
+              rc.group.rotation.x += (bSmp.pitch - (rc.group.rotation.x || 0)) * damp(0.22);
+              rc.group.rotation.z *= 0.85;
+              var wSB = (bSpd * dtScale) / Math.max(0.35, rc.wheelR || 0.44);
+              for (var wkb = 0; wkb < rc.wheels.length; wkb++) rc.wheels[wkb].rotation.x += wSB;
+              continue;
+            }
+          }
           var smpNow = rc._smp || sampleLoop(lp, rc.s);
           var wantStop = false;
+          // Turn private vehicles off ew_outer right into South B1 ENTRANCE ▼ ramp!
+          if (isPrivateB1Eligible && !rc.inB1 && smpNow.tx > 0.8 && smpNow.x >= 81.5 && smpNow.x <= 85.0 && smpNow.z > 9.0) {
+            if (!rc.b1InZone) {
+              rc.b1InZone = true;
+              if ((rc.b1Cooldown || 0) > 0) rc.b1Cooldown--;
+              else { rc.inB1 = true; rc.b1U = 0; rc.b1Paused = false; rc.b1Wait = 0; rc.b1InZone = false; continue; }
+            }
+          } else {
+            rc.b1InZone = false;
+          }
 
           // Obey central intersection stop lines right before widened zebra crosswalks
           if (rc.obeysLight) {
@@ -17867,7 +18784,7 @@
             for (var rcj = 0; rcj < roadCars.length; rcj++) {
               if (rci === rcj) continue;
               var other = roadCars[rcj];
-              if (other.loopId !== rc.loopId) continue;
+              if (other.inB1 || other.loopId !== rc.loopId) continue;
               var gap = ((other.s - rc.s) + L) % L;
               var safeGap = (rc.halfLen || 3.25) + (other.halfLen || 3.25) + 6.8;
               if (gap > 0.01 && gap < safeGap) { wantStop = true; break; }
@@ -18145,11 +19062,18 @@
       // Arcade Kiosk
       sc.fillStyle = "#00e5cc";
       sc.beginPath(); sc.arc(bx(ARCADE_POS.x), bz(ARCADE_POS.z), 3, 0, Math.PI * 2); sc.fill();
-      // Insular Life Corporate Centre
+      // Insular Life Corporate Centre (shifted +6m East) + Dual-Ramp B1 Basement Parking
       sc.fillStyle = "#4fa8c4"; sc.strokeStyle = "#f0bd75"; sc.lineWidth = 1;
-      sc.beginPath(); sc.ellipse(bx(114), bz(-11.4), 7 * MM_SCALE, 8 * MM_SCALE, 0, 0, Math.PI * 2); sc.fill(); sc.stroke();
-      sc.beginPath(); sc.ellipse(bx(114), bz(11.4), 7 * MM_SCALE, 8 * MM_SCALE, 0, 0, Math.PI * 2); sc.fill(); sc.stroke();
-      sc.fillStyle = "#d8a038"; sc.fillRect(bx(105) - 2, bz(0) - 3, 4, 6);
+      sc.beginPath(); sc.ellipse(bx(120), bz(-11.4), 7 * MM_SCALE, 8 * MM_SCALE, 0, 0, Math.PI * 2); sc.fill(); sc.stroke();
+      sc.beginPath(); sc.ellipse(bx(120), bz(11.4), 7 * MM_SCALE, 8 * MM_SCALE, 0, 0, Math.PI * 2); sc.fill(); sc.stroke();
+      sc.fillStyle = "#d8a038"; sc.fillRect(bx(111) - 2, bz(0) - 3, 4, 6);
+      sc.fillStyle = "#1e3a8a"; sc.strokeStyle = "#facc15"; sc.lineWidth = 1;
+      sc.fillRect(bx(84), bz(11), 16 * MM_SCALE, 7 * MM_SCALE); sc.strokeRect(bx(84), bz(11), 16 * MM_SCALE, 7 * MM_SCALE);
+      sc.fillStyle = "#7c2d12"; sc.strokeStyle = "#fb923c";
+      sc.fillRect(bx(84), bz(-18), 16 * MM_SCALE, 7 * MM_SCALE); sc.strokeRect(bx(84), bz(-18), 16 * MM_SCALE, 7 * MM_SCALE);
+      sc.fillStyle = "#7dd3fc"; sc.font = "bold 6px Arial"; sc.textAlign = "center"; sc.textBaseline = "middle";
+      sc.fillText("B1", bx(92), bz(14.5));
+      sc.fillText("EX", bx(92), bz(-14.5));
       // East-Side Mini Parking Lot ("P")
       sc.fillStyle = "rgba(55,65,81,0.92)"; sc.strokeStyle = "#60a5fa"; sc.lineWidth = 1;
       sc.fillRect(bx(PARKING_BOUNDS.minX), bz(PARKING_BOUNDS.minZ), (PARKING_BOUNDS.maxX - PARKING_BOUNDS.minX) * MM_SCALE, (PARKING_BOUNDS.maxZ - PARKING_BOUNDS.minZ) * MM_SCALE);
@@ -22076,9 +23000,17 @@
       else if (activeArcGame === "baccarat") window.closeBaccaratGame();
       else if (activeArcGame === "aqua_club" && typeof window.closeAquaActivity === "function") window.closeAquaActivity();
       else if (activeArcGame === "jollibee" && typeof window.closeJollibeeMenu === "function") window.closeJollibeeMenu();
+      else if (activeArcGame === "jlb_npc" && typeof window.closeJollibeeNpc === "function") window.closeJollibeeNpc();
       return;
     }
     if (/INPUT|TEXTAREA|SELECT/i.test((ev.target && ev.target.tagName) || "")) return;
+    if (activeArcGame === "jlb_npc") {
+      if ((k === "e" || ev.code === "KeyE") && !ev.repeat) {
+        if (performance.now() - (window.__jlbOpenedAt || 0) < 120) return;
+        ev.preventDefault(); if (typeof window.closeJollibeeNpc === "function") window.closeJollibeeNpc();
+      }
+      return;
+    }
     if (activeArcGame === "jollibee") {
       if ((k === "e" || ev.code === "KeyE") && !ev.repeat) {
         if (performance.now() - (window.__jlbOpenedAt || 0) < 120) return;
