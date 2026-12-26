@@ -33,7 +33,7 @@
   ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d99a4e,#8f5c24)}
   body{font-family:var(--font-body);color:var(--text-main);background:#05080d;display:flex;min-height:100vh;position:relative;overflow-x:hidden}
   .scene{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;overflow:hidden;pointer-events:none;background:#05080d}
-  #webgl-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block;transition:opacity .35s ease}
+  #webgl-bg{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
   body:not(.world-mode) #webgl-bg{opacity:.78}
   .cyber-scanlines{position:fixed;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0px,rgba(255,255,255,.012) 1px,transparent 1px,transparent 4px);opacity:.3}
   .vice-top-rail{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;pointer-events:none;background:linear-gradient(90deg,#471411,var(--imperial-gold),#3f636e,var(--clan-red),var(--imperial-gold));box-shadow:0 1px 10px rgba(0,0,0,.85)}
@@ -675,8 +675,6 @@
   <span class="world-hud-hint">🚶 WASD · Right-Click: Dual Blades (Left-Click: 3-Hit → Spin) · E: Interact · F: Hoverbike · V: Top View · F1: Menu</span>
   <select id="worldFlySelect" class="world-fly-select" onchange="flyToClientInWorld(this.value)" aria-label="Walk to Client Billboard"></select>
   <button type="button" class="path-btn" id="worldHeroCustBtn" style="border-color:rgba(240,189,117,.75);color:var(--brass-bright);" onclick="openHeroCustomization()" title="Customize Character Name, Gender &amp; Armor Set">🥷 Customize</button>
-  <div class="path-btn" id="worldTodHudBtn" style="border-color:rgba(110,168,184,.58);color:#b9e8ff;cursor:default;pointer-events:none;" title="Live Philippine Time (Auto)">🇵🇭 PH Time</div>
-  <button type="button" class="path-btn" id="worldBladeBtn" style="border-color:rgba(230,59,46,.78);color:#fecaca;" onclick="toggleSwordDraw()" title="Draw / Sheathe Dual Katanas (Right-Click / G)">⚔️ Blades (R-Click)</button>
   <button type="button" class="path-btn" id="worldFlightBtn" onclick="toggleWorldFlight()">🛸 Hoverbike (F)</button>
   <button type="button" class="path-btn" id="worldTopViewBtn" onclick="toggleWorldTopView()" title="Switch between Default and Top-Down Camera (V)">🗺️ Top View (V)</button>
   <button type="button" class="path-btn" onclick="setWorldCameraPreset('crossing')">🚸 Scramble</button>
@@ -699,8 +697,9 @@
 <div class="world-ride-bar" id="worldRideBar" role="region" aria-label="Theme Park Ride Controls">
   <span class="wrb-name" id="wrbRideName">🎡 Bayside Eye</span>
   <span class="wfb-sep">|</span>
-  <span class="wrb-hint" id="wrbRidePhase">Drag to Look · Scroll to Zoom</span>
+  <span class="wrb-hint" id="wrbRidePhase">POV · Drag to Look</span>
   <span class="wfb-sep">|</span>
+  <button type="button" class="wfb-btn" id="wrbCamBtn" onclick="toggleRideCameraMode()" title="Switch between First-Person POV and Outside Orbit (V)">🎥 POV (V)</button>
   <button type="button" class="wrb-exit" onclick="exitActiveRide()">E / ESC · Exit Ride</button>
 </div>
 <div class="wwb-bar" id="worldWeaponBar" role="region" aria-label="Dual Katana Controls">
@@ -768,15 +767,15 @@
         <div class="tetris-box"><span class="tetris-lbl">Next</span><canvas id="tetNextCanvas" width="92" height="64" class="arc-canvas"></canvas></div>
         <div class="tetris-box" style="font-size:.64rem;line-height:1.5;color:#cbd5e1;">
           <span class="tetris-lbl">Controls</span>
-          ← / → Move<br>↑ / X Rotate<br>↓ (Hold) Fast Drop<br>Space Instant Drop<br>C Hold Piece<br>P Pause
+          ← / → (Hold) Move<br>↑ / X Rotate<br>↓ (Hold) Fast Drop<br>Space Instant Drop<br>C Hold Piece<br>P Pause
         </div>
         <button type="button" class="arc-btn primary" onclick="tetrisStart()">↻ Restart</button>
       </div>
     </div>
     <div class="tetris-touch">
-      <button type="button" class="arc-btn" onclick="tetrisMove(-1)">←</button>
+      <button type="button" class="arc-btn" onpointerdown="tetrisSetMoveHold(-1,true)" onpointerup="tetrisSetMoveHold(-1,false)" onpointerleave="tetrisSetMoveHold(-1,false)" onpointercancel="tetrisSetMoveHold(-1,false)">←</button>
       <button type="button" class="arc-btn" onclick="tetrisRotate()">↻</button>
-      <button type="button" class="arc-btn" onclick="tetrisMove(1)">→</button>
+      <button type="button" class="arc-btn" onpointerdown="tetrisSetMoveHold(1,true)" onpointerup="tetrisSetMoveHold(1,false)" onpointerleave="tetrisSetMoveHold(1,false)" onpointercancel="tetrisSetMoveHold(1,false)">→</button>
       <button type="button" class="arc-btn" onpointerdown="tetrisSetSoftHold(true)" onpointerup="tetrisSetSoftHold(false)" onpointerleave="tetrisSetSoftHold(false)" onpointercancel="tetrisSetSoftHold(false)">↓</button>
       <button type="button" class="arc-btn primary" onclick="tetrisHardDrop()">DROP</button>
       <button type="button" class="arc-btn" onclick="tetrisHold()">HOLD</button>
@@ -8449,6 +8448,11 @@
     var tpNightMats = [], tpChaseMats = [], tpPools = [], tpRides = [];
     var tpRideById = {};
     var activePlayerRide = null, activePlayerSeat = null, activePlayerRidePhase = "";
+    var ridePovMode = true;
+    var _rideCamLocal = new THREE.Vector3(), _rideCamGoal = new THREE.Vector3();
+    var _rideCamFlip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+    var _rideXAxis = new THREE.Vector3(1, 0, 0);
+    var _rideQuatYaw = new THREE.Quaternion(), _rideQuatPitch = new THREE.Quaternion(), _rideCamQuat = new THREE.Quaternion();
     var nearestRide = null, ridePrevCam = { yaw: 0, pitch: 0.04, dist: 15, topView: false };
     var tpWheelPivot = null, tpWheelGondolas = [], tpWheelAngle = 0;
     var tpDropCarriage = null, tpDropState = { phase: "climb", timer: 0, y: 1.8, vel: 0, peakHold: 2.2, boardHold: 3.4, beaconMat: null };
@@ -8457,6 +8461,7 @@
     var rideBarEl = document.getElementById("worldRideBar");
     var wrbRideNameEl = document.getElementById("wrbRideName");
     var wrbRidePhaseEl = document.getElementById("wrbRidePhase");
+    var wrbCamBtnEl = document.getElementById("wrbCamBtn");
     var npcPromptTextEl = document.getElementById("worldNpcPromptText");
 
     function registerRideClick(mesh, ride) {
@@ -8948,22 +8953,46 @@
       ridePrevCam.yaw = tCamYaw; ridePrevCam.pitch = tCamPitch; ridePrevCam.dist = tCamDist; ridePrevCam.topView = isTopView;
       isTopView = false; topViewBlend = 0;
       activePlayerRide = ride; activePlayerSeat = seat; seat.isPlayer = true;
+      ridePovMode = true;
       groundRing.visible = false;
-      tCamYaw = ride.id === "wheel" ? Math.PI * 0.52 : (ride.id === "drop" ? Math.PI * 0.45 : Math.PI * 0.38);
-      tCamPitch = ride.id === "wheel" ? 0.04 : 0.14;
+      playerGroup.visible = false;
+      tCamYaw = 0; cCamYaw = 0; tCamPitch = 0; cCamPitch = 0;
       tCamDist = ride.id === "wheel" ? 11.5 : (ride.id === "drop" ? 15.5 : 19.5);
+      if (wrbCamBtnEl) wrbCamBtnEl.textContent = "🎥 POV (V)";
       document.body.classList.add("is-riding");
       if (wrbRideNameEl) wrbRideNameEl.textContent = ride.icon + " " + ride.name;
+      activePlayerRidePhase = "";
       if (sfxEnabled) playWoodTap(720, 0.08);
-      showDojoToast(ride.icon + " All aboard " + ride.name + "! Drag to look around Manila Bay.");
+      showDojoToast(ride.icon + " " + ride.name + " POV! Drag to look around · V to switch camera.");
     }
+    function toggleRideCameraMode() {
+      if (!activePlayerRide) return;
+      ridePovMode = !ridePovMode;
+      playerGroup.visible = !ridePovMode;
+      if (ridePovMode) {
+        tCamYaw = 0; tCamPitch = 0;
+        if (wrbCamBtnEl) wrbCamBtnEl.textContent = "🎥 POV (V)";
+      } else {
+        if (Math.abs(camera.fov - 50) > 0.05) { camera.fov = 50; camera.updateProjectionMatrix(); }
+        tCamYaw = activePlayerRide.id === "wheel" ? Math.PI * 0.52 : (activePlayerRide.id === "drop" ? Math.PI * 0.45 : Math.PI * 0.38);
+        tCamPitch = activePlayerRide.id === "wheel" ? 0.04 : 0.14;
+        tCamDist = activePlayerRide.id === "wheel" ? 11.5 : (activePlayerRide.id === "drop" ? 15.5 : 19.5);
+        if (wrbCamBtnEl) wrbCamBtnEl.textContent = "🌍 Orbit (V)";
+      }
+      activePlayerRidePhase = "";
+      if (sfxEnabled) playWoodTap(ridePovMode ? 680 : 480, 0.045);
+    }
+    window.toggleRideCameraMode = toggleRideCameraMode;
     function exitActiveRide(quiet) {
       if (!activePlayerRide) return;
       var ride = activePlayerRide;
       if (activePlayerSeat) { activePlayerSeat.isPlayer = false; activePlayerSeat = null; }
       activePlayerRide = null; activePlayerRidePhase = "";
+      ridePovMode = true;
       document.body.classList.remove("is-riding");
+      playerGroup.visible = true;
       groundRing.visible = true;
+      if (Math.abs(camera.fov - 50) > 0.05) { camera.fov = 50; camera.updateProjectionMatrix(); }
       pTargetPos.set(ride.boardX, 0, ride.boardZ);
       playerGroup.position.copy(pTargetPos);
       playerGroup.quaternion.identity();
@@ -9067,7 +9096,7 @@
         var pTxt = activePlayerRide.id === "wheel" ? "Panorama · Manila Bay"
           : (activePlayerRide.id === "drop" ? ("Status: " + tpDropState.phase.toUpperCase() + " · " + Math.round(tpDropCarriage ? tpDropCarriage.position.y : 0) + "m")
           : ("Swing Angle: " + Math.round(Math.abs(tpShipState.angle) * 57.3) + "°"));
-        if (pTxt !== activePlayerRidePhase) { activePlayerRidePhase = pTxt; wrbRidePhaseEl.textContent = pTxt + " · Drag to Look"; }
+        if (pTxt !== activePlayerRidePhase) { activePlayerRidePhase = pTxt; wrbRidePhaseEl.textContent = pTxt + (ridePovMode ? " · POV" : " · Orbit"); }
       }
     }
 
@@ -10236,6 +10265,11 @@
         if (hoverPill) hoverPill.classList.remove("visible");
         if (npcPromptEl) npcPromptEl.classList.remove("visible");
         npcRangeRing.visible = false;
+        heroTagSprite.visible = false;
+        targetX = 0; targetY = 8.2;
+        camera.position.set(0, 8.2, 22);
+        camera.lookAt(0, 13.5, -45);
+        _bgLastRender = 0;
         if (typeof window.stopMiniGame === "function") window.stopMiniGame(true);
         if (typeof window.closeMiniGamesHub === "function") window.closeMiniGamesHub();
         if (typeof window.closeMgResult === "function") window.closeMgResult();
@@ -11969,6 +12003,9 @@
       if (isDrag){
         var dx=ev.clientX-lmx, dy=ev.clientY-lmy; dragMoved+=Math.abs(dx)+Math.abs(dy);
         tCamYaw -= dx * 0.0030 * worldCamSens;
+        if (activePlayerRide && ridePovMode && activePlayerRide.id === "drop") {
+          tCamYaw = Math.max(-1.55, Math.min(1.55, tCamYaw));
+        }
         if (!isTopView) tCamPitch = Math.max(-0.55, Math.min(0.72, tCamPitch + dy * 0.0026 * worldCamSens));
         lmx=ev.clientX; lmy=ev.clientY;
       } else updateHoverRaycast(ev.clientX,ev.clientY);
@@ -12059,6 +12096,7 @@
       }
       if (activePlayerRide) {
         if (k==="e") exitActiveRide();
+        else if (k==="v") toggleRideCameraMode();
         return;
       }
       if (activeShopOwner) {
@@ -12101,12 +12139,16 @@
     function _clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
     function _smoothstep(e0, e1, x) { var t = _clamp01((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); }
 
+    var _manilaDecFmt = null;
     function getManilaClockDecimal(dateObj) {
       try {
-        var parts = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit",
-          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-        }).formatToParts(dateObj || new Date());
+        if (!_manilaDecFmt) {
+          _manilaDecFmt = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Manila", year: "numeric", month: "2-digit", day: "2-digit",
+            hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+          });
+        }
+        var parts = _manilaDecFmt.formatToParts(dateObj || new Date());
         var mp = {};
         for (var i = 0; i < parts.length; i++) mp[parts[i].type] = parseInt(parts[i].value, 10);
         var yr = mp.year || 2026, mo = mp.month || 1, dy = mp.day || 1;
@@ -12366,8 +12408,8 @@
     function animate(now) {
       if (document.hidden) { lastRT = 0; animId = null; return; }
       animId = requestAnimationFrame(animate);
-      // Throttle live 3D background to ~20 FPS behind 2D dashboard tabs
-      if (!isWorldMode && now - _bgLastRender < 48) return;
+      // Throttle live 3D background to ~12.5 FPS behind 2D dashboard tabs
+      if (!isWorldMode && now - _bgLastRender < 80) return;
       _bgLastRender = now;
       var dt = lastRT > 0 ? Math.min(0.05, Math.max(0.001, (now - lastRT) / 1000)) : (1 / 60);
       lastRT = now;
@@ -12487,6 +12529,25 @@
 
           if (isHoverRacing) {
             // Camera driven by Hover Grand Prix chase cam
+          } else if (activePlayerRide && ridePovMode) {
+            // True first-person POV camera seated inside the ride!
+            cCamYaw += (tCamYaw - cCamYaw) * damp(0.28);
+            cCamPitch += (tCamPitch - cCamPitch) * damp(0.28);
+            var eyeY = activePlayerRide.id === "drop" ? 2.52 : (activePlayerRide.id === "ship" ? 2.42 : 2.38);
+            var eyeZ = activePlayerRide.id === "drop" ? 0.42 : (activePlayerRide.id === "ship" ? 0.32 : 0.28);
+            var shakeAmp = (activePlayerRide.id === "drop" && tpDropState.phase === "drop") ? 0.065 : 0;
+            _rideCamLocal.set(shakeAmp * (Math.random() - 0.5), eyeY + shakeAmp * (Math.random() - 0.5), eyeZ);
+            _rideCamGoal.copy(_rideCamLocal).applyQuaternion(playerGroup.quaternion).add(playerGroup.position);
+            camera.position.copy(_rideCamGoal);
+            _rideQuatYaw.setFromAxisAngle(_tpUpAxis, cCamYaw);
+            _rideQuatPitch.setFromAxisAngle(_rideXAxis, -cCamPitch);
+            _rideCamQuat.copy(playerGroup.quaternion).multiply(_rideCamFlip).multiply(_rideQuatYaw).multiply(_rideQuatPitch);
+            camera.quaternion.copy(_rideCamQuat);
+            var wantFov = (activePlayerRide.id === "drop" && tpDropState.phase === "drop") ? 62 : (activePlayerRide.id === "ship" && Math.abs(tpShipState.angle) > 0.55 ? 55 : 50);
+            if (Math.abs(wantFov - camera.fov) > 0.08) {
+              camera.fov += (wantFov - camera.fov) * damp(0.22);
+              camera.updateProjectionMatrix();
+            }
           } else if (activeShopOwner) {
             camera.position.lerp(shopCamGoal, damp(0.12));
             camLookCur.lerp(shopLookGoal, damp(0.14));
@@ -12574,6 +12635,7 @@
         npcRangeRing.visible = false;
       }
 
+      if (isWorldMode) {
       for (var soi = 0; soi < shopOwners.length; soi++) {
         var so = shopOwners[soi];
         so.group.position.y = (so.baseY || 0.32) + Math.sin(t * 2.2 + so.phase) * 0.035;
@@ -12946,7 +13008,7 @@
               np.group.position.y += (wantY - np.group.position.y) * damp(0.22);
 
               var spdRatio = np.speed > 0.001 ? Math.min(1, np.curSpeed / np.speed) : 0;
-              var _farNpc = isWorldMode && (Math.abs(np.group.position.x - camera.position.x) > 95 || Math.abs(np.group.position.z - camera.position.z) > 95);
+              var _farNpc = !isWorldMode || (Math.abs(np.group.position.x - camera.position.x) > 95 || Math.abs(np.group.position.z - camera.position.z) > 95);
               if (_farNpc) {
                 // Keep route movement silky smooth; skip tiny far-away limb trig
               } else if (spdRatio < 0.06) {
@@ -13010,10 +13072,13 @@
         }
       }
 
+      } // end if (isWorldMode) off-screen NPC / shop simulation
+
       if (!(isWorldMode && isPaused)) {
         marqueeTex.offset.x += 0.0045 * dtScale;
         if (bayWaterTex) { bayWaterTex.offset.x -= 0.0018 * dtScale; bayWaterTex.offset.y += 0.0006 * dtScale; }
         if (typeof skyUniforms !== "undefined") skyUniforms.uTime.value = t;
+        if (isWorldMode) {
         for (var wsIdx = 0; wsIdx < westShips.length; wsIdx++) {
           var sh = westShips[wsIdx];
           var shArg = t * sh.spd + sh.phase;
@@ -13227,18 +13292,21 @@
             }
           }
         }
+        } // end if (isWorldMode) off-screen traffic / park / court simulation
         updateDigitalClockBillboard();
         if (Math.floor(t) !== lastTodCheckTick) {
           lastTodCheckTick = Math.floor(t);
           if (t - lastTodAppliedAt > 3 || lastTodAppliedAt < 0) applyTimeOfDay(false);
         }
-        heroTagSprite.visible = isWorldMode && !isPaused && !activeShopOwner;
-        if (typeof updateThemePark === "function") updateThemePark(dt, t, damp);
-        if (typeof updateSwordAndArena === "function") updateSwordAndArena(dt, t, damp);
+        heroTagSprite.visible = isWorldMode && !isPaused && !activeShopOwner && !(activePlayerRide && ridePovMode);
+        if (isWorldMode) {
+          if (typeof updateThemePark === "function") updateThemePark(dt, t, damp);
+          if (typeof updateSwordAndArena === "function") updateSwordAndArena(dt, t, damp);
+        }
         haloRing.rotation.z = t * 0.22; shHalo.rotation.z = -t * 0.25;
         _ptcTick++;
-        if (_ptcTick % 2 === 0 || !isWorldMode) {
-          var pDtS = isWorldMode ? dtScale * 2 : dtScale;
+        if (_ptcTick % 2 === 0) {
+          var pDtS = dtScale * 2;
           var rp = rainGeo.attributes.position.array;
           for (var r = 0; r < rainCount; r++) {
             rp[r * 3 + 1] -= 0.85 * pDtS; rp[r * 3] -= 0.06 * pDtS;
@@ -13511,6 +13579,22 @@
   var tetBoard = [], tetBag = [], tetCur = null, tetNext = null, tetHold = null, tetCanHold = true;
   var tetScore = 0, tetLines = 0, tetLevel = 1, tetPaused = false, tetOver = false;
   var tetDropTimer = 0, tetLastTs = 0, tetRaf = 0, tetSoftHeld = false, tetSoftTimer = 0;
+  var tetLeftHeld = false, tetRightHeld = false, tetMoveDir = 0, tetDasTimer = 0, tetArrActive = false;
+  var TET_DAS = 0.13, TET_ARR = 0.04;
+  function tetResetInput() {
+    tetSoftHeld = false; tetSoftTimer = 0;
+    tetLeftHeld = false; tetRightHeld = false;
+    tetMoveDir = 0; tetDasTimer = 0; tetArrActive = false;
+  }
+  function tetStepMove(dx, skipDraw) {
+    if (!tetPaused && !tetOver && tetCur && !tetCollides(tetCur.m, tetCur.x + dx, tetCur.y)) {
+      tetCur.x += dx;
+      arcTone(340, 0.025, "triangle", 0.02);
+      if (!skipDraw) tetDraw();
+      return true;
+    }
+    return false;
+  }
 
   function tetRefillBag() {
     var arr = ["I","O","T","S","Z","J","L"];
@@ -13640,6 +13724,18 @@
     if (!tetLastTs) tetLastTs = ts;
     var dt = Math.min(0.1, (ts - tetLastTs) / 1000); tetLastTs = ts;
     if (!tetPaused && !tetOver) {
+      if (tetMoveDir !== 0 && tetCur) {
+        tetDasTimer += dt;
+        if (!tetArrActive && tetDasTimer >= TET_DAS) {
+          tetArrActive = true;
+          tetDasTimer -= TET_DAS;
+          tetStepMove(tetMoveDir, true);
+        }
+        while (tetArrActive && tetDasTimer >= TET_ARR) {
+          tetDasTimer -= TET_ARR;
+          if (!tetStepMove(tetMoveDir, true)) { tetDasTimer = 0; break; }
+        }
+      }
       var interval = Math.max(0.08, 0.78 - (tetLevel - 1) * 0.065);
       if (tetSoftHeld) {
         tetSoftTimer += dt;
@@ -13662,6 +13758,25 @@
     tetDraw();
     tetRaf = requestAnimationFrame(tetLoop);
   }
+  window.tetrisSetMoveHold = function(dir, on) {
+    if (dir < 0) tetLeftHeld = !!on;
+    else if (dir > 0) tetRightHeld = !!on;
+    if (on) {
+      if (tetMoveDir !== dir) {
+        tetMoveDir = dir;
+        tetDasTimer = 0;
+        tetArrActive = false;
+        tetStepMove(dir, false);
+      }
+    } else {
+      var nextDir = (dir < 0 && tetRightHeld) ? 1 : (dir > 0 && tetLeftHeld) ? -1 : 0;
+      if (nextDir !== tetMoveDir) {
+        tetMoveDir = nextDir;
+        tetDasTimer = 0;
+        tetArrActive = false;
+      }
+    }
+  };
   window.tetrisSetSoftHold = function(on) {
     if (on && !tetSoftHeld && !tetPaused && !tetOver && tetCur) {
       window.tetrisSoftDrop();
@@ -13673,7 +13788,7 @@
   window.tetrisStart = function() {
     tetBoard = []; for (var y = 0; y < TET_H; y++) tetBoard.push(new Array(TET_W).fill(null));
     tetBag = []; tetScore = 0; tetLines = 0; tetLevel = 1; tetPaused = false; tetOver = false; tetHold = null; tetCanHold = true;
-    tetCur = tetMakePiece(tetPull()); tetNext = tetPull(); tetDropTimer = 0; tetLastTs = 0; tetSoftHeld = false; tetSoftTimer = 0;
+    tetCur = tetMakePiece(tetPull()); tetNext = tetPull(); tetDropTimer = 0; tetLastTs = 0; tetResetInput();
     var ov = document.getElementById("tetStatusOv"); if (ov) ov.classList.add("hidden");
     var pb = document.getElementById("tetPauseBtn"); if (pb) pb.textContent = "⏸ Pause";
     tetSyncUI(); tetDraw();
@@ -13681,7 +13796,7 @@
   window.tetrisTogglePause = function() {
     if (tetOver) return;
     tetPaused = !tetPaused;
-    if (tetPaused) { tetSoftHeld = false; tetSoftTimer = 0; }
+    if (tetPaused) tetResetInput();
     var ov = document.getElementById("tetStatusOv");
     if (ov) {
       ov.classList.toggle("hidden", !tetPaused);
@@ -13691,7 +13806,7 @@
     }
     var pb = document.getElementById("tetPauseBtn"); if (pb) pb.textContent = tetPaused ? "▶ Resume" : "⏸ Pause";
   };
-  window.tetrisMove = function(dx) { if (!tetPaused && !tetOver && tetCur && !tetCollides(tetCur.m, tetCur.x + dx, tetCur.y)) { tetCur.x += dx; arcTone(340, 0.03, "triangle", 0.025); tetDraw(); } };
+  window.tetrisMove = function(dx) { tetStepMove(dx, false); };
   window.tetrisRotate = function() {
     if (tetPaused || tetOver || !tetCur) return;
     var rm = tetRotateMat(tetCur.m), kicks = [0, -1, 1, -2, 2];
@@ -13716,7 +13831,7 @@
     tetRaf = requestAnimationFrame(tetLoop);
   };
   window.closeTetrisGame = function(quiet) {
-    tetSoftHeld = false; tetSoftTimer = 0;
+    tetResetInput();
     if (activeArcGame === "tetris") { activeArcGame = null; window.__arcModalOpen = false; }
     if (tetRaf) { cancelAnimationFrame(tetRaf); tetRaf = 0; }
     var m = document.getElementById("tetrisModal"); if (m) m.classList.remove("open");
@@ -14057,8 +14172,8 @@
     }
     if (activeArcGame === "tetris") {
       if (["arrowleft","arrowright","arrowdown","arrowup"," "].indexOf(k) !== -1) ev.preventDefault();
-      if (k === "arrowleft" || k === "a") window.tetrisMove(-1);
-      else if (k === "arrowright" || k === "d") window.tetrisMove(1);
+      if (k === "arrowleft" || k === "a") { if (!ev.repeat) window.tetrisSetMoveHold(-1, true); }
+      else if (k === "arrowright" || k === "d") { if (!ev.repeat) window.tetrisSetMoveHold(1, true); }
       else if (k === "arrowdown" || k === "s") { if (!ev.repeat) window.tetrisSetSoftHold(true); }
       else if (k === "arrowup" || k === "w" || k === "x") window.tetrisRotate();
       else if (k === " ") { if (!ev.repeat) window.tetrisHardDrop(); }
@@ -14073,9 +14188,11 @@
   window.addEventListener("keyup", function(ev) {
     var k = ev.key.toLowerCase();
     shkKeys[k] = false;
-    if (k === "arrowdown" || k === "s") window.tetrisSetSoftHold(false);
+    if (k === "arrowleft" || k === "a") window.tetrisSetMoveHold(-1, false);
+    else if (k === "arrowright" || k === "d") window.tetrisSetMoveHold(1, false);
+    else if (k === "arrowdown" || k === "s") window.tetrisSetSoftHold(false);
   });
-  window.addEventListener("blur", function() { tetSoftHeld = false; tetSoftTimer = 0; });
+  window.addEventListener("blur", tetResetInput);
 })();
 </script>
 </body>
