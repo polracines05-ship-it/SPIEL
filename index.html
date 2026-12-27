@@ -503,7 +503,20 @@
   body.world-mode.world-paused .world-minimap,body.world-mode.world-hud-hidden .world-minimap{display:none!important}
   .world-minimap canvas{display:block;border-radius:2px;background:#0a111a;border:1px solid rgba(110,168,184,.28)}
   .world-minimap-lbl{font-family:var(--font-mono);font-size:.6rem;color:var(--brass-bright);letter-spacing:.12em;font-weight:700}
-  @media (max-width:640px){.mg-grid{grid-template-columns:1fr}.mg-hud{min-width:210px;max-width:calc(100vw - 36px)}.world-minimap{display:none!important}}
+  .world-funds-hud{position:fixed;top:190px;right:20px;z-index:1320;width:140px;padding:7px 9px;background:rgba(10,16,24,.94);border:1px solid rgba(217,154,78,.78);border-top:3px solid #4ade80;clip-path:var(--cut-sm);box-shadow:0 10px 26px rgba(0,0,0,.85);display:none;flex-direction:column;gap:2px;pointer-events:none;font-family:var(--font-mono)}
+  body.world-mode .world-funds-hud{display:flex}
+  body.world-mode.world-paused .world-funds-hud,body.world-mode.world-hud-hidden .world-funds-hud,body.world-mode.in-hover-race .world-funds-hud{display:none!important}
+  .world-funds-lbl{font-size:.58rem;color:var(--frost-ice);letter-spacing:.12em;font-weight:800;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  .world-funds-row{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+  .world-funds-val{font-size:1.02rem;font-weight:900;color:#86efac;letter-spacing:.03em;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+  .world-funds-delta{font-size:.66rem;font-weight:900;opacity:0;transform:translateY(2px);transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+  .world-funds-delta.show{opacity:1;transform:translateY(0)}
+  .world-funds-delta.pos{color:#4ade80}
+  .world-funds-delta.neg{color:#fca5a5}
+  .dash-funds-box{display:inline-flex;align-items:center;gap:7px;background:var(--metal-plate);border:1px solid rgba(74,222,128,.55);border-top-color:rgba(255,255,255,.16);clip-path:var(--cut-sm);padding:7px 14px;box-shadow:0 5px 14px rgba(0,0,0,.62),var(--metal-bevel);font-family:var(--font-mono)}
+  .dash-funds-lbl{font-size:.68rem;color:var(--frost-ice);font-weight:700;letter-spacing:.08em}
+  .dash-funds-val{font-size:.96rem;color:#86efac;font-weight:900;letter-spacing:.04em}
+  @media (max-width:640px){.mg-grid{grid-template-columns:1fr}.mg-hud{min-width:210px;max-width:calc(100vw - 36px)}.world-minimap{display:none!important}.world-funds-hud{top:14px;right:14px;width:auto;min-width:124px}}
   /* === DIRECT NPC POLICY SPEECH BUBBLE + PENDING INTERACTION BUTTONS === */
   #rpgNpcDialog{position:fixed;top:0;left:0;transform:translate(-50%,-100%);z-index:1360;width:348px;max-width:calc(100vw - 24px);display:none;background:linear-gradient(168deg,rgba(14,22,34,.97),rgba(8,13,22,.985));border:2px solid #d99a4e;border-top:3px solid #00e5cc;border-radius:14px;padding:11px 13px 10px;box-shadow:0 16px 40px rgba(0,0,0,.86),0 0 18px rgba(0,229,204,.18);pointer-events:auto;color:#ede6da;font-family:var(--font-body)}
   #rpgNpcDialog .npc-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
@@ -686,6 +699,7 @@
       <button type="button" class="alarm-trigger-btn" id="alarmTriggerBtn" onclick="openAlarmModal()" title="Manage PH Time Schedule Alarms"><span>⏰</span><span id="alarmBadgeText">Alarms (0)</span></button>
       <button type="button" class="sfx-toggle-btn active" id="sfxToggleBtn" onclick="toggleCopySfx()" title="Toggle Tactical Proctor Console Click SFX"><span>🗡️</span><span id="sfxToggleText">SFX: ON</span></button>
       <button type="button" class="world-top-btn" onclick="enterWorldView()" title="Open Interactive 3D Shibuya x Times Square City"><span>🌌</span><span>3D City View</span></button>
+      <div class="dash-funds-box" id="dashFundsBox" title="Persistent Dojo Wallet across Food Stalls, Edo Slots & Okada Casino"><span class="dash-funds-lbl">🪙 FUNDS</span><span class="dash-funds-val" id="dashFundsVal">₱5,000</span></div>
     </div>
     <div class="right-date-box"><div class="top-clock-date" id="clockDate">Loading PST Manila Time&hellip;</div></div>
   </div>
@@ -760,6 +774,10 @@
 <div class="world-minimap" id="worldMinimapWrap" aria-hidden="true">
   <canvas id="worldMinimapCanvas" width="128" height="128"></canvas>
   <div class="world-minimap-lbl">N ▲ SECTOR 09</div>
+</div>
+<div class="world-funds-hud" id="worldFundsHud" aria-live="polite" title="Persistent Funds (Saved Automatically)">
+  <div class="world-funds-lbl"><span>🪙 FUNDS</span><span class="world-funds-delta" id="worldFundsDelta"></span></div>
+  <div class="world-funds-row"><span class="world-funds-val" id="worldFundsVal">₱5,000</span></div>
 </div>
 <div class="world-hover-pill" id="worldHoverPill">🔍 Click Digital Billboard to View Policies</div>
 <div class="world-policy-drawer" id="worldPolicyDrawer" role="dialog" aria-label="Client Policy Inspector">
@@ -838,7 +856,7 @@
         <div id="fsmSub" style="font-size:.68rem;color:#cbd5e1;">Order fresh food &amp; eat at the table!</div>
       </div>
       <div style="text-align:right;">
-        <div id="fsmWallet" style="font-size:.82rem;font-weight:900;color:#86efac;">₱500</div>
+        <div id="fsmWallet" style="font-size:.82rem;font-weight:900;color:#86efac;">₱5,000</div>
         <button type="button" onclick="closeFoodStallModal()" style="margin-top:4px;background:#7f1d1d;border:1px solid #f87171;color:#fff;font-size:.66rem;padding:2px 8px;border-radius:4px;cursor:pointer;">✕ Close</button>
       </div>
     </div>
@@ -1365,6 +1383,7 @@
       </div>
     </div>
     <div class="arc-stats-bar" style="border-color:rgba(255,214,0,0.42);">
+      <span>FUNDS <span class="arc-stat-hl" id="jlbWalletVal" style="color:#86efac;">₱5,000</span></span>
       <span>MEALS <span class="arc-stat-hl" id="jlbOrderCount" style="color:#ffd600;">0</span></span>
       <span>CLAIM # <span class="arc-stat-hl" id="jlbClaimNum" style="color:#fef08a;">—</span></span>
       <span>MODE <span class="arc-stat-hl" style="color:#86efac;">DINE-IN / TAKEOUT</span></span>
@@ -1636,6 +1655,120 @@
 <script>
 (function(){
   "use strict";
+  var DOJO_FUNDS_KEY = "dojo_player_funds_v1";
+  var DOJO_LEGACY_COINS_KEY = "dojo_slots_credits_v1";
+  var DOJO_FUNDS_DEFAULT = 5000;
+  var _dojoFundsDeltaTimer = null;
+
+  function _readStoredFunds() {
+    try {
+      var raw = localStorage.getItem(DOJO_FUNDS_KEY);
+      if (raw !== null && String(raw).trim() !== "") {
+        var n = Number(raw);
+        if (Number.isFinite(n) && n >= 0) return Math.floor(n);
+      }
+      var legacy = localStorage.getItem(DOJO_LEGACY_COINS_KEY);
+      if (legacy !== null && String(legacy).trim() !== "") {
+        var ln = Number(legacy);
+        if (Number.isFinite(ln) && ln >= 0) {
+          var migrated = Math.floor(ln);
+          try { localStorage.setItem(DOJO_FUNDS_KEY, String(migrated)); } catch (e2) {}
+          return migrated;
+        }
+      }
+    } catch (e) {}
+    try {
+      localStorage.setItem(DOJO_FUNDS_KEY, String(DOJO_FUNDS_DEFAULT));
+      localStorage.setItem(DOJO_LEGACY_COINS_KEY, String(DOJO_FUNDS_DEFAULT));
+    } catch (e) {}
+    return DOJO_FUNDS_DEFAULT;
+  }
+
+  function _fmtFundsNum(v) {
+    var n = Number(v);
+    return (Number.isFinite(n) ? Math.max(0, Math.floor(n)) : DOJO_FUNDS_DEFAULT).toLocaleString("en-US");
+  }
+
+  function _flashFundsDelta(delta) {
+    if (!delta) return;
+    var el = document.getElementById("worldFundsDelta");
+    if (el) {
+      el.textContent = (delta > 0 ? "+₱" : "-₱") + _fmtFundsNum(Math.abs(delta));
+      el.className = "world-funds-delta show " + (delta > 0 ? "pos" : "neg");
+      if (_dojoFundsDeltaTimer) clearTimeout(_dojoFundsDeltaTimer);
+      _dojoFundsDeltaTimer = setTimeout(function() {
+        var dEl = document.getElementById("worldFundsDelta");
+        if (dEl) dEl.classList.remove("show");
+        _dojoFundsDeltaTimer = null;
+      }, 2200);
+    }
+  }
+
+  window.syncAllDojoFundsUI = function(explicitVal) {
+    var bal = (explicitVal !== undefined && Number.isFinite(Number(explicitVal)))
+      ? Math.max(0, Math.floor(Number(explicitVal)))
+      : _readStoredFunds();
+    var numStr = _fmtFundsNum(bal);
+    var pesoStr = "₱" + numStr;
+    var wVal = document.getElementById("worldFundsVal");
+    if (wVal) wVal.textContent = pesoStr;
+    var dVal = document.getElementById("dashFundsVal");
+    if (dVal) dVal.textContent = pesoStr;
+    var fsmW = document.getElementById("fsmWallet");
+    if (fsmW) fsmW.textContent = pesoStr;
+    var jlbW = document.getElementById("jlbWalletVal");
+    if (jlbW) jlbW.textContent = pesoStr;
+    var slotW = document.getElementById("slotCreditsVal");
+    if (slotW) slotW.textContent = numStr;
+    var okW = document.getElementById("okadaCntCoins");
+    if (okW) okW.textContent = numStr;
+    var bjW = document.getElementById("bjCoinsVal");
+    if (bjW) bjW.textContent = numStr;
+    var rouW = document.getElementById("rouCoinsVal");
+    if (rouW) rouW.textContent = numStr;
+    var bacW = document.getElementById("bacCoinsVal");
+    if (bacW) bacW.textContent = numStr;
+    return bal;
+  };
+
+  window.getDojoFunds = function() {
+    return _readStoredFunds();
+  };
+
+  window.setDojoFunds = function(val, deltaHint) {
+    var prev = _readStoredFunds();
+    var next = Math.max(0, Math.floor(Number.isFinite(Number(val)) ? Number(val) : DOJO_FUNDS_DEFAULT));
+    try {
+      localStorage.setItem(DOJO_FUNDS_KEY, String(next));
+      localStorage.setItem(DOJO_LEGACY_COINS_KEY, String(next));
+    } catch (e) {}
+    window.syncAllDojoFundsUI(next);
+    var diff = (deltaHint !== undefined) ? Math.trunc(Number(deltaHint) || 0) : (next - prev);
+    if (diff !== 0) _flashFundsDelta(diff);
+    return next;
+  };
+
+  window.addDojoFunds = function(amt) {
+    var add = Math.max(0, Math.floor(Number(amt) || 0));
+    var cur = _readStoredFunds();
+    if (!add) return cur;
+    return window.setDojoFunds(cur + add, add);
+  };
+
+  window.spendDojoFunds = function(cost) {
+    var c = Math.max(0, Math.floor(Number(cost) || 0));
+    var cur = _readStoredFunds();
+    if (cur < c) return false;
+    window.setDojoFunds(cur - c, -c);
+    return true;
+  };
+
+  window.addEventListener("storage", function(ev) {
+    if (ev && (ev.key === DOJO_FUNDS_KEY || ev.key === DOJO_LEGACY_COINS_KEY)) {
+      window.syncAllDojoFundsUI();
+    }
+  });
+
   var STORAGE_KEY_TICKER = "dojo_ticker_announcement", STORAGE_KEY_SFX = "dojo_cyber_sfx";
   function initTickerText() { var s = localStorage.getItem(STORAGE_KEY_TICKER), el = document.getElementById("tickerDisplay"); if (s && el) el.textContent = s; }
   window.openTickerAdmin = function() {
@@ -2691,7 +2824,7 @@
     if (card) card.classList.add("hero-open");
     window.syncPauseMenuUI();
   };
-  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
+  window.enterWorldView = function() { document.body.classList.add("world-mode"); document.body.classList.remove("world-hud-hidden","world-paused","in-shop-talk"); var pm=document.getElementById("worldPauseModal"); if(pm) pm.classList.remove("open"); if (worldCamControl) worldCamControl.enter(); if (worldSceneHooks.applyTod) worldSceneHooks.applyTod(true); window.syncPauseMenuUI(); if (typeof window.syncAllDojoFundsUI === "function") window.syncAllDojoFundsUI(); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.exitWorldView = function() { if (worldCamControl && worldCamControl.captureBeforeExit) worldCamControl.captureBeforeExit(); if (worldSceneHooks.closeShop) worldSceneHooks.closeShop(true); if (typeof window.closeFoodStallModal === "function") window.closeFoodStallModal(); if (typeof window.standUpFromTable === "function") window.standUpFromTable(true); window.closeWorldPauseMenu(); document.body.classList.remove("world-mode","world-hud-hidden","world-paused","is-flying","in-shop-talk","sword-drawn","in-arena-wave","in-hover-race","is-riding"); closeWorldPolicyDrawer(); if (worldCamControl) worldCamControl.exit(); };
   window.toggleWorldHudBar = function() { if (document.body.classList.contains("world-paused")) return; document.body.classList.toggle("world-hud-hidden"); if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout(); };
   window.setWorldCameraPreset = function(p) { if (document.body.classList.contains("world-paused")) return; if (worldCamControl) worldCamControl.preset(p); };
@@ -6615,6 +6748,7 @@
       if (typeof window.__setActiveArcGame === "function") window.__setActiveArcGame("jollibee");
       else window.__arcModalOpen = true;
       window.__jlbOpenedAt = performance.now();
+      if (typeof window.syncAllDojoFundsUI === "function") window.syncAllDojoFundsUI();
       var m = document.getElementById("jlbOrderModal"); if (m) m.classList.add("open");
       var btn = document.getElementById("jlbModMuteBtn"); if (btn) btn.textContent = jlbAudio.muted ? "🔇 Music OFF" : "🔊 Music ON";
       jlbPlayChime();
@@ -6628,11 +6762,19 @@
       var m = document.getElementById("jlbOrderModal"); if (m) m.classList.remove("open");
     };
     window.orderJollibeeMeal = function(name, price) {
+      var cost = Math.max(0, Math.floor(Number(price) || 0));
+      if (!window.spendDojoFunds(cost)) {
+        var curF = window.getDojoFunds();
+        var ntErr = document.getElementById("jlbOrderNote");
+        if (ntErr) ntErr.textContent = "❌ Kulang ang funds (₱" + curF.toLocaleString("en-US") + ") para sa " + name + " (₱" + cost + ")! Earn/claim chips at Okada or Slots.";
+        if (typeof showDojoToast === "function") showDojoToast("❌ Kulang ang funds (₱" + curF.toLocaleString("en-US") + ")!");
+        return;
+      }
       jlbOrdersCount++;
       var claim = 100 + ((jlbOrdersCount * 17) % 899);
       var oc = document.getElementById("jlbOrderCount"); if (oc) oc.textContent = String(jlbOrdersCount);
       var cn = document.getElementById("jlbClaimNum"); if (cn) cn.textContent = "#" + claim;
-      var nt = document.getElementById("jlbOrderNote"); if (nt) nt.textContent = "Order #" + claim + ": " + name + " (₱" + price + ") — Serving hot! Enjoy your Jollibee meal! 🐝🍗";
+      var nt = document.getElementById("jlbOrderNote"); if (nt) nt.textContent = "Order #" + claim + ": " + name + " (-₱" + cost + ") — Serving hot! Balance: ₱" + window.getDojoFunds().toLocaleString("en-US") + " 🐝🍗";
       jlbPlayChime();
       playerReactType = "cheer"; playerReactTimer = 2.0;
     };
@@ -13633,7 +13775,7 @@
       // =========================================================================
       var wCX = -57.2, wHubY = 23.2, wCZ = 76.5, wR = 19.0, wHalfW = 2.8;
       var wheelRide = {
-        id: "wheel", name: "Bayside Eye", icon: "🎡",
+        id: "wheel", name: "Bayside Eye", icon: "🎡", price: 300,
         desc: "42m MOA-Style Ferris Wheel · Manila Bay View",
         boardX: -65.2, boardY: dY, boardZ: 76.5, exitRy: -Math.PI * 0.5,
         seats: [], npcQueueMax: 5
@@ -13726,7 +13868,7 @@
         tpWheelGondolas.push(gPivot);
         wheelRide.seats.push({ anchor: seatAnchor, ry: -Math.PI * 0.5, occupant: null, isPlayer: false, timer: 0, armMode: "calm" });
       }
-      buildRideStationSign(-65.4, 73.2, -Math.PI * 0.5, "BAYSIDE EYE", "42M WHEEL · PRESS E", wheelRide);
+      buildRideStationSign(-65.4, 73.2, -Math.PI * 0.5, "BAYSIDE EYE", "₱300 / RIDE · PRESS E", wheelRide);
       tpRides.push(wheelRide); tpRideById.wheel = wheelRide;
 
       // =========================================================================
@@ -13734,7 +13876,7 @@
       // =========================================================================
       var dCX = -57.5, dCZ = 102.5, dH = 58.0;
       var dropRide = {
-        id: "drop", name: "Extreme Fall", icon: "⚡",
+        id: "drop", name: "Extreme Fall", icon: "⚡", price: 250,
         desc: "58m Freefall Drop Tower · Manila Skyline Plunge",
         boardX: -64.4, boardY: dY, boardZ: 102.5, exitRy: -Math.PI * 0.5,
         seats: [], npcQueueMax: 4
@@ -13791,7 +13933,7 @@
         dropRide.seats.push({ anchor: seatAnchorD, ry: dAng, occupant: null, isPlayer: false, timer: 0, armMode: "scream" });
       }
       registerRideClick(cBase, dropRide);
-      buildRideStationSign(-64.6, 99.0, -Math.PI * 0.5, "EXTREME FALL", "58M DROP · PRESS E", dropRide);
+      buildRideStationSign(-64.6, 99.0, -Math.PI * 0.5, "EXTREME FALL", "₱250 / RIDE · PRESS E", dropRide);
       tpRides.push(dropRide); tpRideById.drop = dropRide;
 
       // =========================================================================
@@ -13799,7 +13941,7 @@
       // =========================================================================
       var sCX = -57.2, sCZ = 128.0, sPivotY = 21.8, sArmLen = 15.8;
       var shipRide = {
-        id: "ship", name: "Baywalk Galleon", icon: "🏴‍☠️",
+        id: "ship", name: "Baywalk Galleon", icon: "🏴‍☠️", price: 250,
         desc: "Swinging Pirate Ship · Back & Forth Thrill",
         boardX: -65.0, boardY: dY, boardZ: 127.0, exitRy: -Math.PI * 0.5,
         seats: [], npcQueueMax: 4
@@ -13870,7 +14012,7 @@
           shipRide.seats.push({ anchor: anchorS, ry: bz > 0 ? Math.PI : 0, occupant: null, isPlayer: false, timer: 0, armMode: "scream" });
         });
       });
-      buildRideStationSign(-65.0, 123.5, -Math.PI * 0.5, "BAYWALK GALLEON", "SWINGING SHIP · PRESS E", shipRide);
+      buildRideStationSign(-65.0, 123.5, -Math.PI * 0.5, "BAYWALK GALLEON", "₱250 / RIDE · PRESS E", shipRide);
       tpRides.push(shipRide); tpRideById.ship = shipRide;
 
       // Immediately seat 6 EXISTING crossing NPCs onto the rides so the park is ALIVE on frame 1! (Zero new NPCs created!)
@@ -13941,6 +14083,13 @@
       if (isFlying) setFlightState(false, true);
       var seat = findFreeSeat(ride);
       if (!seat) { showDojoToast(ride.icon + " " + ride.name + " is full right now — try again in a moment!"); return; }
+      var ticketPrice = Math.max(0, Math.floor(Number(ride.price) || (ride.id === "wheel" ? 300 : 250)));
+      if (typeof window.spendDojoFunds === "function" && !window.spendDojoFunds(ticketPrice)) {
+        var curF = window.getDojoFunds();
+        showDojoToast("❌ Kulang ang funds (₱" + curF.toLocaleString("en-US") + ")! Kailangan ng ₱" + ticketPrice + " para sa " + ride.name + ".");
+        if (sfxEnabled) playWoodTap(210, 0.06);
+        return;
+      }
       ridePrevCam.yaw = tCamYaw; ridePrevCam.pitch = tCamPitch; ridePrevCam.dist = tCamDist; ridePrevCam.topView = isTopView;
       isTopView = false; topViewBlend = 0;
       activePlayerRide = ride; activePlayerSeat = seat; seat.isPlayer = true;
@@ -13955,7 +14104,8 @@
       activePlayerRidePhase = "";
       if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
       if (sfxEnabled) playWoodTap(720, 0.08);
-      showDojoToast(ride.icon + " " + ride.name + " POV! Drag to look around · V to switch camera.");
+      var balTxt = (typeof window.getDojoFunds === "function") ? (" · Balance: ₱" + window.getDojoFunds().toLocaleString("en-US")) : "";
+      showDojoToast(ride.icon + " " + ride.name + " (-₱" + ticketPrice + ")" + balTxt + " · V to switch camera.");
     }
     function toggleRideCameraMode() {
       if (!activePlayerRide) return;
@@ -14993,7 +15143,7 @@
     var foodEatFinishBtnEl = document.getElementById("foodEatFinishBtn");
     var worldWeaponBarEl = document.getElementById("worldWeaponBar");
     var nearestFoodStall = null, nearestFoodTable = null, activeSeatedTable = null;
-    var playerWallet = 500, playerHeldMeal = null, playerHeldMesh = null;
+    var playerHeldMeal = null, playerHeldMesh = null;
     var _lastEatUiPct = -1, _lastFoodHeldVis = false;
     var FOOD_STALL_MENUS = {
       "BidaBee Chicken":     [{ name: "1pc Crispy Chicken + Rice", price: 95, icon: "🍗", col: 0xd97706, isDrink: false }, { name: "Golden Fries", price: 45, icon: "🍟", col: 0xfacc15, isDrink: false }, { name: "Ice-Cold Soda", price: 30, icon: "🥤", col: 0xef4444, isDrink: true }],
@@ -15023,10 +15173,10 @@
       window.__arcModalOpen = true;
       keysDown = {}; clearFlightHoldButtons(); isDrag = false;
       var m = document.getElementById("foodStallModal");
-      var t = document.getElementById("fsmTitle"), sub = document.getElementById("fsmSub"), w = document.getElementById("fsmWallet"), itemsEl = document.getElementById("fsmItems");
+      var t = document.getElementById("fsmTitle"), sub = document.getElementById("fsmSub"), itemsEl = document.getElementById("fsmItems");
       if (t) t.textContent = "🍽️ " + resolved;
       if (sub) sub.textContent = "Order fresh food & click Sit at Table to dine!";
-      if (w) w.textContent = "₱" + playerWallet;
+      window.syncAllDojoFundsUI();
       syncFoodBarsUI();
       if (itemsEl) {
         itemsEl.innerHTML = "";
@@ -15167,11 +15317,12 @@
       var list = FOOD_STALL_MENUS[brand];
       if (!list || !list[idx]) return;
       var it = list[idx];
-      if (playerWallet < it.price) {
-        playerWallet += 250; // Dojo proctor meal allowance refill so player is never stuck!
-        showDojoToast("💳 Meal allowance topped up +₱250!");
+      if (!window.spendDojoFunds(it.price)) {
+        var curFunds = window.getDojoFunds();
+        showDojoToast("❌ Kulang ang funds (₱" + curFunds.toLocaleString("en-US") + ")! Kailangan ng ₱" + it.price + ". Win or claim chips at Okada!");
+        if (sfxEnabled) playWoodTap(210, 0.06);
+        return;
       }
-      playerWallet -= it.price;
       playerHeldMeal = {
         name: it.name,
         price: it.price,
@@ -15197,11 +15348,9 @@
         activeSeatedTable._justFinished = false;
         _spawnPlayerTableMeal(activeSeatedTable);
       }
-      var w = document.getElementById("fsmWallet");
-      if (w) w.textContent = "₱" + playerWallet;
       syncFoodBarsUI();
       if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
-      showDojoToast("✅ Bought " + playerHeldMeal.icon + " " + playerHeldMeal.name + " (-₱" + playerHeldMeal.price + ")! Sit at any table to eat.");
+      showDojoToast("✅ Bought " + playerHeldMeal.icon + " " + playerHeldMeal.name + " (-₱" + playerHeldMeal.price + ")! Balance: ₱" + window.getDojoFunds().toLocaleString("en-US"));
       if (sfxEnabled) playWoodTap(760, 0.06);
     };
     window.sitAtFoodTable = function(tbl) {
@@ -15319,7 +15468,7 @@
         else if (showFoodTbl) npcPromptTextEl.textContent = "🪑 Press E: Sit at " + nearestFoodTable.label;
         else if (showFoodSt) npcPromptTextEl.textContent = "🍜 Press E: Buy Food at " + nearestFoodStall.n;
         else if (showGong) npcPromptTextEl.textContent = arenaWaveActive ? "🥋 Arena Wave Active — Slash Bots!" : "🔔 Press E / Slash Gong: Start Wave Challenge";
-        else if (showRide) npcPromptTextEl.textContent = nearestRide.icon + " Press E to Ride " + nearestRide.name;
+        else if (showRide) npcPromptTextEl.textContent = nearestRide.icon + " Press E to Ride " + nearestRide.name + " (₱" + (nearestRide.price || (nearestRide.id === "wheel" ? 300 : 250)) + ")";
         else npcPromptTextEl.textContent = "Press E for Policy Reminder";
       }
       if (show) syncNpcPromptPos();
@@ -17000,8 +17149,7 @@
       var v = mgBest[id];
       if (id === "tetris") { try { v = Math.max(Number(v || 0), Number(localStorage.getItem("dojo_tetris_best_v1") || 0)) || null; } catch (e) {} }
       if (id === "slots") {
-        var sv = 5000;
-        try { var sc = localStorage.getItem("dojo_slots_credits_v1"); if (sc !== null && !isNaN(Number(sc))) sv = Math.max(0, Math.floor(Number(sc))); } catch (e) {}
+        var sv = (typeof window.getDojoFunds === "function") ? window.getDojoFunds() : 5000;
         return sv.toLocaleString("en-US") + " COINS";
       }
       if (id === "shuriken") { try { v = Math.max(Number(v || 0), Number(localStorage.getItem("dojo_shuriken_best_v1") || 0)) || null; } catch (e) {} }
@@ -17555,7 +17703,7 @@
           else if (u.kind==="landmark") hoverPill.textContent="🏢 "+u.title+" — "+u.desc;
           else if (u.kind==="parking") hoverPill.textContent="🅿️ "+u.title+" — "+u.desc;
           else if (u.kind==="shop711") hoverPill.textContent="🏪 "+u.title+" — "+u.desc;
-          else if (u.kind==="ride") hoverPill.textContent=u.ride.icon+" "+u.title+" — Click or Press E to Ride!";
+          else if (u.kind==="ride") hoverPill.textContent=u.ride.icon+" "+u.title+" (₱"+(u.ride.price || (u.ride.id === "wheel" ? 300 : 250))+") — Click or Press E to Ride!";
           else hoverPill.textContent="🔍 "+u.clientName+" ("+u.sector+") — Click for Policies";
           hoverPill.classList.add("visible");
         }
@@ -17619,7 +17767,19 @@
           else if (u.kind==="landmark") { showDojoToast("🏢 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(580,0.06); }
           else if (u.kind==="parking") { showDojoToast("🅿️ "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(660,0.05); }
           else if (u.kind==="shop711") { showDojoToast("🏪 "+u.title+" — "+u.desc); if (sfxEnabled) playWoodTap(700,0.05); }
-          else if (u.kind==="ride") { if (activePlayerRide === u.ride) exitActiveRide(); else { if (activePlayerRide) exitActiveRide(true); boardThemeParkRide(u.ride); } }
+          else if (u.kind==="ride") {
+            if (activePlayerRide === u.ride) exitActiveRide();
+            else {
+              var nextRideFee = Math.max(0, Math.floor(Number(u.ride.price) || (u.ride.id === "wheel" ? 300 : 250)));
+              if (activePlayerRide && typeof window.getDojoFunds === "function" && window.getDojoFunds() < nextRideFee) {
+                showDojoToast("❌ Kulang ang funds (₱" + window.getDojoFunds().toLocaleString("en-US") + ")! Kailangan ng ₱" + nextRideFee + " para sa " + u.ride.name + ".");
+                if (sfxEnabled) playWoodTap(210, 0.06);
+              } else {
+                if (activePlayerRide) exitActiveRide(true);
+                boardThemeParkRide(u.ride);
+              }
+            }
+          }
           else if (u.policyIndex>=0) { if (!mgHandleBillboardClick(u.policyIndex, u.clientName)) { if (sfxEnabled) playWoodTap(520,0.055); window.openWorldPolicyDrawer(u.policyIndex,u.sector); } }
         } else if (swordDrawn && !isFlying && !activePlayerRide && !isHoverRacing && !activeShopOwner) {
           window.triggerSwordSlash();
@@ -19415,6 +19575,7 @@
     renderQuickActions(); renderCheckin(); renderTroubleshooting(); renderFaqArchive();
     renderLibraryFilters(); renderLibraryList(); renderThresholdFilters(); renderThresholdGrid();
     renderPolicyDropdown(); renderGenerator(); renderPoliciesTable(); updateSidebarLinks("view-home");
+    if (typeof window.syncAllDojoFundsUI === "function") window.syncAllDojoFundsUI();
     initCyberEdoStacks3D();
   });
 
@@ -19857,21 +20018,20 @@
   var slotTheme = "edo";
   var SLOT_SYMS = SLOT_THEMES.edo.syms;
   var SLOT_PAY3 = {}, SLOT_PAY2 = {};
-  var slotCredits = 5000, slotBet = 250, slotLastWin = 0, slotSpinning = false, slotTimer = 0;
+  var slotCredits = (typeof window.getDojoFunds === "function") ? window.getDojoFunds() : 5000;
+  var slotBet = 250, slotLastWin = 0, slotSpinning = false, slotTimer = 0;
   var slotFreeSpins = 0, slotPearlCharge = 0, slotLastMult = 1;
   function slotSafeCredits() {
-    if (!Number.isFinite(slotCredits) || slotCredits < 0) { slotCredits = 5000; slotSave(); }
+    slotCredits = (typeof window.getDojoFunds === "function") ? window.getDojoFunds() : 5000;
     return slotCredits;
   }
-  try {
-    var savedCoins = localStorage.getItem(SLOTS_KEY);
-    var parsedCoins = Number(savedCoins);
-    if (savedCoins !== null && Number.isFinite(parsedCoins) && parsedCoins >= 0) slotCredits = Math.floor(parsedCoins);
-    else slotCredits = 5000;
-  } catch (e) { slotCredits = 5000; }
-  function slotSave() {
-    if (!Number.isFinite(slotCredits) || slotCredits < 0) slotCredits = 5000;
-    try { localStorage.setItem(SLOTS_KEY, String(Math.floor(slotCredits))); } catch (e) {}
+  function slotSave(deltaHint) {
+    if (typeof window.setDojoFunds === "function") {
+      slotCredits = window.setDojoFunds(slotCredits, deltaHint);
+    } else {
+      if (!Number.isFinite(slotCredits) || slotCredits < 0) slotCredits = 5000;
+      try { localStorage.setItem(SLOTS_KEY, String(Math.floor(slotCredits))); } catch (e) {}
+    }
   }
   function slotFmt(n) {
     var v = Number(n);
@@ -20031,8 +20191,8 @@
     slotSafeCredits();
     var add = Math.max(0, Math.floor(Number(amt) || 0));
     if (!add) return;
-    slotCredits += add;
-    slotSave();
+    slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(add) : (slotCredits + add);
+    if (typeof window.addDojoFunds !== "function") slotSave(add);
     arcTone(780, 0.10, "triangle", 0.04, 1080);
     slotSetMsg("+" + slotFmt(add) + " coins added!", "win");
     slotSyncUI();
@@ -20047,10 +20207,17 @@
       return;
     }
     if (isFree) slotFreeSpins--;
-    else slotCredits -= slotBet;
+    else {
+      if (typeof window.spendDojoFunds === "function") {
+        window.spendDojoFunds(slotBet);
+        slotCredits = window.getDojoFunds();
+      } else {
+        slotCredits -= slotBet;
+        slotSave(-slotBet);
+      }
+    }
     slotLastWin = 0;
     slotSpinning = true;
-    slotSave();
     var cfg = SLOT_THEMES[slotTheme];
     var res = cfg.mode === "classic" ? slotPickClassic() : slotPick3x3(cfg);
     var nCells = cfg.mode === "classic" ? 3 : 9;
@@ -20079,8 +20246,8 @@
         if (res.mult > 0) {
           var payout = Math.round(slotBet * res.mult);
           slotLastWin = payout;
-          slotCredits += payout;
-          slotSave();
+          slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(payout) : (slotCredits + payout);
+          if (typeof window.addDojoFunds !== "function") slotSave(payout);
           slotSetMsg(res.label + " +" + slotFmt(payout) + " coins!", "win");
           arcTone(660, 0.14, "triangle", 0.05, 1180);
         } else {
@@ -22765,7 +22932,9 @@
       okadaPushMsg("🥂 *Cheers!*", true);
       okadaPushMsg(per.cheers);
     } else if (act === "chips") {
-      slotSafeCredits(); slotCredits += 2500; slotSave(); okadaSyncTip();
+      slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(2500) : (slotSafeCredits() + 2500);
+      if (typeof window.addDojoFunds !== "function") slotSave(2500);
+      okadaSyncTip();
       okadaPushMsg("Added +2,500 VIP chips to your Okada & Arcade wallet! Balance: " + slotFmt(slotCredits) + " coins.");
       arcTone(780, 0.10, "triangle", 0.04, 1120); return;
     }
@@ -22784,7 +22953,9 @@
     else if (/rule|how|play|odds|pay/.test(q)) reply = per.rules;
     else if (/joke|funny|tawa|haha/.test(q)) reply = per.joke;
     else if (/chip|coin|money|libre|claim|bonus/.test(q)) {
-      slotSafeCredits(); slotCredits += 2500; slotSave(); okadaSyncTip();
+      slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(2500) : (slotSafeCredits() + 2500);
+      if (typeof window.addDojoFunds !== "function") slotSave(2500);
+      okadaSyncTip();
       reply = "Say no more! Here's +2,500 VIP chips. Enjoy! Balance: " + slotFmt(slotCredits) + ".";
     } else if (/tip|proctor|advice|exam|policy|scan/.test(q)) {
       okadaTipIdx++; okadaSyncTip();
@@ -22798,6 +22969,7 @@
   window.openOkadaStation = function(st) {
     if (!st) return;
     if (st.isSlot) { window.openSlotsGame(st.theme || "gold"); return; }
+    slotSafeCredits();
     activeOkadaStation = st; okadaTipIdx = 0; okadaChatHist = [];
     activeArcGame = "okada_counter"; window.__arcModalOpen = true; okadaOpenedAt = performance.now();
     var av = document.getElementById("okadaCntAv"), sub = document.getElementById("okadaCntSub"), ttl = document.getElementById("okadaCntTitle"), rl = document.getElementById("okadaCntRole"), pb = document.getElementById("okadaCntPlayBtn");
@@ -22834,7 +23006,9 @@
   window.okadaLaunchStationGame = function() {
     var st = activeOkadaStation; if (!st) return;
     if (st.id === "concierge") {
-      slotSafeCredits(); slotCredits += 2500; slotSave(); okadaSyncTip();
+      slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(2500) : (slotSafeCredits() + 2500);
+      if (typeof window.addDojoFunds !== "function") slotSave(2500);
+      okadaSyncTip();
       okadaPushMsg("Added +2,500 VIP chips! Current coins: " + slotFmt(slotCredits));
       arcTone(780, 0.12, "triangle", 0.045, 1120);
       return;
@@ -22865,6 +23039,7 @@
     el.textContent = txt; el.className = "cas-msg" + (cls ? (" " + cls) : "");
   }
   window.bjSyncUI = function() {
+    slotSafeCredits();
     var c = document.getElementById("bjCoinsVal"), b = document.getElementById("bjBetVal"), w = document.getElementById("bjWinVal");
     if (c) c.textContent = slotFmt(slotCredits);
     if (b) b.textContent = slotFmt(bjPhase === "play" ? bjActiveBet : bjBet);
@@ -22887,7 +23062,11 @@
   window.bjSetBet = function(amt) { if (bjPhase === "play") return; bjBet = Math.max(100, Number(amt) || 250); arcTone(520, 0.04, "triangle", 0.025); window.bjSyncUI(); };
   function bjFinish(msg, payout, cls) {
     bjPhase = "idle"; bjLastWin = payout;
-    if (payout > 0) { slotCredits += payout; slotSave(); arcTone(680, 0.14, "triangle", 0.05, 1120); }
+    if (payout > 0) {
+      slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(payout) : (slotCredits + payout);
+      if (typeof window.addDojoFunds !== "function") slotSave(payout);
+      arcTone(680, 0.14, "triangle", 0.05, 1120);
+    }
     else arcTone(200, 0.12, "triangle", 0.03, 130);
     bjSetMsg(msg, cls); window.bjSyncUI();
   }
@@ -22895,7 +23074,9 @@
     if (bjPhase === "play") return;
     slotSafeCredits();
     if (slotCredits < bjBet) { bjSetMsg("Not enough coins — tap +2,500!", "lose"); return; }
-    slotCredits -= bjBet; slotSave(); bjActiveBet = bjBet; bjLastWin = 0; bjPhase = "play";
+    if (typeof window.spendDojoFunds === "function") { window.spendDojoFunds(bjBet); slotCredits = window.getDojoFunds(); }
+    else { slotCredits -= bjBet; slotSave(-bjBet); }
+    bjActiveBet = bjBet; bjLastWin = 0; bjPhase = "play";
     bjPlayer = [bjDrawCard(), bjDrawCard()]; bjDealer = [bjDrawCard(), bjDrawCard()];
     arcTone(420, 0.06, "triangle", 0.03, 620);
     var pT = bjScore(bjPlayer), dT = bjScore(bjDealer);
@@ -22923,13 +23104,17 @@
     bjFinish("Push at " + pT + "! Bet returned.", bjActiveBet, "push");
   };
   window.bjDouble = function() {
+    slotSafeCredits();
     if (bjPhase !== "play" || bjPlayer.length !== 2 || slotCredits < bjActiveBet) return;
-    slotCredits -= bjActiveBet; slotSave(); bjActiveBet *= 2;
+    if (typeof window.spendDojoFunds === "function") { window.spendDojoFunds(bjActiveBet); slotCredits = window.getDojoFunds(); }
+    else { slotCredits -= bjActiveBet; slotSave(-bjActiveBet); }
+    bjActiveBet *= 2;
     bjPlayer.push(bjDrawCard());
     if (bjScore(bjPlayer) > 21) return bjFinish("Bust on Double at " + bjScore(bjPlayer) + "!", 0, "lose");
     window.bjStand();
   };
   window.openBlackjackGame = function() {
+    slotSafeCredits();
     activeArcGame = "blackjack"; window.__arcModalOpen = true;
     bjPhase = "idle"; bjPlayer = []; bjDealer = []; bjLastWin = 0;
     bjSetMsg("Pick your bet and press DEAL!", "");
@@ -22991,6 +23176,7 @@
     rouCtx.fillStyle = "#ffffff"; rouCtx.fill(); rouCtx.strokeStyle = "#334155"; rouCtx.lineWidth = 1; rouCtx.stroke();
   }
   window.rouSyncUI = function() {
+    slotSafeCredits();
     var c = document.getElementById("rouCoinsVal"), tb = document.getElementById("rouTotalBetVal"), w = document.getElementById("rouWinVal"), ln = document.getElementById("rouLastNumVal");
     if (c) c.textContent = slotFmt(slotCredits);
     if (tb) tb.textContent = slotFmt(rouTotalBet());
@@ -23014,6 +23200,7 @@
   window.rouSetChip = function(v) { rouChip = v; arcTone(520, 0.04, "triangle", 0.025); window.rouSyncUI(); };
   window.rouAddBet = function(k) {
     if (rouSpinning) return;
+    slotSafeCredits();
     if (slotCredits < rouTotalBet() + rouChip) { document.getElementById("rouMsgEl").textContent = "Not enough coins! Tap +2,500."; return; }
     rouBets[k] = (rouBets[k] || 0) + rouChip;
     arcTone(640, 0.03, "square", 0.02); window.rouSyncUI();
@@ -23021,6 +23208,7 @@
   window.rouClearBets = function() { if (rouSpinning) return; rouBets = {}; window.rouSyncUI(); };
   window.rouRebet = function() {
     if (rouSpinning) return;
+    slotSafeCredits();
     var sum = 0; for (var k in rouLastBets) sum += rouLastBets[k];
     if (!sum || sum > slotCredits) return;
     rouBets = Object.assign({}, rouLastBets); window.rouSyncUI();
@@ -23032,7 +23220,9 @@
     if (!tot) { document.getElementById("rouMsgEl").textContent = "Place at least one bet first!"; return; }
     if (tot > slotCredits) { document.getElementById("rouMsgEl").textContent = "Not enough coins! Tap +2,500."; return; }
     rouLastBets = Object.assign({}, rouBets);
-    slotCredits -= tot; slotSave(); rouLastWin = 0; rouSpinning = true;
+    if (typeof window.spendDojoFunds === "function") { window.spendDojoFunds(tot); slotCredits = window.getDojoFunds(); }
+    else { slotCredits -= tot; slotSave(-tot); }
+    rouLastWin = 0; rouSpinning = true;
     var msgEl = document.getElementById("rouMsgEl"); msgEl.className = "cas-msg"; msgEl.textContent = "No more bets — spinning!";
     var winIdx = Math.floor(Math.random() * ROU_WHEEL.length);
     var winStr = ROU_WHEEL[winIdx];
@@ -23066,13 +23256,18 @@
         else if (k === "d3" && winNum >= 25 && winNum <= 36) payout += b * 3;
       }
       rouLastWin = payout; rouBets = {};
-      if (payout > 0) { slotCredits += payout; slotSave(); msgEl.className = "cas-msg win"; msgEl.textContent = "Landed on " + winStr + "! Won +" + slotFmt(payout) + "!"; arcTone(720, 0.16, "triangle", 0.05, 1180); }
+      if (payout > 0) {
+        slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(payout) : (slotCredits + payout);
+        if (typeof window.addDojoFunds !== "function") slotSave(payout);
+        msgEl.className = "cas-msg win"; msgEl.textContent = "Landed on " + winStr + "! Won +" + slotFmt(payout) + "!"; arcTone(720, 0.16, "triangle", 0.05, 1180);
+      }
       else { msgEl.className = "cas-msg lose"; msgEl.textContent = "Landed on " + winStr + " (" + (rouColor(winStr) === "g" ? "Green" : (rouColor(winStr) === "r" ? "Red" : "Black")) + "). Try again!"; arcTone(200, 0.12, "triangle", 0.03, 140); }
       window.rouSyncUI();
     }
     rouRaf = requestAnimationFrame(tick);
   };
   window.openRouletteGame = function() {
+    slotSafeCredits();
     activeArcGame = "roulette"; window.__arcModalOpen = true;
     rouBuildGrid(); rouDrawWheel();
     document.getElementById("rouModal").classList.add("open");
@@ -23091,6 +23286,7 @@
   function bacTotal(h) { var s = 0; for (var i = 0; i < h.length; i++) s += bacCardVal(h[i]); return s % 10; }
   function bacDraw() { if (bacDeck.length < 10) bacDeck = casNewDeck(); return bacDeck.pop(); }
   window.bacSyncUI = function() {
+    slotSafeCredits();
     var c = document.getElementById("bacCoinsVal"), b = document.getElementById("bacBetVal"), p = document.getElementById("bacPickVal"), w = document.getElementById("bacWinVal");
     if (c) c.textContent = slotFmt(slotCredits);
     if (b) b.textContent = slotFmt(bacBet);
@@ -23111,7 +23307,9 @@
   window.bacDeal = function() {
     slotSafeCredits();
     if (slotCredits < bacBet) { var m0 = document.getElementById("bacMsgEl"); m0.className = "cas-msg lose"; m0.textContent = "Not enough coins! Tap +2,500."; return; }
-    slotCredits -= bacBet; slotSave(); bacLastWin = 0;
+    if (typeof window.spendDojoFunds === "function") { window.spendDojoFunds(bacBet); slotCredits = window.getDojoFunds(); }
+    else { slotCredits -= bacBet; slotSave(-bacBet); }
+    bacLastWin = 0;
     bacP = [bacDraw(), bacDraw()]; bacB = [bacDraw(), bacDraw()];
     var pT = bacTotal(bacP), bT = bacTotal(bacB);
     if (pT < 8 && bT < 8) {
@@ -23130,11 +23328,15 @@
     if (bacPick === outcome) {
       var mult = outcome === "tie" ? 9 : (outcome === "banker" ? 1.95 : 2);
       var payout = Math.round(bacBet * mult);
-      bacLastWin = payout; slotCredits += payout; slotSave();
+      bacLastWin = payout;
+      slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(payout) : (slotCredits + payout);
+      if (typeof window.addDojoFunds !== "function") slotSave(payout);
       msgEl.className = "cas-msg win"; msgEl.textContent = outcome.toUpperCase() + " wins (" + pT + "–" + bT + ")! +" + slotFmt(payout) + " coins!";
       arcTone(700, 0.14, "triangle", 0.05, 1140);
     } else if (outcome === "tie" && bacPick !== "tie") {
-      bacLastWin = bacBet; slotCredits += bacBet; slotSave();
+      bacLastWin = bacBet;
+      slotCredits = (typeof window.addDojoFunds === "function") ? window.addDojoFunds(bacBet) : (slotCredits + bacBet);
+      if (typeof window.addDojoFunds !== "function") slotSave(bacBet);
       msgEl.className = "cas-msg push"; msgEl.textContent = "TIE (" + pT + "–" + bT + ") — bet pushed!";
       arcTone(480, 0.08, "triangle", 0.03);
     } else {
@@ -23144,6 +23346,7 @@
     window.bacSyncUI();
   };
   window.openBaccaratGame = function() {
+    slotSafeCredits();
     activeArcGame = "baccarat"; window.__arcModalOpen = true;
     bacP = []; bacB = []; bacLastWin = 0;
     document.getElementById("bacModal").classList.add("open");
