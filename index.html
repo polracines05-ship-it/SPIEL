@@ -817,8 +817,18 @@
   <button type="button" class="wfb-btn" id="okadaAudioBtn" onclick="toggleOkadaAudio()" style="padding:4px 8px;font-size:.64rem;border-color:#f0bd75;color:#fde68a;">🔊 Music ON</button>
 </div>
 <div id="foodSitBar" style="position:fixed;bottom:220px;left:50%;transform:translateX(-50%);z-index:1332;display:none;align-items:center;gap:10px;background:rgba(20,16,12,0.95);border:1px solid #f59e0b;border-left:4px solid #fbbf24;clip-path:var(--cut-sm);padding:7px 14px;font-family:var(--font-mono);color:#fef3c7;box-shadow:0 10px 26px rgba(0,0,0,0.85);">
-  <span id="foodSitLbl" style="font-size:.76rem;font-weight:800;">🪑 Seated · Enjoying your meal</span>
+  <div style="display:flex;flex-direction:column;gap:3px;min-width:185px;">
+    <span id="foodSitLbl" style="font-size:.76rem;font-weight:800;">🪑 Seated · Enjoying your meal</span>
+    <div id="foodEatTrack" style="display:none;width:100%;height:5px;background:rgba(255,255,255,0.14);border-radius:3px;overflow:hidden;">
+      <div id="foodEatFill" style="width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#86efac);transition:width .12s linear;"></div>
+    </div>
+  </div>
+  <button type="button" id="foodEatFinishBtn" class="wrb-exit" onclick="finishHeldMeal(false)" style="display:none;background:#0f766e;border-color:#2dd4bf;">😋 Finish</button>
   <button type="button" class="wrb-exit" onclick="standUpFromTable()" style="background:#b45309;border-color:#fde047;">E / WASD · Stand Up</button>
+</div>
+<div id="foodHeldBar" style="position:fixed;bottom:220px;left:50%;transform:translateX(-50%);z-index:1331;display:none;align-items:center;gap:9px;background:rgba(20,16,12,0.92);border:1px solid rgba(251,191,36,0.72);border-left:4px solid #f59e0b;clip-path:var(--cut-sm);padding:5px 12px;font-family:var(--font-mono);color:#fef3c7;box-shadow:0 8px 22px rgba(0,0,0,0.75);">
+  <span id="foodHeldLbl" style="font-size:.72rem;font-weight:800;">🍽️ Holding meal</span>
+  <button type="button" class="wrb-exit" onclick="finishHeldMeal(true)" style="background:#7f1d1d;border-color:#fca5a5;padding:3px 9px;font-size:.66rem;">✕ Clear Hand</button>
 </div>
 <div id="foodStallModal" style="position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,0.72);padding:16px;" onclick="if(event.target===this)closeFoodStallModal()">
   <div style="width:min(460px,94vw);background:linear-gradient(180deg,rgba(24,20,18,0.98),rgba(14,12,12,0.98));border:2px solid #f59e0b;border-radius:10px;padding:18px 20px;color:#fef3c7;font-family:var(--font-mono);box-shadow:0 20px 55px rgba(0,0,0,0.88);">
@@ -834,7 +844,10 @@
     </div>
     <div id="fsmItems" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;">
-      <span id="fsmHeld" style="font-size:.70rem;color:#fde68a;">🍽️ Tray: Empty</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="fsmHeld" style="font-size:.70rem;color:#fde68a;">🍽️ Tray: Empty</span>
+        <button type="button" id="fsmClearBtn" onclick="finishHeldMeal(true)" style="display:none;background:#7f1d1d;border:1px solid #fca5a5;color:#fff;font-size:.64rem;padding:2px 7px;border-radius:4px;cursor:pointer;">✕ Clear</button>
+      </div>
       <button type="button" id="fsmSitBtn" onclick="sitNearestFoodTableFromModal()" style="background:#0f766e;border:1px solid #2dd4bf;color:#fff;font-weight:800;font-size:.74rem;padding:6px 12px;border-radius:6px;cursor:pointer;">🪑 Sit at Table</button>
     </div>
   </div>
@@ -11662,6 +11675,7 @@
             steamPuffs.push(sm);
           }
         }
+        var edibleParts = [];
         if (kind === "drink" || kind === "milktea" || kind === "buko" || kind === "taho") {
           var cupCol = customCol || (kind === "milktea" ? 0xc084fc : (kind === "buko" ? 0x86efac : (kind === "taho" ? 0xfef3c7 : 0x38bdf8)));
           var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.105, 0.42, 10), new THREE.MeshStandardMaterial({ color: cupCol, roughness: 0.28 }));
@@ -11672,14 +11686,18 @@
           var band = new THREE.Mesh(new THREE.CylinderGeometry(0.132, 0.125, 0.09, 10), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
           band.position.y = -0.04;
           g.add(cup, lid, straw, band);
+          g.userData.isDrinkMesh = true;
         } else if (kind === "skewer" || kind === "isaw") {
           var stick = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.68, 6), new THREE.MeshStandardMaterial({ color: 0xd6b17c }));
           stick.position.y = 0.16; g.add(stick);
+          var balls = [];
           for (var bk = 0; bk < 4; bk++) {
             var ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), new THREE.MeshStandardMaterial({ color: kind === "isaw" ? (bk % 2 === 0 ? 0x9a3412 : 0xb45309) : (bk % 2 === 0 ? 0xfacc15 : 0xf59e0b), roughness: 0.45 }));
             ball.scale.set(1.05, 0.82, 1.05);
             ball.position.y = 0.06 + bk * 0.135; g.add(ball);
+            balls.unshift(ball); // Eat top skewer balls first
           }
+          edibleParts = balls;
           addSteam(0, 0);
         } else if (kind === "cone") {
           var cone = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.72 }));
@@ -11689,12 +11707,14 @@
           var scoop2 = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4 }));
           scoop2.position.set(0.03, 0.31, 0.02);
           g.add(cone, scoop1, scoop2);
+          edibleParts = [scoop2, scoop1, cone];
         } else if (kind === "burger") {
           var bBot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.065, 10), new THREE.MeshStandardMaterial({ color: 0xd99445 }));
           var patty = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.195, 0.06, 10), new THREE.MeshStandardMaterial({ color: 0x5c2d16 })); patty.position.y = 0.06;
           var letc = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.028, 10), new THREE.MeshStandardMaterial({ color: 0x22c55e })); letc.position.y = 0.098;
           var bTop = new THREE.Mesh(new THREE.SphereGeometry(0.195, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.52), new THREE.MeshStandardMaterial({ color: 0xe69e43 })); bTop.position.y = 0.10;
           g.add(bBot, patty, letc, bTop);
+          edibleParts = [bTop, letc, patty, bBot];
           addSteam(0, 0);
         } else {
           // Steaming Chickenjoy / Pares / Siomai / Bakery bowl with rice, crispy meat & spoon/chopsticks
@@ -11710,8 +11730,13 @@
           var utensil = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.015), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7, roughness: 0.25 }));
           utensil.position.set(0.16, 0.22, 0.08); utensil.rotation.z = -0.36;
           g.add(bowl, rim, rice, meat, utensil);
+          edibleParts = [meat, rice];
           addSteam(0, 0);
         }
+        for (var epi = 0; epi < edibleParts.length; epi++) {
+          edibleParts[epi].userData.baseScale = edibleParts[epi].scale.clone();
+        }
+        g.userData.edibleParts = edibleParts;
         g.userData.steamPuffs = steamPuffs;
         return g;
       }
@@ -14961,9 +14986,15 @@
       }
     }
     var foodSitBarEl = document.getElementById("foodSitBar");
+    var foodHeldBarEl = document.getElementById("foodHeldBar");
+    var foodHeldLblEl = document.getElementById("foodHeldLbl");
+    var foodEatTrackEl = document.getElementById("foodEatTrack");
+    var foodEatFillEl = document.getElementById("foodEatFill");
+    var foodEatFinishBtnEl = document.getElementById("foodEatFinishBtn");
     var worldWeaponBarEl = document.getElementById("worldWeaponBar");
     var nearestFoodStall = null, nearestFoodTable = null, activeSeatedTable = null;
     var playerWallet = 500, playerHeldMeal = null, playerHeldMesh = null;
+    var _lastEatUiPct = -1, _lastFoodHeldVis = false;
     var FOOD_STALL_MENUS = {
       "BidaBee Chicken":     [{ name: "1pc Crispy Chicken + Rice", price: 95, icon: "🍗", col: 0xd97706, isDrink: false }, { name: "Golden Fries", price: 45, icon: "🍟", col: 0xfacc15, isDrink: false }, { name: "Ice-Cold Soda", price: 30, icon: "🥤", col: 0xef4444, isDrink: true }],
       "Sago Republic":       [{ name: "Brown Sugar Sago Milk Tea", price: 65, icon: "🧋", col: 0x7c2d12, isDrink: true },  { name: "Wintermelon Pearl", price: 60, icon: "🥤", col: 0xa16207, isDrink: true }, { name: "Taro Cheesecake", price: 75, icon: "🧋", col: 0x9333ea, isDrink: true }],
@@ -14992,11 +15023,11 @@
       window.__arcModalOpen = true;
       keysDown = {}; clearFlightHoldButtons(); isDrag = false;
       var m = document.getElementById("foodStallModal");
-      var t = document.getElementById("fsmTitle"), sub = document.getElementById("fsmSub"), w = document.getElementById("fsmWallet"), itemsEl = document.getElementById("fsmItems"), heldEl = document.getElementById("fsmHeld");
+      var t = document.getElementById("fsmTitle"), sub = document.getElementById("fsmSub"), w = document.getElementById("fsmWallet"), itemsEl = document.getElementById("fsmItems");
       if (t) t.textContent = "🍽️ " + resolved;
       if (sub) sub.textContent = "Order fresh food & click Sit at Table to dine!";
       if (w) w.textContent = "₱" + playerWallet;
-      if (heldEl) heldEl.textContent = playerHeldMeal ? ("🍽️ Holding: " + playerHeldMeal.icon + " " + playerHeldMeal.name) : "🍽️ Tray: Empty";
+      syncFoodBarsUI();
       if (itemsEl) {
         itemsEl.innerHTML = "";
         (FOOD_STALL_MENUS[resolved] || []).forEach(function(it, idx) {
@@ -15021,6 +15052,102 @@
       if (nm.indexOf("pares") !== -1) return "pares";
       return "chicken";
     }
+    function _applyMealEatVisual(mesh, pct) {
+      if (!mesh) return;
+      var p = Math.max(0, Math.min(1, pct || 0));
+      var parts = mesh.userData && mesh.userData.edibleParts;
+      if (parts && parts.length) {
+        var n = parts.length;
+        for (var i = 0; i < n; i++) {
+          var part = parts[i];
+          var localP = Math.max(0, Math.min(1, p * n - i));
+          if (localP >= 0.96) {
+            part.visible = false;
+          } else {
+            part.visible = true;
+            var rem = 1 - localP * 0.85;
+            var bs = part.userData && part.userData.baseScale;
+            if (bs) part.scale.set(bs.x * rem, bs.y * rem, bs.z * rem);
+            else part.scale.setScalar(rem);
+          }
+        }
+      } else if (mesh.userData && mesh.userData.isDrinkMesh) {
+        mesh.scale.set(1 - p * 0.14, 1 - p * 0.36, 1 - p * 0.14);
+      }
+    }
+    function syncFoodBarsUI() {
+      var heldEl = document.getElementById("fsmHeld");
+      var clearBtn = document.getElementById("fsmClearBtn");
+      var pct = playerHeldMeal ? Math.min(100, Math.max(0, Math.round((playerHeldMeal.eatProgress || 0) * 100))) : 0;
+      var remPct = Math.max(0, 100 - pct);
+      if (heldEl) {
+        heldEl.textContent = playerHeldMeal
+          ? ("🍽️ Holding: " + playerHeldMeal.icon + " " + playerHeldMeal.name + (pct > 0 ? (" (" + remPct + "% left)") : ""))
+          : "🍽️ Tray: Empty";
+      }
+      if (clearBtn) clearBtn.style.display = playerHeldMeal ? "inline-block" : "none";
+
+      var lbl = document.getElementById("foodSitLbl");
+      if (activeSeatedTable) {
+        if (playerHeldMeal) {
+          if (lbl) lbl.textContent = "🍽️ Eating " + playerHeldMeal.icon + " " + playerHeldMeal.name + " · " + pct + "%";
+          if (foodEatTrackEl) foodEatTrackEl.style.display = "block";
+          if (foodEatFillEl) foodEatFillEl.style.width = pct + "%";
+          if (foodEatFinishBtnEl) foodEatFinishBtnEl.style.display = "inline-block";
+        } else {
+          if (lbl) lbl.textContent = "🪑 " + activeSeatedTable.label + (activeSeatedTable._justFinished ? " · 😋 Ubos na! Meal finished" : " · Relaxing (Buy food at stall!)");
+          if (foodEatTrackEl) foodEatTrackEl.style.display = "none";
+          if (foodEatFillEl) foodEatFillEl.style.width = "0%";
+          if (foodEatFinishBtnEl) foodEatFinishBtnEl.style.display = "none";
+        }
+      }
+
+      var showHeldBar = !!(playerHeldMeal && !activeSeatedTable && isWorldMode && !isPaused && !isHoverRacing && !activePlayerRide && !isFlying && !swordDrawn);
+      _lastFoodHeldVis = showHeldBar;
+      if (foodHeldBarEl) {
+        foodHeldBarEl.style.display = showHeldBar ? "inline-flex" : "none";
+        if (showHeldBar && foodHeldLblEl) {
+          foodHeldLblEl.textContent = playerHeldMeal.icon + " " + playerHeldMeal.name + " · " + remPct + "% left (Stand still or Sit to eat)";
+        }
+      }
+    }
+    window.finishHeldMeal = function(discarded) {
+      var finished = playerHeldMeal;
+      if (playerHeldMesh && playerHeldMesh.parent) playerHeldMesh.parent.remove(playerHeldMesh);
+      playerHeldMesh = null;
+      if (playerTableMealMesh && playerTableMealMesh.parent) playerTableMealMesh.parent.remove(playerTableMealMesh);
+      playerTableMealMesh = null;
+      playerHeldMeal = null;
+      _lastEatUiPct = -1;
+
+      if (activeSeatedTable) {
+        activeSeatedTable._justFinished = !discarded;
+        if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = 0;
+        if (typeof bodyRig !== "undefined" && bodyRig) bodyRig.position.y = 0;
+      } else if (!isFlying && !swordDrawn) {
+        if (typeof armR !== "undefined" && armR) { armR.rotation.x = 0; armR.rotation.z = 0; }
+        if (typeof armL !== "undefined" && armL) { armL.rotation.x = 0; armL.rotation.z = 0; }
+        if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = 0;
+        if (typeof bodyRig !== "undefined" && bodyRig) bodyRig.position.y = 0;
+      }
+
+      syncFoodBarsUI();
+      if (finished) {
+        if (discarded) {
+          showDojoToast("🗑️ Cleared " + finished.icon + " " + finished.name + " from hand.");
+          if (sfxEnabled) playWoodTap(420, 0.04);
+        } else {
+          showDojoToast("😋 Ubos na! Finished " + finished.icon + " " + finished.name + "!" + (activeSeatedTable ? " Press E or WASD to stand up." : ""));
+          if (!activeSeatedTable && playerReactTimer <= 0) {
+            playerReactType = "cheer"; playerReactTimer = 1.05;
+          }
+          if (sfxEnabled) {
+            playWoodTap(784, 0.06);
+            setTimeout(function() { if (sfxEnabled) playWoodTap(1046, 0.08); }, 95);
+          }
+        }
+      }
+    };
     function _spawnPlayerTableMeal(tbl) {
       if (playerTableMealMesh && playerTableMealMesh.parent) playerTableMealMesh.parent.remove(playerTableMealMesh);
       playerTableMealMesh = null;
@@ -15032,6 +15159,7 @@
       var mx = tbl.seatX + (dx / dl) * 0.62, mz = tbl.seatZ + (dz / dl) * 0.62;
       var tableTopY = (tbl.id && tbl.id.indexOf("met_") === 0) ? 1.34 : 1.30;
       tm.position.set(mx, tableTopY, mz);
+      _applyMealEatVisual(tm, playerHeldMeal.eatProgress || 0);
       scene.add(tm);
       playerTableMealMesh = tm;
     }
@@ -15044,51 +15172,69 @@
         showDojoToast("💳 Meal allowance topped up +₱250!");
       }
       playerWallet -= it.price;
-      playerHeldMeal = it;
+      playerHeldMeal = {
+        name: it.name,
+        price: it.price,
+        icon: it.icon,
+        col: it.col,
+        isDrink: !!it.isDrink,
+        eatProgress: 0,
+        eatDuration: it.isDrink ? 5.5 : 7.0
+      };
+      _lastEatUiPct = 0;
       // Attach clearly visible steaming food/drink prop to player right hand!
       if (playerHeldMesh && playerHeldMesh.parent) playerHeldMesh.parent.remove(playerHeldMesh);
-      var mKind = _mealKindFromItem(it);
+      var mKind = _mealKindFromItem(playerHeldMeal);
       var pmG = (typeof window.makeVisibleMealMesh === "function")
-        ? window.makeVisibleMealMesh(mKind, it.col)
-        : new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), new THREE.MeshStandardMaterial({ color: it.col }));
+        ? window.makeVisibleMealMesh(mKind, playerHeldMeal.col)
+        : new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.24, 10), new THREE.MeshStandardMaterial({ color: playerHeldMeal.col }));
       pmG.position.set(0, -0.98, 0.24);
       pmG.rotation.x = 1.0;
+      pmG.visible = !swordDrawn && !isFlying && !activePlayerRide && !isHoverRacing;
       if (typeof armR !== "undefined" && armR) armR.add(pmG);
       playerHeldMesh = pmG;
-      if (activeSeatedTable) _spawnPlayerTableMeal(activeSeatedTable);
-      var w = document.getElementById("fsmWallet"), heldEl = document.getElementById("fsmHeld");
+      if (activeSeatedTable) {
+        activeSeatedTable._justFinished = false;
+        _spawnPlayerTableMeal(activeSeatedTable);
+      }
+      var w = document.getElementById("fsmWallet");
       if (w) w.textContent = "₱" + playerWallet;
-      if (heldEl) heldEl.textContent = "🍽️ Holding: " + it.icon + " " + it.name;
-      showDojoToast("✅ Bought " + it.icon + " " + it.name + " (-₱" + it.price + ")! Sit at any table to eat.");
+      syncFoodBarsUI();
+      if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
+      showDojoToast("✅ Bought " + playerHeldMeal.icon + " " + playerHeldMeal.name + " (-₱" + playerHeldMeal.price + ")! Sit at any table to eat.");
       if (sfxEnabled) playWoodTap(760, 0.06);
     };
     window.sitAtFoodTable = function(tbl) {
       if (!tbl || isFlying || activePlayerRide) return;
       if (swordDrawn && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(false, true);
+      tbl._justFinished = false;
       activeSeatedTable = tbl;
       pTargetPos.set(tbl.seatX, tbl.seatY || 0, tbl.seatZ);
       pRotY = tbl.faceRy || 0;
       playerGroup.position.copy(pTargetPos);
       playerGroup.rotation.y = pRotY;
       _spawnPlayerTableMeal(tbl);
-      var lbl = document.getElementById("foodSitLbl");
-      if (lbl) lbl.textContent = "🪑 " + tbl.label + (playerHeldMeal ? (" · Eating " + playerHeldMeal.icon + " " + playerHeldMeal.name) : " · Relaxing (Buy food at stall!)");
+      _lastEatUiPct = playerHeldMeal ? Math.round((playerHeldMeal.eatProgress || 0) * 100) : -1;
+      syncFoodBarsUI();
       if (foodSitBarEl) foodSitBarEl.style.display = "inline-flex";
       window.syncWorldPromptLayout();
-      showDojoToast(playerHeldMeal ? ("🍽️ Eating " + playerHeldMeal.icon + " " + playerHeldMeal.name + "! Press E or WASD to stand up.") : ("🪑 Seated at " + tbl.label + "! Buy food at the stall to eat here."));
+      showDojoToast(playerHeldMeal ? ("🍽️ Eating " + playerHeldMeal.icon + " " + playerHeldMeal.name + "! Sit tight to finish, or press E / WASD to stand up.") : ("🪑 Seated at " + tbl.label + "! Buy food at the stall to eat here."));
       if (sfxEnabled) playWoodTap(540, 0.05);
     };
     window.standUpFromTable = function(quiet) {
       if (!activeSeatedTable) return;
+      activeSeatedTable._justFinished = false;
       activeSeatedTable = null;
       if (playerTableMealMesh && playerTableMealMesh.parent) playerTableMealMesh.parent.remove(playerTableMealMesh);
       playerTableMealMesh = null;
       if (legL) legL.rotation.x = 0; if (legR) legR.rotation.x = 0;
-      if (armR) { armR.rotation.z = 0; }
-      if (armL) { armL.rotation.z = 0; }
+      if (armR) { armR.rotation.x = 0; armR.rotation.z = 0; }
+      if (armL) { armL.rotation.x = 0; armL.rotation.z = 0; }
       if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = 0;
       if (bodyRig) bodyRig.position.y = 0;
       if (foodSitBarEl) foodSitBarEl.style.display = "none";
+      syncFoodBarsUI();
+      if (typeof window.syncWorldPromptLayout === "function") window.syncWorldPromptLayout();
       if (!quiet) showDojoToast("🚶 Stood up from the table.");
       if (!quiet && sfxEnabled) playWoodTap(440, 0.04);
     };
@@ -15116,6 +15262,7 @@
       if (rideBarEl) rideBarEl.style.bottom = (hidden ? 20 : baseB) + "px";
       if (worldWeaponBarEl) worldWeaponBarEl.style.bottom = (hidden ? 20 : baseB) + "px";
       if (foodSitBarEl) foodSitBarEl.style.bottom = (hidden ? 20 : baseB) + "px";
+      if (foodHeldBarEl) foodHeldBarEl.style.bottom = (hidden ? 62 : Math.round(getWorldHudTopOffset() + 60)) + "px";
       ["aquaAudioHud", "jlbAudioHud", "okadaAudioHud"].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.bottom = (hidden ? 18 : Math.round(getWorldHudTopOffset() + 12)) + "px";
@@ -15571,6 +15718,7 @@
           camLookCur.set(0, 2.8, 12);
         }
         updateNpcPromptUI();
+        syncFoodBarsUI();
       },
       exit:function(){
         if (isWorldMode && !citySession) captureCitySession();
@@ -15603,6 +15751,7 @@
         if (typeof window.stopMiniGame === "function") window.stopMiniGame(true);
         if (typeof window.closeMiniGamesHub === "function") window.closeMiniGamesHub();
         if (typeof window.closeMgResult === "function") window.closeMgResult();
+        syncFoodBarsUI();
       },
       setPaused:function(p){
         isPaused = !!p;
@@ -15614,6 +15763,7 @@
           syncFlightBarPos();
         }
         updateNpcPromptUI();
+        syncFoodBarsUI();
       },
       toggleTopView:function(){
         if (!isWorldMode || isPaused) return;
@@ -17910,6 +18060,14 @@
                 armR.rotation.x = -1.12 - sLf * 0.94;
                 armR.rotation.z = -0.18 - sLf * 0.26;
                 if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = -sLf * (playerHeldMeal.isDrink ? 0.20 : 0.12) + 0.06 + sChw;
+                playerHeldMeal.eatProgress = Math.min(1, (playerHeldMeal.eatProgress || 0) + (dt * 0.65) / (playerHeldMeal.eatDuration || 7.0));
+                _applyMealEatVisual(playerHeldMesh, playerHeldMeal.eatProgress);
+                var sPct = Math.round(playerHeldMeal.eatProgress * 100);
+                if (sPct !== _lastEatUiPct) {
+                  _lastEatUiPct = sPct;
+                  syncFoodBarsUI();
+                }
+                if (playerHeldMeal.eatProgress >= 1) window.finishHeldMeal(false);
               } else {
                 armR.rotation.x *= lDec; armR.rotation.z *= lDec;
                 if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x *= lDec;
@@ -17965,18 +18123,22 @@
           scarfTailR.rotation.x = scarfBase + Math.sin(t * (isFlying ? 11 : 4.2) + 0.9) * scarfAmp;
           scarfTipR.rotation.x = scarfAmp * 0.8 + Math.sin(t * (isFlying ? 11 : 4.2) - 0.2) * scarfAmp;
           if (femPonytail.visible) { femPonytail.rotation.x = (scarfBase * 0.45) + scWave * (scarfAmp * 0.65); }
+          var wantHeldVis = !!(playerHeldMeal && !activeSeatedTable && isWorldMode && !isPaused && !isHoverRacing && !activePlayerRide && !isFlying && !swordDrawn);
+          if (wantHeldVis !== _lastFoodHeldVis) syncFoodBarsUI();
           if (playerHeldMesh) {
+            playerHeldMesh.visible = !swordDrawn && !isFlying && !activePlayerRide && !isHoverRacing;
             playerHeldMesh.rotation.x = -armR.rotation.x * 0.92;
             var _pSteam = (playerHeldMesh.userData && playerHeldMesh.userData.steamPuffs) || [];
             if (playerTableMealMesh && playerTableMealMesh.userData && playerTableMealMesh.userData.steamPuffs) {
               _pSteam = _pSteam.concat(playerTableMealMesh.userData.steamPuffs);
             }
+            var _steamCool = playerHeldMeal ? Math.max(0.15, 1 - (playerHeldMeal.eatProgress || 0)) : 0;
             for (var _psi = 0; _psi < _pSteam.length; _psi++) {
               var _ppf = _pSteam[_psi];
               var _pst = (t * 0.95 + _psi * 0.42) % 1.0;
               _ppf.position.y = 0.24 + _pst * 0.44;
               _ppf.scale.setScalar(0.55 + _pst * 0.95);
-              _ppf.material.opacity = Math.sin(_pst * Math.PI) * 0.58;
+              _ppf.material.opacity = Math.sin(_pst * Math.PI) * 0.58 * _steamCool;
             }
           }
           if (!activePlayerRide && !isHoverRacing) {
@@ -17994,8 +18156,19 @@
                 armR.rotation.z = -0.18 - eLf * 0.28;
                 if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x = -eLf * (playerHeldMeal.isDrink ? 0.22 : 0.14) + 0.08 + eChw;
                 if (bodyRig) bodyRig.position.y = Math.abs(eChw) * 0.22;
+                playerHeldMeal.eatProgress = Math.min(1, (playerHeldMeal.eatProgress || 0) + dt / (playerHeldMeal.eatDuration || 7.0));
+                _applyMealEatVisual(playerHeldMesh, playerHeldMeal.eatProgress);
+                _applyMealEatVisual(playerTableMealMesh, playerHeldMeal.eatProgress);
+                var ePct = Math.round(playerHeldMeal.eatProgress * 100);
+                if (ePct !== _lastEatUiPct) {
+                  _lastEatUiPct = ePct;
+                  syncFoodBarsUI();
+                }
+                if (playerHeldMeal.eatProgress >= 1) window.finishHeldMeal(false);
               } else if (armR) {
                 armR.rotation.x = -0.88; armR.rotation.z = -0.12;
+                if (typeof headGrp !== "undefined" && headGrp) headGrp.rotation.x *= 0.85;
+                if (bodyRig) bodyRig.position.y *= 0.85;
               }
               if (armL) { armL.rotation.x = -0.94; armL.rotation.z = 0.24; }
             } else {
