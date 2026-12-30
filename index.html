@@ -1846,7 +1846,7 @@
           <button type="button" class="manga-tab" data-genre="Drama" onclick="mangaSetGenre('Drama')">Drama &amp; Psych</button>
           <button type="button" class="manga-tab" data-genre="shelf" onclick="mangaSetGenre('shelf')">My Shelf (<span id="mangaShelfCount">0</span>)</button>
         </div>
-        <div class="manga-wallet-txt" id="mangaStoreMeta">16 Verified Completed Series · MangaDex Public API</div>
+        <div class="manga-wallet-txt" id="mangaStoreMeta">16 Completed Series · Free In-App Reader</div>
       </div>
       <div class="manga-body" id="mangaBodyEl"></div>
     </div>
@@ -26512,171 +26512,203 @@
   window.addEventListener("blur", tetResetInput);
 
   // =========================================================================
-  // EDO MANGA STORE & IN-APP COMPLETED MANGA READER (MangaDex Public API)
+  // EDO MANGA STORE & IN-APP COMPLETED MANGA READER (Dual-Engine: Archive + MangaDex)
   // =========================================================================
-  var MANGA_STORAGE_KEY = "dojo_manga_store_v1";
+  var MANGA_STORAGE_KEY = "dojo_manga_store_v2";
   var MANGA_API_BASE = "https://api.mangadex.org";
   var MANGA_UPLOADS_BASE = "https://uploads.mangadex.org";
   var MANGA_CURATED = [
     {
       id: "37f5cce0-8070-4ada-96e5-fa24b1bd4ff9",
+      iaId: "KaguyaSamaWaKokurasetai",
       title: "Kaguya-sama: Love Is War",
-      author: "Akasaka Aka",
+      author: "Aka Akasaka",
       year: 2015,
       chaptersHint: "281 ch",
       genres: ["Romance", "Comedy", "Drama"],
-      cover: MANGA_UPLOADS_BASE + "/covers/37f5cce0-8070-4ada-96e5-fa24b1bd4ff9/e21ca520-5054-4041-a07e-de8b7c683522.jpg.256.jpg",
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx86635-EdaLQmsn86Fy.png",
+      iaCover: "https://archive.org/services/img/KaguyaSamaWaKokurasetai",
       desc: "Two elite student council geniuses refuse to confess first, turning high school romance into an all-out psychological battle of wits."
     },
     {
-      id: "1044287a-73df-48d0-b0b2-5327f32dd651",
-      title: "JoJo's Bizarre Adventure Part 7: Steel Ball Run (Official Colored)",
-      author: "Araki Hirohiko",
-      year: 2012,
-      chaptersHint: "95 ch",
-      genres: ["Action", "Drama"],
-      cover: MANGA_UPLOADS_BASE + "/covers/1044287a-73df-48d0-b0b2-5327f32dd651/92e82cbb-de1e-47f0-a3ae-22f480a59994.jpg.256.jpg",
-      desc: "Across 1890s America, Johnny Joestar and Gyro Zeppeli enter a brutal transcontinental horse race concealing deadly conspiracies and Spin techniques."
-    },
-    {
-      id: "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
-      title: "Chainsaw Man",
-      author: "Fujimoto Tatsuki",
-      year: 2018,
-      chaptersHint: "232 ch",
+      id: "dd8a907a-3850-4f95-ba03-ba201a8399e3",
+      iaId: "fullmetal-alchemist-collection",
+      title: "Fullmetal Alchemist",
+      author: "Hiromu Arakawa",
+      year: 2001,
+      chaptersHint: "27 vols",
       genres: ["Action", "Fantasy", "Drama"],
-      cover: MANGA_UPLOADS_BASE + "/covers/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b/6e518bd1-5f60-446b-8832-bfe6bf74834b.jpg.256.jpg",
-      desc: "Struggling devil hunter Denji fuses with his chainsaw devil Pochita and gets recruited into Tokyo's Public Safety Devil Hunters."
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30025-mpPVpCKFTowt.png",
+      iaCover: "https://archive.org/services/img/fullmetal-alchemist-collection",
+      desc: "Alchemy prodigy brothers Edward and Alphonse Elric search for the Philosopher's Stone to restore their bodies after a forbidden transmutation."
     },
     {
-      id: "296cbc31-af1a-4b5b-a34b-fee2b4cad542",
-      title: "【Oshi no Ko】",
-      author: "Akasaka Aka",
-      year: 2020,
-      chaptersHint: "166 ch",
-      genres: ["Drama"],
-      cover: MANGA_UPLOADS_BASE + "/covers/296cbc31-af1a-4b5b-a34b-fee2b4cad542/d803d885-e371-4018-b332-4cbc5935177f.jpg.256.jpg",
-      desc: "An unflinching mystery inside Japan's entertainment industry following twin siblings uncovering the truth behind a tragedy on stage."
+      id: "ia:manga_Mob_Psycho_100",
+      iaId: "manga_Mob_Psycho_100",
+      title: "Mob Psycho 100",
+      author: "ONE",
+      year: 2012,
+      chaptersHint: "44 releases",
+      genres: ["Action", "Comedy", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx85189-06aXUBq5jwce.jpg",
+      iaCover: "https://archive.org/services/img/manga_Mob_Psycho_100",
+      desc: "Emotionally reserved middle schooler Shigeo 'Mob' Kageyama possesses overwhelming psychic powers while trying to live an ordinary life."
     },
     {
       id: "a25e46ec-30f7-4db6-89df-cacbc1d9a900",
+      iaId: "manga_Horimiya",
       title: "Horimiya",
-      author: "HERO",
+      author: "HERO & Daisuke Hagiwara",
       year: 2011,
       chaptersHint: "132 ch",
       genres: ["Romance", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/a25e46ec-30f7-4db6-89df-cacbc1d9a900/04feed00-d919-4c72-b355-15b37555eb1e.jpg.256.jpg",
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx72451-vVXtRwyttjGG.png",
+      iaCover: "https://archive.org/services/img/manga_Horimiya",
       desc: "Popular honor student Hori and quiet classmate Miyamura discover each other's hidden home lives, sparking an effortlessly warm romance."
     },
     {
-      id: "76ee7069-23b4-493c-bc44-34ccbf3051a8",
-      title: "Tomo-chan Is a Girl!",
-      author: "Yanagida Fumita",
-      year: 2015,
-      chaptersHint: "991 ch",
-      genres: ["Romance", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/76ee7069-23b4-493c-bc44-34ccbf3051a8/cfac7a67-3c4b-4b29-8599-bad47613185c.jpg.256.jpg",
-      desc: "Athletic tomboy Tomo tries everything she can to get her dense childhood best friend Junichiro to finally see her as a girl."
+      id: "ia:yu-yu-hakusho",
+      iaId: "yu-yu-hakusho",
+      title: "Yu Yu Hakusho",
+      author: "Yoshihiro Togashi",
+      year: 1990,
+      chaptersHint: "19 vols",
+      genres: ["Action", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30053-wCR6xyGzeUYo.png",
+      iaCover: "https://archive.org/services/img/yu-yu-hakusho",
+      desc: "Teen delinquent Yusuke Urameshi becomes Spirit Detective, battling demons across the Living, Spirit, and Demon worlds."
     },
     {
-      id: "ae163fec-29d0-42f9-9fac-b751fc0f9035",
-      title: "The Disastrous Life of Saiki K.",
-      author: "Asou Shuichi",
-      year: 2012,
-      chaptersHint: "300 ch",
-      genres: ["Comedy", "Fantasy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/ae163fec-29d0-42f9-9fac-b751fc0f9035/ccb35776-f762-462e-be6b-eeafa7f83929.jpg.256.jpg",
-      desc: "All-powerful psychic Kusuo Saiki wants nothing more than an ordinary quiet life, yet his eccentric classmates keep ruining his peace."
+      id: "ia:manga_Fruits_Basket",
+      iaId: "manga_Fruits_Basket",
+      title: "Fruits Basket",
+      author: "Natsuki Takaya",
+      year: 1998,
+      chaptersHint: "50 releases",
+      genres: ["Romance", "Comedy", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30102-MJuQ0e0k2CgU.png",
+      iaCover: "https://archive.org/services/img/manga_Fruits_Basket",
+      desc: "Kindhearted orphan Tohru Honda moves in with the mysterious Sohma clan, whose members transform into Zodiac animals when hugged."
     },
     {
-      id: "65263bf9-4f87-4513-b72f-ad6436b3911c",
-      title: "Wotakoi: Love Is Hard for Otaku",
-      author: "Fujita",
-      year: 2014,
-      chaptersHint: "86 ch",
-      genres: ["Romance", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/65263bf9-4f87-4513-b72f-ad6436b3911c/b7f78e11-c910-48bb-a842-798e04f0f92f.jpg.256.jpg",
-      desc: "Office worker Narumi and hardcore gamer Hirotaka try dating while keeping their secret otaku hobbies intact at work."
+      id: "ia:manga_Soul_Eater",
+      iaId: "manga_Soul_Eater",
+      title: "Soul Eater",
+      author: "Atsushi Ohkubo",
+      year: 2003,
+      chaptersHint: "50 releases",
+      genres: ["Action", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30908-nk6Ct4euJelZ.jpg",
+      iaCover: "https://archive.org/services/img/manga_Soul_Eater",
+      desc: "Students at Death Weapon Meister Academy forge living demon weapons to hunt corrupted souls and craft a Death Scythe."
     },
     {
-      id: "af38f328-8df1-4b4c-a272-e737625c3ddc",
-      title: "My Senpai Is Annoying",
-      author: "Shiro Manta",
-      year: 2017,
-      chaptersHint: "236 ch",
-      genres: ["Romance", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/af38f328-8df1-4b4c-a272-e737625c3ddc/a3673b0d-7bab-42ff-aab0-c4c54c9fc563.jpg.256.jpg",
-      desc: "Petite office rookie Futaba Igarashi clashes daily with her boisterous towering senpai Takeda in a cozy workplace rom-com."
-    },
-    {
-      id: "d8f9afe2-aa44-4bc6-9145-eebb1f282372",
-      title: "Pseudo Harem",
-      author: "Saitou Yuu",
-      year: 2018,
-      chaptersHint: "131 ch",
-      genres: ["Romance", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/d8f9afe2-aa44-4bc6-9145-eebb1f282372/8cc1aa08-c214-44ab-8b59-dcce6f73ca84.jpg.256.jpg",
-      desc: "Drama club ace Rin Nanakura acts out playful harem tropes exclusively for her oblivious stagehand senior Eiji."
-    },
-    {
-      id: "de9e3b62-eac5-4c0a-917d-ffccad694381",
-      title: "Real mo Tama ni wa Uso o Tsuku",
-      author: "Niichi",
-      year: 2018,
-      chaptersHint: "240 ch",
-      genres: ["Romance", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/de9e3b62-eac5-4c0a-917d-ffccad694381/cb70a9ca-a789-4a9e-b7c1-2038686bd388.jpg.256.jpg",
-      desc: "Online gaming buddies meet offline for the first time with an unexpected secret that flips their quiet friendship upside down."
+      id: "ia:manga_Fairy_Tail",
+      iaId: "manga_Fairy_Tail",
+      title: "Fairy Tail",
+      author: "Hiro Mashima",
+      year: 2006,
+      chaptersHint: "135 releases",
+      genres: ["Action", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30598-UOCymo2vPcWe.png",
+      iaCover: "https://archive.org/services/img/manga_Fairy_Tail",
+      desc: "Celestial wizard Lucy Heartfilia joins the rowdy Fairy Tail guild alongside fire dragon slayer Natsu Dragneel."
     },
     {
       id: "69060a67-1d4e-4110-9d29-838bfd99917f",
+      iaId: "yagatekimininaru",
       title: "Bloom Into You",
-      author: "Nakatani Nio",
+      author: "Nio Nakatani",
       year: 2015,
-      chaptersHint: "78 ch",
+      chaptersHint: "8 vols",
       genres: ["Romance", "Drama"],
-      cover: MANGA_UPLOADS_BASE + "/covers/69060a67-1d4e-4110-9d29-838bfd99917f/7b53c1c8-c826-40e8-95cc-502c0b0becce.jpg.256.jpg",
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx86218-sIl9tnqHZQyh.jpg",
+      iaCover: "https://archive.org/services/img/yagatekimininaru",
       desc: "Yuu Koito struggles to understand romantic feelings until student council president Touko Nanami makes an unexpected confession."
     },
     {
-      id: "46596dea-95de-40e8-b2b8-4e63aa6acd1a",
-      title: "The Magical Revolution of the Reincarnated Princess",
-      author: "Karasu Piero",
-      year: 2020,
-      chaptersHint: "54 ch",
-      genres: ["Action", "Fantasy", "Romance"],
-      cover: MANGA_UPLOADS_BASE + "/covers/46596dea-95de-40e8-b2b8-4e63aa6acd1a/4490acd3-f9a1-4157-b16f-2d3c99530337.jpg.256.jpg",
-      desc: "Unable to cast conventional magic, Princess Anisphia invents magitech flying brooms and teams up with disinherited prodigy Euphyllia."
+      id: "65263bf9-4f87-4513-b72f-ad6436b3911c",
+      iaId: "wotakoi-love-is-hard-for-an-otaku-fujita",
+      title: "Wotakoi: Love Is Hard for Otaku",
+      author: "Fujita",
+      year: 2014,
+      chaptersHint: "29 releases",
+      genres: ["Romance", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx86717-S7z7uizfTfEu.png",
+      iaCover: "https://archive.org/services/img/wotakoi-love-is-hard-for-an-otaku-fujita",
+      desc: "Office worker Narumi and hardcore gamer Hirotaka try dating while keeping their secret otaku hobbies intact at work."
     },
     {
-      id: "28c77530-dfa1-4b05-8ec3-998960ba24d4",
-      title: "Trapped in a Dating Sim",
-      author: "Mishima Yomu",
-      year: 2018,
-      chaptersHint: "68 ch",
+      id: "ia:kamisama-kiss",
+      iaId: "kamisama-kiss",
+      title: "Kamisama Kiss",
+      author: "Julietta Suzuki",
+      year: 2008,
+      chaptersHint: "25 vols",
+      genres: ["Romance", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx38157-CCtYXzoNb2bc.jpg",
+      iaCover: "https://archive.org/services/img/kamisama-kiss",
+      desc: "High schooler Nanami Momozono inherits a forgotten local shrine and becomes an Earth Deity aided by fox yokai Tomoe."
+    },
+    {
+      id: "ia:blame-master-edition",
+      iaId: "blame-master-edition",
+      title: "BLAME! Master Edition",
+      author: "Tsutomu Nihei",
+      year: 1997,
+      chaptersHint: "65 ch",
+      genres: ["Action", "Fantasy", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30149-YetcNrfacNVj.jpg",
+      iaCover: "https://archive.org/services/img/blame-master-edition",
+      desc: "Silent wanderer Killy traverses an endless, self-expanding cyberpunk megastructure searching for humans with Net Terminal Genes."
+    },
+    {
+      id: "ia:katekyo-hitman-reborn-manga-2024",
+      iaId: "katekyo-hitman-reborn-manga-2024",
+      title: "Katekyo Hitman Reborn!",
+      author: "Akira Amano",
+      year: 2004,
+      chaptersHint: "43 vols",
+      genres: ["Action", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30047-Gr8KL98hzzYT.jpg",
+      iaCover: "https://archive.org/services/img/katekyo-hitman-reborn-manga-2024",
+      desc: "Clumsy student Tsuna Sawada is trained by infant hitman Reborn to become the tenth boss of the Vongola family."
+    },
+    {
+      id: "ia:jojos-bizarre-adventure-part-8-jojolion-colored-english",
+      iaId: "jojos-bizarre-adventure-part-8-jojolion-colored-english",
+      title: "JoJo's Bizarre Adventure Part 8: JoJolion",
+      author: "Hirohiko Araki",
+      year: 2011,
+      chaptersHint: "27 vols",
+      genres: ["Action", "Drama", "Fantasy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx55515-HhCsfAsd7VK1.png",
+      iaCover: "https://archive.org/services/img/jojos-bizarre-adventure-part-8-jojolion-colored-english",
+      desc: "An amnesiac young man with four testicles and the Stand Soft & Wet uncovers the eerie fruit curse of Morioh in full official color."
+    },
+    {
+      id: "ia:manga_Akira-FullColor-v01",
+      iaId: "manga_Akira-FullColor-v01",
+      title: "Akira (Full Color)",
+      author: "Katsuhiro Otomo",
+      year: 1982,
+      chaptersHint: "Vol. 1 Full",
+      genres: ["Action", "Drama", "Fantasy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30664-JJq9tosQvlpW.jpg",
+      iaCover: "https://archive.org/services/img/manga_Akira-FullColor-v01",
+      desc: "In Neo-Tokyo 2019, biker gang leader Kaneda fights to stop his friend Tetsuo after military esper experiments spiral out of control."
+    },
+    {
+      id: "ia:manga_AstroBoy-v01",
+      iaId: "manga_AstroBoy-v01",
+      title: "Astro Boy",
+      author: "Osamu Tezuka",
+      year: 1952,
+      chaptersHint: "Complete Vol.",
       genres: ["Action", "Fantasy", "Comedy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/28c77530-dfa1-4b05-8ec3-998960ba24d4/59acf82f-745f-4192-bffb-47d75bb1113a.jpg.256.jpg",
-      desc: "Reborn as a mob noble inside an unforgiving otome game world, Leon uses hidden lost-tech mechs to outsmart arrogant academy elites."
-    },
-    {
-      id: "dc332d04-d3b0-413c-a767-70f5e451b031",
-      title: "Black Summoner",
-      author: "Mayoi Tofu",
-      year: 2018,
-      chaptersHint: "200 ch",
-      genres: ["Action", "Fantasy"],
-      cover: MANGA_UPLOADS_BASE + "/covers/dc332d04-d3b0-413c-a767-70f5e451b031/21c2aa50-53d2-4924-881b-826b9a1bca3b.jpg.256.jpg",
-      desc: "Battle-hungry summoner Kelvin trades away his past memories for supreme summoning skills and builds a formidable party."
-    },
-    {
-      id: "fc6bbfc4-08f3-432d-914b-7fec244c001e",
-      title: "Banished from the Hero's Party",
-      author: "Zappon",
-      year: 2018,
-      chaptersHint: "72 ch",
-      genres: ["Action", "Fantasy", "Romance"],
-      cover: MANGA_UPLOADS_BASE + "/covers/fc6bbfc4-08f3-432d-914b-7fec244c001e/ef16dfcd-91c5-427b-8206-e9aca2822ee9.jpg.256.jpg",
-      desc: "After being dismissed from the frontlines, veteran Red opens a peaceful frontier apothecary alongside former ally Rit."
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30728-deU0SZKHwSp5.png",
+      iaCover: "https://archive.org/services/img/manga_AstroBoy-v01",
+      desc: "Created in a futuristic Metropolis, kindhearted android boy Atom uses his seven powers to defend humans and robots alike."
     }
   ];
 
@@ -26689,6 +26721,7 @@
     loadingCatalog: false,
     catalogError: "",
     hydratedCurated: false,
+    proxyBlocked: false,
     currentSeries: null,
     chapters: [],
     chaptersLoading: false,
@@ -26792,12 +26825,14 @@
     if (desc.length > 420) desc = desc.slice(0, 417) + "...";
     return {
       id: doc.id,
+      iaId: "",
       title: mangaPickLocalized(attr.title) || "Untitled Series",
       author: authorName || "MangaDex Creator",
       year: attr.year || "",
       chaptersHint: attr.lastChapter ? (attr.lastChapter + " ch") : "Completed",
       genres: genres.length ? genres : ["Drama"],
       cover: coverFile ? (MANGA_UPLOADS_BASE + "/covers/" + doc.id + "/" + coverFile + ".256.jpg") : "",
+      iaCover: "",
       desc: desc || "Completed English manga series readable directly inside Edo Manga Store."
     };
   }
@@ -26815,11 +26850,11 @@
     var metaEl = document.getElementById("mangaStoreMeta");
     if (metaEl) {
       if (mangaState.liveItems) {
-        metaEl.textContent = 'Search: "' + mangaState.searchQuery + '" · ' + mangaState.liveItems.length + " completed series";
+        metaEl.textContent = 'Search: "' + mangaState.searchQuery + '" · ' + mangaState.liveItems.length + " series";
       } else if (mangaState.genre === "shelf") {
         metaEl.textContent = "My Shelf · " + mangaSave.shelf.length + " pinned completed series";
       } else {
-        metaEl.textContent = "16 Verified Completed Series · MangaDex Public API";
+        metaEl.textContent = "16 Completed Series · Free In-App Reader";
       }
     }
   }
@@ -26839,15 +26874,25 @@
 
   function mangaImgProxy(u) {
     if (!u) return "";
+    if (u.indexOf("s4.anilist.co") !== -1 || u.indexOf("archive.org") !== -1) return u;
     if (u.indexOf("/api/manga/img?") === 0) return u;
+    if (mangaState.proxyBlocked) return u;
     return "/api/manga/img?url=" + encodeURIComponent(u);
   }
 
   window.__mangaCoverErr = function(el) {
     if (!el) return;
+    var step = Number(el.dataset.fb || "0");
+    var fb1 = el.getAttribute("data-fb1");
     var raw = el.getAttribute("data-raw");
-    if (raw && !el.dataset.fb) {
+    if (step === 0 && fb1) {
       el.dataset.fb = "1";
+      el.referrerPolicy = "no-referrer";
+      el.src = fb1;
+      return;
+    }
+    if (step <= 1 && raw && el.src !== raw) {
+      el.dataset.fb = "2";
       el.referrerPolicy = "no-referrer";
       el.src = raw;
       return;
@@ -26855,13 +26900,17 @@
     el.style.display = "none";
   };
 
-  function mangaFetchJson(url, retriesLeft) {
+  function mangaFetchJson(url, retriesLeft, isLocalProxy) {
     var left = typeof retriesLeft === "number" ? retriesLeft : 1;
-    return fetch(url, { cache: "no-store", headers: { Accept: "application/json" } })
+    var opts = { cache: "no-store", headers: { Accept: "application/json" } };
+    if (isLocalProxy) opts.credentials = "include";
+    return fetch(url, opts)
       .then(function(r) {
         var ct = (r.headers.get("content-type") || "").toLowerCase();
         if (ct.indexOf("text/html") !== -1) {
-          throw new Error("Manga server route returned HTML instead of JSON (reload page)");
+          var htmlErr = new Error("Proxy returned HTML instead of JSON");
+          htmlErr.isHtml = true;
+          throw htmlErr;
         }
         return r.text().then(function(txt) {
           var data = null;
@@ -26873,15 +26922,16 @@
             throw err;
           }
           if (!data || typeof data !== "object") {
-            throw new Error("Invalid JSON response from manga server");
+            throw new Error("Invalid JSON response");
           }
           return data;
         });
       })
       .catch(function(err) {
+        if (err && err.isHtml) throw err;
         if (left > 0 && (!err || !err.status || err.status >= 500 || err.status === 429)) {
-          return new Promise(function(resolve) { setTimeout(resolve, 450); }).then(function() {
-            return mangaFetchJson(url, left - 1);
+          return new Promise(function(resolve) { setTimeout(resolve, 400); }).then(function() {
+            return mangaFetchJson(url, left - 1, isLocalProxy);
           });
         }
         throw err;
@@ -26889,30 +26939,7 @@
   }
 
   function mangaHydrateCuratedCovers() {
-    if (mangaState.hydratedCurated) return;
     mangaState.hydratedCurated = true;
-    var missing = [];
-    for (var i = 0; i < MANGA_CURATED.length; i++) {
-      if (!MANGA_CURATED[i].cover) missing.push(MANGA_CURATED[i].id);
-    }
-    if (!missing.length) return;
-    mangaFetchJson("/api/manga/covers?ids=" + encodeURIComponent(missing.join(",")), 1)
-      .then(function(json) {
-        if (!json || !Array.isArray(json.data)) return;
-        var changed = false;
-        for (var k = 0; k < json.data.length; k++) {
-          var parsed = mangaParseApiSeries(json.data[k]);
-          if (!parsed) continue;
-          for (var m = 0; m < MANGA_CURATED.length; m++) {
-            if (MANGA_CURATED[m].id === parsed.id && parsed.cover && !MANGA_CURATED[m].cover) {
-              MANGA_CURATED[m].cover = parsed.cover;
-              changed = true;
-            }
-          }
-        }
-        if (changed && mangaState.view === "catalog") mangaRenderCatalog();
-      })
-      .catch(function() {});
   }
 
   function mangaGetVisibleItems() {
@@ -26932,8 +26959,11 @@
   }
 
   function mangaCoverBlockHtml(item) {
-    var imgTag = item.cover
-      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(item.cover)) + '" data-raw="' + mangaEsc(item.cover) + '" referrerpolicy="no-referrer" alt="' + mangaEsc(item.title) + ' cover" loading="lazy" onerror="window.__mangaCoverErr(this)">'
+    var primarySrc = item.cover ? mangaImgProxy(item.cover) : (item.iaCover || "");
+    var fb1 = (item.iaCover && item.iaCover !== primarySrc) ? item.iaCover : "";
+    var raw = (item.cover && item.cover !== primarySrc) ? item.cover : "";
+    var imgTag = primarySrc
+      ? '<img class="manga-cover-img" src="' + mangaEsc(primarySrc) + '" data-fb1="' + mangaEsc(fb1) + '" data-raw="' + mangaEsc(raw) + '" referrerpolicy="no-referrer" alt="' + mangaEsc(item.title) + ' cover" loading="lazy" onerror="window.__mangaCoverErr(this)">'
       : "";
     return '<div class="manga-cover-box">' +
       '<div class="manga-cover-fb"><div class="manga-cover-fb-title">' + mangaEsc(item.title) + '</div><div style="font-size:.68rem;color:#94a3b8;margin-top:4px;">' + mangaEsc(item.author) + '</div></div>' +
@@ -27017,31 +27047,35 @@
       readBtnHtml = '<button type="button" class="manga-btn primary" onclick="mangaOpenChapterById(\'' + mangaEsc(startId) + '\')">' + mangaEsc(startLabel) + '</button>';
     }
 
-    var imgTag = s.cover
-      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(s.cover)) + '" data-raw="' + mangaEsc(s.cover) + '" referrerpolicy="no-referrer" alt="' + mangaEsc(s.title) + ' cover" onerror="window.__mangaCoverErr(this)">'
+    var primarySrc = s.cover ? mangaImgProxy(s.cover) : (s.iaCover || "");
+    var fb1 = (s.iaCover && s.iaCover !== primarySrc) ? s.iaCover : "";
+    var raw = (s.cover && s.cover !== primarySrc) ? s.cover : "";
+    var imgTag = primarySrc
+      ? '<img class="manga-cover-img" src="' + mangaEsc(primarySrc) + '" data-fb1="' + mangaEsc(fb1) + '" data-raw="' + mangaEsc(raw) + '" referrerpolicy="no-referrer" alt="' + mangaEsc(s.title) + ' cover" onerror="window.__mangaCoverErr(this)">'
       : "";
     var genreLine = (Array.isArray(s.genres) && s.genres.length) ? s.genres.join(" · ") : "Manga";
 
     var chSectionHtml = "";
     if (mangaState.chaptersLoading) {
-      chSectionHtml = '<div class="manga-state-box">Loading completed English chapters from MangaDex...</div>';
+      chSectionHtml = '<div class="manga-state-box">Loading completed English chapters...</div>';
     } else if (mangaState.chaptersError) {
       chSectionHtml = '<div class="manga-state-box"><div style="color:#fca5a5;margin-bottom:10px;">' + mangaEsc(mangaState.chaptersError) + '</div><button type="button" class="manga-btn" onclick="mangaOpenDetail(\'' + mangaEsc(s.id) + '\', true)">Retry Chapters</button></div>';
     } else if (!chs.length) {
-      chSectionHtml = '<div class="manga-state-box">No in-app readable English chapters are hosted directly on MangaDex for this title (external publisher links are excluded so you never leave the app). Try another completed series!</div>';
+      chSectionHtml = '<div class="manga-state-box">No in-app readable English chapters found for this title. Try another completed series!</div>';
     } else {
       var rows = "";
       for (var c = 0; c < chs.length; c++) {
         var ch = chs[c];
         var isRead = Array.isArray(prog.readIds) && prog.readIds.indexOf(ch.id) !== -1;
+        var badgeTxt = ch.pages > 0 ? (ch.pages + "p") : "Read";
         rows += '<button type="button" class="manga-ch-row' + (isRead ? " read" : "") + '" onclick="mangaOpenChapterById(\'' + mangaEsc(ch.id) + '\')">' +
           '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + mangaEsc(mangaChapterDisplayLabel(ch)) + '</span>' +
-          '<span style="font-size:.68rem;color:#94a3b8;flex-shrink:0;">' + ch.pages + 'p</span>' +
+          '<span style="font-size:.68rem;color:#94a3b8;flex-shrink:0;">' + badgeTxt + '</span>' +
         '</button>';
       }
       chSectionHtml = '<div class="manga-ch-head">' +
-        '<div style="font-size:.82rem;font-weight:700;color:#f1ede4;">' + chs.length + ' English Chapters · In-App Reader</div>' +
-        '<button type="button" class="manga-btn ghost" onclick="mangaToggleChapterOrder()">Order: ' + (mangaState.chReverse ? "Newest First" : "Ch. 1 First") + '</button>' +
+        '<div style="font-size:.82rem;font-weight:700;color:#f1ede4;">' + chs.length + ' English Chapters / Volumes · In-App Reader</div>' +
+        '<button type="button" class="manga-btn ghost" onclick="mangaToggleChapterOrder()">Order: ' + (mangaState.chReverse ? "Newest First" : "First to Latest") + '</button>' +
       '</div><div class="manga-ch-list">' + rows + '</div>';
     }
 
@@ -27117,7 +27151,60 @@
 
   function mangaFetchFeedPage(mangaId, offset) {
     var url = "/api/manga/" + encodeURIComponent(mangaId) + "/feed?offset=" + offset;
-    return mangaFetchJson(url, 1);
+    return mangaFetchJson(url, 1, true);
+  }
+
+  function mangaFormatArchiveLabel(zipName, idx) {
+    var base = String(zipName || "").split("/").pop().replace(/_jp2\.zip$/i, "").replace(/\.zip$/i, "");
+    base = base.replace(/\s*\(Digital\)|\s*\(20\d{2}\)|\s*\[[^\]]+\]|\s*\(danke[^)]*\)|\s*\(LostNerevarine[^)]*\)|\s*\(Tikas\)|\s*\(Dark\)/gi, "").trim();
+    return base || ("Volume " + (idx + 1));
+  }
+
+  function mangaFetchArchiveChapters(iaId) {
+    return mangaFetchJson("https://archive.org/metadata/" + encodeURIComponent(iaId), 1, false)
+      .then(function(meta) {
+        if (!meta || !Array.isArray(meta.files)) throw new Error("Archive metadata empty");
+        if (meta.metadata && meta.metadata["access-restricted-item"] === "true") {
+          throw new Error("Archive item requires lending");
+        }
+        var server = meta.server || "archive.org";
+        var dir = meta.dir || "";
+        var zips = [];
+        for (var i = 0; i < meta.files.length; i++) {
+          var f = meta.files[i];
+          if (f && f.name && /_jp2\.zip$/i.test(f.name)) zips.push(f.name);
+        }
+        if (!zips.length) throw new Error("No readable image archives in item");
+        var filtered = zips.filter(function(z) {
+          var low = z.toLowerCase();
+          return zips.length <= 2 || (!/^(cover|artbook)_jp2\.zip$/i.test(low.split("/").pop()) && low.indexOf("artbook") === -1);
+        });
+        if (filtered.length) zips = filtered;
+        zips.sort(function(a, b) {
+          return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+        });
+        var chapters = [];
+        for (var k = 0; k < zips.length; k++) {
+          var zName = zips[k];
+          var subPrefix = zName.replace(/_jp2\.zip$/i, "");
+          var label = mangaFormatArchiveLabel(zName, k);
+          chapters.push({
+            id: "ia:" + iaId + "::" + k,
+            source: "ia",
+            iaId: iaId,
+            server: server,
+            dir: dir,
+            zipName: zName,
+            subPrefix: subPrefix,
+            chapter: String(k + 1),
+            volume: "",
+            title: label,
+            pages: 0,
+            group: "Internet Archive Library"
+          });
+        }
+        return chapters;
+      });
   }
 
   function mangaSyncReaderControls() {
@@ -27183,8 +27270,8 @@
     var s = mangaState.currentSeries;
     var ch = mangaState.chapters[mangaState.currentChIdx];
     if (titleEl && s) titleEl.textContent = s.title;
-    if (subEl && ch) subEl.textContent = mangaChapterDisplayLabel(ch) + " (" + ch.pages + " pages)";
-    if (srcEl && ch) srcEl.textContent = "Source: MangaDex Public API · " + ch.group + " · Reading In-App";
+    if (subEl && ch) subEl.textContent = mangaChapterDisplayLabel(ch) + (ch.pages > 0 ? (" (" + ch.pages + " pages)") : "");
+    if (srcEl && ch) srcEl.textContent = "Source: " + ch.group + " · Reading In-App";
 
     if (mangaState.readerLoading) {
       stage.innerHTML = '<div class="manga-state-box">Loading chapter pages...</div>';
@@ -27341,22 +27428,60 @@
     mangaRenderCatalog();
 
     var url = "/api/manga/search?q=" + encodeURIComponent(q);
-    mangaFetchJson(url, 1)
-      .then(function(json) {
-        mangaState.loadingCatalog = false;
+    function searchArchiveDirect() {
+      var iaQ = '(title:("' + q.replace(/"/g, "") + '") OR creator:("' + q.replace(/"/g, "") + '")) AND mediatype:(texts) AND (subject:(manga) OR collection:(manga) OR title:(manga))';
+      var iaUrl = "https://archive.org/advancedsearch.php?q=" + encodeURIComponent(iaQ) +
+        "&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=24&page=1&output=json";
+      return mangaFetchJson(iaUrl, 1, false).then(function(json) {
+        var docs = (json && json.response && Array.isArray(json.response.docs)) ? json.response.docs : [];
         var list = [];
-        var rows = (json && Array.isArray(json.data)) ? json.data : [];
-        for (var i = 0; i < rows.length; i++) {
-          var parsed = mangaParseApiSeries(rows[i]);
-          if (parsed) list.push(parsed);
+        for (var i = 0; i < docs.length; i++) {
+          var d = docs[i];
+          if (!d || !d.identifier) continue;
+          list.push({
+            id: "ia:" + d.identifier,
+            iaId: d.identifier,
+            title: Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier),
+            author: Array.isArray(d.creator) ? d.creator[0] : (d.creator || "Internet Archive"),
+            year: d.year || "",
+            chaptersHint: "Archive Reader",
+            genres: ["Action", "Drama"],
+            cover: "https://archive.org/services/img/" + encodeURIComponent(d.identifier),
+            iaCover: "https://archive.org/services/img/" + encodeURIComponent(d.identifier),
+            desc: "Community-archived English manga readable directly inside Edo Manga Store via Internet Archive."
+          });
         }
+        return list;
+      });
+    }
+
+    var searchPromise = mangaState.proxyBlocked
+      ? searchArchiveDirect()
+      : mangaFetchJson(url, 0, true)
+          .then(function(json) {
+            var list = [];
+            var rows = (json && Array.isArray(json.data)) ? json.data : [];
+            for (var i = 0; i < rows.length; i++) {
+              var parsed = mangaParseApiSeries(rows[i]);
+              if (parsed) list.push(parsed);
+            }
+            return list;
+          })
+          .catch(function(err) {
+            if (err && err.isHtml) mangaState.proxyBlocked = true;
+            return searchArchiveDirect();
+          });
+
+    searchPromise
+      .then(function(list) {
+        mangaState.loadingCatalog = false;
         mangaState.liveItems = list;
         mangaRenderCatalog();
       })
       .catch(function(err) {
         mangaState.loadingCatalog = false;
         var detail = (err && err.message) ? (" (" + err.message + ")") : "";
-        mangaState.catalogError = "Unable to reach MangaDex catalog right now" + detail + ". Please try again or use the curated list.";
+        mangaState.catalogError = "Unable to search manga catalog right now" + detail + ". Please try again or use the curated list.";
         mangaRenderCatalog();
       });
   };
@@ -27419,22 +27544,40 @@
     mangaState.chaptersLoading = true;
     mangaRenderDetail();
 
-    mangaFetchFeedPage(id, 0)
-      .then(function(first) {
-        var combined = (first && Array.isArray(first.data)) ? first.data.slice() : [];
-        var total = (first && typeof first.total === "number") ? first.total : combined.length;
-        if (total > 500) {
-          return mangaFetchFeedPage(id, 500)
-            .then(function(second) {
-              if (second && Array.isArray(second.data)) combined = combined.concat(second.data);
-              return combined;
-            })
-            .catch(function() { return combined; });
-        }
-        return combined;
-      })
-      .then(function(allDocs) {
-        var clean = mangaDedupeAndSortChapters(allDocs);
+    var isArchiveOnly = id.indexOf("ia:") === 0 || !item.id || item.id.indexOf("ia:") === 0;
+    var hasIa = Boolean(item.iaId);
+    var preferIaFirst = isArchiveOnly || (mangaState.proxyBlocked && hasIa);
+
+    function loadViaMangaDex() {
+      return mangaFetchFeedPage(id, 0)
+        .then(function(first) {
+          var combined = (first && Array.isArray(first.data)) ? first.data.slice() : [];
+          var total = (first && typeof first.total === "number") ? first.total : combined.length;
+          if (total > 500) {
+            return mangaFetchFeedPage(id, 500)
+              .then(function(second) {
+                if (second && Array.isArray(second.data)) combined = combined.concat(second.data);
+                return combined;
+              })
+              .catch(function() { return combined; });
+          }
+          return combined;
+        })
+        .then(function(allDocs) {
+          return mangaDedupeAndSortChapters(allDocs);
+        });
+    }
+
+    var promise = preferIaFirst
+      ? mangaFetchArchiveChapters(item.iaId || id.slice(3))
+      : loadViaMangaDex().catch(function(err) {
+          if (err && err.isHtml) mangaState.proxyBlocked = true;
+          if (hasIa) return mangaFetchArchiveChapters(item.iaId);
+          throw err;
+        });
+
+    promise
+      .then(function(clean) {
         mangaState.chapterCache[id] = clean;
         if (mangaState.currentSeries && mangaState.currentSeries.id === id) {
           mangaState.chapters = clean;
@@ -27446,7 +27589,7 @@
         if (mangaState.currentSeries && mangaState.currentSeries.id === id) {
           mangaState.chaptersLoading = false;
           var detail = (err && err.message) ? (" (" + err.message + ")") : "";
-          mangaState.chaptersError = "Could not load chapters from MangaDex right now" + detail + ".";
+          mangaState.chaptersError = "Could not load chapters right now" + detail + ".";
           mangaRenderDetail();
         }
       });
@@ -27487,29 +27630,72 @@
       mangaWriteSave();
     }
 
-    mangaFetchJson("/api/manga/at-home/" + encodeURIComponent(chId), 1)
-      .then(function(json) {
-        if (!json || !json.baseUrl || !json.chapter || !json.chapter.hash) {
-          throw new Error("Empty chapter payload");
-        }
-        var base = String(json.baseUrl).replace(/\/+$/, "");
-        var hash = json.chapter.hash;
-        var hdArr = Array.isArray(json.chapter.data) ? json.chapter.data : [];
-        var svArr = Array.isArray(json.chapter.dataSaver) ? json.chapter.dataSaver : hdArr;
-        var count = Math.max(hdArr.length, svArr.length);
-        var pages = [];
-        for (var p = 0; p < count; p++) {
-          var hdFile = hdArr[p] || svArr[p];
-          var svFile = svArr[p] || hdArr[p];
-          var rawHdUrl = base + "/data/" + hash + "/" + hdFile;
-          var rawSvUrl = base + "/data-saver/" + hash + "/" + svFile;
-          pages.push({
-            hd: mangaImgProxy(rawHdUrl),
-            saver: mangaImgProxy(rawSvUrl),
-            rawHd: rawHdUrl,
-            rawSaver: rawSvUrl
-          });
-        }
+    var pageFetch = (ch && ch.source === "ia")
+      ? mangaFetchJson(
+          "https://" + ch.server + "/BookReader/BookReaderJSIA.php?id=" + encodeURIComponent(ch.iaId) +
+          "&itemPath=" + encodeURIComponent(ch.dir) +
+          "&server=" + encodeURIComponent(ch.server) +
+          "&format=json&subPrefix=" + encodeURIComponent(ch.subPrefix),
+          1,
+          false
+        ).then(function(json) {
+          var spreads = (json && json.data && json.data.brOptions && Array.isArray(json.data.brOptions.data)) ? json.data.brOptions.data : [];
+          var flat = [];
+          for (var sp = 0; sp < spreads.length; sp++) {
+            var row = spreads[sp];
+            if (Array.isArray(row)) {
+              for (var rj = 0; rj < row.length; rj++) {
+                if (row[rj] && row[rj].uri) flat.push(row[rj]);
+              }
+            }
+          }
+          if (!flat.length) throw new Error("No pages found in Archive volume");
+          var pages = [];
+          for (var p = 0; p < flat.length; p++) {
+            var u = flat[p].uri;
+            var sep = u.indexOf("?") === -1 ? "?" : "&";
+            var fileMatch = u.match(/[?&]file=([^&]+)/);
+            var fileDec = fileMatch ? decodeURIComponent(fileMatch[1]) : "";
+            var iiifFallback = fileDec
+              ? ("https://iiif.archive.org/image/iiif/3/" + encodeURIComponent(ch.iaId + "/" + ch.zipName + "/" + fileDec) + "/full/900,/0/default.jpg")
+              : "";
+            pages.push({
+              hd: u + sep + "scale=1&rotate=0",
+              saver: u + sep + "scale=2&rotate=0",
+              rawHd: iiifFallback || (u + sep + "scale=1&rotate=0"),
+              rawSaver: iiifFallback || (u + sep + "scale=2&rotate=0")
+            });
+          }
+          ch.pages = pages.length;
+          return pages;
+        })
+      : mangaFetchJson("/api/manga/at-home/" + encodeURIComponent(chId), 1, true).then(function(json) {
+          if (!json || !json.baseUrl || !json.chapter || !json.chapter.hash) {
+            throw new Error("Empty chapter payload");
+          }
+          var base = String(json.baseUrl).replace(/\/+$/, "");
+          var hash = json.chapter.hash;
+          var hdArr = Array.isArray(json.chapter.data) ? json.chapter.data : [];
+          var svArr = Array.isArray(json.chapter.dataSaver) ? json.chapter.dataSaver : hdArr;
+          var count = Math.max(hdArr.length, svArr.length);
+          var pages = [];
+          for (var p = 0; p < count; p++) {
+            var hdFile = hdArr[p] || svArr[p];
+            var svFile = svArr[p] || hdArr[p];
+            var rawHdUrl = base + "/data/" + hash + "/" + hdFile;
+            var rawSvUrl = base + "/data-saver/" + hash + "/" + svFile;
+            pages.push({
+              hd: mangaImgProxy(rawHdUrl),
+              saver: mangaImgProxy(rawSvUrl),
+              rawHd: rawHdUrl,
+              rawSaver: rawSvUrl
+            });
+          }
+          return pages;
+        });
+
+    pageFetch
+      .then(function(pages) {
         if (mangaState.chapters[mangaState.currentChIdx] && mangaState.chapters[mangaState.currentChIdx].id === chId) {
           mangaState.pages = pages;
           mangaState.readerLoading = false;
