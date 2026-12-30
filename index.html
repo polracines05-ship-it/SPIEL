@@ -26575,7 +26575,7 @@
       year: 2015,
       chaptersHint: "991 ch",
       genres: ["Romance", "Comedy"],
-      cover: "",
+      cover: MANGA_UPLOADS_BASE + "/covers/76ee7069-23b4-493c-bc44-34ccbf3051a8/cfac7a67-3c4b-4b29-8599-bad47613185c.jpg.256.jpg",
       desc: "Athletic tomboy Tomo tries everything she can to get her dense childhood best friend Junichiro to finally see her as a girl."
     },
     {
@@ -26585,7 +26585,7 @@
       year: 2012,
       chaptersHint: "300 ch",
       genres: ["Comedy", "Fantasy"],
-      cover: "",
+      cover: MANGA_UPLOADS_BASE + "/covers/ae163fec-29d0-42f9-9fac-b751fc0f9035/ccb35776-f762-462e-be6b-eeafa7f83929.jpg.256.jpg",
       desc: "All-powerful psychic Kusuo Saiki wants nothing more than an ordinary quiet life, yet his eccentric classmates keep ruining his peace."
     },
     {
@@ -26635,7 +26635,7 @@
       year: 2015,
       chaptersHint: "78 ch",
       genres: ["Romance", "Drama"],
-      cover: "",
+      cover: MANGA_UPLOADS_BASE + "/covers/69060a67-1d4e-4110-9d29-838bfd99917f/7b53c1c8-c826-40e8-95cc-502c0b0becce.jpg.256.jpg",
       desc: "Yuu Koito struggles to understand romantic feelings until student council president Touko Nanami makes an unexpected confession."
     },
     {
@@ -26843,6 +26843,51 @@
     return "/api/manga/img?url=" + encodeURIComponent(u);
   }
 
+  window.__mangaCoverErr = function(el) {
+    if (!el) return;
+    var raw = el.getAttribute("data-raw");
+    if (raw && !el.dataset.fb) {
+      el.dataset.fb = "1";
+      el.referrerPolicy = "no-referrer";
+      el.src = raw;
+      return;
+    }
+    el.style.display = "none";
+  };
+
+  function mangaFetchJson(url, retriesLeft) {
+    var left = typeof retriesLeft === "number" ? retriesLeft : 1;
+    return fetch(url, { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function(r) {
+        var ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.indexOf("text/html") !== -1) {
+          throw new Error("Manga server route returned HTML instead of JSON (reload page)");
+        }
+        return r.text().then(function(txt) {
+          var data = null;
+          try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
+          if (!r.ok) {
+            var msg = (data && data.error) ? data.error : ("HTTP " + r.status);
+            var err = new Error(msg);
+            err.status = r.status;
+            throw err;
+          }
+          if (!data || typeof data !== "object") {
+            throw new Error("Invalid JSON response from manga server");
+          }
+          return data;
+        });
+      })
+      .catch(function(err) {
+        if (left > 0 && (!err || !err.status || err.status >= 500 || err.status === 429)) {
+          return new Promise(function(resolve) { setTimeout(resolve, 450); }).then(function() {
+            return mangaFetchJson(url, left - 1);
+          });
+        }
+        throw err;
+      });
+  }
+
   function mangaHydrateCuratedCovers() {
     if (mangaState.hydratedCurated) return;
     mangaState.hydratedCurated = true;
@@ -26851,8 +26896,7 @@
       if (!MANGA_CURATED[i].cover) missing.push(MANGA_CURATED[i].id);
     }
     if (!missing.length) return;
-    fetch("/api/manga/covers?ids=" + encodeURIComponent(missing.join(",")))
-      .then(function(r) { return r.ok ? r.json() : null; })
+    mangaFetchJson("/api/manga/covers?ids=" + encodeURIComponent(missing.join(",")), 1)
       .then(function(json) {
         if (!json || !Array.isArray(json.data)) return;
         var changed = false;
@@ -26889,7 +26933,7 @@
 
   function mangaCoverBlockHtml(item) {
     var imgTag = item.cover
-      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(item.cover)) + '" alt="' + mangaEsc(item.title) + ' cover" loading="lazy" onerror="this.style.display=\'none\'">'
+      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(item.cover)) + '" data-raw="' + mangaEsc(item.cover) + '" referrerpolicy="no-referrer" alt="' + mangaEsc(item.title) + ' cover" loading="lazy" onerror="window.__mangaCoverErr(this)">'
       : "";
     return '<div class="manga-cover-box">' +
       '<div class="manga-cover-fb"><div class="manga-cover-fb-title">' + mangaEsc(item.title) + '</div><div style="font-size:.68rem;color:#94a3b8;margin-top:4px;">' + mangaEsc(item.author) + '</div></div>' +
@@ -26974,7 +27018,7 @@
     }
 
     var imgTag = s.cover
-      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(s.cover)) + '" alt="' + mangaEsc(s.title) + ' cover" onerror="this.style.display=\'none\'">'
+      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(s.cover)) + '" data-raw="' + mangaEsc(s.cover) + '" referrerpolicy="no-referrer" alt="' + mangaEsc(s.title) + ' cover" onerror="window.__mangaCoverErr(this)">'
       : "";
     var genreLine = (Array.isArray(s.genres) && s.genres.length) ? s.genres.join(" · ") : "Manga";
 
@@ -27073,10 +27117,7 @@
 
   function mangaFetchFeedPage(mangaId, offset) {
     var url = "/api/manga/" + encodeURIComponent(mangaId) + "/feed?offset=" + offset;
-    return fetch(url).then(function(r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    });
+    return mangaFetchJson(url, 1);
   }
 
   function mangaSyncReaderControls() {
@@ -27177,9 +27218,13 @@
       img.src = useHd ? pg.hd : pg.saver;
       img.onclick = function() { window.mangaStepPage(1); };
       img.onerror = function() {
-        if (!this.dataset.triedFallback) {
-          this.dataset.triedFallback = "1";
+        var step = Number(this.dataset.fbStep || "0");
+        if (step === 0) {
+          this.dataset.fbStep = "1";
           this.src = useHd ? pg.saver : pg.hd;
+        } else if (step === 1 && pg.rawSaver) {
+          this.dataset.fbStep = "2";
+          this.src = useHd ? pg.rawHd : pg.rawSaver;
         } else {
           frame.innerHTML = '<div class="manga-state-box">Page failed to load. <button type="button" class="manga-btn" onclick="mangaOpenChapterById(\'' + mangaEsc(ch.id) + '\')">Reload Chapter</button></div>';
         }
@@ -27204,9 +27249,13 @@
           img.style.width = wPx + "px";
           img.src = useHd ? pgObj.hd : pgObj.saver;
           img.onerror = function() {
-            if (!this.dataset.triedFallback) {
-              this.dataset.triedFallback = "1";
+            var step = Number(this.dataset.fbStep || "0");
+            if (step === 0) {
+              this.dataset.fbStep = "1";
               this.src = useHd ? pgObj.saver : pgObj.hd;
+            } else if (step === 1 && pgObj.rawSaver) {
+              this.dataset.fbStep = "2";
+              this.src = useHd ? pgObj.rawHd : pgObj.rawSaver;
             } else {
               frame.innerHTML = '<div style="padding:18px;color:#94a3b8;font-size:.76rem;">Page ' + (idx + 1) + ' failed to load.</div>';
             }
@@ -27292,11 +27341,7 @@
     mangaRenderCatalog();
 
     var url = "/api/manga/search?q=" + encodeURIComponent(q);
-    fetch(url)
-      .then(function(r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
+    mangaFetchJson(url, 1)
       .then(function(json) {
         mangaState.loadingCatalog = false;
         var list = [];
@@ -27308,9 +27353,10 @@
         mangaState.liveItems = list;
         mangaRenderCatalog();
       })
-      .catch(function() {
+      .catch(function(err) {
         mangaState.loadingCatalog = false;
-        mangaState.catalogError = "Unable to reach MangaDex catalog right now. Please check your connection or use the curated list.";
+        var detail = (err && err.message) ? (" (" + err.message + ")") : "";
+        mangaState.catalogError = "Unable to reach MangaDex catalog right now" + detail + ". Please try again or use the curated list.";
         mangaRenderCatalog();
       });
   };
@@ -27378,10 +27424,12 @@
         var combined = (first && Array.isArray(first.data)) ? first.data.slice() : [];
         var total = (first && typeof first.total === "number") ? first.total : combined.length;
         if (total > 500) {
-          return mangaFetchFeedPage(id, 500).then(function(second) {
-            if (second && Array.isArray(second.data)) combined = combined.concat(second.data);
-            return combined;
-          });
+          return mangaFetchFeedPage(id, 500)
+            .then(function(second) {
+              if (second && Array.isArray(second.data)) combined = combined.concat(second.data);
+              return combined;
+            })
+            .catch(function() { return combined; });
         }
         return combined;
       })
@@ -27394,10 +27442,11 @@
           mangaRenderDetail();
         }
       })
-      .catch(function() {
+      .catch(function(err) {
         if (mangaState.currentSeries && mangaState.currentSeries.id === id) {
           mangaState.chaptersLoading = false;
-          mangaState.chaptersError = "Could not load chapters from MangaDex right now.";
+          var detail = (err && err.message) ? (" (" + err.message + ")") : "";
+          mangaState.chaptersError = "Could not load chapters from MangaDex right now" + detail + ".";
           mangaRenderDetail();
         }
       });
@@ -27438,11 +27487,7 @@
       mangaWriteSave();
     }
 
-    fetch("/api/manga/at-home/" + encodeURIComponent(chId))
-      .then(function(r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
+    mangaFetchJson("/api/manga/at-home/" + encodeURIComponent(chId), 1)
       .then(function(json) {
         if (!json || !json.baseUrl || !json.chapter || !json.chapter.hash) {
           throw new Error("Empty chapter payload");
@@ -27456,9 +27501,13 @@
         for (var p = 0; p < count; p++) {
           var hdFile = hdArr[p] || svArr[p];
           var svFile = svArr[p] || hdArr[p];
+          var rawHdUrl = base + "/data/" + hash + "/" + hdFile;
+          var rawSvUrl = base + "/data-saver/" + hash + "/" + svFile;
           pages.push({
-            hd: mangaImgProxy(base + "/data/" + hash + "/" + hdFile),
-            saver: mangaImgProxy(base + "/data-saver/" + hash + "/" + svFile)
+            hd: mangaImgProxy(rawHdUrl),
+            saver: mangaImgProxy(rawSvUrl),
+            rawHd: rawHdUrl,
+            rawSaver: rawSvUrl
           });
         }
         if (mangaState.chapters[mangaState.currentChIdx] && mangaState.chapters[mangaState.currentChIdx].id === chId) {
@@ -27469,10 +27518,11 @@
           if (stageEl) stageEl.focus();
         }
       })
-      .catch(function() {
+      .catch(function(err) {
         if (mangaState.chapters[mangaState.currentChIdx] && mangaState.chapters[mangaState.currentChIdx].id === chId) {
           mangaState.readerLoading = false;
-          mangaState.readerError = "Unable to stream chapter pages right now. Try switching quality or retrying.";
+          var detail = (err && err.message) ? (" (" + err.message + ")") : "";
+          mangaState.readerError = "Unable to stream chapter pages right now" + detail + ". Try switching quality or retrying.";
           mangaRenderReaderStage();
         }
       });
