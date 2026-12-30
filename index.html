@@ -708,6 +708,65 @@
   .pb-choice:disabled{opacity:.42;cursor:not-allowed}
   .pb-choice-t{font-family:var(--font-mono);font-size:.80rem;font-weight:900}
   .pb-choice-s{font-size:.68rem;color:#94a3b8;margin-top:2px}
+  /* EDO MANGA STORE & IN-APP COMPLETED MANGA READER */
+  .manga-card{max-width:1120px!important;width:96vw!important;height:min(92vh,880px)!important;clip-path:none!important;display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;overflow:hidden!important;background:#0e1520!important;border:1px solid rgba(217,154,78,.42)!important;box-shadow:0 24px 64px rgba(0,0,0,.92)!important}
+  .manga-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.10);background:#121b29;flex-wrap:wrap;flex-shrink:0}
+  .manga-brand-wrap{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .manga-brand{font-family:var(--font-display);font-size:1.08rem;font-weight:800;color:#f5ede0;letter-spacing:.04em;white-space:nowrap}
+  .manga-brand-meta{font-size:.74rem;color:#94a3b8;white-space:nowrap}
+  .manga-search-row{display:flex;align-items:center;gap:8px;flex:1;max-width:440px;min-width:220px}
+  .manga-search-in{flex:1;min-width:0;background:#090e16;border:1px solid rgba(148,163,184,.28);border-radius:8px;padding:8px 12px;color:#f8fafc;font-size:.82rem;outline:none;transition:border-color .15s}
+  .manga-search-in:focus{border-color:#d99a4e}
+  .manga-btn{background:#182436;border:1px solid rgba(148,163,184,.32);color:#e2e8f0;border-radius:8px;padding:7px 14px;font-size:.76rem;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .14s,border-color .14s,color .14s}
+  .manga-btn:hover:not(:disabled){background:#22324a;border-color:#d99a4e;color:#fff}
+  .manga-btn:disabled{opacity:.42;cursor:not-allowed}
+  .manga-btn.primary{background:#b83832;border-color:#d99a4e;color:#fff}
+  .manga-btn.primary:hover:not(:disabled){background:#cf423b}
+  .manga-btn.ghost{background:transparent;border-color:rgba(148,163,184,.24);color:#cbd5e1}
+  .manga-btn:focus-visible,.manga-tab:focus-visible,.manga-item:focus-visible,.manga-ch-row:focus-visible{outline:2px solid #f0bd75;outline-offset:2px}
+  .manga-filterbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.07);background:#0c121b;flex-wrap:wrap;flex-shrink:0}
+  .manga-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:2px;background:#090d14;border-radius:8px;border:1px solid rgba(255,255,255,.06)}
+  .manga-tab{background:transparent;border:none;color:#94a3b8;font-size:.74rem;font-weight:700;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .14s,color .14s}
+  .manga-tab:hover{color:#f1f5f9}
+  .manga-tab.active{background:#1c293d;color:#f0bd75}
+  .manga-wallet-txt{font-family:var(--font-mono);font-size:.72rem;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .manga-body{flex:1 1 0%;min-height:0;overflow-y:auto;padding:20px;background:#0b1018}
+  .manga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:18px}
+  .manga-item{display:flex;flex-direction:column;background:#111927;border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden;cursor:pointer;text-align:left;padding:0;transition:transform .16s cubic-bezier(.16,1,.3,1),border-color .16s}
+  .manga-item:hover{transform:translateY(-2px);border-color:rgba(217,154,78,.65)}
+  .manga-cover-box{position:relative;width:100%;aspect-ratio:3/4;background:linear-gradient(155deg,#1d283a,#101723);overflow:hidden}
+  .manga-cover-img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transition:transform .24s ease}
+  .manga-item:hover .manga-cover-img{transform:scale(1.03)}
+  .manga-cover-fb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;background:linear-gradient(160deg,#2a161b 0%,#121a28 65%,#0a0f18 100%);color:#f5ede0}
+  .manga-cover-fb-title{font-family:var(--font-display);font-size:.9rem;font-weight:700;line-height:1.25}
+  .manga-item-info{padding:11px 12px 13px;display:flex;flex-direction:column;gap:5px;flex:1}
+  .manga-item-title{font-size:.86rem;font-weight:700;color:#f1ede4;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .manga-item-meta{font-size:.71rem;color:#94a3b8;line-height:1.35;font-variant-numeric:tabular-nums}
+  .manga-item-sub{font-size:.70rem;color:#d99a4e;font-weight:600;margin-top:auto;padding-top:4px;font-variant-numeric:tabular-nums}
+  .manga-detail{display:grid;grid-template-columns:250px 1fr;gap:24px;align-items:start}
+  @media(max-width:740px){.manga-detail{grid-template-columns:1fr}}
+  .manga-detail-cover{width:100%;max-width:250px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#121a28;position:relative}
+  .manga-detail-title{font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:#f8f3eb;line-height:1.2;text-wrap:balance;margin:0 0 8px}
+  .manga-detail-meta{font-size:.8rem;color:#94a3b8;margin-bottom:14px;font-variant-numeric:tabular-nums}
+  .manga-detail-desc{font-size:.86rem;line-height:1.6;color:#cbd5e1;margin-bottom:16px;max-width:68ch}
+  .manga-detail-acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+  .manga-ch-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.10);margin-bottom:10px}
+  .manga-ch-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:360px;overflow-y:auto;padding-right:4px}
+  .manga-ch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#111927;border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:9px 12px;color:#e2e8f0;font-size:.78rem;cursor:pointer;text-align:left;transition:border-color .14s,background .14s;font-variant-numeric:tabular-nums}
+  .manga-ch-row:hover{border-color:#d99a4e;background:#182336}
+  .manga-ch-row.read{color:#94a3b8;border-color:rgba(110,168,184,.25)}
+  .manga-reader-wrap{display:none;flex-direction:column;height:100%;min-height:0;background:#070a0f}
+  .manga-reader-wrap.active{display:flex}
+  .manga-reader-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:#101723;border-bottom:1px solid rgba(255,255,255,.10);flex-wrap:wrap;flex-shrink:0}
+  .manga-reader-ctrls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .manga-select{background:#090d14;border:1px solid rgba(148,163,184,.3);color:#f1f5f9;border-radius:7px;padding:6px 10px;font-size:.76rem;max-width:210px}
+  .manga-reader-stage{flex:1 1 0%;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;background:#05070b}
+  .manga-reader-stage.page-mode{justify-content:center;overflow-y:auto}
+  .manga-page-frame{position:relative;display:flex;justify-content:center;width:100%}
+  .manga-page-img{display:block;max-width:100%;height:auto;border-radius:2px;background:#111827;box-shadow:0 8px 28px rgba(0,0,0,.65);user-select:none}
+  .manga-reader-stage.page-mode .manga-page-img{max-height:calc(86vh - 140px);width:auto;max-width:100%;cursor:pointer}
+  .manga-reader-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#101723;border-top:1px solid rgba(255,255,255,.08);font-size:.74rem;color:#94a3b8;font-variant-numeric:tabular-nums;flex-wrap:wrap;flex-shrink:0}
+  .manga-state-box{padding:36px 20px;text-align:center;color:#94a3b8;font-size:.86rem;line-height:1.55}
 </style>
 </head>
 <body>
@@ -845,6 +904,7 @@
   <button type="button" class="path-btn" id="worldPickleballBtn" style="border-color:rgba(45,212,191,.78);color:#99f6e4;" onclick="setWorldCameraPreset('pickleball')" title="Jump to the Outdoor Pickleball Court (1v1 / 1v2 / 2v2)">🏓 Pickleball</button>
   <button type="button" class="path-btn" id="worldBasketballBtn" style="border-color:rgba(249,115,22,.78);color:#fdba74;" onclick="setWorldCameraPreset('basketball')" title="Jump to the Streetball Basketball Court (1v1 / 1v2 / 2v2)">🏀 Basket</button>
   <button type="button" class="path-btn" id="worldArcadeBtn" style="border-color:rgba(56,189,248,.78);color:#bae6fd;" onclick="setWorldCameraPreset('arcade')" title="Jump to Edo Arcade Dome (Enterable Game Hub: Tetris, Hover Race, Slots, Shuriken)">🏢 Arcade</button>
+  <button type="button" class="path-btn" id="worldMangaBtn" style="border-color:rgba(245,158,11,.78);color:#fde68a;" onclick="setWorldCameraPreset('manga')" title="Jump to Edo Manga Store (Walk Inside &amp; Read Completed Manga Free)">📚 Manga</button>
   <button type="button" class="path-btn" id="worldGamesBtn" style="border-color:rgba(0,229,204,.65);color:#7efae9;" onclick="openMiniGamesHub()" title="Open Cyber-Edo City Mini-Games">🎮 Games</button>
   <button type="button" class="path-btn" onclick="toggleWorldHudBar()" title="Hide HUD Bar (H)">👁️ Hide</button>
   <button type="button" class="path-btn" onclick="toggleWorldPauseMenu()" title="Pause &amp; Options Menu (F1)">⏸️ F1</button>
@@ -1758,6 +1818,69 @@
     </div>
     <button type="button" class="arc-btn primary" id="bacDealBtn" onclick="bacDeal()" style="width:100%;padding:10px;font-size:.86rem;">🂡 Deal Hand</button>
     <div style="font-size:.61rem;color:#cbbca8;text-align:center;">Authentic Punto Banco third-card draw rules · Shared casino wallet</div>
+  </div>
+</div>
+<!-- EDO MANGA STORE & IN-APP COMPLETED MANGA READER -->
+<div class="arc-overlay" id="mangaModal" role="dialog" aria-modal="true" aria-label="Edo Manga Store and Reader" onclick="if(event.target===this) closeMangaStore()">
+  <div class="arc-card manga-card">
+    <div id="mangaStoreView" style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden;">
+      <div class="manga-topbar">
+        <div class="manga-brand-wrap">
+          <div class="manga-brand">Edo Manga Store</div>
+          <div class="manga-brand-meta">Completed Series · Free In-App Reader</div>
+        </div>
+        <form class="manga-search-row" onsubmit="event.preventDefault(); mangaSearchLive();">
+          <input type="search" id="mangaSearchInput" class="manga-search-in" placeholder="Search completed English manga..." aria-label="Search completed manga">
+          <button type="submit" class="manga-btn primary">Search</button>
+          <button type="button" class="manga-btn ghost" id="mangaClearSearchBtn" onclick="mangaResetToCurated()" style="display:none;">Reset</button>
+        </form>
+        <button type="button" class="manga-btn" onclick="closeMangaStore()">Close</button>
+      </div>
+      <div class="manga-filterbar">
+        <div class="manga-tabs" role="tablist" aria-label="Manga Genres" id="mangaGenreTabs">
+          <button type="button" class="manga-tab active" data-genre="all" onclick="mangaSetGenre('all')">All Completed</button>
+          <button type="button" class="manga-tab" data-genre="Action" onclick="mangaSetGenre('Action')">Action</button>
+          <button type="button" class="manga-tab" data-genre="Romance" onclick="mangaSetGenre('Romance')">Romance</button>
+          <button type="button" class="manga-tab" data-genre="Comedy" onclick="mangaSetGenre('Comedy')">Comedy</button>
+          <button type="button" class="manga-tab" data-genre="Fantasy" onclick="mangaSetGenre('Fantasy')">Fantasy</button>
+          <button type="button" class="manga-tab" data-genre="Drama" onclick="mangaSetGenre('Drama')">Drama &amp; Psych</button>
+          <button type="button" class="manga-tab" data-genre="shelf" onclick="mangaSetGenre('shelf')">My Shelf (<span id="mangaShelfCount">0</span>)</button>
+        </div>
+        <div class="manga-wallet-txt" id="mangaStoreMeta">16 Verified Completed Series · MangaDex Public API</div>
+      </div>
+      <div class="manga-body" id="mangaBodyEl"></div>
+    </div>
+
+    <div class="manga-reader-wrap" id="mangaReaderView">
+      <div class="manga-reader-bar">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <button type="button" class="manga-btn" onclick="mangaBackToDetail()">Back to Series</button>
+          <div style="min-width:0;">
+            <div id="mangaReaderTitle" style="font-size:.86rem;font-weight:700;color:#f8f3eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px;">Series</div>
+            <div id="mangaReaderSub" style="font-size:.70rem;color:#94a3b8;white-space:nowrap;font-variant-numeric:tabular-nums;">Chapter 1</div>
+          </div>
+        </div>
+        <div class="manga-reader-ctrls">
+          <button type="button" class="manga-btn" id="mangaPrevChBtn" onclick="mangaStepChapter(-1)">Prev Ch</button>
+          <select id="mangaChSelect" class="manga-select" aria-label="Select chapter" onchange="mangaOpenChapterById(this.value)"></select>
+          <button type="button" class="manga-btn" id="mangaNextChBtn" onclick="mangaStepChapter(1)">Next Ch</button>
+          <button type="button" class="manga-btn" id="mangaModeBtn" onclick="mangaToggleMode()">Mode: Vertical</button>
+          <button type="button" class="manga-btn" id="mangaDirBtn" onclick="mangaToggleDir()" style="display:none;">Dir: R-to-L</button>
+          <button type="button" class="manga-btn" id="mangaQualBtn" onclick="mangaToggleQuality()">Quality: Data Saver</button>
+          <button type="button" class="manga-btn" id="mangaZoomBtn" onclick="mangaCycleZoom()">Fit: Medium</button>
+          <button type="button" class="manga-btn" onclick="closeMangaStore()">Close</button>
+        </div>
+      </div>
+      <div class="manga-reader-stage" id="mangaReaderStage" tabindex="0"></div>
+      <div class="manga-reader-foot">
+        <span id="mangaFootSource">Source: MangaDex Public API · Reading In-App</span>
+        <div style="display:flex;align-items:center;gap:8px;" id="mangaPageNavFoot">
+          <button type="button" class="manga-btn" id="mangaPrevPageBtn" onclick="mangaStepPage(-1)">Prev Page</button>
+          <span id="mangaPageCounter">Page 1 / 1</span>
+          <button type="button" class="manga-btn" id="mangaNextPageBtn" onclick="mangaStepPage(1)">Next Page</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <div class="world-pause-overlay" id="worldPauseModal" role="dialog" aria-modal="true" aria-label="Pause and Options Menu" onclick="if(event.target===this) closeWorldPauseMenu()">
@@ -17852,6 +17975,7 @@
         if (!isWorldMode || isPaused || isFlying || activeTalkingNpc || activeShopOwner || window.__arcModalOpen) return;
         if (activeSeatedTable) { window.standUpFromTable(); return; }
         if (nearestArcadeCab) { window.startMiniGame(nearestArcadeCab.id); }
+        else if (nearestMangaStation && typeof window.openMangaStore === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openMangaStore(); }
         else if (nearestOkadaStation && typeof window.openOkadaStation === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openOkadaStation(nearestOkadaStation); }
         else if (nearestAquaStation && typeof window.openAquaActivity === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openAquaActivity(nearestAquaStation.id); }
         else if (nearestJlbNpc && typeof window.openJollibeeNpc === "function") { keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openJollibeeNpc(nearestJlbNpc.npcInfo); }
@@ -17872,21 +17996,23 @@
       if (!npcPromptEl) return;
       if (isHoverRacing || isPickleballActive || isBasketballActive || activeSeatedTable) { npcPromptEl.classList.remove("visible"); return; }
       var showArcCab = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !!nearestArcadeCab && !activeTalkingNpc && !activeShopOwner;
-      var showOkada = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !!nearestOkadaStation && !activeTalkingNpc && !activeShopOwner;
-      var showAqua = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !!nearestAquaStation && !activeTalkingNpc && !activeShopOwner;
-      var showJlbNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !!nearestJlbNpc && !activeTalkingNpc && !activeShopOwner;
-      var showJlb = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !!nearestJlbStation && !activeTalkingNpc && !activeShopOwner;
-      var showFoodTbl = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !!nearestFoodTable && !activeTalkingNpc && !activeShopOwner;
-      var showFoodSt = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !!nearestFoodStall && !activeTalkingNpc && !activeShopOwner;
-      var showPickle = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !!nearPickleCourt && !activeTalkingNpc && !activeShopOwner;
-      var showBasket = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !!nearBasketCourt && !activeTalkingNpc && !activeShopOwner;
-      var showNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !showBasket && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
-      var showRide = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !showBasket && !showNpc && !!nearestRide && !activeTalkingNpc && !activeShopOwner;
-      var showGong = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !showRide && !showArcCab && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !showBasket && !!nearArenaGong && !activeTalkingNpc && !activeShopOwner;
-      var show = showNpc || showRide || showArcCab || showOkada || showAqua || showJlbNpc || showJlb || showFoodTbl || showFoodSt || showPickle || showBasket || showGong;
+      var showManga = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !!nearestMangaStation && !activeTalkingNpc && !activeShopOwner;
+      var showOkada = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !!nearestOkadaStation && !activeTalkingNpc && !activeShopOwner;
+      var showAqua = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !!nearestAquaStation && !activeTalkingNpc && !activeShopOwner;
+      var showJlbNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !!nearestJlbNpc && !activeTalkingNpc && !activeShopOwner;
+      var showJlb = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !!nearestJlbStation && !activeTalkingNpc && !activeShopOwner;
+      var showFoodTbl = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !!nearestFoodTable && !activeTalkingNpc && !activeShopOwner;
+      var showFoodSt = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !!nearestFoodStall && !activeTalkingNpc && !activeShopOwner;
+      var showPickle = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !!nearPickleCourt && !activeTalkingNpc && !activeShopOwner;
+      var showBasket = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !!nearBasketCourt && !activeTalkingNpc && !activeShopOwner;
+      var showNpc = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !showBasket && !!nearestNpc && !activeTalkingNpc && !activeShopOwner;
+      var showRide = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !showBasket && !showNpc && !!nearestRide && !activeTalkingNpc && !activeShopOwner;
+      var showGong = isWorldMode && !isPaused && !isFlying && !activePlayerRide && !showNpc && !showRide && !showArcCab && !showManga && !showOkada && !showAqua && !showJlbNpc && !showJlb && !showFoodTbl && !showFoodSt && !showPickle && !showBasket && !!nearArenaGong && !activeTalkingNpc && !activeShopOwner;
+      var show = showNpc || showRide || showArcCab || showManga || showOkada || showAqua || showJlbNpc || showJlb || showFoodTbl || showFoodSt || showPickle || showBasket || showGong;
       npcPromptEl.classList.toggle("visible", show);
       if (show && npcPromptTextEl) {
         if (showArcCab) npcPromptTextEl.textContent = nearestArcadeCab.icon + " Press E to Play " + nearestArcadeCab.title;
+        else if (showManga) npcPromptTextEl.textContent = "📚 Press E: Open Edo Manga Store";
         else if (showOkada) npcPromptTextEl.textContent = nearestOkadaStation.icon + " Press E: " + (nearestOkadaStation.isSlot ? ("Play " + nearestOkadaStation.title) : nearestOkadaStation.title);
         else if (showAqua) npcPromptTextEl.textContent = nearestAquaStation.icon + " Press E: " + nearestAquaStation.label;
         else if (showJlbNpc) npcPromptTextEl.textContent = (nearestJlbNpc.npcInfo.icon || "😊") + " Press E: Chat w/ " + nearestJlbNpc.npcInfo.name;
@@ -18317,9 +18443,10 @@
         if (typeof window.closeBlackjackGame === "function") window.closeBlackjackGame(true);
         if (typeof window.closeRouletteGame === "function") window.closeRouletteGame(true);
         if (typeof window.closeBaccaratGame === "function") window.closeBaccaratGame(true);
+        if (typeof window.closeMangaStore === "function") window.closeMangaStore(true);
         if (swordDrawn && typeof window.toggleSwordDraw === "function") window.toggleSwordDraw(false, true);
         closeActiveShopDialog(true);
-        setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null; nearestRide=null; nearestArcadeCab=null; nearestOkadaStation=null; nearArenaGong=false; nearPickleCourt=false; nearBasketCourt=false;
+        setFlightState(false, true); isDrag=false; keysDown={}; clearFlightHoldButtons(); hoveredObj=null; nearestNpc=null; nearestRide=null; nearestArcadeCab=null; nearestMangaStation=null; nearestOkadaStation=null; nearArenaGong=false; nearPickleCourt=false; nearBasketCourt=false;
         closeRpgDialog(); canvas.classList.remove("is-hovering","is-dragging");
         if (hoverPill) hoverPill.classList.remove("visible");
         if (npcPromptEl) npcPromptEl.classList.remove("visible");
@@ -18371,6 +18498,7 @@
         else if (n==="pickleball"){ pTargetPos.set(PB_CX - PB_COURT_W/2 - 2.0, PB_FLOOR_Y, PB_CZ); pRotY=Math.PI*0.5; tCamYaw=Math.PI*0.5; tCamPitch=0.14; tCamDist=18.5; showDojoToast("🏓 Outdoor Pickleball Court! Click any sign or Press E to Join Match (₱800)!"); }
         else if (n==="basketball"){ pTargetPos.set(BB_CX - BB_W/2 - 2.0, BB_Y, BB_CZ); pRotY=Math.PI*0.5; tCamYaw=Math.PI*0.5; tCamPitch=0.14; tCamDist=18.5; showDojoToast("🏀 Streetball Basketball Court! Click any sign or Press E to Join Match (₱800)!"); }
         else if (n==="arcade"){ pTargetPos.set(45.5,0,78); pRotY=Math.PI*0.5; tCamYaw=Math.PI*0.5; tCamPitch=0.06; tCamDist=16.5; showDojoToast("🕹️ Welcome to Edo Arcade Dome! Walk straight inside to play!"); }
+        else if (n==="manga"){ pTargetPos.set(89.5,0,78); pRotY=Math.PI*0.5; tCamYaw=Math.PI*0.5; tCamPitch=0.07; tCamDist=10.5; showDojoToast("📚 Welcome to Edo Manga Store! Walk inside & Press E or Click to read completed manga!"); }
         ensureNotTrapped(pTargetPos, false);
       },
       focusClient:function(pIdx){
@@ -18513,14 +18641,18 @@
     // =========================================================================
     var ARENA_POS = { x: 96, z: 42 };
     var ARCADE_DOME_POS = { x: 64, z: 78 };
+    var MANGA_STORE_POS = { x: 108, z: 78 };
     var isHoverRacing = false;
     var nearestArcadeCab = null;
+    var nearestMangaStation = null;
     var nearArenaGong = false;
     var arenaWaveActive = false;
     var arenaWave = 1, arenaScore = 0, arenaTimeLeft = 60, arenaBots = [];
     var arenaTargets = []; // bamboo stands, dummies, hovering drones
     var arcCabinets = [];
+    var mangaStations = [];
     var arcDoorL = null, arcDoorR = null, arcDoorOpen = 0, arcInteriorLight = null;
+    var mangaDoorL = null, mangaDoorR = null, mangaDoorOpen = 0;
     var arenaGongMesh = null, arenaGongFlash = 0;
 
     function playKatanaSfx(kind) {
@@ -18999,6 +19131,171 @@
       });
     })();
 
+    // ----- Build EDO MANGA STORE (Walk-In SE Bookstore: x=94, z=78, 20m x 20m x 10m) -----
+    (function buildEdoMangaStore() {
+      var ms = new THREE.Group(); ms.position.set(MANGA_STORE_POS.x, 0, MANGA_STORE_POS.z); scene.add(ms);
+      var mWall = new THREE.MeshStandardMaterial({ color: 0x1e1918, roughness: 0.62, metalness: 0.22 });
+      var mWood = new THREE.MeshStandardMaterial({ color: 0x6b4426, roughness: 0.72 });
+      var mTrimGold = new THREE.MeshStandardMaterial({ color: 0xd99a4e, roughness: 0.34, metalness: 0.62 });
+      var mTrimRed = new THREE.MeshBasicMaterial({ color: 0xb83832 });
+      var mWarmGlow = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+
+      // Warm Japanese hardwood bookstore floor
+      var fc = document.createElement("canvas"); fc.width = 256; fc.height = 256; var fx = fc.getContext("2d");
+      fx.fillStyle = "#3a2618"; fx.fillRect(0, 0, 256, 256);
+      for (var y = 0; y < 256; y += 32) {
+        fx.fillStyle = (y / 32) % 2 === 0 ? "#472f1f" : "#3f291a";
+        fx.fillRect(0, y, 256, 30);
+        fx.fillStyle = "rgba(0,0,0,0.22)"; fx.fillRect(0, y + 30, 256, 2);
+      }
+      var fTex = new THREE.CanvasTexture(fc); fTex.wrapS = fTex.wrapT = THREE.RepeatWrapping; fTex.repeat.set(4, 4);
+      var floor = new THREE.Mesh(new THREE.BoxGeometry(20, 0.24, 20), new THREE.MeshStandardMaterial({ map: fTex, roughness: 0.58 }));
+      floor.position.y = 0.12; ms.add(floor);
+
+      // Exterior West sidewalk apron & welcome carpet (faces Edo Alley x=76..84)
+      var apron = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.18, 8.6), new THREE.MeshStandardMaterial({ color: 0x2c2a2e, roughness: 0.85 }));
+      apron.position.set(-12.8, 0.09, 0); ms.add(apron);
+      var rug = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 5.2), new THREE.MeshBasicMaterial({ color: 0xb83832, transparent: true, opacity: 0.42 }));
+      rug.rotation.x = -Math.PI / 2; rug.position.set(-10.6, 0.25, 0); ms.add(rug);
+
+      function addMangaWall(lx, lz, w, h, d) {
+        var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mWall); m.position.set(lx, h / 2, lz); ms.add(m);
+        addCollider(MANGA_STORE_POS.x + lx, MANGA_STORE_POS.z + lz, w, d, 0, h);
+      }
+      addMangaWall(0, -9.6, 20, 9.4, 0.8);   // North
+      addMangaWall(0,  9.6, 20, 9.4, 0.8);   // South
+      addMangaWall(9.6, 0, 0.8, 9.4, 20);    // East (back)
+      addMangaWall(-9.6, -6.5, 0.8, 9.4, 7.0); // West North wing (leaves doorway lz in [-3.0, +3.0])
+      addMangaWall(-9.6,  6.5, 0.8, 9.4, 7.0); // West South wing
+      var lintel = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.1, 6.4), mWall); lintel.position.set(-9.6, 7.35, 0); ms.add(lintel);
+
+      // Traditional Red Noren Entrance Curtains above doorway
+      [-1.8, -0.6, 0.6, 1.8].forEach(function(nz) {
+        var nr = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.25, 1.05), mTrimRed);
+        nr.position.set(-10.1, 4.65, nz); ms.add(nr);
+      });
+
+      // Auto-sliding Shoji Glass Doors (world x=84.4, z=78)
+      var mdMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, transparent: true, opacity: 0.28, roughness: 0.14, metalness: 0.35 });
+      mangaDoorL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 5.2, 2.95), mdMat); mangaDoorL.position.set(MANGA_STORE_POS.x - 9.6, 2.7, MANGA_STORE_POS.z - 1.5);
+      mangaDoorR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 5.2, 2.95), mdMat); mangaDoorR.position.set(MANGA_STORE_POS.x - 9.6, 2.7, MANGA_STORE_POS.z + 1.5);
+      scene.add(mangaDoorL, mangaDoorR);
+
+      // Traditional Edo pitched cornice + Upper sign deck + Roof collider
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(21.4, 0.75, 21.4), new THREE.MeshStandardMaterial({ color: 0x161214, roughness: 0.65 })); roof.position.y = 9.75; ms.add(roof);
+      var roofTrim = new THREE.Mesh(new THREE.BoxGeometry(21.6, 0.26, 21.6), mTrimGold); roofTrim.position.y = 9.35; ms.add(roofTrim);
+      var topBox = new THREE.Mesh(new THREE.BoxGeometry(13.5, 2.1, 13.5), mWall); topBox.position.y = 11.1; ms.add(topBox);
+      addCollider(MANGA_STORE_POS.x, MANGA_STORE_POS.z, 20.6, 20.6, 9.4, 12.6);
+
+      // Exterior West & North Storefront Marquees ("EDO MANGA STORE")
+      var sc = document.createElement("canvas"); sc.width = 512; sc.height = 128; var sx = sc.getContext("2d");
+      sx.fillStyle = "#160d0e"; sx.fillRect(0, 0, 512, 128);
+      sx.strokeStyle = "#d99a4e"; sx.lineWidth = 7; sx.strokeRect(7, 7, 498, 114);
+      sx.fillStyle = "#fde68a"; sx.font = "900 38px sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle";
+      sx.fillText("EDO MANGA STORE", 256, 46);
+      sx.fillStyle = "#fca5a5"; sx.font = "bold 19px monospace"; sx.fillText("COMPLETED MANGA · FREE IN-APP READER", 256, 94);
+      var mSignTex = new THREE.CanvasTexture(sc);
+      var signW = new THREE.Mesh(new THREE.PlaneGeometry(13.6, 3.2), new THREE.MeshBasicMaterial({ map: mSignTex, side: THREE.DoubleSide }));
+      signW.position.set(-10.15, 7.6, 0); signW.rotation.y = -Math.PI / 2; ms.add(signW);
+      var signN = signW.clone(); signN.position.set(0, 7.6, -10.15); signN.rotation.y = Math.PI; ms.add(signN);
+      signW.userData = { kind: "mangaStore", title: "Edo Manga Store" };
+      signN.userData = { kind: "mangaStore", title: "Edo Manga Store" };
+      clickableMeshes.push(signW, signN);
+
+      // Vertical glowing Kanji blade sign at NW corner
+      var kc = document.createElement("canvas"); kc.width = 128; kc.height = 384; var kx = kc.getContext("2d");
+      kx.fillStyle = "#7f1d1d"; kx.fillRect(0, 0, 128, 384);
+      kx.strokeStyle = "#fde047"; kx.lineWidth = 6; kx.strokeRect(6, 6, 116, 372);
+      kx.fillStyle = "#fde68a"; kx.font = "900 62px sans-serif"; kx.textAlign = "center";
+      ["漫", "画", "本", "屋"].forEach(function(ch, idx) { kx.fillText(ch, 64, 86 + idx * 80); });
+      var bladeSign = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.4, 1.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(kc) }));
+      bladeSign.position.set(-10.7, 5.8, -8.2); ms.add(bladeSign);
+
+      // Painted Manga Bookshelf CanvasTexture (rows of vibrant manga volumes!)
+      var bc = document.createElement("canvas"); bc.width = 256; bc.height = 256; var bx = bc.getContext("2d");
+      bx.fillStyle = "#2b1b12"; bx.fillRect(0, 0, 256, 256);
+      var spineCols = ["#e11d48","#f59e0b","#0ea5e9","#10b981","#f43f5e","#eab308","#38bdf8","#ede6da","#a855f7","#fb7185"];
+      for (var row = 0; row < 4; row++) {
+        var ry = 10 + row * 62;
+        bx.fillStyle = "#160d08"; bx.fillRect(8, ry, 240, 50);
+        for (var col = 0; col < 15; col++) {
+          bx.fillStyle = spineCols[(row * 5 + col * 3) % spineCols.length];
+          var bh = 38 + ((col + row) % 3) * 3;
+          bx.fillRect(12 + col * 15, ry + 50 - bh, 12, bh);
+          bx.fillStyle = "rgba(0,0,0,0.28)"; bx.fillRect(12 + col * 15, ry + 50 - bh + 8, 12, 4);
+        }
+        bx.fillStyle = "#6b4426"; bx.fillRect(4, ry + 50, 248, 8);
+      }
+      var shelfTex = new THREE.CanvasTexture(bc);
+      var mShelfFace = new THREE.MeshStandardMaterial({ map: shelfTex, roughness: 0.55 });
+
+      // Interior ceiling warm light strips
+      [-4.5, 0, 4.5].forEach(function(lz) {
+        var cStrip = new THREE.Mesh(new THREE.BoxGeometry(13, 0.14, 0.42), mWarmGlow);
+        cStrip.position.set(0, 9.1, lz); ms.add(cStrip);
+      });
+
+      // 4 Tall Perimeter Manga Bookshelves + Checkout Counter (East back) + Center Display Table
+      var shelfSpecs = [
+        { lx:  0.5, lz: -8.3, w: 12.0, h: 4.4, d: 1.2 }, // North wall shelf
+        { lx:  0.5, lz:  8.3, w: 12.0, h: 4.4, d: 1.2 }, // South wall shelf
+        { lx:  8.3, lz: -4.2, w: 1.2,  h: 4.4, d: 6.2 }, // East N shelf
+        { lx:  8.3, lz:  4.2, w: 1.2,  h: 4.4, d: 6.2 }  // East S shelf
+      ];
+      shelfSpecs.forEach(function(sh) {
+        var frame = new THREE.Mesh(new THREE.BoxGeometry(sh.w, sh.h, sh.d), mWood);
+        frame.position.set(sh.lx, sh.h / 2 + 0.24, sh.lz); ms.add(frame);
+        var books = new THREE.Mesh(new THREE.BoxGeometry(sh.w - 0.18, sh.h - 0.35, sh.d + 0.06), mShelfFace);
+        books.position.set(sh.lx, sh.h / 2 + 0.24, sh.lz); ms.add(books);
+        books.userData = { kind: "mangaStore", title: "Manga Shelf" };
+        clickableMeshes.push(books);
+        addCollider(MANGA_STORE_POS.x + sh.lx, MANGA_STORE_POS.z + sh.lz, sh.w + 0.2, sh.d + 0.2, 0, sh.h + 0.4);
+      });
+
+      // Center Island Display Table with Featured Manga Covers
+      var tbl = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.35, 3.2), mWood);
+      tbl.position.set(0.2, 0.9, 0); ms.add(tbl);
+      tbl.userData = { kind: "mangaStore", title: "Completed Manga Display" };
+      clickableMeshes.push(tbl);
+      addCollider(MANGA_STORE_POS.x + 0.2, MANGA_STORE_POS.z, 5.8, 3.4, 0, 2.2);
+      [-1.8, -0.6, 0.6, 1.8].forEach(function(bxp, bi) {
+        var bCols = [0xe11d48, 0xf59e0b, 0x38bdf8, 0x10b981];
+        var vol = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.92), new THREE.MeshStandardMaterial({ color: bCols[bi], roughness: 0.45 }));
+        vol.position.set(bxp + 0.2, 1.68, (bi % 2 === 0 ? -0.6 : 0.6)); vol.rotation.y = (bi - 1.5) * 0.14; ms.add(vol);
+      });
+
+      // Interactive Digital Manga Reader Kiosks (inside West/center + outside doorway!)
+      var kSpecs = [
+        { lx: -4.8, lz: -5.2, ry:  Math.PI * 0.25, lbl: "Reader Kiosk 1" },
+        { lx: -4.8, lz:  5.2, ry: -Math.PI * 0.25, lbl: "Reader Kiosk 2" },
+        { lx:  4.8, lz:  0.0, ry: -Math.PI * 0.50, lbl: "Master Shelf Terminal" },
+        { lx: -11.2, lz: -4.6, ry: -Math.PI * 0.35, lbl: "Outdoor Manga Stand" }
+      ];
+      var kcCv = document.createElement("canvas"); kcCv.width = 256; kcCv.height = 192; var kcx = kcCv.getContext("2d");
+      kcx.fillStyle = "#0e1520"; kcx.fillRect(0, 0, 256, 192);
+      kcx.strokeStyle = "#f0bd75"; kcx.lineWidth = 8; kcx.strokeRect(8, 8, 240, 176);
+      kcx.fillStyle = "#fde68a"; kcx.font = "900 26px sans-serif"; kcx.textAlign = "center"; kcx.fillText("MANGA READER", 128, 66);
+      kcx.fillStyle = "#fca5a5"; kcx.font = "bold 18px monospace"; kcx.fillText("COMPLETED SERIES", 128, 108);
+      kcx.fillStyle = "#ffffff"; kcx.font = "bold 16px monospace"; kcx.fillText("[ E / CLICK TO READ ]", 128, 148);
+      var kTex = new THREE.CanvasTexture(kcCv);
+      kSpecs.forEach(function(ks) {
+        var kg = new THREE.Group(); kg.position.set(ks.lx, 0.24, ks.lz); kg.rotation.y = ks.ry;
+        var ped = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.5, 1.1), mWall); ped.position.y = 1.25;
+        var trim = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.22, 1.2), mTrimGold); trim.position.y = 2.55;
+        var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.28, 0.96), new THREE.MeshBasicMaterial({ map: kTex, side: THREE.DoubleSide }));
+        scr.position.set(0, 1.85, 0.57);
+        var ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.38, 22), new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.04, 0.85);
+        kg.add(ped, trim, scr, ring); ms.add(kg);
+        ped.userData = { kind: "mangaStore", title: ks.lbl };
+        scr.userData = { kind: "mangaStore", title: ks.lbl };
+        clickableMeshes.push(ped, scr);
+        var wx = MANGA_STORE_POS.x + ks.lx, wz = MANGA_STORE_POS.z + ks.lz;
+        mangaStations.push({ wx: wx, wz: wz, title: ks.lbl });
+        addCollider(wx, wz, 1.6, 1.3, 0, 2.8);
+      });
+    })();
+
     // ----- Build HOVER GRAND PRIX 3D Elevated Sky Circuit (y=64m — clear of ALL buildings!) -----
     var hrTrackY = 64;
     var hrWaypoints = [
@@ -19273,6 +19570,13 @@
         arcDoorOpen += ((arcWant ? 1 : 0) - arcDoorOpen) * damp(0.16);
         arcDoorL.position.z = (ARCADE_DOME_POS.z - 1.72) - arcDoorOpen * 2.8;
         arcDoorR.position.z = (ARCADE_DOME_POS.z + 1.72) + arcDoorOpen * 2.8;
+      }
+      // Auto-sliding Edo Manga Store doors
+      if (mangaDoorL && mangaDoorR) {
+        var mangaWant = Math.hypot(playerGroup.position.x - (MANGA_STORE_POS.x - 9.6), playerGroup.position.z - MANGA_STORE_POS.z) < 6.0;
+        mangaDoorOpen += ((mangaWant ? 1 : 0) - mangaDoorOpen) * damp(0.16);
+        mangaDoorL.position.z = (MANGA_STORE_POS.z - 1.5) - mangaDoorOpen * 2.6;
+        mangaDoorR.position.z = (MANGA_STORE_POS.z + 1.5) + mangaDoorOpen * 2.6;
       }
       // Auto-sliding Okada Manila lobby doors (West-facing Roxas Blvd entrance, slides along Z!)
       if (okadaDoorL && okadaDoorR) {
@@ -20136,6 +20440,7 @@
           else if (u.kind==="vending") hoverPill.textContent="🥤 "+u.brand+" — "+u.prod;
           else if (u.kind==="arcade") hoverPill.textContent="🕹️ Dojo Quiz Arcade — Click or Press E to Play";
           else if (u.kind==="arcadeCab") hoverPill.textContent=u.cab.icon+" "+u.cab.title+" — Click or Press E to Play!";
+          else if (u.kind==="mangaStore") hoverPill.textContent="📚 "+u.title+" — Click or Press E to Read Completed Manga!";
           else if (u.kind==="okada") hoverPill.textContent=u.station.icon+" "+u.station.title+" — Click or Press E to "+(u.station.isSlot?"Spin!":"Talk / Play!");
           else if (u.kind==="aquaStation") hoverPill.textContent=u.station.icon+" "+u.station.title+" — Click or Press E!";
           else if (u.kind==="aquaNpc") hoverPill.textContent="💬 "+u.npcInfo.name+" ("+u.npcInfo.role+") — Click to Chat & Vibe!";
@@ -20208,6 +20513,7 @@
           else if (u.kind==="shopOwner") { if (!isFlying && !activeShopOwner) openShopDialog(u.owner); }
           else if (u.kind==="arcade") { window.startMiniGame("quiz"); }
           else if (u.kind==="arcadeCab") { window.startMiniGame(u.cab.id); }
+          else if (u.kind==="mangaStore") { if (typeof window.openMangaStore === "function") window.openMangaStore(); }
           else if (u.kind==="okada") { if (typeof window.openOkadaStation === "function") window.openOkadaStation(u.station); }
           else if (u.kind==="aquaStation") { if (typeof window.openAquaActivity === "function") window.openAquaActivity(u.station.id); }
           else if (u.kind==="aquaNpc") { if (typeof window.openAquaActivity === "function") window.openAquaActivity("npc", u.npcInfo); }
@@ -20336,6 +20642,7 @@
       else if (k==="e" || ev.code==="KeyE") {
         if (ev.repeat) return;
         if (nearestArcadeCab && !isFlying) { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.startMiniGame(nearestArcadeCab.id); }
+        else if (nearestMangaStation && !isFlying && typeof window.openMangaStore === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openMangaStore(); }
         else if (nearestOkadaStation && !isFlying && typeof window.openOkadaStation === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openOkadaStation(nearestOkadaStation); }
         else if (nearestAquaStation && !isFlying && typeof window.openAquaActivity === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openAquaActivity(nearestAquaStation.id); }
         else if (nearestJlbNpc && !isFlying && typeof window.openJollibeeNpc === "function") { ev.preventDefault(); ev.stopPropagation(); keysDown={}; if (activeTalkingNpc) closeRpgDialog(); window.openJollibeeNpc(nearestJlbNpc.npcInfo); }
@@ -20906,12 +21213,13 @@
             topViewBlend += ((isTopView ? 1 : 0) - topViewBlend) * damp(0.14);
             var px = playerGroup.position.x, py = playerGroup.position.y, pz = playerGroup.position.z;
             var inArcadeDome = !isFlying && px > 52.8 && px < 75.2 && pz > 67.8 && pz < 88.2 && py < 9.5;
+            var inMangaStore = !isFlying && px > (MANGA_STORE_POS.x - 9.4) && px < (MANGA_STORE_POS.x + 9.4) && pz > (MANGA_STORE_POS.z - 9.4) && pz < (MANGA_STORE_POS.z + 9.4) && py < 9.5;
             var inOkadaLobby = !isFlying && px > OKADA_BOUNDS.minX + 0.5 && px < OKADA_BOUNDS.maxX - 0.5 && pz > OKADA_BOUNDS.minZ + 0.5 && pz < OKADA_BOUNDS.maxZ + 0.2 && py < OKADA_BOUNDS.ceilY;
             var inAquaClub = !isFlying && px > AQUA_BOUNDS.minX + 0.5 && px < AQUA_BOUNDS.maxX - 0.5 && pz > AQUA_BOUNDS.minZ + 0.5 && pz < AQUA_BOUNDS.maxZ - 0.5 && py < AQUA_BOUNDS.ceilY;
             var inJlb = !isFlying && px > JLB_BOUNDS.minX + 0.4 && px < JLB_BOUNDS.maxX - 0.4 && pz > JLB_BOUNDS.minZ + 0.4 && pz < JLB_BOUNDS.maxZ - 0.4 && py < JLB_BOUNDS.ceilY;
             var in711 = !isFlying && px > 52.3 && px < 67.7 && pz > -37.2 && pz < -22.8 && py < 6.0;
-            var inAnyInterior = inArcadeDome || inOkadaLobby || inAquaClub || inJlb || in711;
-            var intDistCap = inAquaClub ? 12.6 : (inOkadaLobby ? 11.4 : (inJlb ? 9.8 : (in711 ? 8.2 : 10.2)));
+            var inAnyInterior = inArcadeDome || inMangaStore || inOkadaLobby || inAquaClub || inJlb || in711;
+            var intDistCap = inAquaClub ? 12.6 : (inOkadaLobby ? 11.4 : (inJlb ? 9.8 : (in711 ? 8.2 : (inMangaStore ? 9.6 : 10.2))));
             var camPitchUse = inAnyInterior ? Math.max(-0.22, Math.min(0.50, cCamPitch)) : Math.max(-0.36, Math.min(0.76, cCamPitch));
             var effDist = inAnyInterior ? Math.min(cCamDist, intDistCap) : cCamDist;
             var hD = Math.cos(camPitchUse) * effDist;
@@ -20922,7 +21230,7 @@
             var defZ = pz + Math.cos(cCamYaw) * hD;
             var topTilt = 0.28;
             var topX = px - Math.sin(cCamYaw) * (topViewDist * topTilt);
-            var topY = inAquaClub ? 12.4 : (inOkadaLobby ? 9.6 : (inJlb ? 8.4 : (in711 ? 5.3 : (inArcadeDome ? 8.7 : Math.max(24, py + topViewDist)))));
+            var topY = inAquaClub ? 12.4 : (inOkadaLobby ? 9.6 : (inJlb ? 8.4 : (in711 ? 5.3 : (inArcadeDome ? 8.7 : (inMangaStore ? 8.2 : Math.max(24, py + topViewDist))))));
             var topZ = pz + Math.cos(cCamYaw) * (topViewDist * topTilt);
             var punch = swordCamPunch * (Math.random() - 0.5) * 0.55;
             var gx = defX + (topX - defX) * topViewBlend + punch;
@@ -20932,6 +21240,10 @@
               gx = Math.max(53.7, Math.min(74.3, gx));
               gz = Math.max(68.6, Math.min(87.4, gz));
               gy = Math.max(1.7, Math.min(8.8, gy));
+            } else if (inMangaStore) {
+              gx = Math.max(MANGA_STORE_POS.x - 8.8, Math.min(MANGA_STORE_POS.x + 8.8, gx));
+              gz = Math.max(MANGA_STORE_POS.z - 8.8, Math.min(MANGA_STORE_POS.z + 8.8, gz));
+              gy = Math.max(1.7, Math.min(8.4, gy));
             } else if (inOkadaLobby) {
               gx = Math.max(OKADA_BOUNDS.minX + 1.0, Math.min(OKADA_BOUNDS.maxX - 1.0, gx));
               gz = Math.max(OKADA_BOUNDS.minZ + 1.0, Math.min(OKADA_BOUNDS.maxZ - 0.8, gz));
@@ -20981,7 +21293,7 @@
             camera.lookAt(camLookCur);
           }
 
-          nearestArcadeCab = null; nearestOkadaStation = null; nearestAquaStation = null; nearestJlbStation = null; nearestJlbNpc = null; nearArenaGong = false; nearPickleCourt = false; nearBasketCourt = false;
+          nearestArcadeCab = null; nearestMangaStation = null; nearestOkadaStation = null; nearestAquaStation = null; nearestJlbStation = null; nearestJlbNpc = null; nearArenaGong = false; nearPickleCourt = false; nearBasketCourt = false;
           if (!isFlying && !activeShopOwner && !activePlayerRide && !isHoverRacing && !isPickleballActive && !isBasketballActive) {
             var bestCabD = 4.6;
             for (var aci = 0; aci < arcCabinets.length; aci++) {
@@ -20989,20 +21301,27 @@
               if (acd < bestCabD) { bestCabD = acd; nearestArcadeCab = arcCabinets[aci]; }
             }
             if (!nearestArcadeCab) {
+              var bestMsD = 5.2;
+              for (var msi = 0; msi < mangaStations.length; msi++) {
+                var msd = Math.hypot(mangaStations[msi].wx - playerGroup.position.x, mangaStations[msi].wz - playerGroup.position.z);
+                if (msd < bestMsD) { bestMsD = msd; nearestMangaStation = mangaStations[msi]; }
+              }
+            }
+            if (!nearestArcadeCab && !nearestMangaStation) {
               var bestOkD = 4.8;
               for (var osi = 0; osi < okadaStations.length; osi++) {
                 var osd = Math.hypot(okadaStations[osi].wx - playerGroup.position.x, okadaStations[osi].wz - playerGroup.position.z);
                 if (osd < bestOkD) { bestOkD = osd; nearestOkadaStation = okadaStations[osi]; }
               }
             }
-            if (!nearestArcadeCab && !nearestOkadaStation) {
+            if (!nearestArcadeCab && !nearestMangaStation && !nearestOkadaStation) {
               var bestAqD = 5.4;
               for (var aqs = 0; aqs < aquaStations.length; aqs++) {
                 var aqd = Math.hypot(aquaStations[aqs].wx - playerGroup.position.x, aquaStations[aqs].wz - playerGroup.position.z);
                 if (aqd < bestAqD) { bestAqD = aqd; nearestAquaStation = aquaStations[aqs]; }
               }
             }
-            if (!nearestArcadeCab && !nearestOkadaStation && !nearestAquaStation) {
+            if (!nearestArcadeCab && !nearestMangaStation && !nearestOkadaStation && !nearestAquaStation) {
               var bestJnD = 3.8;
               for (var jni = 0; jni < jlbStaticNpcs.length; jni++) {
                 var jnd = Math.hypot(jlbStaticNpcs[jni].wx - playerGroup.position.x, jlbStaticNpcs[jni].wz - playerGroup.position.z);
@@ -21925,6 +22244,11 @@
       sc.fillRect(bx(52), bz(67), 24 * MM_SCALE, 22 * MM_SCALE);
       sc.strokeRect(bx(52), bz(67), 24 * MM_SCALE, 22 * MM_SCALE);
       sc.fillStyle = "#ff4fa3"; sc.font = "bold 7px Arial"; sc.fillText("A", bx(64), bz(78));
+      // Edo Manga Store (SE district: x=108, z=78, 20x20)
+      sc.fillStyle = "#2b1619"; sc.strokeStyle = "#f59e0b"; sc.lineWidth = 1.2;
+      sc.fillRect(bx(98), bz(68), 20 * MM_SCALE, 20 * MM_SCALE);
+      sc.strokeRect(bx(98), bz(68), 20 * MM_SCALE, 20 * MM_SCALE);
+      sc.fillStyle = "#fde68a"; sc.font = "bold 7px Arial"; sc.fillText("M", bx(108), bz(78));
       // Outdoor Pickleball Court (NE Roadside block: x=97.5, z=-64.5, 28.5x34.5)
       sc.fillStyle = "#0d8a7e"; sc.strokeStyle = "#2dd4bf"; sc.lineWidth = 1.2;
       sc.fillRect(bx(83.25), bz(-81.75), 28.5 * MM_SCALE, 34.5 * MM_SCALE);
@@ -26094,9 +26418,14 @@
       else if (activeArcGame === "aqua_club" && typeof window.closeAquaActivity === "function") window.closeAquaActivity();
       else if (activeArcGame === "jollibee" && typeof window.closeJollibeeMenu === "function") window.closeJollibeeMenu();
       else if (activeArcGame === "jlb_npc" && typeof window.closeJollibeeNpc === "function") window.closeJollibeeNpc();
+      else if (activeArcGame === "manga" && typeof window.closeMangaStore === "function") window.closeMangaStore();
       return;
     }
     if (/INPUT|TEXTAREA|SELECT/i.test((ev.target && ev.target.tagName) || "")) return;
+    if (activeArcGame === "manga") {
+      if (typeof window.__mangaHandleKey === "function" && window.__mangaHandleKey(ev)) return;
+      return;
+    }
     if (activeArcGame === "jlb_npc") {
       if ((k === "e" || ev.code === "KeyE") && !ev.repeat) {
         if (performance.now() - (window.__jlbOpenedAt || 0) < 120) return;
@@ -26181,6 +26510,1034 @@
     }
   });
   window.addEventListener("blur", tetResetInput);
+
+  // =========================================================================
+  // EDO MANGA STORE & IN-APP COMPLETED MANGA READER (MangaDex Public API)
+  // =========================================================================
+  var MANGA_STORAGE_KEY = "dojo_manga_store_v1";
+  var MANGA_API_BASE = "https://api.mangadex.org";
+  var MANGA_UPLOADS_BASE = "https://uploads.mangadex.org";
+  var MANGA_CURATED = [
+    {
+      id: "37f5cce0-8070-4ada-96e5-fa24b1bd4ff9",
+      title: "Kaguya-sama: Love Is War",
+      author: "Akasaka Aka",
+      year: 2015,
+      chaptersHint: "281 ch",
+      genres: ["Romance", "Comedy", "Drama"],
+      cover: MANGA_UPLOADS_BASE + "/covers/37f5cce0-8070-4ada-96e5-fa24b1bd4ff9/e21ca520-5054-4041-a07e-de8b7c683522.jpg.256.jpg",
+      desc: "Two elite student council geniuses refuse to confess first, turning high school romance into an all-out psychological battle of wits."
+    },
+    {
+      id: "1044287a-73df-48d0-b0b2-5327f32dd651",
+      title: "JoJo's Bizarre Adventure Part 7: Steel Ball Run (Official Colored)",
+      author: "Araki Hirohiko",
+      year: 2012,
+      chaptersHint: "95 ch",
+      genres: ["Action", "Drama"],
+      cover: MANGA_UPLOADS_BASE + "/covers/1044287a-73df-48d0-b0b2-5327f32dd651/92e82cbb-de1e-47f0-a3ae-22f480a59994.jpg.256.jpg",
+      desc: "Across 1890s America, Johnny Joestar and Gyro Zeppeli enter a brutal transcontinental horse race concealing deadly conspiracies and Spin techniques."
+    },
+    {
+      id: "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b",
+      title: "Chainsaw Man",
+      author: "Fujimoto Tatsuki",
+      year: 2018,
+      chaptersHint: "232 ch",
+      genres: ["Action", "Fantasy", "Drama"],
+      cover: MANGA_UPLOADS_BASE + "/covers/a77742b1-befd-49a4-bff5-1ad4e6b0ef7b/6e518bd1-5f60-446b-8832-bfe6bf74834b.jpg.256.jpg",
+      desc: "Struggling devil hunter Denji fuses with his chainsaw devil Pochita and gets recruited into Tokyo's Public Safety Devil Hunters."
+    },
+    {
+      id: "296cbc31-af1a-4b5b-a34b-fee2b4cad542",
+      title: "【Oshi no Ko】",
+      author: "Akasaka Aka",
+      year: 2020,
+      chaptersHint: "166 ch",
+      genres: ["Drama"],
+      cover: MANGA_UPLOADS_BASE + "/covers/296cbc31-af1a-4b5b-a34b-fee2b4cad542/d803d885-e371-4018-b332-4cbc5935177f.jpg.256.jpg",
+      desc: "An unflinching mystery inside Japan's entertainment industry following twin siblings uncovering the truth behind a tragedy on stage."
+    },
+    {
+      id: "a25e46ec-30f7-4db6-89df-cacbc1d9a900",
+      title: "Horimiya",
+      author: "HERO",
+      year: 2011,
+      chaptersHint: "132 ch",
+      genres: ["Romance", "Comedy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/a25e46ec-30f7-4db6-89df-cacbc1d9a900/04feed00-d919-4c72-b355-15b37555eb1e.jpg.256.jpg",
+      desc: "Popular honor student Hori and quiet classmate Miyamura discover each other's hidden home lives, sparking an effortlessly warm romance."
+    },
+    {
+      id: "76ee7069-23b4-493c-bc44-34ccbf3051a8",
+      title: "Tomo-chan Is a Girl!",
+      author: "Yanagida Fumita",
+      year: 2015,
+      chaptersHint: "991 ch",
+      genres: ["Romance", "Comedy"],
+      cover: "",
+      desc: "Athletic tomboy Tomo tries everything she can to get her dense childhood best friend Junichiro to finally see her as a girl."
+    },
+    {
+      id: "ae163fec-29d0-42f9-9fac-b751fc0f9035",
+      title: "The Disastrous Life of Saiki K.",
+      author: "Asou Shuichi",
+      year: 2012,
+      chaptersHint: "300 ch",
+      genres: ["Comedy", "Fantasy"],
+      cover: "",
+      desc: "All-powerful psychic Kusuo Saiki wants nothing more than an ordinary quiet life, yet his eccentric classmates keep ruining his peace."
+    },
+    {
+      id: "65263bf9-4f87-4513-b72f-ad6436b3911c",
+      title: "Wotakoi: Love Is Hard for Otaku",
+      author: "Fujita",
+      year: 2014,
+      chaptersHint: "86 ch",
+      genres: ["Romance", "Comedy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/65263bf9-4f87-4513-b72f-ad6436b3911c/b7f78e11-c910-48bb-a842-798e04f0f92f.jpg.256.jpg",
+      desc: "Office worker Narumi and hardcore gamer Hirotaka try dating while keeping their secret otaku hobbies intact at work."
+    },
+    {
+      id: "af38f328-8df1-4b4c-a272-e737625c3ddc",
+      title: "My Senpai Is Annoying",
+      author: "Shiro Manta",
+      year: 2017,
+      chaptersHint: "236 ch",
+      genres: ["Romance", "Comedy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/af38f328-8df1-4b4c-a272-e737625c3ddc/a3673b0d-7bab-42ff-aab0-c4c54c9fc563.jpg.256.jpg",
+      desc: "Petite office rookie Futaba Igarashi clashes daily with her boisterous towering senpai Takeda in a cozy workplace rom-com."
+    },
+    {
+      id: "d8f9afe2-aa44-4bc6-9145-eebb1f282372",
+      title: "Pseudo Harem",
+      author: "Saitou Yuu",
+      year: 2018,
+      chaptersHint: "131 ch",
+      genres: ["Romance", "Comedy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/d8f9afe2-aa44-4bc6-9145-eebb1f282372/8cc1aa08-c214-44ab-8b59-dcce6f73ca84.jpg.256.jpg",
+      desc: "Drama club ace Rin Nanakura acts out playful harem tropes exclusively for her oblivious stagehand senior Eiji."
+    },
+    {
+      id: "de9e3b62-eac5-4c0a-917d-ffccad694381",
+      title: "Real mo Tama ni wa Uso o Tsuku",
+      author: "Niichi",
+      year: 2018,
+      chaptersHint: "240 ch",
+      genres: ["Romance", "Comedy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/de9e3b62-eac5-4c0a-917d-ffccad694381/cb70a9ca-a789-4a9e-b7c1-2038686bd388.jpg.256.jpg",
+      desc: "Online gaming buddies meet offline for the first time with an unexpected secret that flips their quiet friendship upside down."
+    },
+    {
+      id: "69060a67-1d4e-4110-9d29-838bfd99917f",
+      title: "Bloom Into You",
+      author: "Nakatani Nio",
+      year: 2015,
+      chaptersHint: "78 ch",
+      genres: ["Romance", "Drama"],
+      cover: "",
+      desc: "Yuu Koito struggles to understand romantic feelings until student council president Touko Nanami makes an unexpected confession."
+    },
+    {
+      id: "46596dea-95de-40e8-b2b8-4e63aa6acd1a",
+      title: "The Magical Revolution of the Reincarnated Princess",
+      author: "Karasu Piero",
+      year: 2020,
+      chaptersHint: "54 ch",
+      genres: ["Action", "Fantasy", "Romance"],
+      cover: MANGA_UPLOADS_BASE + "/covers/46596dea-95de-40e8-b2b8-4e63aa6acd1a/4490acd3-f9a1-4157-b16f-2d3c99530337.jpg.256.jpg",
+      desc: "Unable to cast conventional magic, Princess Anisphia invents magitech flying brooms and teams up with disinherited prodigy Euphyllia."
+    },
+    {
+      id: "28c77530-dfa1-4b05-8ec3-998960ba24d4",
+      title: "Trapped in a Dating Sim",
+      author: "Mishima Yomu",
+      year: 2018,
+      chaptersHint: "68 ch",
+      genres: ["Action", "Fantasy", "Comedy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/28c77530-dfa1-4b05-8ec3-998960ba24d4/59acf82f-745f-4192-bffb-47d75bb1113a.jpg.256.jpg",
+      desc: "Reborn as a mob noble inside an unforgiving otome game world, Leon uses hidden lost-tech mechs to outsmart arrogant academy elites."
+    },
+    {
+      id: "dc332d04-d3b0-413c-a767-70f5e451b031",
+      title: "Black Summoner",
+      author: "Mayoi Tofu",
+      year: 2018,
+      chaptersHint: "200 ch",
+      genres: ["Action", "Fantasy"],
+      cover: MANGA_UPLOADS_BASE + "/covers/dc332d04-d3b0-413c-a767-70f5e451b031/21c2aa50-53d2-4924-881b-826b9a1bca3b.jpg.256.jpg",
+      desc: "Battle-hungry summoner Kelvin trades away his past memories for supreme summoning skills and builds a formidable party."
+    },
+    {
+      id: "fc6bbfc4-08f3-432d-914b-7fec244c001e",
+      title: "Banished from the Hero's Party",
+      author: "Zappon",
+      year: 2018,
+      chaptersHint: "72 ch",
+      genres: ["Action", "Fantasy", "Romance"],
+      cover: MANGA_UPLOADS_BASE + "/covers/fc6bbfc4-08f3-432d-914b-7fec244c001e/ef16dfcd-91c5-427b-8206-e9aca2822ee9.jpg.256.jpg",
+      desc: "After being dismissed from the frontlines, veteran Red opens a peaceful frontier apothecary alongside former ally Rit."
+    }
+  ];
+
+  var mangaSave = { shelf: [], shelfMeta: {}, owned: [], progress: {}, prefs: { mode: "vertical", dir: "rtl", quality: "saver", zoom: "medium" } };
+  var mangaState = {
+    view: "catalog",
+    genre: "all",
+    searchQuery: "",
+    liveItems: null,
+    loadingCatalog: false,
+    catalogError: "",
+    hydratedCurated: false,
+    currentSeries: null,
+    chapters: [],
+    chaptersLoading: false,
+    chaptersError: "",
+    chReverse: false,
+    chapterCache: {},
+    currentChIdx: -1,
+    pages: [],
+    pageIndex: 0,
+    readerLoading: false,
+    readerError: "",
+    openedAt: 0
+  };
+
+  function mangaEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function mangaLoadSave() {
+    try {
+      var raw = localStorage.getItem(MANGA_STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          mangaSave.shelf = Array.isArray(parsed.shelf) ? parsed.shelf : [];
+          mangaSave.shelfMeta = (parsed.shelfMeta && typeof parsed.shelfMeta === "object") ? parsed.shelfMeta : {};
+          mangaSave.owned = Array.isArray(parsed.owned) ? parsed.owned : [];
+          mangaSave.progress = (parsed.progress && typeof parsed.progress === "object") ? parsed.progress : {};
+          if (parsed.prefs && typeof parsed.prefs === "object") {
+            if (parsed.prefs.mode === "vertical" || parsed.prefs.mode === "page") mangaSave.prefs.mode = parsed.prefs.mode;
+            if (parsed.prefs.dir === "rtl" || parsed.prefs.dir === "ltr") mangaSave.prefs.dir = parsed.prefs.dir;
+            if (parsed.prefs.quality === "saver" || parsed.prefs.quality === "hd") mangaSave.prefs.quality = parsed.prefs.quality;
+            if (parsed.prefs.zoom === "compact" || parsed.prefs.zoom === "medium" || parsed.prefs.zoom === "wide") mangaSave.prefs.zoom = parsed.prefs.zoom;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function mangaWriteSave() {
+    try { localStorage.setItem(MANGA_STORAGE_KEY, JSON.stringify(mangaSave)); } catch (e) {}
+  }
+
+  function mangaFindItemById(id) {
+    for (var i = 0; i < MANGA_CURATED.length; i++) {
+      if (MANGA_CURATED[i].id === id) return MANGA_CURATED[i];
+    }
+    if (Array.isArray(mangaState.liveItems)) {
+      for (var j = 0; j < mangaState.liveItems.length; j++) {
+        if (mangaState.liveItems[j].id === id) return mangaState.liveItems[j];
+      }
+    }
+    if (mangaSave.shelfMeta && mangaSave.shelfMeta[id]) return mangaSave.shelfMeta[id];
+    if (mangaState.currentSeries && mangaState.currentSeries.id === id) return mangaState.currentSeries;
+    return null;
+  }
+
+  function mangaPickLocalized(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    return obj.en || obj["ja-ro"] || obj.ja || obj[Object.keys(obj)[0]] || "";
+  }
+
+  function mangaMapGenres(tags) {
+    var set = {};
+    var list = [];
+    if (!Array.isArray(tags)) return list;
+    for (var i = 0; i < tags.length; i++) {
+      var nm = tags[i] && tags[i].attributes && tags[i].attributes.name && tags[i].attributes.name.en;
+      if (!nm) continue;
+      if ((nm === "Action" || nm === "Adventure") && !set.Action) { set.Action = true; list.push("Action"); }
+      else if (nm === "Romance" && !set.Romance) { set.Romance = true; list.push("Romance"); }
+      else if (nm === "Comedy" && !set.Comedy) { set.Comedy = true; list.push("Comedy"); }
+      else if ((nm === "Fantasy" || nm === "Sci-Fi") && !set.Fantasy) { set.Fantasy = true; list.push("Fantasy"); }
+      else if ((nm === "Drama" || nm === "Psychological" || nm === "Mystery") && !set.Drama) { set.Drama = true; list.push("Drama"); }
+    }
+    return list;
+  }
+
+  function mangaParseApiSeries(doc) {
+    if (!doc || !doc.id || !doc.attributes) return null;
+    var attr = doc.attributes;
+    var coverFile = "";
+    var authorName = "";
+    if (Array.isArray(doc.relationships)) {
+      for (var i = 0; i < doc.relationships.length; i++) {
+        var r = doc.relationships[i];
+        if (r.type === "cover_art" && r.attributes && r.attributes.fileName) {
+          coverFile = r.attributes.fileName;
+        } else if (r.type === "author" && r.attributes && r.attributes.name && !authorName) {
+          authorName = r.attributes.name;
+        }
+      }
+    }
+    var genres = mangaMapGenres(attr.tags);
+    var desc = mangaPickLocalized(attr.description).replace(/\r?\n---[\s\S]*$/m, "").trim();
+    if (desc.length > 420) desc = desc.slice(0, 417) + "...";
+    return {
+      id: doc.id,
+      title: mangaPickLocalized(attr.title) || "Untitled Series",
+      author: authorName || "MangaDex Creator",
+      year: attr.year || "",
+      chaptersHint: attr.lastChapter ? (attr.lastChapter + " ch") : "Completed",
+      genres: genres.length ? genres : ["Drama"],
+      cover: coverFile ? (MANGA_UPLOADS_BASE + "/covers/" + doc.id + "/" + coverFile + ".256.jpg") : "",
+      desc: desc || "Completed English manga series readable directly inside Edo Manga Store."
+    };
+  }
+
+  function mangaSyncHeaderUI() {
+    var shelfCountEl = document.getElementById("mangaShelfCount");
+    if (shelfCountEl) shelfCountEl.textContent = String(mangaSave.shelf.length);
+    var tabs = document.querySelectorAll("#mangaGenreTabs .manga-tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var g = tabs[i].getAttribute("data-genre");
+      tabs[i].classList.toggle("active", g === mangaState.genre);
+    }
+    var clearBtn = document.getElementById("mangaClearSearchBtn");
+    if (clearBtn) clearBtn.style.display = mangaState.liveItems ? "inline-flex" : "none";
+    var metaEl = document.getElementById("mangaStoreMeta");
+    if (metaEl) {
+      if (mangaState.liveItems) {
+        metaEl.textContent = 'Search: "' + mangaState.searchQuery + '" · ' + mangaState.liveItems.length + " completed series";
+      } else if (mangaState.genre === "shelf") {
+        metaEl.textContent = "My Shelf · " + mangaSave.shelf.length + " pinned completed series";
+      } else {
+        metaEl.textContent = "16 Verified Completed Series · MangaDex Public API";
+      }
+    }
+  }
+
+  function mangaSwitchView(mode) {
+    mangaState.view = mode;
+    var storeEl = document.getElementById("mangaStoreView");
+    var readerEl = document.getElementById("mangaReaderView");
+    if (mode === "reader") {
+      if (storeEl) storeEl.style.display = "none";
+      if (readerEl) readerEl.classList.add("active");
+    } else {
+      if (readerEl) readerEl.classList.remove("active");
+      if (storeEl) storeEl.style.display = "flex";
+    }
+  }
+
+  function mangaImgProxy(u) {
+    if (!u) return "";
+    if (u.indexOf("/api/manga/img?") === 0) return u;
+    return "/api/manga/img?url=" + encodeURIComponent(u);
+  }
+
+  function mangaHydrateCuratedCovers() {
+    if (mangaState.hydratedCurated) return;
+    mangaState.hydratedCurated = true;
+    var missing = [];
+    for (var i = 0; i < MANGA_CURATED.length; i++) {
+      if (!MANGA_CURATED[i].cover) missing.push(MANGA_CURATED[i].id);
+    }
+    if (!missing.length) return;
+    fetch("/api/manga/covers?ids=" + encodeURIComponent(missing.join(",")))
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(json) {
+        if (!json || !Array.isArray(json.data)) return;
+        var changed = false;
+        for (var k = 0; k < json.data.length; k++) {
+          var parsed = mangaParseApiSeries(json.data[k]);
+          if (!parsed) continue;
+          for (var m = 0; m < MANGA_CURATED.length; m++) {
+            if (MANGA_CURATED[m].id === parsed.id && parsed.cover && !MANGA_CURATED[m].cover) {
+              MANGA_CURATED[m].cover = parsed.cover;
+              changed = true;
+            }
+          }
+        }
+        if (changed && mangaState.view === "catalog") mangaRenderCatalog();
+      })
+      .catch(function() {});
+  }
+
+  function mangaGetVisibleItems() {
+    if (mangaState.genre === "shelf") {
+      var arr = [];
+      for (var s = 0; s < mangaSave.shelf.length; s++) {
+        var found = mangaFindItemById(mangaSave.shelf[s]);
+        if (found) arr.push(found);
+      }
+      return arr;
+    }
+    var base = mangaState.liveItems ? mangaState.liveItems : MANGA_CURATED;
+    if (mangaState.genre === "all") return base;
+    return base.filter(function(item) {
+      return Array.isArray(item.genres) && item.genres.indexOf(mangaState.genre) !== -1;
+    });
+  }
+
+  function mangaCoverBlockHtml(item) {
+    var imgTag = item.cover
+      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(item.cover)) + '" alt="' + mangaEsc(item.title) + ' cover" loading="lazy" onerror="this.style.display=\'none\'">'
+      : "";
+    return '<div class="manga-cover-box">' +
+      '<div class="manga-cover-fb"><div class="manga-cover-fb-title">' + mangaEsc(item.title) + '</div><div style="font-size:.68rem;color:#94a3b8;margin-top:4px;">' + mangaEsc(item.author) + '</div></div>' +
+      imgTag +
+      '</div>';
+  }
+
+  function mangaRenderCatalog() {
+    mangaSwitchView("catalog");
+    mangaSyncHeaderUI();
+    var body = document.getElementById("mangaBodyEl");
+    if (!body) return;
+    if (mangaState.loadingCatalog) {
+      body.innerHTML = '<div class="manga-state-box">Searching completed English manga on MangaDex...</div>';
+      return;
+    }
+    if (mangaState.catalogError) {
+      body.innerHTML = '<div class="manga-state-box"><div style="color:#fca5a5;margin-bottom:10px;">' + mangaEsc(mangaState.catalogError) + '</div><button type="button" class="manga-btn primary" onclick="mangaResetToCurated()">Back to Curated Completed List</button></div>';
+      return;
+    }
+    var items = mangaGetVisibleItems();
+    if (!items.length) {
+      var emptyMsg = mangaState.genre === "shelf"
+        ? "Your shelf is empty. Open any completed manga and click Pin to Shelf to save it here."
+        : "No completed manga matched this filter. Try All Completed or reset your search.";
+      body.innerHTML = '<div class="manga-state-box">' + mangaEsc(emptyMsg) + '</div>';
+      return;
+    }
+    var html = '<div class="manga-grid">';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var prog = mangaSave.progress[it.id];
+      var subText = prog && prog.chLabel ? ("Continue " + prog.chLabel) : ("Completed · " + (it.chaptersHint || "Read Free"));
+      html += '<button type="button" class="manga-item" onclick="mangaOpenDetail(\'' + mangaEsc(it.id) + '\')">' +
+        mangaCoverBlockHtml(it) +
+        '<div class="manga-item-info">' +
+          '<div class="manga-item-title">' + mangaEsc(it.title) + '</div>' +
+          '<div class="manga-item-meta">' + mangaEsc(it.author) + (it.year ? " · " + mangaEsc(it.year) : "") + '</div>' +
+          '<div class="manga-item-sub">' + mangaEsc(subText) + '</div>' +
+        '</div>' +
+      '</button>';
+    }
+    html += '</div>';
+    body.innerHTML = html;
+    body.scrollTop = 0;
+  }
+
+  function mangaChapterDisplayLabel(ch) {
+    var num = ch.chapter ? ("Ch. " + ch.chapter) : (ch.volume ? ("Vol. " + ch.volume) : "Oneshot");
+    return ch.title ? (num + " — " + ch.title) : num;
+  }
+
+  function mangaRenderDetail() {
+    mangaSwitchView("detail");
+    mangaSyncHeaderUI();
+    var body = document.getElementById("mangaBodyEl");
+    var s = mangaState.currentSeries;
+    if (!body || !s) return;
+
+    var onShelf = mangaSave.shelf.indexOf(s.id) !== -1;
+    var ownedVol = mangaSave.owned.indexOf(s.id) !== -1;
+    var prog = mangaSave.progress[s.id] || { chId: "", chLabel: "", readIds: [] };
+    var chs = mangaState.chapters.slice();
+    if (mangaState.chReverse) chs.reverse();
+
+    var readBtnHtml = "";
+    if (mangaState.chapters.length) {
+      var startId = mangaState.chapters[0].id;
+      var startLabel = "Read Chapter 1";
+      if (prog.chId) {
+        for (var p = 0; p < mangaState.chapters.length; p++) {
+          if (mangaState.chapters[p].id === prog.chId) {
+            startId = prog.chId;
+            startLabel = "Resume " + (mangaState.chapters[p].chapter ? ("Ch. " + mangaState.chapters[p].chapter) : "Chapter");
+            break;
+          }
+        }
+      } else {
+        startLabel = "Read " + (mangaState.chapters[0].chapter ? ("Ch. " + mangaState.chapters[0].chapter) : "First Chapter");
+      }
+      readBtnHtml = '<button type="button" class="manga-btn primary" onclick="mangaOpenChapterById(\'' + mangaEsc(startId) + '\')">' + mangaEsc(startLabel) + '</button>';
+    }
+
+    var imgTag = s.cover
+      ? '<img class="manga-cover-img" src="' + mangaEsc(mangaImgProxy(s.cover)) + '" alt="' + mangaEsc(s.title) + ' cover" onerror="this.style.display=\'none\'">'
+      : "";
+    var genreLine = (Array.isArray(s.genres) && s.genres.length) ? s.genres.join(" · ") : "Manga";
+
+    var chSectionHtml = "";
+    if (mangaState.chaptersLoading) {
+      chSectionHtml = '<div class="manga-state-box">Loading completed English chapters from MangaDex...</div>';
+    } else if (mangaState.chaptersError) {
+      chSectionHtml = '<div class="manga-state-box"><div style="color:#fca5a5;margin-bottom:10px;">' + mangaEsc(mangaState.chaptersError) + '</div><button type="button" class="manga-btn" onclick="mangaOpenDetail(\'' + mangaEsc(s.id) + '\', true)">Retry Chapters</button></div>';
+    } else if (!chs.length) {
+      chSectionHtml = '<div class="manga-state-box">No in-app readable English chapters are hosted directly on MangaDex for this title (external publisher links are excluded so you never leave the app). Try another completed series!</div>';
+    } else {
+      var rows = "";
+      for (var c = 0; c < chs.length; c++) {
+        var ch = chs[c];
+        var isRead = Array.isArray(prog.readIds) && prog.readIds.indexOf(ch.id) !== -1;
+        rows += '<button type="button" class="manga-ch-row' + (isRead ? " read" : "") + '" onclick="mangaOpenChapterById(\'' + mangaEsc(ch.id) + '\')">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + mangaEsc(mangaChapterDisplayLabel(ch)) + '</span>' +
+          '<span style="font-size:.68rem;color:#94a3b8;flex-shrink:0;">' + ch.pages + 'p</span>' +
+        '</button>';
+      }
+      chSectionHtml = '<div class="manga-ch-head">' +
+        '<div style="font-size:.82rem;font-weight:700;color:#f1ede4;">' + chs.length + ' English Chapters · In-App Reader</div>' +
+        '<button type="button" class="manga-btn ghost" onclick="mangaToggleChapterOrder()">Order: ' + (mangaState.chReverse ? "Newest First" : "Ch. 1 First") + '</button>' +
+      '</div><div class="manga-ch-list">' + rows + '</div>';
+    }
+
+    body.innerHTML = '<div style="margin-bottom:14px;"><button type="button" class="manga-btn ghost" onclick="mangaShowCatalog()">Back to Catalog</button></div>' +
+      '<div class="manga-detail">' +
+        '<div class="manga-detail-cover">' +
+          '<div class="manga-cover-fb"><div class="manga-cover-fb-title">' + mangaEsc(s.title) + '</div></div>' +
+          imgTag +
+        '</div>' +
+        '<div>' +
+          '<h2 class="manga-detail-title">' + mangaEsc(s.title) + '</h2>' +
+          '<div class="manga-detail-meta">' + mangaEsc(s.author) + (s.year ? " · " + mangaEsc(s.year) : "") + ' · Completed · ' + mangaEsc(genreLine) + ' · Free In-App Reader</div>' +
+          '<div class="manga-detail-desc">' + mangaEsc(s.desc) + '</div>' +
+          '<div class="manga-detail-acts">' +
+            readBtnHtml +
+            '<button type="button" class="manga-btn" onclick="mangaToggleShelf(\'' + mangaEsc(s.id) + '\')">' + (onShelf ? "Pinned on Shelf" : "Pin to Shelf") + '</button>' +
+            '<button type="button" class="manga-btn" onclick="mangaBuySouvenir(\'' + mangaEsc(s.id) + '\')"' + (ownedVol ? " disabled" : "") + '>' + (ownedVol ? "Owned Collector Vol." : "Buy Collector Vol. (₱150)") + '</button>' +
+          '</div>' +
+          chSectionHtml +
+        '</div>' +
+      '</div>';
+    body.scrollTop = 0;
+  }
+
+  function mangaDedupeAndSortChapters(rawList) {
+    var byKey = {};
+    var order = [];
+    for (var i = 0; i < rawList.length; i++) {
+      var doc = rawList[i];
+      if (!doc || !doc.id || !doc.attributes) continue;
+      var a = doc.attributes;
+      if (!a.pages || a.pages <= 0 || a.externalUrl) continue;
+      var group = "";
+      if (Array.isArray(doc.relationships)) {
+        for (var r = 0; r < doc.relationships.length; r++) {
+          if (doc.relationships[r].type === "scanlation_group" && doc.relationships[r].attributes && doc.relationships[r].attributes.name) {
+            group = doc.relationships[r].attributes.name;
+            break;
+          }
+        }
+      }
+      var chNumStr = a.chapter != null ? String(a.chapter).trim() : "";
+      var dedupeKey = chNumStr ? ("ch:" + chNumStr) : ("id:" + doc.id);
+      var item = {
+        id: doc.id,
+        chapter: chNumStr,
+        volume: a.volume != null ? String(a.volume).trim() : "",
+        title: a.title ? String(a.title).trim() : "",
+        pages: a.pages,
+        group: group || "Community Scanlation"
+      };
+      if (!byKey[dedupeKey]) {
+        byKey[dedupeKey] = item;
+        order.push(dedupeKey);
+      } else if (item.pages > byKey[dedupeKey].pages) {
+        byKey[dedupeKey] = item;
+      }
+    }
+    var clean = [];
+    for (var k = 0; k < order.length; k++) clean.push(byKey[order[k]]);
+    clean.sort(function(a, b) {
+      var na = parseFloat(a.chapter);
+      var nb = parseFloat(b.chapter);
+      var va = !isNaN(na);
+      var vb = !isNaN(nb);
+      if (va && vb && na !== nb) return na - nb;
+      if (va && !vb) return -1;
+      if (!va && vb) return 1;
+      return 0;
+    });
+    return clean;
+  }
+
+  function mangaFetchFeedPage(mangaId, offset) {
+    var url = "/api/manga/" + encodeURIComponent(mangaId) + "/feed?offset=" + offset;
+    return fetch(url).then(function(r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  function mangaSyncReaderControls() {
+    var modeBtn = document.getElementById("mangaModeBtn");
+    var dirBtn = document.getElementById("mangaDirBtn");
+    var qualBtn = document.getElementById("mangaQualBtn");
+    var zoomBtn = document.getElementById("mangaZoomBtn");
+    var footNav = document.getElementById("mangaPageNavFoot");
+    var stage = document.getElementById("mangaReaderStage");
+    var prevCh = document.getElementById("mangaPrevChBtn");
+    var nextCh = document.getElementById("mangaNextChBtn");
+    var chSel = document.getElementById("mangaChSelect");
+
+    var isPage = mangaSave.prefs.mode === "page";
+    if (modeBtn) modeBtn.textContent = "Mode: " + (isPage ? "Single Page" : "Vertical");
+    if (dirBtn) {
+      dirBtn.style.display = isPage ? "inline-flex" : "none";
+      dirBtn.textContent = "Dir: " + (mangaSave.prefs.dir === "rtl" ? "R-to-L" : "L-to-R");
+    }
+    if (qualBtn) qualBtn.textContent = "Quality: " + (mangaSave.prefs.quality === "hd" ? "HD" : "Data Saver");
+    if (zoomBtn) {
+      var zLbl = mangaSave.prefs.zoom === "wide" ? "Wide" : (mangaSave.prefs.zoom === "compact" ? "Compact" : "Medium");
+      zoomBtn.textContent = "Fit: " + zLbl;
+    }
+    if (footNav) footNav.style.display = isPage ? "flex" : "none";
+    if (stage) stage.classList.toggle("page-mode", isPage);
+
+    if (prevCh) prevCh.disabled = mangaState.currentChIdx <= 0;
+    if (nextCh) nextCh.disabled = mangaState.currentChIdx < 0 || mangaState.currentChIdx >= mangaState.chapters.length - 1;
+    if (chSel && mangaState.chapters[mangaState.currentChIdx]) {
+      chSel.value = mangaState.chapters[mangaState.currentChIdx].id;
+    }
+  }
+
+  function mangaPopulateChapterSelect() {
+    var sel = document.getElementById("mangaChSelect");
+    if (!sel) return;
+    var html = "";
+    for (var i = 0; i < mangaState.chapters.length; i++) {
+      var ch = mangaState.chapters[i];
+      html += '<option value="' + mangaEsc(ch.id) + '">' + mangaEsc(mangaChapterDisplayLabel(ch)) + "</option>";
+    }
+    sel.innerHTML = html;
+  }
+
+  function mangaWidthPx() {
+    if (mangaSave.prefs.zoom === "compact") return 560;
+    if (mangaSave.prefs.zoom === "wide") return 1020;
+    return 760;
+  }
+
+  function mangaRenderReaderStage() {
+    mangaSyncReaderControls();
+    var stage = document.getElementById("mangaReaderStage");
+    var titleEl = document.getElementById("mangaReaderTitle");
+    var subEl = document.getElementById("mangaReaderSub");
+    var srcEl = document.getElementById("mangaFootSource");
+    var cntEl = document.getElementById("mangaPageCounter");
+    var prevPg = document.getElementById("mangaPrevPageBtn");
+    var nextPg = document.getElementById("mangaNextPageBtn");
+    if (!stage) return;
+
+    var s = mangaState.currentSeries;
+    var ch = mangaState.chapters[mangaState.currentChIdx];
+    if (titleEl && s) titleEl.textContent = s.title;
+    if (subEl && ch) subEl.textContent = mangaChapterDisplayLabel(ch) + " (" + ch.pages + " pages)";
+    if (srcEl && ch) srcEl.textContent = "Source: MangaDex Public API · " + ch.group + " · Reading In-App";
+
+    if (mangaState.readerLoading) {
+      stage.innerHTML = '<div class="manga-state-box">Loading chapter pages...</div>';
+      return;
+    }
+    if (mangaState.readerError) {
+      var curId = ch ? ch.id : "";
+      stage.innerHTML = '<div class="manga-state-box"><div style="color:#fca5a5;margin-bottom:10px;">' + mangaEsc(mangaState.readerError) + '</div><button type="button" class="manga-btn primary" onclick="mangaOpenChapterById(\'' + mangaEsc(curId) + '\')">Retry Chapter</button></div>';
+      return;
+    }
+    if (!mangaState.pages.length) {
+      stage.innerHTML = '<div class="manga-state-box">No pages available for this chapter.</div>';
+      return;
+    }
+
+    var wPx = mangaWidthPx();
+    var useHd = mangaSave.prefs.quality === "hd";
+    stage.innerHTML = "";
+
+    if (mangaSave.prefs.mode === "page") {
+      if (mangaState.pageIndex < 0) mangaState.pageIndex = 0;
+      if (mangaState.pageIndex >= mangaState.pages.length) mangaState.pageIndex = mangaState.pages.length - 1;
+      var pg = mangaState.pages[mangaState.pageIndex];
+      var frame = document.createElement("div");
+      frame.className = "manga-page-frame";
+      var img = document.createElement("img");
+      img.className = "manga-page-img";
+      img.referrerPolicy = "no-referrer";
+      img.alt = "Page " + (mangaState.pageIndex + 1);
+      img.style.maxWidth = wPx + "px";
+      img.src = useHd ? pg.hd : pg.saver;
+      img.onclick = function() { window.mangaStepPage(1); };
+      img.onerror = function() {
+        if (!this.dataset.triedFallback) {
+          this.dataset.triedFallback = "1";
+          this.src = useHd ? pg.saver : pg.hd;
+        } else {
+          frame.innerHTML = '<div class="manga-state-box">Page failed to load. <button type="button" class="manga-btn" onclick="mangaOpenChapterById(\'' + mangaEsc(ch.id) + '\')">Reload Chapter</button></div>';
+        }
+      };
+      frame.appendChild(img);
+      stage.appendChild(frame);
+
+      if (cntEl) cntEl.textContent = "Page " + (mangaState.pageIndex + 1) + " / " + mangaState.pages.length;
+      if (prevPg) prevPg.disabled = mangaState.pageIndex <= 0 && mangaState.currentChIdx <= 0;
+      if (nextPg) nextPg.disabled = mangaState.pageIndex >= mangaState.pages.length - 1 && mangaState.currentChIdx >= mangaState.chapters.length - 1;
+      stage.scrollTop = 0;
+    } else {
+      for (var i = 0; i < mangaState.pages.length; i++) {
+        (function(pgObj, idx) {
+          var frame = document.createElement("div");
+          frame.className = "manga-page-frame";
+          var img = document.createElement("img");
+          img.className = "manga-page-img";
+          img.loading = idx < 3 ? "eager" : "lazy";
+          img.referrerPolicy = "no-referrer";
+          img.alt = "Page " + (idx + 1);
+          img.style.width = wPx + "px";
+          img.src = useHd ? pgObj.hd : pgObj.saver;
+          img.onerror = function() {
+            if (!this.dataset.triedFallback) {
+              this.dataset.triedFallback = "1";
+              this.src = useHd ? pgObj.saver : pgObj.hd;
+            } else {
+              frame.innerHTML = '<div style="padding:18px;color:#94a3b8;font-size:.76rem;">Page ' + (idx + 1) + ' failed to load.</div>';
+            }
+          };
+          frame.appendChild(img);
+          stage.appendChild(frame);
+        })(mangaState.pages[i], i);
+      }
+      var endBar = document.createElement("div");
+      endBar.style.cssText = "display:flex;gap:10px;padding:18px 0 10px;justify-content:center;flex-wrap:wrap;";
+      if (mangaState.currentChIdx < mangaState.chapters.length - 1) {
+        var nxt = document.createElement("button");
+        nxt.type = "button";
+        nxt.className = "manga-btn primary";
+        nxt.textContent = "Next Chapter";
+        nxt.onclick = function() { window.mangaStepChapter(1); };
+        endBar.appendChild(nxt);
+      } else {
+        var backBtn = document.createElement("button");
+        backBtn.type = "button";
+        backBtn.className = "manga-btn primary";
+        backBtn.textContent = "Completed! Back to Series";
+        backBtn.onclick = function() { window.mangaBackToDetail(); };
+        endBar.appendChild(backBtn);
+      }
+      stage.appendChild(endBar);
+      stage.scrollTop = 0;
+    }
+  }
+
+  window.openMangaStore = function() {
+    mangaLoadSave();
+    mangaState.openedAt = performance.now();
+    activeArcGame = "manga";
+    window.__arcModalOpen = true;
+    var modal = document.getElementById("mangaModal");
+    if (modal) modal.classList.add("open");
+    if (mangaState.view === "reader" && mangaState.currentSeries && mangaState.chapters.length) {
+      mangaSwitchView("reader");
+      mangaRenderReaderStage();
+    } else if (mangaState.view === "detail" && mangaState.currentSeries) {
+      mangaRenderDetail();
+    } else {
+      mangaRenderCatalog();
+      mangaHydrateCuratedCovers();
+    }
+  };
+
+  window.closeMangaStore = function(quiet) {
+    if (activeArcGame === "manga") {
+      activeArcGame = null;
+      window.__arcModalOpen = false;
+    }
+    var modal = document.getElementById("mangaModal");
+    if (modal) modal.classList.remove("open");
+    if (!quiet) arcTone(300, 0.04, "triangle", 0.03);
+  };
+
+  window.mangaSetGenre = function(g) {
+    mangaState.genre = g || "all";
+    mangaRenderCatalog();
+  };
+
+  window.mangaResetToCurated = function() {
+    var inp = document.getElementById("mangaSearchInput");
+    if (inp) inp.value = "";
+    mangaState.searchQuery = "";
+    mangaState.liveItems = null;
+    mangaState.catalogError = "";
+    mangaState.loadingCatalog = false;
+    mangaState.genre = "all";
+    mangaRenderCatalog();
+  };
+
+  window.mangaSearchLive = function() {
+    var inp = document.getElementById("mangaSearchInput");
+    var q = inp ? inp.value.trim() : "";
+    if (!q) { window.mangaResetToCurated(); return; }
+    mangaState.searchQuery = q;
+    mangaState.loadingCatalog = true;
+    mangaState.catalogError = "";
+    mangaState.genre = "all";
+    mangaRenderCatalog();
+
+    var url = "/api/manga/search?q=" + encodeURIComponent(q);
+    fetch(url)
+      .then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(json) {
+        mangaState.loadingCatalog = false;
+        var list = [];
+        var rows = (json && Array.isArray(json.data)) ? json.data : [];
+        for (var i = 0; i < rows.length; i++) {
+          var parsed = mangaParseApiSeries(rows[i]);
+          if (parsed) list.push(parsed);
+        }
+        mangaState.liveItems = list;
+        mangaRenderCatalog();
+      })
+      .catch(function() {
+        mangaState.loadingCatalog = false;
+        mangaState.catalogError = "Unable to reach MangaDex catalog right now. Please check your connection or use the curated list.";
+        mangaRenderCatalog();
+      });
+  };
+
+  window.mangaShowCatalog = function() {
+    mangaRenderCatalog();
+  };
+
+  window.mangaToggleChapterOrder = function() {
+    mangaState.chReverse = !mangaState.chReverse;
+    mangaRenderDetail();
+  };
+
+  window.mangaToggleShelf = function(id) {
+    var item = mangaFindItemById(id);
+    if (!item) return;
+    var idx = mangaSave.shelf.indexOf(id);
+    if (idx === -1) {
+      mangaSave.shelf.unshift(id);
+      mangaSave.shelfMeta[id] = {
+        id: item.id, title: item.title, author: item.author, year: item.year,
+        chaptersHint: item.chaptersHint, genres: item.genres, cover: item.cover, desc: item.desc
+      };
+    } else {
+      mangaSave.shelf.splice(idx, 1);
+    }
+    mangaWriteSave();
+    mangaRenderDetail();
+  };
+
+  window.mangaBuySouvenir = function(id) {
+    if (mangaSave.owned.indexOf(id) !== -1) return;
+    if (typeof window.spendDojoFunds === "function") {
+      if (!window.spendDojoFunds(150)) {
+        arcTone(180, 0.12, "sawtooth", 0.04);
+        return;
+      }
+    }
+    mangaSave.owned.push(id);
+    mangaWriteSave();
+    arcTone(720, 0.10, "triangle", 0.05, 1080);
+    mangaRenderDetail();
+  };
+
+  window.mangaOpenDetail = function(id, forceRefresh) {
+    var item = mangaFindItemById(id);
+    if (!item) return;
+    mangaState.currentSeries = item;
+    mangaState.chReverse = false;
+    mangaState.chaptersError = "";
+
+    if (!forceRefresh && mangaState.chapterCache[id]) {
+      mangaState.chapters = mangaState.chapterCache[id];
+      mangaState.chaptersLoading = false;
+      mangaRenderDetail();
+      return;
+    }
+
+    mangaState.chapters = [];
+    mangaState.chaptersLoading = true;
+    mangaRenderDetail();
+
+    mangaFetchFeedPage(id, 0)
+      .then(function(first) {
+        var combined = (first && Array.isArray(first.data)) ? first.data.slice() : [];
+        var total = (first && typeof first.total === "number") ? first.total : combined.length;
+        if (total > 500) {
+          return mangaFetchFeedPage(id, 500).then(function(second) {
+            if (second && Array.isArray(second.data)) combined = combined.concat(second.data);
+            return combined;
+          });
+        }
+        return combined;
+      })
+      .then(function(allDocs) {
+        var clean = mangaDedupeAndSortChapters(allDocs);
+        mangaState.chapterCache[id] = clean;
+        if (mangaState.currentSeries && mangaState.currentSeries.id === id) {
+          mangaState.chapters = clean;
+          mangaState.chaptersLoading = false;
+          mangaRenderDetail();
+        }
+      })
+      .catch(function() {
+        if (mangaState.currentSeries && mangaState.currentSeries.id === id) {
+          mangaState.chaptersLoading = false;
+          mangaState.chaptersError = "Could not load chapters from MangaDex right now.";
+          mangaRenderDetail();
+        }
+      });
+  };
+
+  window.mangaBackToDetail = function() {
+    if (mangaState.currentSeries) mangaRenderDetail();
+    else mangaRenderCatalog();
+  };
+
+  window.mangaOpenChapterById = function(chId) {
+    if (!chId || !mangaState.chapters.length) return;
+    var foundIdx = -1;
+    for (var i = 0; i < mangaState.chapters.length; i++) {
+      if (mangaState.chapters[i].id === chId) { foundIdx = i; break; }
+    }
+    if (foundIdx === -1) return;
+
+    mangaState.currentChIdx = foundIdx;
+    mangaState.pageIndex = 0;
+    mangaState.pages = [];
+    mangaState.readerError = "";
+    mangaState.readerLoading = true;
+
+    mangaSwitchView("reader");
+    mangaPopulateChapterSelect();
+    mangaRenderReaderStage();
+
+    var s = mangaState.currentSeries;
+    var ch = mangaState.chapters[foundIdx];
+    if (s && ch) {
+      if (!mangaSave.progress[s.id]) mangaSave.progress[s.id] = { chId: "", chLabel: "", readIds: [] };
+      mangaSave.progress[s.id].chId = ch.id;
+      mangaSave.progress[s.id].chLabel = ch.chapter ? ("Ch. " + ch.chapter) : "Chapter";
+      if (mangaSave.progress[s.id].readIds.indexOf(ch.id) === -1) {
+        mangaSave.progress[s.id].readIds.push(ch.id);
+      }
+      mangaWriteSave();
+    }
+
+    fetch("/api/manga/at-home/" + encodeURIComponent(chId))
+      .then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function(json) {
+        if (!json || !json.baseUrl || !json.chapter || !json.chapter.hash) {
+          throw new Error("Empty chapter payload");
+        }
+        var base = String(json.baseUrl).replace(/\/+$/, "");
+        var hash = json.chapter.hash;
+        var hdArr = Array.isArray(json.chapter.data) ? json.chapter.data : [];
+        var svArr = Array.isArray(json.chapter.dataSaver) ? json.chapter.dataSaver : hdArr;
+        var count = Math.max(hdArr.length, svArr.length);
+        var pages = [];
+        for (var p = 0; p < count; p++) {
+          var hdFile = hdArr[p] || svArr[p];
+          var svFile = svArr[p] || hdArr[p];
+          pages.push({
+            hd: mangaImgProxy(base + "/data/" + hash + "/" + hdFile),
+            saver: mangaImgProxy(base + "/data-saver/" + hash + "/" + svFile)
+          });
+        }
+        if (mangaState.chapters[mangaState.currentChIdx] && mangaState.chapters[mangaState.currentChIdx].id === chId) {
+          mangaState.pages = pages;
+          mangaState.readerLoading = false;
+          mangaRenderReaderStage();
+          var stageEl = document.getElementById("mangaReaderStage");
+          if (stageEl) stageEl.focus();
+        }
+      })
+      .catch(function() {
+        if (mangaState.chapters[mangaState.currentChIdx] && mangaState.chapters[mangaState.currentChIdx].id === chId) {
+          mangaState.readerLoading = false;
+          mangaState.readerError = "Unable to stream chapter pages right now. Try switching quality or retrying.";
+          mangaRenderReaderStage();
+        }
+      });
+  };
+
+  window.mangaStepChapter = function(delta) {
+    var nextIdx = mangaState.currentChIdx + delta;
+    if (nextIdx < 0 || nextIdx >= mangaState.chapters.length) return;
+    window.mangaOpenChapterById(mangaState.chapters[nextIdx].id);
+  };
+
+  window.mangaStepPage = function(delta) {
+    if (mangaSave.prefs.mode !== "page") return;
+    var nxt = mangaState.pageIndex + delta;
+    if (nxt >= 0 && nxt < mangaState.pages.length) {
+      mangaState.pageIndex = nxt;
+      mangaRenderReaderStage();
+    } else if (nxt >= mangaState.pages.length && mangaState.currentChIdx < mangaState.chapters.length - 1) {
+      window.mangaStepChapter(1);
+    } else if (nxt < 0 && mangaState.currentChIdx > 0) {
+      window.mangaStepChapter(-1);
+    }
+  };
+
+  window.mangaToggleMode = function() {
+    mangaSave.prefs.mode = mangaSave.prefs.mode === "vertical" ? "page" : "vertical";
+    mangaWriteSave();
+    mangaRenderReaderStage();
+  };
+
+  window.mangaToggleDir = function() {
+    mangaSave.prefs.dir = mangaSave.prefs.dir === "rtl" ? "ltr" : "rtl";
+    mangaWriteSave();
+    mangaRenderReaderStage();
+  };
+
+  window.mangaToggleQuality = function() {
+    mangaSave.prefs.quality = mangaSave.prefs.quality === "saver" ? "hd" : "saver";
+    mangaWriteSave();
+    mangaRenderReaderStage();
+  };
+
+  window.mangaCycleZoom = function() {
+    var order = ["medium", "wide", "compact"];
+    var idx = order.indexOf(mangaSave.prefs.zoom);
+    mangaSave.prefs.zoom = order[(idx + 1) % order.length];
+    mangaWriteSave();
+    mangaRenderReaderStage();
+  };
+
+  window.__mangaHandleKey = function(ev) {
+    var k = ev.key.toLowerCase();
+    if ((k === "e" || ev.code === "KeyE") && !ev.repeat) {
+      if (performance.now() - mangaState.openedAt < 140) return true;
+      ev.preventDefault();
+      window.closeMangaStore();
+      return true;
+    }
+    if (mangaState.view === "reader" && mangaSave.prefs.mode === "page") {
+      var rtl = mangaSave.prefs.dir === "rtl";
+      if (k === "arrowleft") { ev.preventDefault(); window.mangaStepPage(rtl ? 1 : -1); return true; }
+      if (k === "arrowright") { ev.preventDefault(); window.mangaStepPage(rtl ? -1 : 1); return true; }
+    }
+    return false;
+  };
 })();
 </script>
 </body>
