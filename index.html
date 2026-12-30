@@ -329,9 +329,6 @@
   .pool-pip.stripe{box-shadow:inset 0 0 0 3px #f8fafc}
   .pool-pip.dark{color:#fff}
   .pool-pip.potted{opacity:.22;filter:grayscale(.4)}
-  .pool-pip.pickable{cursor:pointer;transition:transform .12s,box-shadow .12s}
-  .pool-pip.pickable:hover{transform:scale(1.18);border-color:#fde047}
-  .pool-pip.called{outline:2px solid #facc15;outline-offset:1px;transform:scale(1.14)}
   .chess-layout{display:flex;gap:12px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
   .chess-side{width:210px;display:flex;flex-direction:column;gap:8px}
   .chess-panel{background:rgba(7,12,20,.88);border:1px solid rgba(217,154,78,.32);padding:8px 10px;border-radius:3px}
@@ -1353,7 +1350,6 @@
       <span>YOU: <span class="arc-stat-hl" id="poolPlayerGrp">OPEN</span> <span class="pool-rack" id="poolPlayerRack"></span></span>
       <span>CPU: <span class="arc-stat-hl" id="poolCpuGrp">OPEN</span> <span class="pool-rack" id="poolCpuRack"></span></span>
       <span>WINS <span class="arc-stat-hl" id="poolWinsVal">0</span></span>
-      <span style="display:inline-flex;align-items:center;gap:4px;">CALL: <span class="arc-stat-hl" id="poolCallVal" style="color:#fde047;">AUTO (OBVIOUS)</span> <button type="button" class="arc-btn" id="poolClearCallBtn" onclick="poolClearCall()" style="display:none;padding:1px 5px;font-size:.58rem;">✕</button></span>
     </div>
     <div class="pool-wrap">
       <div class="arc-board-wrap" style="width:100%;display:flex;justify-content:center;">
@@ -1380,12 +1376,12 @@
             <button type="button" class="arc-btn danger" onclick="poolToggleRules(false)" style="padding:3px 8px;">✕ Close</button>
           </div>
           <div style="font-size:.67rem;color:#cbd5e1;line-height:1.45;display:grid;gap:5px;">
-            <div><strong style="color:#fde047;">1. Objective:</strong> Claim Solids (1–7) or Stripes (9–15), clear all 7 balls, then call &amp; pocket the 8-ball.</div>
+            <div><strong style="color:#fde047;">1. Objective:</strong> Claim Solids (1–7) or Stripes (9–15), clear all 7 balls, then legally pocket the 8-ball.</div>
             <div><strong style="color:#fde047;">2. Break Shot:</strong> 8-ball in center, 1 solid &amp; 1 stripe on back corners. Cue ball starts behind head string (kitchen). Legal break requires potting a ball or driving 4+ object balls to a cushion. Potting the 8-ball on the break lets the breaker spot it &amp; continue or re-rack.</div>
-            <div><strong style="color:#fde047;">3. Open Table:</strong> Table stays OPEN right after the break even if balls drop. First legal called pot after the break claims your group.</div>
-            <div><strong style="color:#fde047;">4. Legal &amp; Call Shots:</strong> Hit your group first; after contact, a ball must be pocketed or hit a cushion. Direct obvious pots are auto-called; click a pocket (and right-click a ball or click a rack pip) to call banks, kicks, combos, and the 8-ball!</div>
+            <div><strong style="color:#fde047;">3. Open Table:</strong> Table stays OPEN right after the break even if balls drop. The first legal pot after the break claims your group.</div>
+            <div><strong style="color:#fde047;">4. Legal Shots &amp; Turn Continuation:</strong> Hit your group first; after contact, any ball must be pocketed or hit a cushion. Any legal pot from your group (into any pocket) continues your turn!</div>
             <div><strong style="color:#fde047;">5. Fouls (Ball-in-Hand):</strong> Scratch, wrong ball first, no rail after contact, or double-hit/push shot on a frozen ball. Scratch on break places cue ball behind the head string; normal fouls allow placement anywhere.</div>
-            <div><strong style="color:#fde047;">6. Win / Loss:</strong> Clear your group &amp; sink the 8-ball cleanly in your called pocket to win. Early 8-ball, uncalled 8-ball pocket, or any foul on the 8-ball shot is an instant loss.</div>
+            <div><strong style="color:#fde047;">6. Win / Loss:</strong> Clear all 7 group balls &amp; sink the 8-ball cleanly into any pocket to win. Early 8-ball or scratching/fouling on the 8-ball shot is an instant loss.</div>
           </div>
         </div>
       </div>
@@ -1407,7 +1403,7 @@
           </div>
         </div>
         <div style="font-size:.62rem;color:#94a3b8;max-width:265px;line-height:1.35;" id="poolMsgVal">
-          Aim with mouse · Click a pocket to call banks/combos/8-ball · Hold &amp; release SPACE to shoot!
+          Aim with mouse · Hold &amp; release SPACE (or drag POWER bar) to shoot! Drag cue ball on Ball-in-Hand.
         </div>
       </div>
     </div>
@@ -2204,7 +2200,6 @@
     {id:"m8_5",cat:"9",tags:[],text:"Please remain on the exam environment tab only."},
     {id:"m8_6",cat:"9",tags:["critical"],text:"Please be reminded that leaving the exam testing area without proctor permission is against Certiverse rules and may result in termination."},
     {id:"m8_7",cat:"9",tags:["critical"],text:"Unfortunately, we are not allowed to release the exam unless all requirements are met."},
-    {id:"m8_8",cat:"9",tags:[],text:"One moment. Kindly lower the angle of your camera so that we can see your head down to your shoulders."},
     {id:"m8_9",cat:"9",tags:[],text:"One moment. Please adjust your camera angle or position so that your face and shoulders are centered and fully visible on the screen."},
     {id:"m8_10",cat:"9",tags:[],text:"Could you please position your webcam directly in front of you so that you are centered in the camera frame?"},
     {id:"m8_11",cat:"9",tags:[],text:"One moment. Kindly lower the angle of your camera so that your face and shoulders are centered and fully visible on the screen."},
@@ -23429,12 +23424,10 @@
   var poolStrikeAnim = 0, poolStrikeAngle = 0, poolStrikePower = 0;
   var poolAiTimer = 0, poolAiPlan = null;
   var poolFirstHit = null, poolPocketedThisShot = [], poolPocketedInfos = [], poolRailAfterHit = false;
-  var poolCueRailBeforeHit = false, poolBallRailAfterHit = {}, poolObjRailsOnShot = {};
+  var poolObjRailsOnShot = {};
   var poolDoubleHitFoul = false, poolShotStartGroupLeft = 7;
-  var poolCalledPocket = null, poolCalledBall = null, poolCalledBallLocked = false, poolHoverPocket = null;
   var poolPendingRefChoice = null; // { kind: "eightOnBreak"|"illegalBreak", actor: ..., other: ... }
   var poolHitSoundCd = 0;
-  var POOL_POCKET_NAMES = ["Top-Left", "Top-Side", "Top-Right", "Bot-Left", "Bot-Side", "Bot-Right"];
 
   // --- BEGINNER CUE SPECS & REALISTIC BILLIARD PHYSICS CONSTANTS ---
   // Right-handed 3D frame per ball: +X right, +Y down, +Z into table cloth
@@ -23584,39 +23577,13 @@
       var style = grp === "stripe"
         ? "background:linear-gradient(180deg,#f8fafc 20%," + col + " 20%," + col + " 80%,#f8fafc 80%);"
         : "background:" + col + ";";
-      var isCalled = isPlayerRack && poolTurn === "player" && poolCalledBall === id && poolCalledPocket !== null;
-      var pickAttr = (isPlayerRack && !pocketed) ? ' onclick="poolPickCalledBall(' + id + ')" title="Click to call #' + id + ' (for combos/banks)"' : "";
-      html += '<span class="pool-pip' + (isDark && grp !== "stripe" ? " dark" : "") + (pocketed ? " potted" : (isPlayerRack ? " pickable" : "")) + (isCalled ? " called" : "") + '" style="' + style + '"' + pickAttr + '>' + id + '</span>';
+      html += '<span class="pool-pip' + (isDark && grp !== "stripe" ? " dark" : "") + (pocketed ? " potted" : "") + '" style="' + style + '">' + id + '</span>';
     }
     el.innerHTML = html;
   }
   function poolIsOnEight(actor) {
     var grp = actor === "player" ? poolPlayerGrp : poolCpuGrp;
     return !!(grp && poolGroupLeft(grp) === 0);
-  }
-  function poolSyncCallUI() {
-    var cv = document.getElementById("poolCallVal");
-    var clr = document.getElementById("poolClearCallBtn");
-    if (!cv) return;
-    if (poolIsBreak) {
-      cv.textContent = "BREAK SHOT";
-      if (clr) clr.style.display = "none";
-      return;
-    }
-    if (poolCalledPocket !== null) {
-      var bLbl = poolIsOnEight(poolTurn) ? "#8" : (poolCalledBall ? ("#" + poolCalledBall) : "Group Ball");
-      cv.textContent = bLbl + " → " + POOL_POCKET_NAMES[poolCalledPocket];
-      cv.style.color = "#fde047";
-      if (clr) clr.style.display = poolTurn === "player" ? "inline-flex" : "none";
-    } else if (poolTurn === "player" && poolIsOnEight("player")) {
-      cv.textContent = "CLICK POCKET FOR #8!";
-      cv.style.color = "#f87171";
-      if (clr) clr.style.display = "none";
-    } else {
-      cv.textContent = "AUTO (OBVIOUS)";
-      cv.style.color = "#7efae9";
-      if (clr) clr.style.display = "none";
-    }
   }
   function poolSyncUI() {
     var lv = document.getElementById("poolLvlVal"); if (lv) lv.textContent = poolLevel + " · " + poolLevelName(poolLevel);
@@ -23634,54 +23601,8 @@
     var cg = document.getElementById("poolCpuGrp"); if (cg) cg.textContent = poolCpuGrp ? poolCpuGrp.toUpperCase() : "OPEN";
     poolRenderRack("poolPlayerRack", poolPlayerGrp, true);
     poolRenderRack("poolCpuRack", poolCpuGrp, false);
-    poolSyncCallUI();
     var nb = document.getElementById("poolNextLvlBtn"); if (nb) nb.style.display = (poolState === "over" && poolOverWin) ? "inline-flex" : "none";
   }
-  window.poolClearCall = function() {
-    if (poolTurn !== "player" || poolState !== "aim") return;
-    poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
-    poolSyncUI();
-  };
-  window.poolSetCalledPocket = function(pkIdx) {
-    if (poolTurn !== "player" || poolState !== "aim" || poolIsBreak) return;
-    if (pkIdx === null || poolCalledPocket === pkIdx) {
-      poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
-      poolSetMsg("Shot call set to Auto (Obvious direct pots).");
-    } else {
-      poolCalledPocket = pkIdx;
-      if (poolIsOnEight("player")) {
-        poolCalledBall = 8; poolCalledBallLocked = true;
-      } else if (!poolCalledBallLocked) {
-        var ag = poolComputeAimGuide(poolAimAngle);
-        if (ag && ag.type === "ball" && ag.legal) poolCalledBall = ag.ball.id;
-        else poolCalledBall = null;
-      }
-      var bTxt = poolCalledBall ? ("#" + poolCalledBall) : "Group Ball";
-      poolSetMsg("Called: " + bTxt + " → " + POOL_POCKET_NAMES[pkIdx] + " pocket.");
-    }
-    poolSyncUI();
-    arcTone(540, 0.04, "sine", 0.04);
-  };
-  window.poolPickCalledBall = function(id) {
-    if (poolTurn !== "player" || poolState !== "aim" || poolIsBreak) return;
-    var b = null;
-    for (var i = 0; i < poolBalls.length; i++) if (poolBalls[i].id === id) { b = poolBalls[i]; break; }
-    if (!b || b.pocketed || b.dropping) return;
-    var g = poolBallGroup(id);
-    if (poolPlayerGrp) {
-      var rem = poolGroupLeft(poolPlayerGrp);
-      if (rem > 0 && g !== poolPlayerGrp) return;
-      if (rem === 0 && id !== 8) return;
-    } else if (id === 8 || id === 0) return;
-    poolCalledBall = id;
-    poolCalledBallLocked = true;
-    if (poolCalledPocket === null) {
-      poolSetMsg("Ball #" + id + " selected! Now click a pocket on the table to call your shot.");
-    } else {
-      poolSetMsg("Called: #" + id + " → " + POOL_POCKET_NAMES[poolCalledPocket] + " pocket.");
-    }
-    poolSyncUI();
-  };
   window.poolToggleRules = function(show) {
     var el = document.getElementById("poolRulesOv");
     if (!el) return;
@@ -23752,8 +23673,8 @@
     poolMovingCue = false; poolDragGhost = null; poolCuePulling = false; poolPullOrigin = null; poolSliderPull = false; poolSpaceCharging = false; poolSpaceDir = 1; poolSpinDrag = false; poolActivePtrId = null;
     poolAimAngle = 0; poolPower = 0; poolOverWin = false;
     poolFirstHit = null; poolPocketedThisShot = []; poolPocketedInfos = []; poolRailAfterHit = false;
-    poolCueRailBeforeHit = false; poolBallRailAfterHit = {}; poolObjRailsOnShot = {}; poolDoubleHitFoul = false;
-    poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false; poolPendingRefChoice = null;
+    poolObjRailsOnShot = {}; poolDoubleHitFoul = false;
+    poolPendingRefChoice = null;
     poolResetSpin();
     poolSyncPowerUI(0);
     var ov = document.getElementById("poolStatusOv"); if (ov) ov.classList.add("hidden");
@@ -23823,7 +23744,7 @@
     cue.wz = -sx * baseRoll * (1.75 * sens);
     cue.sliding = true;
     poolFirstHit = null; poolPocketedThisShot = []; poolPocketedInfos = []; poolRailAfterHit = false;
-    poolCueRailBeforeHit = false; poolBallRailAfterHit = {}; poolObjRailsOnShot = {};
+    poolObjRailsOnShot = {};
     poolBallInHand = false; poolKitchenInHand = false; poolMovingCue = false;
     poolState = "moving";
     poolStrikeAnim = 0; poolPower = 0;
@@ -23832,12 +23753,6 @@
   }
   function poolStartStrike(angle, power) {
     if (power < 0.04) { poolSyncPowerUI(0); return; }
-    if (poolTurn === "player" && !poolIsBreak && poolIsOnEight("player") && poolCalledPocket === null) {
-      poolPower = 0; poolSyncPowerUI(0);
-      poolSetMsg("⚠️ WPA Rule: Click a pocket on the table to CALL YOUR POCKET for the 8-ball first!");
-      arcTone(210, 0.08, "triangle", 0.05);
-      return;
-    }
     poolStrikeAngle = angle;
     poolStrikePower = power;
     poolStrikeAnim = 0.14;
@@ -23847,34 +23762,6 @@
     for (var i = 0; i < P_POCKETS.length; i++) {
       var pk = P_POCKETS[i];
       if (Math.hypot(x - pk.x, y - pk.y) < pk.r + 6) return true;
-    }
-    return false;
-  }
-  function poolMinPocketDist(x, y) {
-    var minD = 1e9;
-    for (var i = 0; i < P_POCKETS.length; i++) {
-      var d = Math.hypot(x - P_POCKETS[i].x, y - P_POCKETS[i].y);
-      if (d < minD) minD = d;
-    }
-    return minD;
-  }
-  // Adjacent rails for each pocket (0:TL, 1:TM, 2:TR, 3:BL, 4:BM, 5:BR)
-  var POOL_PK_ADJ_RAILS = [
-    { L: 1, T: 1 }, { T: 1 }, { R: 1, T: 1 },
-    { L: 1, B: 1 }, { B: 1 }, { R: 1, B: 1 }
-  ];
-  function poolIsTrueBankIntoPocket(ballId, pkIdx) {
-    var hits = poolBallRailAfterHit[ballId];
-    if (!hits || !hits.length) return false;
-    var pk = P_POCKETS[pkIdx];
-    var adj = POOL_PK_ADJ_RAILS[pkIdx] || {};
-    for (var i = 0; i < hits.length; i++) {
-      var h = hits[i];
-      // Bouncing off a non-adjacent rail (e.g., bottom rail into top pocket) is always a genuine bank
-      if (!adj[h.rail]) return true;
-      // Bouncing squarely off an adjacent rail far from the pocket mouth (not a jaw graze or rail-hugging cut)
-      var dPk = Math.hypot(h.x - pk.x, h.y - pk.y);
-      if (dPk > 115 && h.vn > 52) return true;
     }
     return false;
   }
@@ -23915,13 +23802,7 @@
               b.dropping = true; b.dropT = 0; b.dropPk = pk;
               b.vx *= 0.25; b.vy *= 0.25;
               poolPocketedThisShot.push(b.id);
-              poolPocketedInfos.push({
-                id: b.id,
-                pocketIdx: pkI,
-                isKick: poolCueRailBeforeHit,
-                isBank: b.id !== 0 && poolIsTrueBankIntoPocket(b.id, pkI),
-                isCombo: (b.id !== 0 && poolFirstHit !== null && b.id !== poolFirstHit)
-              });
+              poolPocketedInfos.push({ id: b.id, pocketIdx: pkI });
               arcTone(b.id === 0 ? 150 : 520, 0.14, "sine", 0.055, b.id === 0 ? 95 : 220);
               enteredDrop = true;
               break;
@@ -23995,15 +23876,7 @@
           }
           if (hitRail) {
             b.wz *= 0.68;
-            var minPkD = poolMinPocketDist(b.x, b.y);
-            if (b.id === 0 && poolFirstHit === null && minPkD > 58) poolCueRailBeforeHit = true;
-            if (poolFirstHit !== null) {
-              poolRailAfterHit = true;
-              if (b.id !== 0 && minPkD > 68) {
-                if (!poolBallRailAfterHit[b.id]) poolBallRailAfterHit[b.id] = [];
-                poolBallRailAfterHit[b.id].push({ rail: railHitChar, x: b.x, y: b.y, vn: railHitVn });
-              }
-            }
+            if (poolFirstHit !== null) poolRailAfterHit = true;
             if (b.id !== 0) poolObjRailsOnShot[b.id] = true;
             if (poolHitSoundCd <= 0 && Math.hypot(b.vx, b.vy) > 45) {
               poolHitSoundCd = 0.05;
@@ -24146,7 +24019,6 @@
       poolSetMsg("Illegal break accepted as-is. Table is OPEN — Your turn!");
     }
     poolIsBreak = false;
-    poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
     if (poolTurn === "cpu") {
       poolState = "aiThink"; poolAiTimer = 0.85; poolAiPlan = null;
     } else {
@@ -24217,7 +24089,6 @@
       if (cueScratched) {
         poolIsBreak = false;
         poolTurn = other; poolBallInHand = true; poolKitchenInHand = true;
-        poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
         poolSetMsg("Foul: Break Scratch! Opponent gets ball-in-hand behind head string (kitchen). Table OPEN.");
         poolState = other === "cpu" ? "aiThink" : "aim"; poolAiTimer = 0.9; poolAiPlan = null;
         poolSyncUI();
@@ -24251,11 +24122,10 @@
 
       // Valid break — Table ALWAYS stays OPEN immediately after break!
       poolIsBreak = false;
-      poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
       if (anyObjPocketed) {
         poolTurn = actor;
         poolBallInHand = false; poolKitchenInHand = false;
-        poolSetMsg("Legal break! Ball potted — table stays OPEN. Call your next shot to claim Solids or Stripes!");
+        poolSetMsg("Legal break! Ball potted — table stays OPEN. Sink a solid or stripe to claim your group!");
       } else {
         poolTurn = other;
         poolBallInHand = false; poolKitchenInHand = false;
@@ -24291,18 +24161,15 @@
     // 3) 8-BALL WIN / INSTANT LOSS CHECK (WPA Section 6)
     if (eightDown) {
       var onEight = !!(actorGrp && startLeft === 0);
-      var called8Ok = (poolCalledPocket !== null && eightInfo.pocketIdx === poolCalledPocket);
-      var legal8Win = onEight && !foul && called8Ok;
+      var legal8Win = onEight && !foul;
       var playerWon = legal8Win ? (actor === "player") : (actor === "cpu");
       var endReason = "";
       if (legal8Win) {
-        endReason = playerWon ? "Cleared your group & sank the 8-ball cleanly in " + POOL_POCKET_NAMES[poolCalledPocket] + "!" : "CPU legally sank the 8-ball in " + POOL_POCKET_NAMES[poolCalledPocket] + ".";
+        endReason = playerWon ? "Cleared your group & sank the 8-ball cleanly!" : "CPU legally sank the 8-ball.";
       } else if (!onEight) {
         endReason = (actor === "player" ? "Instant Loss: Early 8-ball before clearing your group!" : "CPU sank the 8-ball early — You Win!");
-      } else if (foul) {
-        endReason = (actor === "player" ? "Instant Loss: " + foulMsg + " on the 8-ball shot!" : "CPU fouled on the 8-ball (" + foulMsg + ") — You Win!");
       } else {
-        endReason = (actor === "player" ? "Instant Loss: 8-ball fell in an uncalled pocket!" : "CPU potted 8-ball in uncalled pocket — You Win!");
+        endReason = (actor === "player" ? "Instant Loss: " + foulMsg + " on the 8-ball shot!" : "CPU fouled on the 8-ball (" + foulMsg + ") — You Win!");
       }
       poolEndMatch(playerWon, endReason);
       return;
@@ -24310,61 +24177,37 @@
 
     if (cueScratched) poolResetCueToKitchen();
 
-    // 4) CALL-SHOT & GROUP CLAIM EVALUATION (WPA Section 3 & 4)
-    var calledSuccessInfo = null;
-    var uncalledReason = "";
+    // 4) GROUP CLAIM & TURN CONTINUATION
+    var legalPotInfo = null;
     if (!foul && objInfos.length > 0) {
-      if (poolCalledPocket !== null) {
-        // Explicit pocket called: check matching legal ball in poolCalledPocket
-        for (var k = 0; k < objInfos.length; k++) {
-          var oi = objInfos[k];
-          var oGrp = poolBallGroup(oi.id);
-          var legalGroupBall = !actorGrp ? (oGrp === "solid" || oGrp === "stripe") : (oGrp === actorGrp);
-          if (!legalGroupBall) continue;
-          if (oi.pocketIdx === poolCalledPocket && (!poolCalledBallLocked || !poolCalledBall || oi.id === poolCalledBall)) {
-            calledSuccessInfo = oi;
-            break;
-          }
-        }
-        if (!calledSuccessInfo) uncalledReason = "Shot missed called pocket (" + POOL_POCKET_NAMES[poolCalledPocket] + ").";
-      } else {
-        // Auto mode: any legal pot of the player's group (or solid/stripe on open table) continues the turn
-        for (var k2 = 0; k2 < objInfos.length; k2++) {
-          var oi2 = objInfos[k2];
-          var oGrp2 = poolBallGroup(oi2.id);
-          var legalGroupBall2 = !actorGrp ? (oGrp2 === "solid" || oGrp2 === "stripe") : (oGrp2 === actorGrp);
-          if (legalGroupBall2) {
-            calledSuccessInfo = oi2;
-            break;
-          }
+      for (var k2 = 0; k2 < objInfos.length; k2++) {
+        var oi2 = objInfos[k2];
+        var oGrp2 = poolBallGroup(oi2.id);
+        var legalGroupBall2 = !actorGrp ? (oGrp2 === "solid" || oGrp2 === "stripe") : (oGrp2 === actorGrp);
+        if (legalGroupBall2) {
+          legalPotInfo = oi2;
+          break;
         }
       }
     }
-
-    // Clear shot call for next stroke
-    poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
 
     if (foul) {
       poolTurn = other;
       poolBallInHand = true; poolKitchenInHand = false;
       poolSetMsg(foulMsg + " " + (other === "player" ? "Ball in hand anywhere!" : "CPU gets ball in hand."));
-    } else if (calledSuccessInfo) {
+    } else if (legalPotInfo) {
       if (!poolPlayerGrp) {
-        var chosen = poolBallGroup(calledSuccessInfo.id);
+        var chosen = poolBallGroup(legalPotInfo.id);
         if (actor === "player") { poolPlayerGrp = chosen; poolCpuGrp = chosen === "solid" ? "stripe" : "solid"; }
         else { poolCpuGrp = chosen; poolPlayerGrp = chosen === "solid" ? "stripe" : "solid"; }
-        poolSetMsg((actor === "player" ? "You claimed " : "CPU claimed ") + chosen.toUpperCase() + "S (#" + calledSuccessInfo.id + " potted)! Turn continues.");
+        poolSetMsg((actor === "player" ? "You claimed " : "CPU claimed ") + chosen.toUpperCase() + "S (#" + legalPotInfo.id + " potted)! Turn continues.");
       } else {
-        poolSetMsg((actor === "player" ? "Legal pot (#" + calledSuccessInfo.id + ")! Your turn continues." : "CPU pots #" + calledSuccessInfo.id + "..."));
+        poolSetMsg((actor === "player" ? "Nice shot (#" + legalPotInfo.id + ")! Your turn continues." : "CPU pots #" + legalPotInfo.id + "..."));
       }
     } else {
       poolTurn = other;
       poolBallInHand = false; poolKitchenInHand = false;
-      if (uncalledReason) {
-        poolSetMsg(uncalledReason + " " + (other === "player" ? "Your turn." : "CPU's turn."));
-      } else {
-        poolSetMsg(other === "player" ? "Your turn! Aim & hold/release SPACE (click a pocket to call banks/combos/8-ball)." : "CPU lining up a shot...");
-      }
+      poolSetMsg(other === "player" ? "Your turn! Aim & hold/release SPACE (or drag POWER bar) to shoot." : "CPU lining up a shot...");
     }
     if (poolTurn === "cpu") {
       poolState = "aiThink"; poolAiTimer = 0.9; poolAiPlan = null;
@@ -24526,12 +24369,6 @@
       }
       bestPk = nearPk;
     }
-    // CPU obeys Call Shot rules (always calls pocket on 8-ball and clear pots!)
-    poolCalledBall = bestBall.id;
-    poolCalledBallLocked = true;
-    poolCalledPocket = bestPk;
-    poolSyncCallUI();
-
     var jitter = Math.max(0.005, 0.095 - (poolLevel - 1) * 0.013);
     bestAngle += (Math.random() - 0.5) * jitter;
     bestPow = Math.max(0.30, Math.min(0.95, bestPow + (Math.random() - 0.5) * jitter * 2.2));
@@ -24657,32 +24494,6 @@
       ctx.fillText("KITCHEN / HEAD STRING", PT_X + (P_HEAD_X - PT_X) * 0.5, PT_Y + 14);
       ctx.restore();
     }
-    // Pocket Call Rings (hover / called pocket / 8-ball mandatory pocket prompt)
-    if (!poolIsBreak && (poolState === "aim" || poolState === "shooting" || poolState === "aiThink")) {
-      var need8Call = poolTurn === "player" && poolState === "aim" && poolIsOnEight("player") && poolCalledPocket === null;
-      for (var pki = 0; pki < P_POCKETS.length; pki++) {
-        var pkC = P_POCKETS[pki];
-        var isCalledPk = (poolCalledPocket === pki);
-        var isHoverPk = (poolTurn === "player" && poolState === "aim" && poolHoverPocket === pki);
-        if (isCalledPk || isHoverPk || need8Call) {
-          ctx.save();
-          ctx.strokeStyle = isCalledPk ? "#facc15" : (need8Call ? "rgba(248,113,113,0.85)" : "rgba(126,250,233,0.8)");
-          ctx.lineWidth = isCalledPk ? 3.2 : 2.0;
-          if (!isCalledPk) ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.arc(pkC.x, pkC.y, pkC.r + 3.5, 0, Math.PI * 2); ctx.stroke();
-          ctx.setLineDash([]);
-          if (isCalledPk) {
-            ctx.fillStyle = "rgba(15,23,42,0.88)";
-            var tyLbl = pkC.y < PT_Y + PT_H / 2 ? pkC.y + pkC.r + 13 : pkC.y - pkC.r - 6;
-            ctx.fillRect(pkC.x - 24, tyLbl - 9, 48, 12);
-            ctx.fillStyle = "#fde047";
-            ctx.font = "800 9px monospace"; ctx.textAlign = "center";
-            ctx.fillText("CALLED", pkC.x, tyLbl);
-          }
-          ctx.restore();
-        }
-      }
-    }
     // Full-Length Precision Aim Guide, Object-Ball Angle Line & Cue Deflection Reference
     var cue = poolGetCue();
     if (cue && !cue.pocketed && !cue.dropping && (poolState === "aim" || poolState === "shooting") && poolTurn === "player") {
@@ -24770,12 +24581,6 @@
         ctx.strokeStyle = "rgba(126,250,233,0.92)";
         ctx.lineWidth = 1.8;
         ctx.beginPath(); ctx.arc(b.x, b.y, PR + 4.5, 0, Math.PI * 2); ctx.stroke();
-      } else if (!poolIsBreak && poolCalledPocket !== null && poolCalledBall === b.id && !b.dropping) {
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 2.1;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath(); ctx.arc(b.x, b.y, PR + 4.2, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
       }
     }
     // Live Ball-in-Hand ghost preview when dragging over an occupied or restricted spot
@@ -24933,38 +24738,7 @@
   function poolTryCapture(el, pid) {
     try { if (el && el.setPointerCapture && pid !== undefined) el.setPointerCapture(pid); } catch (e) {}
   }
-  function poolFindPocketAt(pt, pad) {
-    var pPad = typeof pad === "number" ? pad : 0;
-    for (var i = 0; i < P_POCKETS.length; i++) {
-      var pk = P_POCKETS[i];
-      if (Math.hypot(pt.x - pk.x, pt.y - pk.y) <= pk.r + pPad) return i;
-    }
-    return null;
-  }
-  function poolFindBallAt(pt) {
-    for (var i = 0; i < poolBalls.length; i++) {
-      var b = poolBalls[i];
-      if (b.id === 0 || b.pocketed || b.dropping) continue;
-      if (Math.hypot(pt.x - b.x, pt.y - b.y) <= PR + 5) return b;
-    }
-    return null;
-  }
   if (poolCanvas) {
-    poolCanvas.addEventListener("contextmenu", function(ev) {
-      if (activeArcGame !== "pool") return;
-      ev.preventDefault();
-      if (poolState !== "aim" || poolTurn !== "player" || poolIsBreak) return;
-      var pt = poolCanvasPt(ev);
-      var hb = poolFindBallAt(pt);
-      if (hb) {
-        poolPickCalledBall(hb.id);
-        return;
-      }
-      var hp = poolFindPocketAt(pt, 8);
-      if (hp !== null) {
-        window.poolSetCalledPocket(hp);
-      }
-    });
     poolCanvas.addEventListener("pointerdown", function(ev) {
       if (ev.pointerType === "mouse" && ev.button !== 0) return;
       if (activeArcGame !== "pool" || poolState !== "aim" || poolTurn !== "player") return;
@@ -24980,15 +24754,6 @@
         poolCanvas.style.cursor = "grabbing";
         poolTryCapture(poolCanvas, ev.pointerId);
         return;
-      }
-      // Left-click pocket to Call / Uncall (wider hit radius when calling the 8-ball pocket)
-      if (!poolIsBreak && !poolFindBallAt(pt)) {
-        var pkPad = poolIsOnEight("player") ? 8 : -4;
-        var pkClick = poolFindPocketAt(pt, pkPad);
-        if (pkClick !== null) {
-          window.poolSetCalledPocket(pkClick);
-          return;
-        }
       }
       // Shooting is handled with Spacebar; clicking on the table aims at the cursor
       if (cueDist >= 4) poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
@@ -25021,19 +24786,11 @@
       }
       return;
     }
-    var hoverPad = poolIsOnEight("player") ? 8 : -4;
-    poolHoverPocket = (!poolIsBreak && !poolFindBallAt(pt)) ? poolFindPocketAt(pt, hoverPad) : null;
     var cueHover = Math.hypot(pt.x - cue.x, pt.y - cue.y);
     if (poolBallInHand && cueHover <= PR + 5 && !poolSpaceCharging) poolCanvas.style.cursor = "grab";
-    else if (poolHoverPocket !== null) poolCanvas.style.cursor = "pointer";
     else poolCanvas.style.cursor = "crosshair";
     if (cueHover >= 4) {
       poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
-      if (poolCalledPocket !== null && !poolCalledBallLocked && !poolIsOnEight("player")) {
-        var agM = poolComputeAimGuide(poolAimAngle);
-        var nextCb = (agM && agM.type === "ball" && agM.legal) ? agM.ball.id : null;
-        if (nextCb !== poolCalledBall) { poolCalledBall = nextCb; poolSyncCallUI(); }
-      }
     }
   });
   window.addEventListener("pointerup", function(ev) {
@@ -26395,11 +26152,6 @@
       if (ev.code === "Space" || k === " ") {
         ev.preventDefault();
         if (!ev.repeat && poolState === "aim" && poolTurn === "player" && !poolMovingCue && !poolSliderPull) {
-          if (!poolIsBreak && poolIsOnEight("player") && poolCalledPocket === null) {
-            poolSetMsg("⚠️ WPA Rule: Click a pocket on the table to CALL YOUR POCKET for the 8-ball first!");
-            arcTone(210, 0.08, "triangle", 0.05);
-            return;
-          }
           poolSpaceCharging = true;
           poolSpaceDir = 1;
           poolPower = Math.max(poolPower, 0.04);
