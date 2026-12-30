@@ -2206,6 +2206,8 @@
     {id:"m8_7",cat:"9",tags:["critical"],text:"Unfortunately, we are not allowed to release the exam unless all requirements are met."},
     {id:"m8_8",cat:"9",tags:[],text:"One moment. Kindly lower the angle of your camera so that we can see your head down to your shoulders."},
     {id:"m8_9",cat:"9",tags:[],text:"One moment. Please adjust your camera angle or position so that your face and shoulders are centered and fully visible on the screen."},
+    {id:"m8_10",cat:"9",tags:[],text:"Could you please position your webcam directly in front of you so that you are centered in the camera frame?"},
+    {id:"m8_11",cat:"9",tags:[],text:"One moment. Kindly lower the angle of your camera so that your face and shoulders are centered and fully visible on the screen."},
     {id:"m9_1",cat:"10",tags:[],text:"Please check for a camera switch or button on your device. Some laptops have a physical switch that turns the camera on or off. If your laptop has one, make sure it is in the on position before using your camera. Otherwise, please check if your camera has a sliding cover and slide it open."},
     {id:"m9_2",cat:"10",tags:[],text:"Please click the refresh button on the top left side of the screen."},
     {id:"m9_3",cat:"10",tags:[],text:"Please try to reboot your machine and launch the exam again."},
@@ -23640,6 +23642,26 @@
     poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
     poolSyncUI();
   };
+  window.poolSetCalledPocket = function(pkIdx) {
+    if (poolTurn !== "player" || poolState !== "aim" || poolIsBreak) return;
+    if (pkIdx === null || poolCalledPocket === pkIdx) {
+      poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
+      poolSetMsg("Shot call set to Auto (Obvious direct pots).");
+    } else {
+      poolCalledPocket = pkIdx;
+      if (poolIsOnEight("player")) {
+        poolCalledBall = 8; poolCalledBallLocked = true;
+      } else if (!poolCalledBallLocked) {
+        var ag = poolComputeAimGuide(poolAimAngle);
+        if (ag && ag.type === "ball" && ag.legal) poolCalledBall = ag.ball.id;
+        else poolCalledBall = null;
+      }
+      var bTxt = poolCalledBall ? ("#" + poolCalledBall) : "Group Ball";
+      poolSetMsg("Called: " + bTxt + " → " + POOL_POCKET_NAMES[pkIdx] + " pocket.");
+    }
+    poolSyncUI();
+    arcTone(540, 0.04, "sine", 0.04);
+  };
   window.poolPickCalledBall = function(id) {
     if (poolTurn !== "player" || poolState !== "aim" || poolIsBreak) return;
     var b = null;
@@ -23773,9 +23795,9 @@
       if (b.id === 0 || b.pocketed || b.dropping) continue;
       var dx = b.x - cue.x, dy = b.y - cue.y;
       var d = Math.hypot(dx, dy);
-      if (d < PR * 2 + 1.6 && d > 0.01) {
+      if (d < PR * 2 + 0.35 && d > 0.01) {
         var dot = (dx / d) * ux + (dy / d) * uy;
-        if (dot > 0.72 && sy >= -0.20) return true;
+        if (dot > 0.88 && sy >= -0.05) return true;
       }
     }
     return false;
@@ -23828,6 +23850,34 @@
     }
     return false;
   }
+  function poolMinPocketDist(x, y) {
+    var minD = 1e9;
+    for (var i = 0; i < P_POCKETS.length; i++) {
+      var d = Math.hypot(x - P_POCKETS[i].x, y - P_POCKETS[i].y);
+      if (d < minD) minD = d;
+    }
+    return minD;
+  }
+  // Adjacent rails for each pocket (0:TL, 1:TM, 2:TR, 3:BL, 4:BM, 5:BR)
+  var POOL_PK_ADJ_RAILS = [
+    { L: 1, T: 1 }, { T: 1 }, { R: 1, T: 1 },
+    { L: 1, B: 1 }, { B: 1 }, { R: 1, B: 1 }
+  ];
+  function poolIsTrueBankIntoPocket(ballId, pkIdx) {
+    var hits = poolBallRailAfterHit[ballId];
+    if (!hits || !hits.length) return false;
+    var pk = P_POCKETS[pkIdx];
+    var adj = POOL_PK_ADJ_RAILS[pkIdx] || {};
+    for (var i = 0; i < hits.length; i++) {
+      var h = hits[i];
+      // Bouncing off a non-adjacent rail (e.g., bottom rail into top pocket) is always a genuine bank
+      if (!adj[h.rail]) return true;
+      // Bouncing squarely off an adjacent rail far from the pocket mouth (not a jaw graze or rail-hugging cut)
+      var dPk = Math.hypot(h.x - pk.x, h.y - pk.y);
+      if (dPk > 115 && h.vn > 52) return true;
+    }
+    return false;
+  }
   function poolStepPhysics(dt) {
     var subSteps = 10;
     var sdt = dt / subSteps;
@@ -23869,7 +23919,7 @@
                 id: b.id,
                 pocketIdx: pkI,
                 isKick: poolCueRailBeforeHit,
-                isBank: !!poolBallRailAfterHit[b.id],
+                isBank: b.id !== 0 && poolIsTrueBankIntoPocket(b.id, pkI),
                 isCombo: (b.id !== 0 && poolFirstHit !== null && b.id !== poolFirstHit)
               });
               arcTone(b.id === 0 ? 150 : 520, 0.14, "sine", 0.055, b.id === 0 ? 95 : 220);
@@ -23888,9 +23938,12 @@
         // 3) Cushion bounces with authentic vertical-spin (English) rebound throw!
         if (!poolCheckNearPocket(b.x, b.y)) {
           var hitRail = false;
+          var railHitChar = "", railHitVn = 0;
           // Left rail (normal +X, contact point on ball (-r, 0, 0)): v_surf_y = (0,0,wz)×(-r,0,0) = -wz*r
           if (b.x < PT_X + r) {
             b.x = PT_X + r;
+            railHitVn = Math.max(railHitVn, Math.abs(b.vx));
+            railHitChar = "L";
             var jnx = (1 + POOL_E_RAIL) * Math.abs(b.vx);
             b.vx = Math.abs(b.vx) * POOL_E_RAIL;
             var vSurfY = b.vy - b.wz * r;
@@ -23902,6 +23955,8 @@
           } else if (b.x > PT_X + PT_W - r) {
             // Right rail (contact point (+r, 0, 0)): v_surf_y = +wz*r
             b.x = PT_X + PT_W - r;
+            railHitVn = Math.max(railHitVn, Math.abs(b.vx));
+            railHitChar = "R";
             var jnx2 = (1 + POOL_E_RAIL) * Math.abs(b.vx);
             b.vx = -Math.abs(b.vx) * POOL_E_RAIL;
             var vSurfY2 = b.vy + b.wz * r;
@@ -23914,6 +23969,8 @@
           // Top rail (contact point (0, -r, 0)): v_surf_x = +wz*r
           if (b.y < PT_Y + r) {
             b.y = PT_Y + r;
+            railHitVn = Math.max(railHitVn, Math.abs(b.vy));
+            railHitChar = "T";
             var jny = (1 + POOL_E_RAIL) * Math.abs(b.vy);
             b.vy = Math.abs(b.vy) * POOL_E_RAIL;
             var vSurfX = b.vx + b.wz * r;
@@ -23925,6 +23982,8 @@
           } else if (b.y > PT_Y + PT_H - r) {
             // Bottom rail (contact point (0, +r, 0)): v_surf_x = -wz*r
             b.y = PT_Y + PT_H - r;
+            railHitVn = Math.max(railHitVn, Math.abs(b.vy));
+            railHitChar = "B";
             var jny2 = (1 + POOL_E_RAIL) * Math.abs(b.vy);
             b.vy = -Math.abs(b.vy) * POOL_E_RAIL;
             var vSurfX2 = b.vx - b.wz * r;
@@ -23936,10 +23995,14 @@
           }
           if (hitRail) {
             b.wz *= 0.68;
-            if (b.id === 0 && poolFirstHit === null) poolCueRailBeforeHit = true;
+            var minPkD = poolMinPocketDist(b.x, b.y);
+            if (b.id === 0 && poolFirstHit === null && minPkD > 58) poolCueRailBeforeHit = true;
             if (poolFirstHit !== null) {
               poolRailAfterHit = true;
-              poolBallRailAfterHit[b.id] = true;
+              if (b.id !== 0 && minPkD > 68) {
+                if (!poolBallRailAfterHit[b.id]) poolBallRailAfterHit[b.id] = [];
+                poolBallRailAfterHit[b.id].push({ rail: railHitChar, x: b.x, y: b.y, vn: railHitVn });
+              }
             }
             if (b.id !== 0) poolObjRailsOnShot[b.id] = true;
             if (poolHitSoundCd <= 0 && Math.hypot(b.vx, b.vy) > 45) {
@@ -24265,22 +24328,15 @@
         }
         if (!calledSuccessInfo) uncalledReason = "Shot missed called pocket (" + POOL_POCKET_NAMES[poolCalledPocket] + ").";
       } else {
-        // Auto (Obvious) mode: direct legal pots count; bank/kick/combo shots MUST be called!
-        var hadNonObvious = false;
+        // Auto mode: any legal pot of the player's group (or solid/stripe on open table) continues the turn
         for (var k2 = 0; k2 < objInfos.length; k2++) {
           var oi2 = objInfos[k2];
           var oGrp2 = poolBallGroup(oi2.id);
           var legalGroupBall2 = !actorGrp ? (oGrp2 === "solid" || oGrp2 === "stripe") : (oGrp2 === actorGrp);
-          if (!legalGroupBall2) continue;
-          if (!oi2.isBank && !oi2.isKick && !oi2.isCombo) {
+          if (legalGroupBall2) {
             calledSuccessInfo = oi2;
             break;
-          } else {
-            hadNonObvious = true;
           }
-        }
-        if (!calledSuccessInfo && hadNonObvious) {
-          uncalledReason = "Uncalled bank/kick/combo shot! Click a pocket before shooting non-obvious shots.";
         }
       }
     }
@@ -24877,10 +24933,11 @@
   function poolTryCapture(el, pid) {
     try { if (el && el.setPointerCapture && pid !== undefined) el.setPointerCapture(pid); } catch (e) {}
   }
-  function poolFindPocketAt(pt) {
+  function poolFindPocketAt(pt, pad) {
+    var pPad = typeof pad === "number" ? pad : 0;
     for (var i = 0; i < P_POCKETS.length; i++) {
       var pk = P_POCKETS[i];
-      if (Math.hypot(pt.x - pk.x, pt.y - pk.y) <= pk.r + 12) return i;
+      if (Math.hypot(pt.x - pk.x, pt.y - pk.y) <= pk.r + pPad) return i;
     }
     return null;
   }
@@ -24903,10 +24960,9 @@
         poolPickCalledBall(hb.id);
         return;
       }
-      var hp = poolFindPocketAt(pt);
+      var hp = poolFindPocketAt(pt, 8);
       if (hp !== null) {
-        poolCalledPocket = (poolCalledPocket === hp) ? null : hp;
-        poolSyncUI();
+        window.poolSetCalledPocket(hp);
       }
     });
     poolCanvas.addEventListener("pointerdown", function(ev) {
@@ -24925,27 +24981,12 @@
         poolTryCapture(poolCanvas, ev.pointerId);
         return;
       }
-      // Click directly on a pocket to Call / Uncall that pocket (for banks, kicks, combos & 8-ball!)
-      if (!poolIsBreak) {
-        var pkClick = poolFindPocketAt(pt);
+      // Left-click pocket to Call / Uncall (wider hit radius when calling the 8-ball pocket)
+      if (!poolIsBreak && !poolFindBallAt(pt)) {
+        var pkPad = poolIsOnEight("player") ? 8 : -4;
+        var pkClick = poolFindPocketAt(pt, pkPad);
         if (pkClick !== null) {
-          if (poolCalledPocket === pkClick) {
-            poolCalledPocket = null; poolCalledBall = null; poolCalledBallLocked = false;
-            poolSetMsg("Shot call cleared (Auto Obvious mode).");
-          } else {
-            poolCalledPocket = pkClick;
-            if (poolIsOnEight("player")) {
-              poolCalledBall = 8; poolCalledBallLocked = true;
-            } else if (!poolCalledBallLocked) {
-              var ag = poolComputeAimGuide(poolAimAngle);
-              if (ag && ag.type === "ball" && ag.legal) poolCalledBall = ag.ball.id;
-              else poolCalledBall = null;
-            }
-            var bTxt = poolCalledBall ? ("#" + poolCalledBall) : "Group Ball";
-            poolSetMsg("Called: " + bTxt + " → " + POOL_POCKET_NAMES[pkClick] + " pocket. Right-click a ball to pick combo target!");
-          }
-          poolSyncUI();
-          arcTone(540, 0.04, "sine", 0.04);
+          window.poolSetCalledPocket(pkClick);
           return;
         }
       }
@@ -24980,12 +25021,13 @@
       }
       return;
     }
-    poolHoverPocket = !poolIsBreak ? poolFindPocketAt(pt) : null;
+    var hoverPad = poolIsOnEight("player") ? 8 : -4;
+    poolHoverPocket = (!poolIsBreak && !poolFindBallAt(pt)) ? poolFindPocketAt(pt, hoverPad) : null;
     var cueHover = Math.hypot(pt.x - cue.x, pt.y - cue.y);
     if (poolBallInHand && cueHover <= PR + 5 && !poolSpaceCharging) poolCanvas.style.cursor = "grab";
     else if (poolHoverPocket !== null) poolCanvas.style.cursor = "pointer";
     else poolCanvas.style.cursor = "crosshair";
-    if (cueHover >= 4 && poolHoverPocket === null) {
+    if (cueHover >= 4) {
       poolAimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
       if (poolCalledPocket !== null && !poolCalledBallLocked && !poolIsOnEight("player")) {
         var agM = poolComputeAimGuide(poolAimAngle);
