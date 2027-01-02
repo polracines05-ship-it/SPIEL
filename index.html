@@ -1844,9 +1844,10 @@
           <button type="button" class="manga-tab" data-genre="Comedy" onclick="mangaSetGenre('Comedy')">Comedy</button>
           <button type="button" class="manga-tab" data-genre="Fantasy" onclick="mangaSetGenre('Fantasy')">Fantasy</button>
           <button type="button" class="manga-tab" data-genre="Drama" onclick="mangaSetGenre('Drama')">Drama &amp; Psych</button>
+          <button type="button" class="manga-tab" data-genre="Horror" onclick="mangaSetGenre('Horror')">Horror &amp; Mystery</button>
           <button type="button" class="manga-tab" data-genre="shelf" onclick="mangaSetGenre('shelf')">My Shelf (<span id="mangaShelfCount">0</span>)</button>
         </div>
-        <div class="manga-wallet-txt" id="mangaStoreMeta">16 Completed Series · Free In-App Reader</div>
+        <div class="manga-wallet-txt" id="mangaStoreMeta">36 Completed Series · Free In-App Reader</div>
       </div>
       <div class="manga-body" id="mangaBodyEl"></div>
     </div>
@@ -26519,6 +26520,342 @@
   var MANGA_UPLOADS_BASE = "https://uploads.mangadex.org";
   var MANGA_CURATED = [
     {
+      id: "ia:manga_Monster",
+      iaId: "manga_Monster",
+      title: "Monster",
+      author: "Naoki Urasawa",
+      year: 1994,
+      chaptersHint: "18 vols · 162 ch",
+      genres: ["Drama", "Horror"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30001-Knby7l1jevE7.jpg",
+      iaCover: "https://archive.org/services/img/manga_Monster",
+      desc: "Brilliant neurosurgeon Kenzo Tenma saves a young boy's life over a politician's, only to discover years later the child grew into a ruthless serial killer."
+    },
+    {
+      id: "ia:20th-century-boys-v-22",
+      iaId: "20th-century-boys-v-22",
+      title: "20th Century Boys",
+      author: "Naoki Urasawa",
+      year: 1999,
+      chaptersHint: "22 vols · 249 ch",
+      genres: ["Drama", "Horror"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30003-E84fwIh22LAQ.jpg",
+      iaCover: "https://archive.org/services/img/20th-century-boys-v-22",
+      desc: "Kenji and his childhood friends uncover a global cult led by 'Friend' that is reenacting the doomsday Book of Prophecy they wrote as kids."
+    },
+    {
+      id: "ia:kindaichi-case-files-murder-online-seimaru-amagi",
+      iaId: "kindaichi-case-files-murder-online-seimaru-amagi",
+      title: "The Kindaichi Case Files",
+      author: "Yozaburo Kanari & Shin Kibayashi",
+      year: 1992,
+      chaptersHint: "Completed Case",
+      genres: ["Drama", "Horror"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30393-1OQNCv5LIsx8.jpg",
+      iaCover: "https://archive.org/services/img/kindaichi-case-files-murder-online-seimaru-amagi",
+      desc: "Lazy high schooler Hajime Kindaichi reveals an IQ of 180 whenever locked-room murders strike, solving impossible mysteries with sharp deduction."
+    },
+    {
+      id: "ia:junji-itos-uzumaki-deluxe-edition",
+      iaId: "junji-itos-uzumaki-deluxe-edition",
+      title: "Uzumaki",
+      author: "Junji Ito",
+      year: 1998,
+      chaptersHint: "Complete Deluxe",
+      genres: ["Horror", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30436-Opk9ZubMPuDU.jpg",
+      iaCover: "https://archive.org/services/img/junji-itos-uzumaki-deluxe-edition",
+      desc: "The coastal town of Kurouzu-cho falls under a supernatural curse of spirals, twisting residents' minds, bodies, and reality itself."
+    },
+    {
+      id: "ia:manga_Kiseijuu",
+      iaId: "manga_Kiseijuu",
+      title: "Parasyte (Kiseijuu)",
+      author: "Hitoshi Iwaaki",
+      year: 1990,
+      chaptersHint: "10 vols · 64 ch",
+      genres: ["Action", "Horror", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30401-siY6wmwnHFi6.png",
+      iaCover: "https://archive.org/services/img/manga_Kiseijuu",
+      desc: "When alien parasites invade Earth by hijacking human brains, teen Shinichi Izumi is forced to coexist with Migi, the parasite stuck in his right hand."
+    },
+    {
+      id: "ia:tomie-complete-deluxe-edition-2016-digital",
+      iaId: "tomie-complete-deluxe-edition-2016-digital",
+      title: "Tomie",
+      author: "Junji Ito",
+      year: 1987,
+      chaptersHint: "Complete Deluxe",
+      genres: ["Horror", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx145235-gv0foCglMlss.jpg",
+      iaCover: "https://archive.org/services/img/tomie-complete-deluxe-edition-2016-digital",
+      desc: "Junji Ito's iconic horror anthology about an immortal, eerily captivating girl whose admirers are driven to madness and murder—yet she always returns."
+    },
+    {
+      id: "ia:manga_Pet_Shop_of_Horrors",
+      iaId: "manga_Pet_Shop_of_Horrors",
+      title: "Pet Shop of Horrors",
+      author: "Matsuri Akino",
+      year: 1995,
+      chaptersHint: "10 vols",
+      genres: ["Horror", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30128-eMobdFp80cVV.jpg",
+      iaCover: "https://archive.org/services/img/manga_Pet_Shop_of_Horrors",
+      desc: "In Chinatown, the enigmatic Count D sells rare supernatural pets—under three strict rules whose violation always brings twisted consequences."
+    },
+    {
+      id: "ia:manga_Dragon_Head",
+      iaId: "manga_Dragon_Head",
+      title: "Dragon Head",
+      author: "Minetaro Mochizuki",
+      year: 1994,
+      chaptersHint: "10 vols · 89 ch",
+      genres: ["Action", "Horror", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30229-2t2cNFxSXCeM.jpg",
+      iaCover: "https://archive.org/services/img/manga_Dragon_Head",
+      desc: "After a catastrophic train derailment traps three students inside a collapsed tunnel, survival turns into a claustrophobic descent into apocalyptic terror."
+    },
+    {
+      id: "ia:manga_Jigoku_Sensei_Nube",
+      iaId: "manga_Jigoku_Sensei_Nube",
+      title: "Hell Teacher Nūbē",
+      author: "Sho Makura & Takeshi Okano",
+      year: 1993,
+      chaptersHint: "17 vols",
+      genres: ["Action", "Horror", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx31044-gx6p19or1r8B.png",
+      iaCover: "https://archive.org/services/img/manga_Jigoku_Sensei_Nube",
+      desc: "Elementary teacher Meisuke Nueno wields a demon-sealed left hand to protect his students from Japanese urban legends and yokai."
+    },
+    {
+      id: "ia:manga_Psychometrer_Eiji",
+      iaId: "manga_Psychometrer_Eiji",
+      title: "Psychometrer Eiji",
+      author: "Yuma Ando & Shin Kibayashi",
+      year: 1996,
+      chaptersHint: "19 vols",
+      genres: ["Drama", "Horror"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30732-JQMeqCVSwo9f.png",
+      iaCover: "https://archive.org/services/img/manga_Psychometrer_Eiji",
+      desc: "High schooler Eiji Asuma reads lingering memories from objects by touch, teaming up with Detective Ryoko Shima to hunt Tokyo's darkest killers."
+    },
+    {
+      id: "ia:yu-yu-hakusho",
+      iaId: "yu-yu-hakusho",
+      title: "YuYu Hakusho",
+      author: "Yoshihiro Togashi",
+      year: 1990,
+      chaptersHint: "19 vols · 176 ch",
+      genres: ["Action", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30053-wCR6xyGzeUYo.png",
+      iaCover: "https://archive.org/services/img/yu-yu-hakusho",
+      desc: "Teen delinquent Yusuke Urameshi becomes Spirit Detective, battling demons across the Living, Spirit, and Demon worlds."
+    },
+    {
+      id: "ia:sailor-moon-complete-manga-cbz-3d-549997ea-83402d-787d-1238b-24b-00c-5-annas-archive",
+      iaId: "sailor-moon-complete-manga-cbz-3d-549997ea-83402d-787d-1238b-24b-00c-5-annas-archive",
+      title: "Sailor Moon",
+      author: "Naoko Takeuchi",
+      year: 1991,
+      chaptersHint: "Complete Edition",
+      genres: ["Action", "Fantasy", "Romance"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30092-tjzz7ymlFfQu.png",
+      iaCover: "https://archive.org/services/img/sailor-moon-complete-manga-cbz-3d-549997ea-83402d-787d-1238b-24b-00c-5-annas-archive",
+      desc: "Crybaby middle schooler Usagi Tsukino awakens as Sailor Moon, uniting the Sailor Guardians to protect the Silver Crystal and Earth."
+    },
+    {
+      id: "ia:manga_Great_Teacher_Onizuka",
+      iaId: "manga_Great_Teacher_Onizuka",
+      title: "Great Teacher Onizuka (GTO)",
+      author: "Toru Fujisawa",
+      year: 1997,
+      chaptersHint: "25 vols · 208 ch",
+      genres: ["Comedy", "Drama", "Action"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30336-KWTPMwsNTeSa.png",
+      iaCover: "https://archive.org/services/img/manga_Great_Teacher_Onizuka",
+      desc: "Former motorcycle gang legend Eikichi Onizuka becomes a high school teacher determined to win over Japan's most rebellious classroom."
+    },
+    {
+      id: "ia:cardcaptor-sakura",
+      iaId: "cardcaptor-sakura",
+      title: "Cardcaptor Sakura",
+      author: "CLAMP",
+      year: 1996,
+      chaptersHint: "12 vols · 50 ch",
+      genres: ["Fantasy", "Comedy", "Romance"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30106-GgFOXeyB70xj.png",
+      iaCover: "https://archive.org/services/img/cardcaptor-sakura",
+      desc: "Fourth-grader Sakura Kinomoto accidentally scatters the magical Clow Cards across Tomoeda and must capture each card before disaster strikes."
+    },
+    {
+      id: "ia:manga_Initial_D",
+      iaId: "manga_Initial_D",
+      title: "Initial D",
+      author: "Shuichi Shigeno",
+      year: 1995,
+      chaptersHint: "48 vols",
+      genres: ["Action", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx30375-YFIIOwp5kSqW.jpg",
+      iaCover: "https://archive.org/services/img/manga_Initial_D",
+      desc: "Tofu delivery teen Takumi Fujiwara unknowingly masters mountain-pass drifting in an AE86, taking on Japan's top street racing teams."
+    },
+    {
+      id: "ia:manga_Fruits_Basket",
+      iaId: "manga_Fruits_Basket",
+      title: "Fruits Basket",
+      author: "Natsuki Takaya",
+      year: 1998,
+      chaptersHint: "23 vols · 137 ch",
+      genres: ["Romance", "Comedy", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30102-MJuQ0e0k2CgU.png",
+      iaCover: "https://archive.org/services/img/manga_Fruits_Basket",
+      desc: "Kindhearted orphan Tohru Honda moves in with the mysterious Sohma clan, whose members transform into Zodiac animals when hugged."
+    },
+    {
+      id: "ia:manga_Cowboy_Bebop",
+      iaId: "manga_Cowboy_Bebop",
+      title: "Cowboy Bebop",
+      author: "Yutaka Nanten & Shinichiro Watanabe",
+      year: 1997,
+      chaptersHint: "3 vols",
+      genres: ["Action", "Comedy", "Fantasy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx30173-SU7cu3H9jLXT.jpg",
+      iaCover: "https://archive.org/services/img/manga_Cowboy_Bebop",
+      desc: "Bounty hunters Spike Spiegel, Jet Black, and Faye Valentine chase odd jobs and outlaw bounties across the solar system."
+    },
+    {
+      id: "ia:manga_Blade_of_the_Immortal",
+      iaId: "manga_Blade_of_the_Immortal",
+      title: "Blade of the Immortal",
+      author: "Hiroaki Samura",
+      year: 1993,
+      chaptersHint: "30 vols · 219 ch",
+      genres: ["Action", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/b30658-4KzCEiCDN7Yq.jpg",
+      iaCover: "https://archive.org/services/img/manga_Blade_of_the_Immortal",
+      desc: "Cursed with bloodworms that grant immortality, samurai Manji agrees to aid young Rin Asano's quest to avenge her murdered family."
+    },
+    {
+      id: "dd8a907a-3850-4f95-ba03-ba201a8399e3",
+      iaId: "fullmetal-alchemist-collection",
+      title: "Fullmetal Alchemist",
+      author: "Hiromu Arakawa",
+      year: 2001,
+      chaptersHint: "27 vols · 116 ch",
+      genres: ["Action", "Fantasy", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30025-mpPVpCKFTowt.png",
+      iaCover: "https://archive.org/services/img/fullmetal-alchemist-collection",
+      desc: "Alchemy prodigy brothers Edward and Alphonse Elric search for the Philosopher's Stone to restore their bodies after a forbidden transmutation."
+    },
+    {
+      id: "ia:claymore-v-09-2007-digital-1r-0n",
+      iaId: "claymore-v-09-2007-digital-1r-0n",
+      title: "Claymore",
+      author: "Norihiro Yagi",
+      year: 2001,
+      chaptersHint: "27 vols · 159 ch",
+      genres: ["Action", "Fantasy", "Horror"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30583-Ysqwu8uryIUX.png",
+      iaCover: "https://archive.org/services/img/claymore-v-09-2007-digital-1r-0n",
+      desc: "Half-human, half-Yoma silver-eyed warrior Clare hunts shape-shifting monsters while fighting her own awakening in a bleak medieval world."
+    },
+    {
+      id: "ia:katekyo-hitman-reborn-manga-2024",
+      iaId: "katekyo-hitman-reborn-manga-2024",
+      title: "Katekyo Hitman Reborn!",
+      author: "Akira Amano",
+      year: 2004,
+      chaptersHint: "42 vols",
+      genres: ["Action", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30047-Gr8KL98hzzYT.jpg",
+      iaCover: "https://archive.org/services/img/katekyo-hitman-reborn-manga-2024",
+      desc: "Clumsy student Tsuna Sawada is trained by infant hitman Reborn to become the tenth boss of the Vongola family."
+    },
+    {
+      id: "ia:manga_Soul_Eater",
+      iaId: "manga_Soul_Eater",
+      title: "Soul Eater",
+      author: "Atsushi Ohkubo",
+      year: 2003,
+      chaptersHint: "25 vols · 117 ch",
+      genres: ["Action", "Fantasy", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30908-nk6Ct4euJelZ.jpg",
+      iaCover: "https://archive.org/services/img/manga_Soul_Eater",
+      desc: "Students at Death Weapon Meister Academy forge living demon weapons to hunt corrupted souls and craft a Death Scythe."
+    },
+    {
+      id: "ia:oyasumi-punpun-vol.-12-asano-inio",
+      iaId: "oyasumi-punpun-vol.-12-asano-inio",
+      title: "Oyasumi Punpun (Goodnight Punpun)",
+      author: "Inio Asano",
+      year: 2007,
+      chaptersHint: "13 vols · 147 ch",
+      genres: ["Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx34632-5xMDkx3pXsEh.png",
+      iaCover: "https://archive.org/services/img/oyasumi-punpun-vol.-12-asano-inio",
+      desc: "Depicting ordinary boy Punpun Onodera as a simple hand-drawn bird, Inio Asano traces a haunting coming-of-age journey from childhood to adulthood."
+    },
+    {
+      id: "ia:manga_Beck",
+      iaId: "manga_Beck",
+      title: "Beck: Mongolian Chop Squad",
+      author: "Harold Sakuishi",
+      year: 1999,
+      chaptersHint: "34 vols · 103 ch",
+      genres: ["Drama", "Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30145-ipNuwNgD5AJS.png",
+      iaCover: "https://archive.org/services/img/manga_Beck",
+      desc: "Fourteen-year-old Koyuki's dull life transforms after meeting guitarist Ryusuke and joining the indie rock band BECK."
+    },
+    {
+      id: "ia:manga_Mushishi",
+      iaId: "manga_Mushishi",
+      title: "Mushishi",
+      author: "Yuki Urushibara",
+      year: 1999,
+      chaptersHint: "10 vols",
+      genres: ["Fantasy", "Drama", "Horror"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30418-8unnG2Y01lXX.jpg",
+      iaCover: "https://archive.org/services/img/manga_Mushishi",
+      desc: "Wandering researcher Ginko travels across misty rural Japan helping people plagued by ethereal, primitive lifeforms known as Mushi."
+    },
+    {
+      id: "ia:manga_xxxHOLiC",
+      iaId: "manga_xxxHOLiC",
+      title: "xxxHOLiC",
+      author: "CLAMP",
+      year: 2003,
+      chaptersHint: "19 vols · 214 ch",
+      genres: ["Horror", "Fantasy", "Drama"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30010-NEPm8nwp7e0M.png",
+      iaCover: "https://archive.org/services/img/manga_xxxHOLiC",
+      desc: "Haunted by spirits since childhood, Kimihiro Watanuki begins working part-time for witch Yuko Ichihara's wish-granting shop."
+    },
+    {
+      id: "ia:manga_Air_Gear",
+      iaId: "manga_Air_Gear",
+      title: "Air Gear",
+      author: "Oh! great",
+      year: 2002,
+      chaptersHint: "37 vols · 358 ch",
+      genres: ["Action", "Comedy", "Fantasy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30074-tA2tRYeYWmGZ.jpg",
+      iaCover: "https://archive.org/services/img/manga_Air_Gear",
+      desc: "Street brawler Ikki discovers motorized Air Treck rollerblades and takes to the skies in high-speed turf battles for the Storm Rider crown."
+    },
+    {
+      id: "ia:manga_Azumanga_Daioh",
+      iaId: "manga_Azumanga_Daioh",
+      title: "Azumanga Daioh",
+      author: "Kiyohiko Azuma",
+      year: 1999,
+      chaptersHint: "4 vols · 69 ch",
+      genres: ["Comedy"],
+      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/n30085-EiFHtQfdeHjp.jpg",
+      iaCover: "https://archive.org/services/img/manga_Azumanga_Daioh",
+      desc: "A beloved four-panel comedy chronicling three chaotic, hilarious years of high school life with Chiyo, Osaka, Sakaki, and Tomo."
+    },
+    {
       id: "37f5cce0-8070-4ada-96e5-fa24b1bd4ff9",
       iaId: "KaguyaSamaWaKokurasetai",
       title: "Kaguya-sama: Love Is War",
@@ -26531,30 +26868,6 @@
       desc: "Two elite student council geniuses refuse to confess first, turning high school romance into an all-out psychological battle of wits."
     },
     {
-      id: "dd8a907a-3850-4f95-ba03-ba201a8399e3",
-      iaId: "fullmetal-alchemist-collection",
-      title: "Fullmetal Alchemist",
-      author: "Hiromu Arakawa",
-      year: 2001,
-      chaptersHint: "27 vols",
-      genres: ["Action", "Fantasy", "Drama"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30025-mpPVpCKFTowt.png",
-      iaCover: "https://archive.org/services/img/fullmetal-alchemist-collection",
-      desc: "Alchemy prodigy brothers Edward and Alphonse Elric search for the Philosopher's Stone to restore their bodies after a forbidden transmutation."
-    },
-    {
-      id: "ia:manga_Mob_Psycho_100",
-      iaId: "manga_Mob_Psycho_100",
-      title: "Mob Psycho 100",
-      author: "ONE",
-      year: 2012,
-      chaptersHint: "44 releases",
-      genres: ["Action", "Comedy", "Drama"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/nx85189-06aXUBq5jwce.jpg",
-      iaCover: "https://archive.org/services/img/manga_Mob_Psycho_100",
-      desc: "Emotionally reserved middle schooler Shigeo 'Mob' Kageyama possesses overwhelming psychic powers while trying to live an ordinary life."
-    },
-    {
       id: "a25e46ec-30f7-4db6-89df-cacbc1d9a900",
       iaId: "manga_Horimiya",
       title: "Horimiya",
@@ -26565,54 +26878,6 @@
       cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx72451-vVXtRwyttjGG.png",
       iaCover: "https://archive.org/services/img/manga_Horimiya",
       desc: "Popular honor student Hori and quiet classmate Miyamura discover each other's hidden home lives, sparking an effortlessly warm romance."
-    },
-    {
-      id: "ia:yu-yu-hakusho",
-      iaId: "yu-yu-hakusho",
-      title: "Yu Yu Hakusho",
-      author: "Yoshihiro Togashi",
-      year: 1990,
-      chaptersHint: "19 vols",
-      genres: ["Action", "Fantasy", "Comedy"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30053-wCR6xyGzeUYo.png",
-      iaCover: "https://archive.org/services/img/yu-yu-hakusho",
-      desc: "Teen delinquent Yusuke Urameshi becomes Spirit Detective, battling demons across the Living, Spirit, and Demon worlds."
-    },
-    {
-      id: "ia:manga_Fruits_Basket",
-      iaId: "manga_Fruits_Basket",
-      title: "Fruits Basket",
-      author: "Natsuki Takaya",
-      year: 1998,
-      chaptersHint: "50 releases",
-      genres: ["Romance", "Comedy", "Drama"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30102-MJuQ0e0k2CgU.png",
-      iaCover: "https://archive.org/services/img/manga_Fruits_Basket",
-      desc: "Kindhearted orphan Tohru Honda moves in with the mysterious Sohma clan, whose members transform into Zodiac animals when hugged."
-    },
-    {
-      id: "ia:manga_Soul_Eater",
-      iaId: "manga_Soul_Eater",
-      title: "Soul Eater",
-      author: "Atsushi Ohkubo",
-      year: 2003,
-      chaptersHint: "50 releases",
-      genres: ["Action", "Fantasy", "Comedy"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30908-nk6Ct4euJelZ.jpg",
-      iaCover: "https://archive.org/services/img/manga_Soul_Eater",
-      desc: "Students at Death Weapon Meister Academy forge living demon weapons to hunt corrupted souls and craft a Death Scythe."
-    },
-    {
-      id: "ia:manga_Fairy_Tail",
-      iaId: "manga_Fairy_Tail",
-      title: "Fairy Tail",
-      author: "Hiro Mashima",
-      year: 2006,
-      chaptersHint: "135 releases",
-      genres: ["Action", "Fantasy", "Comedy"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30598-UOCymo2vPcWe.png",
-      iaCover: "https://archive.org/services/img/manga_Fairy_Tail",
-      desc: "Celestial wizard Lucy Heartfilia joins the rowdy Fairy Tail guild alongside fire dragon slayer Natsu Dragneel."
     },
     {
       id: "69060a67-1d4e-4110-9d29-838bfd99917f",
@@ -26663,18 +26928,6 @@
       desc: "Silent wanderer Killy traverses an endless, self-expanding cyberpunk megastructure searching for humans with Net Terminal Genes."
     },
     {
-      id: "ia:katekyo-hitman-reborn-manga-2024",
-      iaId: "katekyo-hitman-reborn-manga-2024",
-      title: "Katekyo Hitman Reborn!",
-      author: "Akira Amano",
-      year: 2004,
-      chaptersHint: "43 vols",
-      genres: ["Action", "Comedy"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30047-Gr8KL98hzzYT.jpg",
-      iaCover: "https://archive.org/services/img/katekyo-hitman-reborn-manga-2024",
-      desc: "Clumsy student Tsuna Sawada is trained by infant hitman Reborn to become the tenth boss of the Vongola family."
-    },
-    {
       id: "ia:jojos-bizarre-adventure-part-8-jojolion-colored-english",
       iaId: "jojos-bizarre-adventure-part-8-jojolion-colored-english",
       title: "JoJo's Bizarre Adventure Part 8: JoJolion",
@@ -26697,18 +26950,6 @@
       cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30664-JJq9tosQvlpW.jpg",
       iaCover: "https://archive.org/services/img/manga_Akira-FullColor-v01",
       desc: "In Neo-Tokyo 2019, biker gang leader Kaneda fights to stop his friend Tetsuo after military esper experiments spiral out of control."
-    },
-    {
-      id: "ia:manga_AstroBoy-v01",
-      iaId: "manga_AstroBoy-v01",
-      title: "Astro Boy",
-      author: "Osamu Tezuka",
-      year: 1952,
-      chaptersHint: "Complete Vol.",
-      genres: ["Action", "Fantasy", "Comedy"],
-      cover: "https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx30728-deU0SZKHwSp5.png",
-      iaCover: "https://archive.org/services/img/manga_AstroBoy-v01",
-      desc: "Created in a futuristic Metropolis, kindhearted android boy Atom uses his seven powers to defend humans and robots alike."
     }
   ];
 
@@ -26731,6 +26972,10 @@
     currentChIdx: -1,
     pages: [],
     pageIndex: 0,
+    savedScrollTop: 0,
+    resumeTargetPage: 0,
+    resumeUserScrolled: false,
+    lastProgressWriteAt: 0,
     readerLoading: false,
     readerError: "",
     openedAt: 0
@@ -26854,7 +27099,7 @@
       } else if (mangaState.genre === "shelf") {
         metaEl.textContent = "My Shelf · " + mangaSave.shelf.length + " pinned completed series";
       } else {
-        metaEl.textContent = "16 Completed Series · Free In-App Reader";
+        metaEl.textContent = MANGA_CURATED.length + " Completed Series · Free In-App Reader";
       }
     }
   }
@@ -26897,14 +27142,24 @@
       el.src = raw;
       return;
     }
+    if (step <= 2) {
+      var candidate = fb1 || raw || el.src;
+      if (candidate && candidate.indexOf("wsrv.nl") === -1 && candidate.indexOf("http") === 0) {
+        el.dataset.fb = "3";
+        el.referrerPolicy = "no-referrer";
+        el.src = "https://wsrv.nl/?url=" + encodeURIComponent(candidate);
+        return;
+      }
+    }
     el.style.display = "none";
   };
 
   function mangaFetchJson(url, retriesLeft, isLocalProxy) {
     var left = typeof retriesLeft === "number" ? retriesLeft : 1;
-    var opts = { cache: "no-store", headers: { Accept: "application/json" } };
-    if (isLocalProxy) opts.credentials = "include";
-    return fetch(url, opts)
+    var req = isLocalProxy
+      ? fetch(url, { cache: "no-store", credentials: "include", headers: { Accept: "application/json" } })
+      : fetch(url);
+    return req
       .then(function(r) {
         var ct = (r.headers.get("content-type") || "").toLowerCase();
         if (ct.indexOf("text/html") !== -1) {
@@ -26936,6 +27191,40 @@
         }
         throw err;
       });
+  }
+
+  function mangaFetchJsonp(url) {
+    return new Promise(function(resolve, reject) {
+      var cbName = "__mangaJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      var script = document.createElement("script");
+      var done = false;
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Archive request timed out"));
+      }, 12000);
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+      window[cbName] = function(data) {
+        if (done) return;
+        done = true;
+        cleanup();
+        if (data && typeof data === "object") resolve(data);
+        else reject(new Error("Empty JSONP payload"));
+      };
+      script.onerror = function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error("Network error contacting Archive.org"));
+      };
+      script.src = url + (url.indexOf("?") === -1 ? "?" : "&") + "callback=" + encodeURIComponent(cbName);
+      document.head.appendChild(script);
+    });
   }
 
   function mangaHydrateCuratedCovers() {
@@ -26996,7 +27285,8 @@
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       var prog = mangaSave.progress[it.id];
-      var subText = prog && prog.chLabel ? ("Continue " + prog.chLabel) : ("Completed · " + (it.chaptersHint || "Read Free"));
+      var pageBadge = (prog && typeof prog.pageIndex === "number" && prog.pageIndex > 0) ? (" · p." + (prog.pageIndex + 1)) : "";
+      var subText = prog && prog.chLabel ? ("Continue " + prog.chLabel + pageBadge) : ("Completed · " + (it.chaptersHint || "Read Free"));
       html += '<button type="button" class="manga-item" onclick="mangaOpenDetail(\'' + mangaEsc(it.id) + '\')">' +
         mangaCoverBlockHtml(it) +
         '<div class="manga-item-info">' +
@@ -27016,6 +27306,45 @@
     return ch.title ? (num + " — " + ch.title) : num;
   }
 
+  function mangaSaveCurrentPageProgress(pageIdx, forceWrite) {
+    var s = mangaState.currentSeries;
+    var ch = mangaState.chapters[mangaState.currentChIdx];
+    if (!s || !ch) return;
+    var idx = Math.max(0, Number(pageIdx) || 0);
+    if (!mangaSave.progress[s.id]) mangaSave.progress[s.id] = { chId: "", chLabel: "", readIds: [], pageIndex: 0, pageByCh: {} };
+    var prog = mangaSave.progress[s.id];
+    if (!prog.pageByCh || typeof prog.pageByCh !== "object") prog.pageByCh = {};
+    prog.chId = ch.id;
+    prog.chLabel = ch.chapter ? ("Ch. " + ch.chapter) : "Chapter";
+    prog.pageIndex = idx;
+    prog.pageByCh[ch.id] = idx;
+    if (!Array.isArray(prog.readIds)) prog.readIds = [];
+    if (prog.readIds.indexOf(ch.id) === -1) prog.readIds.push(ch.id);
+    var now = Date.now();
+    if (forceWrite || now - mangaState.lastProgressWriteAt >= 450) {
+      mangaState.lastProgressWriteAt = now;
+      mangaWriteSave();
+    }
+  }
+
+  function mangaComputeVisiblePageIndex() {
+    var stage = document.getElementById("mangaReaderStage");
+    if (!stage) return mangaState.pageIndex || 0;
+    if (mangaSave.prefs.mode === "page") return mangaState.pageIndex || 0;
+    var frames = stage.querySelectorAll(".manga-page-frame[data-page-idx]");
+    if (!frames.length) return mangaState.pageIndex || 0;
+    var anchor = stage.scrollTop + Math.max(80, stage.clientHeight * 0.35);
+    var bestIdx = 0;
+    for (var i = 0; i < frames.length; i++) {
+      if (frames[i].offsetTop <= anchor) {
+        bestIdx = Number(frames[i].getAttribute("data-page-idx") || "0");
+      } else {
+        break;
+      }
+    }
+    return bestIdx;
+  }
+
   function mangaRenderDetail() {
     mangaSwitchView("detail");
     mangaSyncHeaderUI();
@@ -27025,7 +27354,7 @@
 
     var onShelf = mangaSave.shelf.indexOf(s.id) !== -1;
     var ownedVol = mangaSave.owned.indexOf(s.id) !== -1;
-    var prog = mangaSave.progress[s.id] || { chId: "", chLabel: "", readIds: [] };
+    var prog = mangaSave.progress[s.id] || { chId: "", chLabel: "", readIds: [], pageIndex: 0, pageByCh: {} };
     var chs = mangaState.chapters.slice();
     if (mangaState.chReverse) chs.reverse();
 
@@ -27033,11 +27362,14 @@
     if (mangaState.chapters.length) {
       var startId = mangaState.chapters[0].id;
       var startLabel = "Read Chapter 1";
+      var savedPg = 0;
       if (prog.chId) {
         for (var p = 0; p < mangaState.chapters.length; p++) {
           if (mangaState.chapters[p].id === prog.chId) {
             startId = prog.chId;
-            startLabel = "Resume " + (mangaState.chapters[p].chapter ? ("Ch. " + mangaState.chapters[p].chapter) : "Chapter");
+            savedPg = (prog.pageByCh && typeof prog.pageByCh[prog.chId] === "number") ? prog.pageByCh[prog.chId] : (prog.pageIndex || 0);
+            var pgSuffix = savedPg > 0 ? (" · Page " + (savedPg + 1)) : "";
+            startLabel = "Resume " + (mangaState.chapters[p].chapter ? ("Ch. " + mangaState.chapters[p].chapter) : "Chapter") + pgSuffix;
             break;
           }
         }
@@ -27161,7 +27493,20 @@
   }
 
   function mangaFetchArchiveChapters(iaId) {
-    return mangaFetchJson("https://archive.org/metadata/" + encodeURIComponent(iaId), 1, false)
+    var directMetaUrl = "https://archive.org/metadata/" + encodeURIComponent(iaId);
+    return mangaFetchJson(directMetaUrl, 1, false)
+      .catch(function() {
+        return mangaFetchJsonp(directMetaUrl);
+      })
+      .catch(function(err) {
+        if (!mangaState.proxyBlocked) {
+          return mangaFetchJson("/api/manga/ia/metadata/" + encodeURIComponent(iaId), 0, true).catch(function(pErr) {
+            if (pErr && pErr.isHtml) mangaState.proxyBlocked = true;
+            throw err;
+          });
+        }
+        throw err;
+      })
       .then(function(meta) {
         if (!meta || !Array.isArray(meta.files)) throw new Error("Archive metadata empty");
         if (meta.metadata && meta.metadata["access-restricted-item"] === "true") {
@@ -27177,9 +27522,15 @@
         if (!zips.length) throw new Error("No readable image archives in item");
         var filtered = zips.filter(function(z) {
           var low = z.toLowerCase();
-          return zips.length <= 2 || (!/^(cover|artbook)_jp2\.zip$/i.test(low.split("/").pop()) && low.indexOf("artbook") === -1);
+          var base = low.split("/").pop();
+          return zips.length <= 2 || (!/^(cover|artbook)_jp2\.zip$/i.test(base) && low.indexOf("artbook") === -1 && low.indexOf(" ost") === -1);
         });
         if (filtered.length) zips = filtered;
+        var noJp = zips.filter(function(z) {
+          var low = z.toLowerCase();
+          return low.indexOf("[jp]") === -1 && low.indexOf("{mq}") === -1;
+        });
+        if (noJp.length) zips = noJp;
         zips.sort(function(a, b) {
           return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
         });
@@ -27292,6 +27643,9 @@
     stage.innerHTML = "";
 
     if (mangaSave.prefs.mode === "page") {
+      stage.onscroll = null;
+      stage.onwheel = null;
+      stage.ontouchstart = null;
       if (mangaState.pageIndex < 0) mangaState.pageIndex = 0;
       if (mangaState.pageIndex >= mangaState.pages.length) mangaState.pageIndex = mangaState.pages.length - 1;
       var pg = mangaState.pages[mangaState.pageIndex];
@@ -27312,6 +27666,9 @@
         } else if (step === 1 && pg.rawSaver) {
           this.dataset.fbStep = "2";
           this.src = useHd ? pg.rawHd : pg.rawSaver;
+        } else if (step === 2 && pg.wsrvFallback) {
+          this.dataset.fbStep = "3";
+          this.src = pg.wsrvFallback;
         } else {
           frame.innerHTML = '<div class="manga-state-box">Page failed to load. <button type="button" class="manga-btn" onclick="mangaOpenChapterById(\'' + mangaEsc(ch.id) + '\')">Reload Chapter</button></div>';
         }
@@ -27323,19 +27680,35 @@
       if (prevPg) prevPg.disabled = mangaState.pageIndex <= 0 && mangaState.currentChIdx <= 0;
       if (nextPg) nextPg.disabled = mangaState.pageIndex >= mangaState.pages.length - 1 && mangaState.currentChIdx >= mangaState.chapters.length - 1;
       stage.scrollTop = 0;
+      mangaSaveCurrentPageProgress(mangaState.pageIndex, true);
     } else {
+      var resumeIdx = Math.max(0, Math.min(mangaState.pages.length - 1, mangaState.pageIndex || 0));
+      mangaState.resumeTargetPage = resumeIdx;
+      mangaState.resumeUserScrolled = false;
+      var targetFrameEl = null;
+
       for (var i = 0; i < mangaState.pages.length; i++) {
         (function(pgObj, idx) {
           var frame = document.createElement("div");
           frame.className = "manga-page-frame";
+          frame.id = "mangaPageFrame_" + idx;
+          frame.setAttribute("data-page-idx", String(idx));
+          if (resumeIdx > 0 && idx < resumeIdx) frame.style.minHeight = "440px";
           var img = document.createElement("img");
           img.className = "manga-page-img";
-          img.loading = idx < 3 ? "eager" : "lazy";
+          img.loading = (idx >= resumeIdx - 2 && idx <= resumeIdx + 4) ? "eager" : "lazy";
           img.referrerPolicy = "no-referrer";
           img.alt = "Page " + (idx + 1);
           img.style.width = wPx + "px";
           img.src = useHd ? pgObj.hd : pgObj.saver;
+          img.onload = function() {
+            frame.style.minHeight = "";
+            if (!mangaState.resumeUserScrolled && mangaState.resumeTargetPage > 0 && idx < mangaState.resumeTargetPage && targetFrameEl) {
+              stage.scrollTop = Math.max(0, targetFrameEl.offsetTop - 8);
+            }
+          };
           img.onerror = function() {
+            frame.style.minHeight = "";
             var step = Number(this.dataset.fbStep || "0");
             if (step === 0) {
               this.dataset.fbStep = "1";
@@ -27343,12 +27716,16 @@
             } else if (step === 1 && pgObj.rawSaver) {
               this.dataset.fbStep = "2";
               this.src = useHd ? pgObj.rawHd : pgObj.rawSaver;
+            } else if (step === 2 && pgObj.wsrvFallback) {
+              this.dataset.fbStep = "3";
+              this.src = pgObj.wsrvFallback;
             } else {
               frame.innerHTML = '<div style="padding:18px;color:#94a3b8;font-size:.76rem;">Page ' + (idx + 1) + ' failed to load.</div>';
             }
           };
           frame.appendChild(img);
           stage.appendChild(frame);
+          if (idx === resumeIdx) targetFrameEl = frame;
         })(mangaState.pages[i], i);
       }
       var endBar = document.createElement("div");
@@ -27369,7 +27746,30 @@
         endBar.appendChild(backBtn);
       }
       stage.appendChild(endBar);
-      stage.scrollTop = 0;
+
+      if (cntEl) cntEl.textContent = "Page " + (resumeIdx + 1) + " / " + mangaState.pages.length;
+      if (subEl && ch) subEl.textContent = mangaChapterDisplayLabel(ch) + " · Page " + (resumeIdx + 1) + "/" + mangaState.pages.length;
+
+      stage.onwheel = function() { mangaState.resumeUserScrolled = true; };
+      stage.ontouchstart = function() { mangaState.resumeUserScrolled = true; };
+      stage.onscroll = function() {
+        var curIdx = mangaComputeVisiblePageIndex();
+        mangaState.pageIndex = curIdx;
+        mangaState.savedScrollTop = stage.scrollTop;
+        if (cntEl) cntEl.textContent = "Page " + (curIdx + 1) + " / " + mangaState.pages.length;
+        if (subEl && ch) subEl.textContent = mangaChapterDisplayLabel(ch) + " · Page " + (curIdx + 1) + "/" + mangaState.pages.length;
+        mangaSaveCurrentPageProgress(curIdx, false);
+      };
+
+      if (resumeIdx > 0 && targetFrameEl) {
+        requestAnimationFrame(function() {
+          stage.scrollTop = Math.max(0, targetFrameEl.offsetTop - 8);
+          mangaState.savedScrollTop = stage.scrollTop;
+        });
+      } else {
+        stage.scrollTop = 0;
+        mangaState.savedScrollTop = 0;
+      }
     }
   }
 
@@ -27382,7 +27782,16 @@
     if (modal) modal.classList.add("open");
     if (mangaState.view === "reader" && mangaState.currentSeries && mangaState.chapters.length) {
       mangaSwitchView("reader");
-      mangaRenderReaderStage();
+      var stage = document.getElementById("mangaReaderStage");
+      var hasDom = stage && mangaState.pages.length && stage.querySelectorAll(".manga-page-frame").length > 0;
+      if (hasDom) {
+        mangaSyncReaderControls();
+        if (mangaSave.prefs.mode === "vertical" && mangaState.savedScrollTop > 0) {
+          stage.scrollTop = mangaState.savedScrollTop;
+        }
+      } else {
+        mangaRenderReaderStage();
+      }
     } else if (mangaState.view === "detail" && mangaState.currentSeries) {
       mangaRenderDetail();
     } else {
@@ -27392,6 +27801,15 @@
   };
 
   window.closeMangaStore = function(quiet) {
+    if (mangaState.view === "reader") {
+      var stage = document.getElementById("mangaReaderStage");
+      if (stage && mangaSave.prefs.mode === "vertical") {
+        mangaState.savedScrollTop = stage.scrollTop;
+      }
+      var curIdx = mangaComputeVisiblePageIndex();
+      mangaState.pageIndex = curIdx;
+      mangaSaveCurrentPageProgress(curIdx, true);
+    }
     if (activeArcGame === "manga") {
       activeArcGame = null;
       window.__arcModalOpen = false;
@@ -27596,11 +28014,16 @@
   };
 
   window.mangaBackToDetail = function() {
+    if (mangaState.view === "reader") {
+      var curIdx = mangaComputeVisiblePageIndex();
+      mangaState.pageIndex = curIdx;
+      mangaSaveCurrentPageProgress(curIdx, true);
+    }
     if (mangaState.currentSeries) mangaRenderDetail();
     else mangaRenderCatalog();
   };
 
-  window.mangaOpenChapterById = function(chId) {
+  window.mangaOpenChapterById = function(chId, resetPage) {
     if (!chId || !mangaState.chapters.length) return;
     var foundIdx = -1;
     for (var i = 0; i < mangaState.chapters.length; i++) {
@@ -27608,8 +28031,21 @@
     }
     if (foundIdx === -1) return;
 
+    var s = mangaState.currentSeries;
+    var ch = mangaState.chapters[foundIdx];
+    var resumePg = 0;
+    if (!resetPage && s && mangaSave.progress[s.id]) {
+      var pObj = mangaSave.progress[s.id];
+      if (pObj.pageByCh && typeof pObj.pageByCh[chId] === "number") {
+        resumePg = pObj.pageByCh[chId];
+      } else if (pObj.chId === chId && typeof pObj.pageIndex === "number") {
+        resumePg = pObj.pageIndex;
+      }
+    }
+
     mangaState.currentChIdx = foundIdx;
-    mangaState.pageIndex = 0;
+    mangaState.pageIndex = Math.max(0, resumePg);
+    mangaState.savedScrollTop = 0;
     mangaState.pages = [];
     mangaState.readerError = "";
     mangaState.readerLoading = true;
@@ -27617,58 +28053,63 @@
     mangaSwitchView("reader");
     mangaPopulateChapterSelect();
     mangaRenderReaderStage();
-
-    var s = mangaState.currentSeries;
-    var ch = mangaState.chapters[foundIdx];
-    if (s && ch) {
-      if (!mangaSave.progress[s.id]) mangaSave.progress[s.id] = { chId: "", chLabel: "", readIds: [] };
-      mangaSave.progress[s.id].chId = ch.id;
-      mangaSave.progress[s.id].chLabel = ch.chapter ? ("Ch. " + ch.chapter) : "Chapter";
-      if (mangaSave.progress[s.id].readIds.indexOf(ch.id) === -1) {
-        mangaSave.progress[s.id].readIds.push(ch.id);
-      }
-      mangaWriteSave();
-    }
+    mangaSaveCurrentPageProgress(mangaState.pageIndex, true);
 
     var pageFetch = (ch && ch.source === "ia")
-      ? mangaFetchJson(
-          "https://" + ch.server + "/BookReader/BookReaderJSIA.php?id=" + encodeURIComponent(ch.iaId) +
-          "&itemPath=" + encodeURIComponent(ch.dir) +
-          "&server=" + encodeURIComponent(ch.server) +
-          "&format=json&subPrefix=" + encodeURIComponent(ch.subPrefix),
-          1,
-          false
-        ).then(function(json) {
-          var spreads = (json && json.data && json.data.brOptions && Array.isArray(json.data.brOptions.data)) ? json.data.brOptions.data : [];
-          var flat = [];
-          for (var sp = 0; sp < spreads.length; sp++) {
-            var row = spreads[sp];
-            if (Array.isArray(row)) {
-              for (var rj = 0; rj < row.length; rj++) {
-                if (row[rj] && row[rj].uri) flat.push(row[rj]);
+      ? (function() {
+          var brDirect = "https://" + ch.server + "/BookReader/BookReaderJSIA.php?id=" + encodeURIComponent(ch.iaId) +
+            "&itemPath=" + encodeURIComponent(ch.dir) +
+            "&server=" + encodeURIComponent(ch.server) +
+            "&format=json&subPrefix=" + encodeURIComponent(ch.subPrefix);
+          return mangaFetchJson(brDirect, 1, false)
+            .catch(function(err) {
+              if (!mangaState.proxyBlocked) {
+                var brLocal = "/api/manga/ia/br?id=" + encodeURIComponent(ch.iaId) +
+                  "&itemPath=" + encodeURIComponent(ch.dir) +
+                  "&server=" + encodeURIComponent(ch.server) +
+                  "&subPrefix=" + encodeURIComponent(ch.subPrefix);
+                return mangaFetchJson(brLocal, 0, true).catch(function(pErr) {
+                  if (pErr && pErr.isHtml) mangaState.proxyBlocked = true;
+                  throw err;
+                });
               }
-            }
-          }
-          if (!flat.length) throw new Error("No pages found in Archive volume");
-          var pages = [];
-          for (var p = 0; p < flat.length; p++) {
-            var u = flat[p].uri;
-            var sep = u.indexOf("?") === -1 ? "?" : "&";
-            var fileMatch = u.match(/[?&]file=([^&]+)/);
-            var fileDec = fileMatch ? decodeURIComponent(fileMatch[1]) : "";
-            var iiifFallback = fileDec
-              ? ("https://iiif.archive.org/image/iiif/3/" + encodeURIComponent(ch.iaId + "/" + ch.zipName + "/" + fileDec) + "/full/900,/0/default.jpg")
-              : "";
-            pages.push({
-              hd: u + sep + "scale=1&rotate=0",
-              saver: u + sep + "scale=2&rotate=0",
-              rawHd: iiifFallback || (u + sep + "scale=1&rotate=0"),
-              rawSaver: iiifFallback || (u + sep + "scale=2&rotate=0")
+              throw err;
+            })
+            .then(function(json) {
+              var spreads = (json && json.data && json.data.brOptions && Array.isArray(json.data.brOptions.data)) ? json.data.brOptions.data : [];
+              var flat = [];
+              for (var sp = 0; sp < spreads.length; sp++) {
+                var row = spreads[sp];
+                if (Array.isArray(row)) {
+                  for (var rj = 0; rj < row.length; rj++) {
+                    if (row[rj] && row[rj].uri) flat.push(row[rj]);
+                  }
+                }
+              }
+              if (!flat.length) throw new Error("No pages found in Archive volume");
+              var pages = [];
+              for (var p = 0; p < flat.length; p++) {
+                var u = flat[p].uri;
+                var sep = u.indexOf("?") === -1 ? "?" : "&";
+                var hdUrl = u + sep + "scale=1&rotate=0";
+                var svUrl = u + sep + "scale=2&rotate=0";
+                var fileMatch = u.match(/[?&]file=([^&]+)/);
+                var fileDec = fileMatch ? decodeURIComponent(fileMatch[1]) : "";
+                var iiifFallback = fileDec
+                  ? ("https://iiif.archive.org/image/iiif/3/" + encodeURIComponent(ch.iaId + "/" + ch.zipName + "/" + fileDec) + "/full/900,/0/default.jpg")
+                  : "";
+                pages.push({
+                  hd: hdUrl,
+                  saver: svUrl,
+                  rawHd: iiifFallback || hdUrl,
+                  rawSaver: iiifFallback || svUrl,
+                  wsrvFallback: "https://wsrv.nl/?url=" + encodeURIComponent(svUrl)
+                });
+              }
+              ch.pages = pages.length;
+              return pages;
             });
-          }
-          ch.pages = pages.length;
-          return pages;
-        })
+        })()
       : mangaFetchJson("/api/manga/at-home/" + encodeURIComponent(chId), 1, true).then(function(json) {
           if (!json || !json.baseUrl || !json.chapter || !json.chapter.hash) {
             throw new Error("Empty chapter payload");
@@ -27698,6 +28139,7 @@
       .then(function(pages) {
         if (mangaState.chapters[mangaState.currentChIdx] && mangaState.chapters[mangaState.currentChIdx].id === chId) {
           mangaState.pages = pages;
+          if (mangaState.pageIndex >= pages.length) mangaState.pageIndex = Math.max(0, pages.length - 1);
           mangaState.readerLoading = false;
           mangaRenderReaderStage();
           var stageEl = document.getElementById("mangaReaderStage");
@@ -27717,7 +28159,7 @@
   window.mangaStepChapter = function(delta) {
     var nextIdx = mangaState.currentChIdx + delta;
     if (nextIdx < 0 || nextIdx >= mangaState.chapters.length) return;
-    window.mangaOpenChapterById(mangaState.chapters[nextIdx].id);
+    window.mangaOpenChapterById(mangaState.chapters[nextIdx].id, true);
   };
 
   window.mangaStepPage = function(delta) {
@@ -27725,6 +28167,7 @@
     var nxt = mangaState.pageIndex + delta;
     if (nxt >= 0 && nxt < mangaState.pages.length) {
       mangaState.pageIndex = nxt;
+      mangaSaveCurrentPageProgress(nxt, true);
       mangaRenderReaderStage();
     } else if (nxt >= mangaState.pages.length && mangaState.currentChIdx < mangaState.chapters.length - 1) {
       window.mangaStepChapter(1);
